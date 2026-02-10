@@ -50,11 +50,11 @@ export function QuotationBuilder({ projectId, masterSections, masterItems, initi
 
     // Helper to re-calculate item total based on Qty * Price
     // And section totals
-    const recalculateSections = (currentSections: QuoteSection[]) => {
+    const recalculateSections = (currentSections: QuoteSection[], type: QuoteType) => {
         return currentSections.map(section => {
             const updatedItems = section.items.map(item => ({
                 ...item,
-                total: item.quantity * item.unitPrice
+                total: item.quantity * (type === 'VENDOR' ? (item.vendorPrice || 0) : item.unitPrice)
             }));
             const sectionTotal = updatedItems.reduce((sum, item) => sum + item.total, 0);
             return { ...section, items: updatedItems, sectionTotal };
@@ -85,7 +85,7 @@ export function QuotationBuilder({ projectId, masterSections, masterItems, initi
                     ...s,
                     items: [
                         ...s.items,
-                        { id: crypto.randomUUID(), name: '', description: '', quantity: 1, unitPrice: 0, total: 0, unitType: 'SqFt' }
+                        { id: crypto.randomUUID(), name: '', description: '', quantity: 1, unitPrice: 0, vendorPrice: 0, total: 0, unitType: 'SqFt' }
                     ]
                 };
             }
@@ -131,11 +131,13 @@ export function QuotationBuilder({ projectId, masterSections, masterItems, initi
                             if (masterItem) {
                                 updatedItem.description = masterItem.description;
                                 updatedItem.unitPrice = masterItem.defaultUnitPrice;
+                                updatedItem.vendorPrice = masterItem.defaultVendorPrice || 0;
                                 updatedItem.unitType = masterItem.unitType;
                             }
                         }
 
-                        updatedItem.total = updatedItem.quantity * updatedItem.unitPrice;
+                        const priceToUse = activeType === 'VENDOR' ? (updatedItem.vendorPrice || 0) : updatedItem.unitPrice;
+                        updatedItem.total = updatedItem.quantity * priceToUse;
                         return updatedItem;
                     }
                     return item;
@@ -167,8 +169,9 @@ export function QuotationBuilder({ projectId, masterSections, masterItems, initi
             description: mi.description,
             quantity: 1,
             unitPrice: mi.defaultUnitPrice,
-            unitType: mi.unitType as any, // Ensure type safety or cast if needed
-            total: 1 * mi.defaultUnitPrice,
+            vendorPrice: mi.defaultVendorPrice || 0,
+            unitType: mi.unitType as any,
+            total: 1 * (activeType === 'VENDOR' ? (mi.defaultVendorPrice || 0) : mi.defaultUnitPrice),
             length: 0,
             width: 0
         }));
@@ -195,8 +198,9 @@ export function QuotationBuilder({ projectId, masterSections, masterItems, initi
                     description: masterItem.description,
                     quantity: 1,
                     unitPrice: masterItem.defaultUnitPrice,
+                    vendorPrice: masterItem.defaultVendorPrice || 0,
                     unitType: masterItem.unitType,
-                    total: 1 * masterItem.defaultUnitPrice,
+                    total: 1 * (activeType === 'VENDOR' ? (masterItem.defaultVendorPrice || 0) : masterItem.defaultUnitPrice),
                     length: 0,
                     width: 0
                 };
@@ -221,13 +225,19 @@ export function QuotationBuilder({ projectId, masterSections, masterItems, initi
                     <div className="flex items-center space-x-4">
                         <div className="flex bg-gray-100 p-1 rounded-lg">
                             <button
-                                onClick={() => setActiveType('CUSTOMER')}
+                                onClick={() => {
+                                    setActiveType('CUSTOMER');
+                                    setSections(recalculateSections(sections, 'CUSTOMER'));
+                                }}
                                 className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${activeType === 'CUSTOMER' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-900'}`}
                             >
                                 Customer
                             </button>
                             <button
-                                onClick={() => setActiveType('VENDOR')}
+                                onClick={() => {
+                                    setActiveType('VENDOR');
+                                    setSections(recalculateSections(sections, 'VENDOR'));
+                                }}
                                 className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${activeType === 'VENDOR' ? 'bg-white text-orange-600 shadow-sm' : 'text-gray-500 hover:text-gray-900'}`}
                             >
                                 Vendor
@@ -275,14 +285,15 @@ export function QuotationBuilder({ projectId, masterSections, masterItems, initi
                                 <table className="w-full text-sm">
                                     <thead className="bg-gray-50 text-gray-500 border-b">
                                         <tr>
-                                            <th className="text-left py-2 px-4 font-medium w-[25%]">Item</th>
-                                            <th className="text-left py-2 px-4 font-medium w-[20%]">Desc</th>
-                                            <th className="text-right py-2 px-2 font-medium w-[8%]">L</th>
-                                            <th className="text-right py-2 px-2 font-medium w-[8%]">W</th>
-                                            <th className="text-left py-2 px-2 font-medium w-[10%]">Unit</th>
-                                            <th className="text-right py-2 px-2 font-medium w-[10%]">Price</th>
+                                            <th className="text-left py-2 px-4 font-medium w-[20%]">Item</th>
+                                            <th className="text-left py-2 px-4 font-medium w-[15%]">Desc</th>
+                                            <th className="text-right py-2 px-2 font-medium w-[6%]">L</th>
+                                            <th className="text-right py-2 px-2 font-medium w-[6%]">W</th>
+                                            <th className="text-left py-2 px-2 font-medium w-[8%]">Unit</th>
+                                            <th className="text-right py-2 px-2 font-medium w-[10%]">Unit Price</th>
+                                            <th className="text-right py-2 px-2 font-medium w-[10%]">Vendor Price</th>
                                             <th className="text-right py-2 px-2 font-medium w-[8%]">Qty</th>
-                                            <th className="text-right py-2 px-4 font-medium w-[10%]">Total</th>
+                                            <th className="text-right py-2 px-4 font-medium w-[12%]">Total</th>
                                             <th className="w-[5%]"></th>
                                         </tr>
                                     </thead>
@@ -323,7 +334,22 @@ export function QuotationBuilder({ projectId, masterSections, masterItems, initi
                                                         <option value="LumpSum">LS</option>
                                                     </select>
                                                 </td>
-                                                <td className="p-2"><Input value={item.unitPrice} type="number" onChange={(e) => handleItemChange(section.id, item.id, 'unitPrice', Number(e.target.value))} className="h-8 shadow-none border-gray-200 text-right" /></td>
+                                                <td className="p-2">
+                                                    <Input
+                                                        value={item.unitPrice}
+                                                        type="number"
+                                                        onChange={(e) => handleItemChange(section.id, item.id, 'unitPrice', Number(e.target.value))}
+                                                        className={`h-8 shadow-none border-gray-200 text-right ${activeType === 'CUSTOMER' ? 'bg-blue-50/30' : ''}`}
+                                                    />
+                                                </td>
+                                                <td className="p-2">
+                                                    <Input
+                                                        value={item.vendorPrice || 0}
+                                                        type="number"
+                                                        onChange={(e) => handleItemChange(section.id, item.id, 'vendorPrice', Number(e.target.value))}
+                                                        className={`h-8 shadow-none border-gray-200 text-right ${activeType === 'VENDOR' ? 'bg-orange-50/30' : ''}`}
+                                                    />
+                                                </td>
                                                 <td className="p-2"><Input value={item.quantity} type="number" onChange={(e) => handleItemChange(section.id, item.id, 'quantity', Number(e.target.value))} className="h-8 shadow-none border-gray-200 text-right font-medium bg-gray-50" /></td>
                                                 <td className="p-2 pr-4 text-right font-medium">₹{item.total.toLocaleString()}</td>
                                                 <td className="p-2 text-center">

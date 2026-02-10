@@ -6,9 +6,10 @@ export default async function TemplateSettingsPage() {
 
     return (
         <div className="space-y-6">
-            <h1 className="text-3xl font-bold tracking-tight text-gray-900">PDF Template Settings</h1>
-            <p className="text-gray-500">Configure the default content for your quotation PDFs.</p>
-
+            <div>
+                <h1 className="text-3xl font-bold tracking-tight text-gray-900">PDF Template Settings</h1>
+                <p className="text-gray-500">Configure the default content for your quotation PDFs.</p>
+            </div>
             <TemplateSettingsForm defaultConfig={config} />
         </div>
     );

@@ -50,6 +50,7 @@ export interface QuoteItem {
   length?: number;
   width?: number;
   unitPrice: number;
+  vendorPrice?: number;
   total: number;
 }
 
@@ -92,6 +93,7 @@ export interface MasterAppItem {
   name: string;
   description: string;
   defaultUnitPrice: number;
+  defaultVendorPrice?: number;
   unitType: string;
 }
 

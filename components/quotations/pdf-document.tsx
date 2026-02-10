@@ -310,7 +310,7 @@ export const QuotationPdfDocument = ({ quotation, config }: PdfDocumentProps) =>
                                         <Text style={[styles.td, getColStyle('35%', 'left', 2)]}>{item.name}</Text>
                                         <Text style={[styles.td, getColStyle('12%', 'right')]}>{item.quantity}</Text>
                                         <Text style={[styles.td, getColStyle('12%', 'center')]}>{item.unitType}</Text>
-                                        <Text style={[styles.td, getColStyle('15%', 'right')]}>Rs. {item.unitPrice.toFixed(2)}</Text>
+                                        <Text style={[styles.td, getColStyle('15%', 'right')]}>Rs. {(quotation.type === 'VENDOR' ? (item.vendorPrice || 0) : item.unitPrice).toFixed(2)}</Text>
                                         <Text style={[styles.td, getColStyle('20%', 'right')]}>Rs. {item.total.toFixed(2)}</Text>
                                     </View>
                                 ))}

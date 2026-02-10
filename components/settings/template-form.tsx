@@ -29,7 +29,7 @@ export function TemplateSettingsForm({ defaultConfig }: { defaultConfig?: Templa
     }
 
     return (
-        <form action={handleSubmit} className="space-y-6 max-w-2xl">
+        <form action={handleSubmit} className="grid grid-cols-2 gap-4">
             <Card>
                 <CardHeader>
                     <h3 className="text-lg font-medium">Company Details</h3>

@@ -15,7 +15,7 @@ export function CatalogEditor({ initialSections, initialItems }: { initialSectio
 
     // Form States
     const [newSectionName, setNewSectionName] = useState('');
-    const [newItem, setNewItem] = useState({ name: '', description: '', unitType: 'SqFt', defaultUnitPrice: 0, categoryId: '' });
+    const [newItem, setNewItem] = useState({ name: '', description: '', unitType: 'SqFt', defaultUnitPrice: 0, defaultVendorPrice: 0, categoryId: '' });
 
     async function handleAddSection() {
         if (!newSectionName) return;
@@ -29,7 +29,7 @@ export function CatalogEditor({ initialSections, initialItems }: { initialSectio
         if (!newItem.name || !newItem.categoryId) return;
 
         await createMasterItem(newItem);
-        setNewItem({ name: '', description: '', unitType: 'SqFt', defaultUnitPrice: 0, categoryId: '' });
+        setNewItem({ name: '', description: '', unitType: 'SqFt', defaultUnitPrice: 0, defaultVendorPrice: 0, categoryId: '' });
         router.refresh();
     }
 
@@ -41,7 +41,7 @@ export function CatalogEditor({ initialSections, initialItems }: { initialSectio
     }
 
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
             {/* Sections Column */}
             <div className="space-y-4">
@@ -84,7 +84,9 @@ export function CatalogEditor({ initialSections, initialItems }: { initialSectio
                                     <div key={item.id} className="p-3 bg-white rounded border flex justify-between items-start hover:shadow-sm transition-shadow">
                                         <div>
                                             <div className="font-medium text-gray-900">{item.name}</div>
-                                            <div className="text-xs text-gray-500 mt-0.5">{sectionName} • {item.unitType} • ₹{item.defaultUnitPrice}</div>
+                                            <div className="text-xs text-gray-500 mt-0.5">
+                                                {sectionName} • {item.unitType} • CP: ₹{item.defaultUnitPrice} • VP: ₹{item.defaultVendorPrice || 0}
+                                            </div>
                                         </div>
                                         <button onClick={() => handleDeleteItem(item.id)} className="text-gray-400 hover:text-red-600">
                                             <Trash2 className="h-4 w-4" />
@@ -116,22 +118,28 @@ export function CatalogEditor({ initialSections, initialItems }: { initialSectio
 
                             <div className="grid grid-cols-2 gap-2">
                                 <Input
-                                    placeholder="Unit Price"
+                                    placeholder="Unit Price (Customer)"
                                     type="number"
                                     value={newItem.defaultUnitPrice}
                                     onChange={(e) => setNewItem({ ...newItem, defaultUnitPrice: Number(e.target.value) })}
                                 />
-                                <select
-                                    className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
-                                    value={newItem.unitType}
-                                    onChange={(e) => setNewItem({ ...newItem, unitType: e.target.value })}
-                                >
-                                    <option value="SqFt">Sq. Ft.</option>
-                                    <option value="Rft">Running Ft.</option>
-                                    <option value="Nos">Nos</option>
-                                    <option value="LumpSum">Lump Sum</option>
-                                </select>
+                                <Input
+                                    placeholder="Vendor Price"
+                                    type="number"
+                                    value={newItem.defaultVendorPrice}
+                                    onChange={(e) => setNewItem({ ...newItem, defaultVendorPrice: Number(e.target.value) })}
+                                />
                             </div>
+                            <select
+                                className="w-full h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
+                                value={newItem.unitType}
+                                onChange={(e) => setNewItem({ ...newItem, unitType: e.target.value })}
+                            >
+                                <option value="SqFt">Sq. Ft.</option>
+                                <option value="Rft">Running Ft.</option>
+                                <option value="Nos">Nos</option>
+                                <option value="LumpSum">Lump Sum</option>
+                            </select>
 
                             <Button onClick={handleAddItem} className="w-full" disabled={!newItem.name || !newItem.categoryId}>
                                 Add Item to Catalog
