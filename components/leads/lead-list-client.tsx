@@ -81,13 +81,11 @@ export function LeadListClient({ leads }: { leads: Lead[] }) {
                                             PROJECT
                                         </Link>
                                     ) : (
-                                        <Button
-                                            variant="ghost"
-                                            onClick={() => setSelectedLead(lead)}
-                                            className="underline text-xs p-0"
-                                        >
+                                        <button
+                                            className="underline text-xs text-teal-600 hover:text-teal-800 font-medium"
+                                            onClick={() => setSelectedLead(lead)}>
                                             CONVERT
-                                        </Button>
+                                        </button>
                                     )}
                                     <button
                                         onClick={() => handleDelete(lead.id)}
