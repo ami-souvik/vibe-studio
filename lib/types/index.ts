@@ -79,9 +79,11 @@ export interface TemplateConfig {
   footerText: string;
   termsConditions: string;
   companyName: string;
+  companyTagline: string;
   companyAddress: string;
   companyPhone: string;
   companyEmail: string;
+  companyLogoUrl?: string;
 }
 
 export interface MasterAppItem {

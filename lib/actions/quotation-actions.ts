@@ -1,7 +1,7 @@
 'use server'
 
 import { db } from "@/lib/db/client";
-import { PutCommand, QueryCommand, UpdateCommand, GetCommand } from "@aws-sdk/lib-dynamodb";
+import { PutCommand, QueryCommand, UpdateCommand, GetCommand, DeleteCommand } from "@aws-sdk/lib-dynamodb";
 import { revalidatePath } from "next/cache";
 import { v4 as uuidv4 } from 'uuid';
 import { Quotation, QuoteStatus, QuoteType, QuoteSection } from "@/lib/types/index";
@@ -112,5 +112,52 @@ export async function updateQuotationStatus(projectId: string, quoteId: string, 
     } catch (error) {
         console.error("Failed to update status:", error);
         return { success: false, error: "Failed to update status" };
+    }
+}
+
+export async function updateQuotation(projectId: string, quoteId: string, data: { sections: QuoteSection[], type: QuoteType, totalAmount: number }) {
+    try {
+        const timestamp = new Date().toISOString();
+        const { sections, type, totalAmount } = data;
+
+        await db.send(new UpdateCommand({
+            TableName: TABLE_NAME,
+            Key: {
+                PK: `PROJECT#${projectId}`,
+                SK: `QUOTE#${quoteId}`
+            },
+            UpdateExpression: "SET sections = :sections, #type = :type, totalAmount = :totalAmount, updatedAt = :updatedAt",
+            ExpressionAttributeNames: {
+                "#type": "type"
+            },
+            ExpressionAttributeValues: {
+                ":sections": sections,
+                ":type": type,
+                ":totalAmount": totalAmount,
+                ":updatedAt": timestamp
+            }
+        }));
+        revalidatePath(`/projects/${projectId}`);
+        return { success: true };
+    } catch (error) {
+        console.error("Failed to update quotation:", error);
+        return { success: false, error: "Failed to update quotation" };
+    }
+}
+
+export async function deleteQuotation(projectId: string, quoteId: string) {
+    try {
+        await db.send(new DeleteCommand({
+            TableName: TABLE_NAME,
+            Key: {
+                PK: `PROJECT#${projectId}`,
+                SK: `QUOTE#${quoteId}`
+            }
+        }));
+        revalidatePath(`/projects/${projectId}`);
+        return { success: true };
+    } catch (error) {
+        console.error("Failed to delete quotation:", error);
+        return { success: false, error: "Failed to delete quotation" };
     }
 }

@@ -82,7 +82,7 @@ export function LeadListClient({ leads }: { leads: Lead[] }) {
                                         </Link>
                                     ) : (
                                         <button
-                                            className="underline text-xs text-teal-600 hover:text-teal-800 font-medium"
+                                            className="cursor-pointer underline text-xs text-zinc-600 hover:text-zinc-800 font-medium"
                                             onClick={() => setSelectedLead(lead)}>
                                             CONVERT
                                         </button>

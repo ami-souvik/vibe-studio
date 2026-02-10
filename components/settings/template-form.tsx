@@ -16,9 +16,11 @@ export function TemplateSettingsForm({ defaultConfig }: { defaultConfig?: Templa
             footerText: formData.get('footerText') as string,
             termsConditions: formData.get('termsConditions') as string,
             companyName: formData.get('companyName') as string,
+            companyTagline: formData.get('companyTagline') as string,
             companyAddress: formData.get('companyAddress') as string,
             companyPhone: formData.get('companyPhone') as string,
             companyEmail: formData.get('companyEmail') as string,
+            companyLogoUrl: formData.get('companyLogoUrl') as string,
         };
 
         await saveTemplateConfig(data);
@@ -39,17 +41,21 @@ export function TemplateSettingsForm({ defaultConfig }: { defaultConfig?: Templa
                             <Input name="companyName" defaultValue={defaultConfig?.companyName} required />
                         </div>
                         <div>
-                            <label className="text-sm font-medium">Email</label>
-                            <Input name="companyEmail" defaultValue={defaultConfig?.companyEmail} />
+                            <label className="text-sm font-medium">Company Tagline</label>
+                            <Input name="companyTagline" defaultValue={defaultConfig?.companyTagline} required />
                         </div>
                     </div>
                     <div>
-                        <label className="text-sm font-medium">Address</label>
-                        <Input name="companyAddress" defaultValue={defaultConfig?.companyAddress} />
+                        <label className="text-sm font-medium">Email</label>
+                        <Input name="companyEmail" defaultValue={defaultConfig?.companyEmail} />
                     </div>
                     <div>
                         <label className="text-sm font-medium">Phone</label>
                         <Input name="companyPhone" defaultValue={defaultConfig?.companyPhone} />
+                    </div>
+                    <div>
+                        <label className="text-sm font-medium">Logo URL</label>
+                        <Input name="companyLogoUrl" defaultValue={defaultConfig?.companyLogoUrl} placeholder="https://example.com/logo.png" />
                     </div>
                 </CardContent>
             </Card>

@@ -4,23 +4,49 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input, Card, CardHeader, CardContent } from '@/components/ui/core';
-import { createQuotationList } from '@/lib/actions/quotation-actions';
-import { QuoteType, QuoteSection, QuoteItem, MasterAppSection, MasterAppItem } from '@/lib/types';
-import { Trash2, Plus, Save, ChevronDown, ChevronUp } from 'lucide-react';
+import { createQuotationList, updateQuotation } from '@/lib/actions/quotation-actions';
+import { QuoteType, QuoteSection, QuoteItem, MasterAppSection, MasterAppItem, Quotation } from '@/lib/types';
+import { Trash2, Plus, Save, ChevronDown, ChevronUp, Layers, Package } from 'lucide-react';
+import { CatalogPicker } from './catalog-picker';
 
 interface QuotationBuilderProps {
     projectId: string;
     masterSections: MasterAppSection[];
     masterItems: MasterAppItem[];
+    initialData?: Quotation;
 }
 
-export function QuotationBuilder({ projectId, masterSections, masterItems }: QuotationBuilderProps) {
+export function QuotationBuilder({ projectId, masterSections, masterItems, initialData }: QuotationBuilderProps) {
     const router = useRouter();
     const [loading, setLoading] = useState(false);
-    const [sections, setSections] = useState<QuoteSection[]>([
+    const [sections, setSections] = useState<QuoteSection[]>(initialData?.sections || [
         { id: crypto.randomUUID(), name: 'General', items: [], sectionTotal: 0 }
     ]);
-    const [activeType, setActiveType] = useState<QuoteType>('CUSTOMER');
+    const [activeType, setActiveType] = useState<QuoteType>(initialData?.type || 'CUSTOMER');
+
+
+    const handleSave = async () => {
+        setLoading(true);
+
+        if (initialData?.id) {
+            await updateQuotation(projectId, initialData.id, {
+                sections,
+                type: activeType,
+                totalAmount: calculateGrandTotal()
+            });
+        } else {
+            await createQuotationList({
+                projectId,
+                type: activeType,
+                version: 1,
+                sections
+            });
+        }
+
+        setLoading(false);
+        router.push(`/projects/${projectId}`);
+        router.refresh();
+    };
 
     // Helper to re-calculate item total based on Qty * Price
     // And section totals
@@ -122,7 +148,7 @@ export function QuotationBuilder({ projectId, masterSections, masterItems }: Quo
         setSections(updatedSections);
     };
 
-    // Pre-fill Section from Master
+    // Pre-fill Section from Master (Legacy Renaming)
     const handleMasterSectionSelect = (sectionId: string, masterSectionId: string) => {
         const masterSec = masterSections.find(ms => ms.id === masterSectionId);
         if (masterSec) {
@@ -130,25 +156,62 @@ export function QuotationBuilder({ projectId, masterSections, masterItems }: Quo
         }
     };
 
+    const handleAddCatalogSection = (masterSection: any) => {
+        // Find related items from master catalog
+        const relatedItems = masterItems.filter(mi => mi.categoryId === masterSection.id);
+
+        const newSectionId = crypto.randomUUID();
+        const newItems: QuoteItem[] = relatedItems.map(mi => ({
+            id: crypto.randomUUID(),
+            name: mi.name,
+            description: mi.description,
+            quantity: 1,
+            unitPrice: mi.defaultUnitPrice,
+            unitType: mi.unitType as any, // Ensure type safety or cast if needed
+            total: 1 * mi.defaultUnitPrice,
+            length: 0,
+            width: 0
+        }));
+
+        const sectionTotal = newItems.reduce((sum, i) => sum + i.total, 0);
+
+        setSections([
+            ...sections,
+            {
+                id: newSectionId,
+                name: masterSection.name,
+                items: newItems,
+                sectionTotal
+            }
+        ]);
+    };
+
+    const handleAddCatalogItem = (sectionId: string, masterItem: any) => {
+        setSections(sections.map(s => {
+            if (s.id === sectionId) {
+                const newItem: QuoteItem = {
+                    id: crypto.randomUUID(),
+                    name: masterItem.name,
+                    description: masterItem.description,
+                    quantity: 1,
+                    unitPrice: masterItem.defaultUnitPrice,
+                    unitType: masterItem.unitType,
+                    total: 1 * masterItem.defaultUnitPrice,
+                    length: 0,
+                    width: 0
+                };
+                const newItems = [...s.items, newItem];
+                const sectionTotal = newItems.reduce((sum, i) => sum + i.total, 0);
+                return { ...s, items: newItems, sectionTotal };
+            }
+            return s;
+        }));
+    };
+
     const calculateGrandTotal = () => {
         return sections.reduce((sum, s) => sum + s.sectionTotal, 0);
     };
 
-    const handleSave = async () => {
-        setLoading(true);
-        // Filter out empty sections or items if needed? No, let user control.
-
-        await createQuotationList({
-            projectId,
-            type: activeType,
-            version: 1, // TODO: fetch latest version + 1
-            sections
-        });
-
-        setLoading(false);
-        router.push(`/projects/${projectId}`);
-        router.refresh();
-    };
 
     return (
         <div className="space-y-6 pb-20">
@@ -276,16 +339,35 @@ export function QuotationBuilder({ projectId, masterSections, masterItems }: Quo
                                     <Button variant="ghost" onClick={() => handleAddItem(section.id)} className="text-xs h-8 text-blue-600 hover:text-blue-700 hover:bg-blue-50">
                                         <Plus className="h-3 w-3 mr-1" /> Add Line Item
                                     </Button>
+                                    <div className="inline-block ml-4">
+                                        <CatalogPicker
+                                            title="Select Item from Catalog"
+                                            triggerLabel="Pick Item"
+                                            items={masterItems}
+                                            onSelect={(item) => handleAddCatalogItem(section.id, item)}
+                                            type="item"
+                                        />
+                                    </div>
                                 </div>
                             </div>
                         </CardContent>
                     </Card>
                 ))}
 
-                <Button onClick={handleAddSection} variant="outline" className="w-full h-12 border-dashed border-2 hover:border-gray-400 hover:bg-gray-50 text-gray-500">
-                    <Plus className="h-4 w-4 mr-2" /> Add Section
-                </Button>
+                <div className="w-full grid grid-cols-2 gap-4">
+                    <Button variant="outline" size="sm" onClick={handleAddSection} className="py-2">
+                        <Plus className="h-4 w-4" /> CREATE NEW SECTION
+                    </Button>
+                    <CatalogPicker
+                        title="Select Section from Catalog"
+                        triggerLabel="ADD FROM CATALOG"
+                        items={masterSections}
+                        onSelect={handleAddCatalogSection}
+                        type="section"
+                    />
+                </div>
             </div>
         </div>
     );
 }
+

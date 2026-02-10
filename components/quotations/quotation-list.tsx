@@ -4,6 +4,8 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/core';
 import { PdfDownloadButton } from './pdf-download-button';
 import { Quotation, TemplateConfig } from '@/lib/types';
 
+import { QuotationActionsMenu } from './quotation-actions-menu';
+
 export default async function QuotationList({ projectId }: { projectId: string }) {
     const quotations = await getProjectQuotations(projectId);
     const config = await getTemplateConfig();
@@ -28,6 +30,7 @@ export default async function QuotationList({ projectId }: { projectId: string }
                             <div className="text-sm font-medium text-gray-900 ml-2">Version {quote.version}</div>
                         </div>
                         <div className="flex items-center space-x-4">
+                            <QuotationActionsMenu projectId={projectId} quotationId={quote.id} />
                             <PdfDownloadButton quotation={quote} config={config} />
                             <div className="text-right">
                                 <div className="text-sm font-bold">₹{quote.totalAmount.toLocaleString()}</div>
