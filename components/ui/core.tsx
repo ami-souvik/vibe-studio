@@ -10,15 +10,15 @@ export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElemen
 }
 
 export function CardHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-    return <div className={cn("flex flex-col space-y-1.5 p-6", className)} {...props} />
+    return <div className={cn("flex flex-col space-y-1.5 px-3 py-4 md:p-6", className)} {...props} />
 }
 
 export function CardTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
-    return <h3 className={cn("text-2xl font-semibold leading-none tracking-tight", className)} {...props} />
+    return <h3 className={cn("text-lg md:text-2xl font-semibold leading-none tracking-tight", className)} {...props} />
 }
 
 export function CardContent({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-    return <div className={cn("p-6 pt-0", className)} {...props} />
+    return <div className={cn("px-3 py-4 md:p-6 pt-0", className)} {...props} />
 }
 
 // Input

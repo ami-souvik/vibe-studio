@@ -29,7 +29,7 @@ export function TemplateSettingsForm({ defaultConfig }: { defaultConfig?: Templa
     }
 
     return (
-        <form action={handleSubmit} className="grid grid-cols-2 gap-4">
+        <form action={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Card>
                 <CardHeader>
                     <h3 className="text-lg font-medium">Company Details</h3>
@@ -45,13 +45,15 @@ export function TemplateSettingsForm({ defaultConfig }: { defaultConfig?: Templa
                             <Input name="companyTagline" defaultValue={defaultConfig?.companyTagline} required />
                         </div>
                     </div>
-                    <div>
-                        <label className="text-sm font-medium">Email</label>
-                        <Input name="companyEmail" defaultValue={defaultConfig?.companyEmail} />
-                    </div>
-                    <div>
-                        <label className="text-sm font-medium">Phone</label>
-                        <Input name="companyPhone" defaultValue={defaultConfig?.companyPhone} />
+                    <div className="grid grid-cols-2 gap-4">
+                        <div>
+                            <label className="text-sm font-medium">Email</label>
+                            <Input name="companyEmail" defaultValue={defaultConfig?.companyEmail} />
+                        </div>
+                        <div>
+                            <label className="text-sm font-medium">Phone</label>
+                            <Input name="companyPhone" defaultValue={defaultConfig?.companyPhone} />
+                        </div>
                     </div>
                     <div>
                         <label className="text-sm font-medium">Address</label>
@@ -94,6 +96,7 @@ export function TemplateSettingsForm({ defaultConfig }: { defaultConfig?: Templa
                         <label className="text-sm font-medium">Terms & Conditions</label>
                         <textarea
                             name="termsConditions"
+                            rows={14}
                             className="flex min-h-[120px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                             defaultValue={defaultConfig?.termsConditions}
                         />

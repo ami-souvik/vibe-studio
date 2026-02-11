@@ -37,8 +37,8 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight text-gray-900">{project.name}</h1>
-                    <p className="text-gray-500 mt-1">Client: {project.clientName} | Status: <span className="font-medium text-black">{project.status}</span></p>
+                    <h1 className="text-xl md:text-3xl font-bold tracking-tight text-gray-900">{project.name}</h1>
+                    <p className="text-xs md:text-base text-gray-500 mt-1">Client: {project.clientName} | Status: <span className="font-medium text-black">{project.status}</span></p>
                 </div>
                 <div className="flex space-x-2">
                     <Link href="/projects">

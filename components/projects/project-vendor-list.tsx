@@ -34,7 +34,7 @@ export function ProjectVendorList({ projectId, projectVendors, allVendors }: Pro
                     No vendors assigned to this project yet.
                 </div>
             ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4">
                     {projectVendors.map((pv) => (
                         <Card key={pv.vendorId} className="border bg-white">
                             <CardContent className="p-4 flex justify-between items-center">

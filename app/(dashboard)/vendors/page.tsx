@@ -7,7 +7,7 @@ export default function VendorsPage() {
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
-                <h1 className="text-3xl font-bold tracking-tight text-gray-900">Vendors</h1>
+                <h1 className="text-xl md:text-3xl font-bold tracking-tight text-gray-900">Vendors</h1>
                 <Button variant="default">Import CSV</Button>
             </div>
 
