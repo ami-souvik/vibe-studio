@@ -1,10 +1,36 @@
 
-import { NextAuthOptions } from "next-auth";
+import { NextAuthOptions, DefaultSession } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import CognitoProvider from "next-auth/providers/cognito";
 import { CognitoIdentityProviderClient, InitiateAuthCommand, RespondToAuthChallengeCommand, GetUserCommand } from "@aws-sdk/client-cognito-identity-provider";
 import crypto from 'crypto';
 import { services } from "@/lib/services";
+
+declare module "next-auth" {
+  interface Session {
+    user: {
+      id: string;
+      org_id?: string;
+      org_name?: string;
+      role?: string;
+    } & DefaultSession["user"]
+  }
+
+  interface User {
+    org_id?: string;
+    org_name?: string;
+    role?: string;
+  }
+}
+
+declare module "next-auth/jwt" {
+  interface JWT {
+    id: string;
+    org_id?: string;
+    org_name?: string;
+    role?: string;
+  }
+}
 
 function calculateSecretHash(username: string, clientId: string, clientSecret: string) {
     return crypto.createHmac('sha256', clientSecret)
