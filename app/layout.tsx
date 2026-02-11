@@ -17,8 +17,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Quotely",
-  description: "Quotely - Quote Management System",
+  title: "Vibe Studio",
+  description: "Vibe Studio - Interior Design Mangement Studio",
 };
 
 
