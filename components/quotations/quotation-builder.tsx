@@ -118,10 +118,10 @@ export function QuotationBuilder({ projectId, masterSections, masterItems, initi
                             const W = field === 'width' ? Number(value) : (item.width || 0);
                             const U = field === 'unitType' ? String(value) : (item.unitType || 'SqFt');
 
-                            if (U === 'SqFt' && L > 0 && W > 0) {
-                                updatedItem.quantity = L * W;
+                            if ((U === 'SqFt' || U === 'SqM') && L > 0 && W > 0) {
+                                updatedItem.quantity = Math.round(L * W * 100) / 100;
                             } else if (U === 'Rft' && L > 0) {
-                                updatedItem.quantity = L;
+                                updatedItem.quantity = Math.round(L * 100) / 100;
                             }
                         }
 
@@ -137,7 +137,9 @@ export function QuotationBuilder({ projectId, masterSections, masterItems, initi
                         }
 
                         const priceToUse = activeType === 'VENDOR' ? (updatedItem.vendorPrice || 0) : updatedItem.unitPrice;
-                        updatedItem.total = updatedItem.quantity * priceToUse;
+                        updatedItem.total = Math.round(updatedItem.quantity * priceToUse * 100) / 100;
+                        console.log('updatedItem', updatedItem);
+
                         return updatedItem;
                     }
                     return item;
@@ -282,18 +284,18 @@ export function QuotationBuilder({ projectId, masterSections, masterItems, initi
                         </CardHeader>
                         <CardContent className="p-0">
                             <div className="overflow-x-auto">
-                                <table className="w-full text-sm">
+                                <table className="min-w-[800px] text-sm">
                                     <thead className="bg-gray-50 text-gray-500 border-b">
-                                        <tr>
-                                            <th className="text-left py-2 px-4 font-medium w-[20%]">Item</th>
-                                            <th className="text-left py-2 px-4 font-medium w-[15%]">Desc</th>
-                                            <th className="text-right py-2 px-2 font-medium w-[6%]">L</th>
-                                            <th className="text-right py-2 px-2 font-medium w-[6%]">W</th>
-                                            <th className="text-left py-2 px-2 font-medium w-[8%]">Unit</th>
-                                            <th className="text-right py-2 px-2 font-medium w-[10%]">Unit Price</th>
-                                            <th className="text-right py-2 px-2 font-medium w-[10%]">Vendor Price</th>
-                                            <th className="text-right py-2 px-2 font-medium w-[8%]">Qty</th>
-                                            <th className="text-right py-2 font-medium w-[12%]">Total</th>
+                                        <tr className='w-full'>
+                                            <th className="text-left py-2 md:px-2 font-medium w-[20%]">Item</th>
+                                            <th className="text-left py-2 md:px-2 font-medium w-[15%]">Desc</th>
+                                            <th className="text-right py-2 md:px-2 font-medium w-[7%]">L</th>
+                                            <th className="text-right py-2 md:px-2 font-medium w-[7%]">W</th>
+                                            <th className="text-left py-2 md:px-2 font-medium w-[8%]">Unit</th>
+                                            <th className="text-right py-2 md:px-2 font-medium w-[10%]">Unit Price</th>
+                                            <th className="text-right py-2 md:px-2 font-medium w-[10%]">Vendor Price</th>
+                                            <th className="text-right py-2 md:px-2 font-medium w-[8%]">Qty</th>
+                                            <th className="text-right py-2 md:px-2 font-medium w-[10%]">Total</th>
                                             <th className="w-[5%]"></th>
                                         </tr>
                                     </thead>
@@ -301,59 +303,81 @@ export function QuotationBuilder({ projectId, masterSections, masterItems, initi
                                         {section.items.map((item) => (
                                             <tr key={item.id} className="group hover:bg-gray-50/50">
                                                 <td>
-                                                    <Input
+                                                    <input
                                                         value={item.name}
                                                         onChange={(e) => handleItemChange(section.id, item.id, 'name', e.target.value)}
-                                                        className="h-8 shadow-none border-gray-200"
+                                                        className="h-8 w-full shadow-none border border-gray-200 p-0 md:px-2 md:py-2"
                                                         placeholder="Item Name"
                                                         list={`items-${section.id}`}
                                                     />
-                                                    <datalist id={`items-${section.id}`}>
-                                                        {masterItems.map(mi => <option key={mi.id} value={mi.name}>{mi.description}</option>)}
-                                                    </datalist>
                                                 </td>
                                                 <td>
-                                                    <Input
+                                                    <input
                                                         value={item.description || ''}
                                                         onChange={(e) => handleItemChange(section.id, item.id, 'description', e.target.value)}
-                                                        className="h-8 shadow-none border-gray-200 text-xs"
+                                                        className="h-8 w-full shadow-none border border-gray-200 p-0 md:px-2 md:py-2"
                                                         placeholder="Details..."
+                                                        list={`items-${section.id}`}
                                                     />
                                                 </td>
-                                                <td><Input value={item.length || ''} type="number" onChange={(e) => handleItemChange(section.id, item.id, 'length', e.target.value)} className="h-8 shadow-none border-gray-200 text-right [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" /></td>
-                                                <td><Input value={item.width || ''} type="number" onChange={(e) => handleItemChange(section.id, item.id, 'width', e.target.value)} className="h-8 shadow-none border-gray-200 text-right [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" /></td>
+                                                <td>
+                                                    <input
+                                                        value={item.length || ''}
+                                                        type="number"
+                                                        onChange={(e) => handleItemChange(section.id, item.id, 'length', e.target.value)}
+                                                        className="h-8 w-full text-right shadow-none border border-gray-200 p-0 md:px-2 md:py-2 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                                        placeholder="Length"
+                                                    />
+                                                </td>
+                                                <td>
+                                                    <input
+                                                        value={item.width || ''}
+                                                        type="number"
+                                                        onChange={(e) => handleItemChange(section.id, item.id, 'width', e.target.value)}
+                                                        className="h-8 w-full text-right shadow-none border border-gray-200 p-0 md:px-2 md:py-2 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                                        placeholder="Width"
+                                                    />
+                                                </td>
                                                 <td>
                                                     <select
                                                         value={item.unitType}
                                                         onChange={(e) => handleItemChange(section.id, item.id, 'unitType', e.target.value)}
-                                                        className="h-8 w-full rounded-md border border-gray-200 text-xs bg-white px-2"
+                                                        className="h-8 w-full border border-gray-200 p-0 md:px-2 md:py-1"
                                                     >
-                                                        <option value="SqFt">Sq.Ft</option>
+                                                        <option value="SqFt">Sq. Ft.</option>
+                                                        <option value="SqM">Sq. M.</option>
                                                         <option value="Rft">Rft</option>
                                                         <option value="Nos">Nos</option>
                                                         <option value="LumpSum">LS</option>
                                                     </select>
                                                 </td>
                                                 <td>
-                                                    <Input
+                                                    <input
                                                         value={item.unitPrice}
                                                         type="number"
                                                         onChange={(e) => handleItemChange(section.id, item.id, 'unitPrice', Number(e.target.value))}
-                                                        className={`h-8 shadow-none border-gray-200 text-right [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${activeType === 'CUSTOMER' ? 'bg-blue-50/30' : ''}`}
+                                                        className={`h-8 w-full text-right shadow-none border border-gray-200 p-0 md:px-2 md:py-2  [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${activeType === 'CUSTOMER' ? 'bg-blue-50/30' : ''}`}
                                                     />
                                                 </td>
                                                 <td>
-                                                    <Input
+                                                    <input
                                                         value={item.vendorPrice || 0}
                                                         type="number"
                                                         onChange={(e) => handleItemChange(section.id, item.id, 'vendorPrice', Number(e.target.value))}
-                                                        className={`h-8 shadow-none border-gray-200 text-right [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${activeType === 'VENDOR' ? 'bg-orange-50/30' : ''}`}
+                                                        className={`h-8 w-full text-right shadow-none border border-gray-200 p-0 md:px-2 md:py-2 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${activeType === 'VENDOR' ? 'bg-orange-50/30' : ''}`}
                                                     />
                                                 </td>
-                                                <td><Input value={item.quantity} type="number" onChange={(e) => handleItemChange(section.id, item.id, 'quantity', Number(e.target.value))} className="h-8 shadow-none border-gray-200 text-right font-medium bg-gray-50 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" /></td>
-                                                <td className="text-right font-medium">₹{item.total.toLocaleString()}</td>
-                                                <td className="text-center">
-                                                    <button onClick={() => handleRemoveItem(section.id, item.id)} className="text-gray-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                <td>
+                                                    <input
+                                                        value={item.quantity}
+                                                        type="number"
+                                                        onChange={(e) => handleItemChange(section.id, item.id, 'quantity', Number(e.target.value))}
+                                                        className="h-8 w-full text-right shadow-none border border-gray-200 p-0 md:px-2 md:py-2 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                                    />
+                                                </td>
+                                                <td className="w-full text-right font-medium p-0 md:px-2">₹{item.total.toLocaleString()}</td>
+                                                <td className="text-center px-2 md:px-3">
+                                                    <button onClick={() => handleRemoveItem(section.id, item.id)} className="text-gray-300 hover:text-red-500 opacity-100 md:opacity-0 group-hover:opacity-100 transition-opacity">
                                                         <Trash2 className="h-4 w-4" />
                                                     </button>
                                                 </td>

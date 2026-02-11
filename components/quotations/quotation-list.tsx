@@ -47,8 +47,8 @@ export default async function QuotationList({ projectId }: { projectId: string }
                                     <div className="pl-2 space-y-1 mt-1">
                                         {section.items.map((item, iIdx) => (
                                             <div key={iIdx} className="flex justify-between text-xs text-gray-600">
-                                                <span>{item.name} {item.quantity > 1 && `(x${item.quantity})`}</span>
-                                                <span>₹{(item.quantity * item.unitPrice).toLocaleString()}</span>
+                                                <span className='text-sm md:text-base'>{item.name} {item.quantity > 1 && `(x${item.quantity})`}</span>
+                                                <span className='text-sm md:text-base'>₹{(item.quantity * item.unitPrice).toLocaleString()}</span>
                                             </div>
                                         ))}
                                     </div>
@@ -70,7 +70,7 @@ export default async function QuotationList({ projectId }: { projectId: string }
                             )}
                         </div>
                     </CardContent>
-                    <div className="px-4 py-2 border-t text-xs flex justify-end space-x-2">
+                    <div className="px-4 py-2 border-t text-xs flex justify-end gap-x-2">
                         Status: <span className="font-semibold">{quote.status}</span>
                     </div>
                 </Card>

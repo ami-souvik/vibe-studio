@@ -203,7 +203,7 @@ export function CatalogEditor({ initialSections, initialItems }: { initialSectio
                                                     )}
                                                 </div>
 
-                                                <div className="flex items-center gap-1 sm:opacity-0 group-hover:opacity-100 transition-opacity" onClick={e => e.stopPropagation()}>
+                                                <div className="flex items-center gap-1 sm:opacity-50 group-hover:opacity-100 transition-opacity" onClick={e => e.stopPropagation()}>
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
@@ -278,14 +278,15 @@ export function CatalogEditor({ initialSections, initialItems }: { initialSectio
                                                                                             onChange={e => setEditItemData({ ...editItemData, unitType: e.target.value })}
                                                                                         >
                                                                                             <option value="SqFt">Sq. Ft.</option>
+                                                                                            <option value="SqM">Sq. M.</option>
                                                                                             <option value="Rft">Running Ft.</option>
                                                                                             <option value="Nos">Nos</option>
                                                                                             <option value="LumpSum">Lump Sum</option>
                                                                                         </select>
                                                                                     </div>
                                                                                     <div className="flex justify-end gap-2 mt-1">
-                                                                                        <Button size="sm" variant="ghost" className="h-7 text-[10px]" onClick={() => setEditingItemId(null)}>Cancel</Button>
-                                                                                        <Button size="sm" className="h-7 text-[10px]" onClick={handleUpdateItem}>Save</Button>
+                                                                                        <Button size="sm" variant="ghost" className="h-6 text-[12px]" onClick={() => setEditingItemId(null)}>Cancel</Button>
+                                                                                        <Button size="sm" className="h-6 text-[12px]" onClick={handleUpdateItem}>Save</Button>
                                                                                     </div>
                                                                                 </div>
                                                                             ) : (
@@ -303,7 +304,7 @@ export function CatalogEditor({ initialSections, initialItems }: { initialSectio
                                                                         </div>
 
                                                                         {!isEditingItem && (
-                                                                            <div className="flex items-center gap-0.5 sm:opacity-0 group-item-hover:opacity-100 transition-all">
+                                                                            <div className="flex items-center gap-0.5 sm:opacity-50 group-item-hover:opacity-100 transition-all">
                                                                                 <button
                                                                                     onClick={() => {
                                                                                         setEditingItemId(item.id);
@@ -464,6 +465,7 @@ export function CatalogEditor({ initialSections, initialItems }: { initialSectio
                                 onChange={(e) => setNewItem({ ...newItem, unitType: e.target.value })}
                             >
                                 <option value="SqFt">Sq. Ft.</option>
+                                <option value="SqM">Sq. M.</option>
                                 <option value="Rft">Running Ft.</option>
                                 <option value="Nos">Nos</option>
                                 <option value="LumpSum">Lump Sum</option>
