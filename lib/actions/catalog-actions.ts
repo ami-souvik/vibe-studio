@@ -39,7 +39,7 @@ export async function createMasterSection(name: string) {
                 entityType: 'MASTER_SECTION'
             }
         }));
-        revalidatePath('/settings/catalog');
+        revalidatePath('/catalog');
         return { success: true, id };
     } catch (error) {
         console.error("Failed to create master section:", error);
@@ -92,7 +92,7 @@ export async function createMasterItem(data: Omit<MasterAppItem, 'id'>) {
                 entityType: 'MASTER_ITEM'
             }
         }));
-        revalidatePath('/settings/catalog');
+        revalidatePath('/catalog');
         return { success: true, id };
     } catch (error) {
         console.error("Failed to create master item:", error);
@@ -109,7 +109,7 @@ export async function deleteMasterItem(id: string) {
                 SK: 'META'
             }
         }));
-        revalidatePath('/settings/catalog');
+        revalidatePath('/catalog');
         return { success: true };
     } catch (error) {
          console.error("Failed to delete master item:", error);
