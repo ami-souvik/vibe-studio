@@ -6,7 +6,7 @@ export const cn = (...args: (string | undefined | null | false)[]) => twMerge(cl
 
 // Basic Card
 export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-    return <div className={cn("rounded-lg border bg-card text-card-foreground shadow-sm", className)} {...props} />
+    return <div className={cn("rounded-lg border bg-card text-card-foreground shadow-sm overflow-hidden", className)} {...props} />
 }
 
 export function CardHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
@@ -18,7 +18,7 @@ export function CardTitle({ className, ...props }: React.HTMLAttributes<HTMLHead
 }
 
 export function CardContent({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-    return <div className={cn("px-3 py-4 md:p-6 pt-0", className)} {...props} />
+    return <div className={cn("px-3 py-4", className)} {...props} />
 }
 
 // Input

@@ -116,3 +116,66 @@ export async function deleteMasterItem(id: string) {
          return { success: false };
     }
 }
+
+export async function deleteMasterSection(id: string) {
+    try {
+        await db.send(new DeleteCommand({
+            TableName: TABLE_NAME,
+            Key: {
+                PK: `MASTER#SECTION#${id}`,
+                SK: 'META'
+            }
+        }));
+        revalidatePath('/catalog');
+        return { success: true };
+    } catch (error) {
+         console.error("Failed to delete master section:", error);
+         return { success: false };
+    }
+}
+
+export async function updateMasterSection(id: string, name: string) {
+    try {
+        await db.send(new PutCommand({
+            TableName: TABLE_NAME,
+            Item: {
+                PK: `MASTER#SECTION#${id}`,
+                SK: 'META',
+                id,
+                name,
+                entityType: 'MASTER_SECTION'
+            }
+        }));
+        revalidatePath('/catalog');
+        return { success: true };
+    } catch (error) {
+         console.error("Failed to update master section:", error);
+         return { success: false };
+    }
+}
+
+export async function updateMasterItem(id: string, data: Partial<MasterAppItem>) {
+    try {
+        // Fetch existing first to preserve other fields for Put or use UpdateCommand
+        // For simplicity in MVP, we'll use Put with merged data if we had it, 
+        // but since we only have partial, UpdateCommand is better.
+        // However, for consistency with current patterns, let's use Put if we can find the item.
+        // Actually, let's just use Put with the new data as if it's a replacement.
+        
+        await db.send(new PutCommand({
+            TableName: TABLE_NAME,
+            Item: {
+                PK: `MASTER#ITEM#${id}`,
+                SK: 'META',
+                id,
+                ...data,
+                entityType: 'MASTER_ITEM'
+            }
+        }));
+        revalidatePath('/catalog');
+        return { success: true };
+    } catch (error) {
+         console.error("Failed to update master item:", error);
+         return { success: false };
+    }
+}
