@@ -1,0 +1,74 @@
+'use client';
+
+import React, { useEffect } from 'react';
+import Link from 'next/link';
+import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
+import { Quote, Loader2 } from 'lucide-react';
+import LoginForm from '@/components/login/LoginForm';
+
+const LoginPage: React.FC = () => {
+  const { data: session, status } = useSession();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (status === 'authenticated') {
+      router.push('/');
+    }
+  }, [status, router]);
+
+  if (status === "loading") {
+    return (
+      <div className="flex h-screen w-full items-center justify-center bg-slate-50">
+        <Loader2 className="h-8 w-8 animate-spin text-slate-400" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-background p-4 md:p-8">
+      {/* Background decoration */}
+      <div className="absolute inset-0 -z-10 h-full w-full bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:14px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]"></div>
+
+      <div className="w-full max-w-md space-y-8">
+        <div className="flex flex-col items-center text-center">
+          <Link href="/" className="mb-8 flex items-center space-x-2 transition-transform hover:scale-105">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-lg shadow-primary/20">
+              <Quote className="h-6 w-6 fill-current" />
+            </div>
+            <span className="text-2xl font-bold tracking-tight">Vibe Studio</span>
+          </Link>
+
+          <div className="relative w-full overflow-hidden rounded-2xl border border-border bg-card p-8 shadow-xl">
+            <div className="absolute top-0 left-0 h-1 w-full bg-gradient-to-r from-transparent via-primary to-transparent opacity-50"></div>
+
+            <h2 className="mb-2 text-2xl font-bold tracking-tight">Welcome back</h2>
+            <p className="mb-8 text-muted-foreground">
+              Sign in to continue creating professional quotations.
+            </p>
+
+            <div className="space-y-4">
+              <LoginForm />
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t border-muted" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-card px-2 text-muted-foreground">
+                    Secure Authentication
+                  </span>
+                </div>
+              </div>
+
+              <p className="px-8 text-center text-xs text-muted-foreground">
+                By clicking login, you agree to our <a href="#" className="underline hover:text-primary">Terms of Service</a> and <a href="#" className="underline hover:text-primary">Privacy Policy</a>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default LoginPage;
