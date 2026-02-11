@@ -260,8 +260,8 @@ export function QuotationBuilder({ projectId, masterSections, masterItems, initi
             <div className="space-y-6">
                 {sections.map((section, sIndex) => (
                     <Card key={section.id} className="border border-gray-200 shadow-sm overflow-hidden">
-                        <CardHeader className="bg-gray-50/50 border-b p-4 flex flex-row items-center justify-between">
-                            <div className="flex items-center gap-2 flex-1">
+                        <CardHeader className="bg-gray-50/50 border-b p-1 flex flex-row items-center justify-between">
+                            <div className="flex items-center gap-2">
                                 <Input
                                     value={section.name}
                                     onChange={(e) => handleSectionNameChange(section.id, e.target.value)}
@@ -273,9 +273,9 @@ export function QuotationBuilder({ projectId, masterSections, masterItems, initi
                                     {masterSections.map(ms => <option key={ms.id} value={ms.name} />)}
                                 </datalist>
                             </div>
-                            <div className="flex items-center gap-4">
+                            <div className="flex items-center gap-2">
                                 <span className="font-medium text-gray-900">₹{section.sectionTotal.toLocaleString()}</span>
-                                <button onClick={() => handleRemoveSection(section.id)} className="text-gray-400 hover:text-red-500">
+                                <button onClick={() => handleRemoveSection(section.id)} className="p-2 text-gray-400 hover:text-red-500">
                                     <Trash2 className="h-4 w-4" />
                                 </button>
                             </div>
@@ -293,14 +293,14 @@ export function QuotationBuilder({ projectId, masterSections, masterItems, initi
                                             <th className="text-right py-2 px-2 font-medium w-[10%]">Unit Price</th>
                                             <th className="text-right py-2 px-2 font-medium w-[10%]">Vendor Price</th>
                                             <th className="text-right py-2 px-2 font-medium w-[8%]">Qty</th>
-                                            <th className="text-right py-2 px-4 font-medium w-[12%]">Total</th>
+                                            <th className="text-right py-2 font-medium w-[12%]">Total</th>
                                             <th className="w-[5%]"></th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y">
                                         {section.items.map((item) => (
                                             <tr key={item.id} className="group hover:bg-gray-50/50">
-                                                <td className="p-2 pl-4">
+                                                <td>
                                                     <Input
                                                         value={item.name}
                                                         onChange={(e) => handleItemChange(section.id, item.id, 'name', e.target.value)}
@@ -312,7 +312,7 @@ export function QuotationBuilder({ projectId, masterSections, masterItems, initi
                                                         {masterItems.map(mi => <option key={mi.id} value={mi.name}>{mi.description}</option>)}
                                                     </datalist>
                                                 </td>
-                                                <td className="p-2">
+                                                <td>
                                                     <Input
                                                         value={item.description || ''}
                                                         onChange={(e) => handleItemChange(section.id, item.id, 'description', e.target.value)}
@@ -320,9 +320,9 @@ export function QuotationBuilder({ projectId, masterSections, masterItems, initi
                                                         placeholder="Details..."
                                                     />
                                                 </td>
-                                                <td className="p-2"><Input value={item.length || ''} type="number" onChange={(e) => handleItemChange(section.id, item.id, 'length', e.target.value)} className="h-8 shadow-none border-gray-200 text-right" /></td>
-                                                <td className="p-2"><Input value={item.width || ''} type="number" onChange={(e) => handleItemChange(section.id, item.id, 'width', e.target.value)} className="h-8 shadow-none border-gray-200 text-right" /></td>
-                                                <td className="p-2">
+                                                <td><Input value={item.length || ''} type="number" onChange={(e) => handleItemChange(section.id, item.id, 'length', e.target.value)} className="h-8 shadow-none border-gray-200 text-right [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" /></td>
+                                                <td><Input value={item.width || ''} type="number" onChange={(e) => handleItemChange(section.id, item.id, 'width', e.target.value)} className="h-8 shadow-none border-gray-200 text-right [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" /></td>
+                                                <td>
                                                     <select
                                                         value={item.unitType}
                                                         onChange={(e) => handleItemChange(section.id, item.id, 'unitType', e.target.value)}
@@ -334,25 +334,25 @@ export function QuotationBuilder({ projectId, masterSections, masterItems, initi
                                                         <option value="LumpSum">LS</option>
                                                     </select>
                                                 </td>
-                                                <td className="p-2">
+                                                <td>
                                                     <Input
                                                         value={item.unitPrice}
                                                         type="number"
                                                         onChange={(e) => handleItemChange(section.id, item.id, 'unitPrice', Number(e.target.value))}
-                                                        className={`h-8 shadow-none border-gray-200 text-right ${activeType === 'CUSTOMER' ? 'bg-blue-50/30' : ''}`}
+                                                        className={`h-8 shadow-none border-gray-200 text-right [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${activeType === 'CUSTOMER' ? 'bg-blue-50/30' : ''}`}
                                                     />
                                                 </td>
-                                                <td className="p-2">
+                                                <td>
                                                     <Input
                                                         value={item.vendorPrice || 0}
                                                         type="number"
                                                         onChange={(e) => handleItemChange(section.id, item.id, 'vendorPrice', Number(e.target.value))}
-                                                        className={`h-8 shadow-none border-gray-200 text-right ${activeType === 'VENDOR' ? 'bg-orange-50/30' : ''}`}
+                                                        className={`h-8 shadow-none border-gray-200 text-right [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${activeType === 'VENDOR' ? 'bg-orange-50/30' : ''}`}
                                                     />
                                                 </td>
-                                                <td className="p-2"><Input value={item.quantity} type="number" onChange={(e) => handleItemChange(section.id, item.id, 'quantity', Number(e.target.value))} className="h-8 shadow-none border-gray-200 text-right font-medium bg-gray-50" /></td>
-                                                <td className="p-2 pr-4 text-right font-medium">₹{item.total.toLocaleString()}</td>
-                                                <td className="p-2 text-center">
+                                                <td><Input value={item.quantity} type="number" onChange={(e) => handleItemChange(section.id, item.id, 'quantity', Number(e.target.value))} className="h-8 shadow-none border-gray-200 text-right font-medium bg-gray-50 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" /></td>
+                                                <td className="text-right font-medium">₹{item.total.toLocaleString()}</td>
+                                                <td className="text-center">
                                                     <button onClick={() => handleRemoveItem(section.id, item.id)} className="text-gray-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity">
                                                         <Trash2 className="h-4 w-4" />
                                                     </button>

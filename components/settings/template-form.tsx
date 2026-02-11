@@ -54,9 +54,26 @@ export function TemplateSettingsForm({ defaultConfig }: { defaultConfig?: Templa
                         <Input name="companyPhone" defaultValue={defaultConfig?.companyPhone} />
                     </div>
                     <div>
+                        <label className="text-sm font-medium">Address</label>
+                        <Input name="companyAddress" defaultValue={defaultConfig?.companyAddress} placeholder="Full address" />
+                    </div>
+                    <div>
                         <label className="text-sm font-medium">Logo URL</label>
                         <Input name="companyLogoUrl" defaultValue={defaultConfig?.companyLogoUrl} placeholder="https://example.com/logo.png" />
                     </div>
+                    {defaultConfig?.companyLogoUrl && (
+                        <div className="pt-4">
+                            <label className="text-xs text-muted-foreground uppercase mb-2 block">Logo Preview</label>
+                            <div className="p-4 border rounded-lg bg-slate-50 flex items-center justify-center">
+                                <img
+                                    src={defaultConfig?.companyLogoUrl}
+                                    alt="Logo Preview"
+                                    className="max-h-20 object-contain"
+                                    onError={(e) => e.currentTarget.src = 'https://via.placeholder.com/150?text=Invalid+Logo+URL'}
+                                />
+                            </div>
+                        </div>
+                    )}
                 </CardContent>
             </Card>
 

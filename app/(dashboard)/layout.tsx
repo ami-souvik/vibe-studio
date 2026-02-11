@@ -90,7 +90,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                     {[
                         { label: 'Leads', icon: User, href: '/leads' },
                         { label: 'Projects', icon: Folder, href: '/projects' },
-                        { label: 'Quotations', icon: FileText, href: '/quotations' },
                         { label: 'Vendors', icon: Building, href: '/vendors' },
                         { label: 'Catalog Settings', icon: Package, href: '/settings/catalog' },
                         { label: 'Template Settings', icon: FileText, href: '/settings/templates' },
