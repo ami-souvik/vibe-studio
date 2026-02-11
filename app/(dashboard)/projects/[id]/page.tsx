@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/core';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Plus } from 'lucide-react';
+import { DeleteProjectButton } from '@/components/projects/delete-project-button';
 
 export default async function ProjectDetailPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
@@ -44,7 +45,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
                     <Link href="/projects">
                         <Button variant="outline">Back to Projects</Button>
                     </Link>
-                    {/* Edit Project Button could be here */}
+                    <DeleteProjectButton projectId={id} projectName={project.name} />
                 </div>
             </div>
 

@@ -240,7 +240,6 @@ export function CatalogEditor({ initialSections, initialItems }: { initialSectio
                                                 <div className="bg-white border-t border-slate-50">
                                                     {sectionItems.length === 0 ? (
                                                         <div className="py-6 px-12 text-sm text-slate-400 italic flex items-center gap-2">
-                                                            <Plus className="h-3 w-3" />
                                                             No items in this section. Add one from the form or click + above.
                                                         </div>
                                                     ) : (

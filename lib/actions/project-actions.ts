@@ -120,3 +120,23 @@ export async function getProjectById(projectId: string) {
     return undefined;
   }
 }
+
+export async function deleteProject(projectId: string) {
+  try {
+    // Note: In a real app, we should also delete nested items like Quotations, Vendors associations etc.
+    // For MVP we just delete the Project META item.
+    const { DeleteCommand } = await import("@aws-sdk/lib-dynamodb");
+    await db.send(new DeleteCommand({
+      TableName: TABLE_NAME,
+      Key: {
+        PK: `PROJECT#${projectId}`,
+        SK: "META"
+      }
+    }));
+    revalidatePath('/projects');
+    return { success: true };
+  } catch (error) {
+    console.error("Failed to delete project:", error);
+    return { success: false, error: "Failed to delete project" };
+  }
+}
