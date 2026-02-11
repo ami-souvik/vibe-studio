@@ -44,6 +44,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         { label: 'Vendors', icon: Building, href: '/vendors' },
         { label: 'Catalog', icon: Package, href: '/catalog' },
         { label: 'Template', icon: FileText, href: '/templates' },
+        { label: 'Settings', icon: Settings, href: '/settings' }
     ];
 
     const renderNavItem = (item: { href: string; icon: any; label: string }, isLink: boolean = true) => {
@@ -56,7 +57,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 isActive && 'bg-white text-primary shadow-sm border border-slate-100',
                 !isExpanded && 'md:justify-center md:px-2'
             )}>
-                <Icon className={cn("h-5 w-5 shrink-0 transition-colors", isActive ? "text-primary" : "text-slate-500")} />
+                <Icon className={cn("h-4 w-4 shrink-0 transition-colors", isActive ? "text-primary" : "text-slate-500")} />
                 <span className={cn("text-sm font-medium", !isExpanded && "md:hidden")}>{item.label}</span>
             </div>
         );
@@ -104,14 +105,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                     {isExpanded ? (
                         <Link href="/" className="flex items-center gap-2 font-bold text-lg text-slate-800 transition-opacity duration-300">
                             <div className="bg-primary/10 p-1 rounded-lg">
-                                <Package className="h-5 w-5 text-primary" />
+                                <Package className="h-4 w-4 text-primary" />
                             </div>
                             <span className='ellipsis truncate'>Vibe Studio</span>
                         </Link>
                     ) : (
                         <Link href="/" className="mx-auto">
                             <div className="bg-primary/10 p-1 rounded-lg hover:bg-primary/20 transition-colors">
-                                <Package className="h-5 w-5 text-primary" />
+                                <Package className="h-4 w-4 text-primary" />
                             </div>
                         </Link>
                     )}
@@ -130,7 +131,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 <nav className="p-2 space-y-1">
                     {navItems.map(item => renderNavItem(item))}
                 </nav>
-                <div className="mt-auto px-3 py-1 border-t border-slate-100 bg-slate-50/50">
+                <div className="mt-auto p-2 border-t border-slate-100 bg-slate-50/50">
                     {!isExpanded ? (
                         <Button
                             variant="ghost"
@@ -138,46 +139,43 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                             onClick={() => setIsExpanded(true)}
                             className="w-full h-10 text-slate-500 hover:text-primary hover:bg-primary/5"
                         >
-                            <PanelLeftOpen className="h-5 w-5" />
+                            <PanelLeftOpen className="h-4 w-4" />
                         </Button>
                     ) : (
-                        <>
-                            {renderNavItem({ href: '/logout', icon: LogOut, label: 'Logout' })}
-                            {renderNavItem({ href: '/settings', icon: Settings, label: 'Settings' })}
-                        </>
+                        <Button variant="outline" className="w-full gap-2 text-red-600 hover:bg-red-50 hover:text-red-700 border-red-100" onClick={() => signOut()}>
+                            <LogOut className="h-4 w-4" />
+                            Logout
+                        </Button>
                     )}
 
                     {!isExpanded && (
-                        <>
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => signOut()}
-                                className="w-full h-10 text-slate-500 hover:text-primary hover:bg-primary/5"
-                            >
-                                <LogOut className="h-5 w-5" />
-                            </Button>
-                            <div className="mt-2">
-                                {renderNavItem({ href: '/settings', icon: Settings, label: 'Settings' })}
-                            </div>
-                        </>
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => signOut()}
+                            className="w-full h-10 text-red-600 hover:text-red-700 hover:bg-red-50 border-red-100"
+                        >
+                            <LogOut className="h-4 w-4" />
+                        </Button>
                     )}
                 </div>
             </aside>
 
             {/* Mobile Header */}
-            <div className="md:hidden flex items-center justify-between p-4 bg-white border-b sticky top-0 z-40">
-                <Button variant="ghost" size="icon" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
-                    {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-                </Button>
-                <Link href="/" className="flex items-center gap-2 font-bold text-lg text-slate-800">
-                    <div className="bg-primary/10 p-1 rounded-lg">
-                        <Package className="h-5 w-5 text-primary" />
-                    </div>
-                    <span>Vibe Studio</span>
-                </Link>
+            <div className="md:hidden flex items-center justify-between px-4 py-1 bg-white border-b sticky top-0 z-40">
+                <div className="flex items-center gap-2">
+                    <Button variant="ghost" size="icon" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
+                        {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+                    </Button>
+                    <Link href="/" className="flex items-center gap-2 font-bold text-lg text-slate-800">
+                        <div className="bg-primary/10 p-1 rounded-lg">
+                            <Package className="h-4 w-4 text-primary" />
+                        </div>
+                        <span className='ellipsis truncate'>Vibe Studio</span>
+                    </Link>
+                </div>
                 <Button variant="ghost" size="icon" onClick={() => signOut()}>
-                    <LogOut className="h-5 w-5 text-slate-500" />
+                    <LogOut className="h-4 w-4 text-slate-500" />
                 </Button>
             </div>
 
@@ -192,45 +190,35 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             {/* Mobile Drawer Content */}
             <aside
                 className={cn(
-                    "md:hidden fixed inset-y-0 left-0 w-[240px] bg-white z-50 transform transition-transform duration-300 ease-in-out shadow-2xl flex flex-col",
+                    "md:hidden fixed inset-y-0 left-0 w-[220px] bg-white z-50 transform transition-transform duration-300 ease-in-out shadow-2xl flex flex-col",
                     isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"
                 )}
             >
-                <div className="p-4 border-b flex items-center gap-2 font-bold text-lg text-slate-800">
+                <div className="h-10 px-2 border-b flex items-center gap-2 font-bold text-lg text-slate-800">
                     <div className="bg-primary/10 p-1 rounded-lg">
-                        <Package className="h-5 w-5 text-primary" />
+                        <Package className="h-4 w-4 text-primary" />
                     </div>
                     <span>Vibe Studio</span>
                 </div>
-                <nav className="p-4 space-y-2 flex-1">
+                <nav className="p-2 space-y-1 flex-1">
                     {navItems.map(item => (
                         <Link
                             key={item.href}
                             href={item.href}
                             className={cn(
-                                "flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition-colors",
+                                "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
                                 pathname === item.href ? "bg-primary/10 text-primary" : "text-slate-600 hover:bg-slate-50"
                             )}
                         >
-                            <item.icon className="h-5 w-5" />
+                            <item.icon className="h-4 w-4" />
                             {item.label}
                         </Link>
                     ))}
-                    <Link
-                        href="/settings"
-                        className={cn(
-                            "flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition-colors",
-                            pathname === "/settings" ? "bg-primary/10 text-primary" : "text-slate-600 hover:bg-slate-50"
-                        )}
-                    >
-                        <Settings className="h-5 w-5" />
-                        Settings
-                    </Link>
                 </nav>
                 <div className="p-4 border-t bg-slate-50">
                     <Button variant="outline" className="w-full gap-2 text-red-600 hover:bg-red-50 hover:text-red-700 border-red-100" onClick={() => signOut()}>
                         <LogOut className="h-4 w-4" />
-                        Sign Out
+                        Logout
                     </Button>
                 </div>
             </aside>
