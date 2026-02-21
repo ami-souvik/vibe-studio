@@ -29,12 +29,10 @@ export function TemplateSettingsForm({ defaultConfig }: { defaultConfig?: Templa
     }
 
     return (
-        <form action={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Card>
-                <CardHeader>
-                    <h3 className="text-lg font-medium">Company Details</h3>
-                </CardHeader>
-                <CardContent className="space-y-4">
+        <form action={handleSubmit}>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <div className="space-y-4">
+                    <h3 className="text-lg uppercase font-bold border-b">Company Details</h3>
                     <div className="grid grid-cols-2 gap-4">
                         <div>
                             <label className="text-sm font-medium">Company Name</label>
@@ -76,14 +74,10 @@ export function TemplateSettingsForm({ defaultConfig }: { defaultConfig?: Templa
                             </div>
                         </div>
                     )}
-                </CardContent>
-            </Card>
+                </div>
 
-            <Card>
-                <CardHeader>
-                    <h3 className="text-lg font-medium">PDF Template Content</h3>
-                </CardHeader>
-                <CardContent className="space-y-4">
+                <div className="space-y-4">
+                    <h3 className="text-lg uppercase font-bold border-b">PDF Template Content</h3>
                     <div>
                         <label className="text-sm font-medium">Header Text</label>
                         <Input name="headerText" defaultValue={defaultConfig?.headerText} placeholder="e.g. Quotation" />
@@ -101,10 +95,9 @@ export function TemplateSettingsForm({ defaultConfig }: { defaultConfig?: Templa
                             defaultValue={defaultConfig?.termsConditions}
                         />
                     </div>
-                </CardContent>
-            </Card>
-
-            <div className="flex justify-end">
+                </div>
+            </div>
+            <div className="flex justify-end pt-4">
                 <Button type="submit" disabled={loading} className="bg-black text-white">
                     {loading ? 'Saving...' : 'Save Configuration'}
                 </Button>

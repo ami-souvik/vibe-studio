@@ -6,8 +6,18 @@ import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
-import { Menu, X, Building, FileText, Folder, Loader2, LogOut, Package, PanelLeftClose, PanelLeftOpen, Settings, User } from 'lucide-react';
+import { Menu, X, Building, FileText, Folder, LayoutGrid, Loader2, LogOut, Package, PanelLeftClose, PanelLeftOpen, Settings, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+
+const pathTitles = {
+    '/leads': 'Leads',
+    '/projects': 'Projects',
+    '/floor-plan': 'Floor Plan Manager',
+    '/vendors': 'Vendors',
+    '/catalog': 'Catalog',
+    '/templates': 'PDF Template Settings',
+    '/settings': 'Settings'
+}
 
 export default function Layout({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
@@ -39,12 +49,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     if (!session) return null;
 
     const navItems = [
-        { label: 'Leads', icon: User, href: '/leads' },
-        { label: 'Projects', icon: Folder, href: '/projects' },
-        { label: 'Vendors', icon: Building, href: '/vendors' },
-        { label: 'Catalog', icon: Package, href: '/catalog' },
-        { label: 'Template', icon: FileText, href: '/templates' },
-        { label: 'Settings', icon: Settings, href: '/settings' }
+        { label: 'Leads', title: 'Leads', icon: User, href: '/leads' },
+        { label: 'Projects', title: 'Projects', icon: Folder, href: '/projects' },
+        // { label: 'Floor Plan', title: 'Floor Plan Manager', icon: LayoutGrid, href: '/floor-plan' },
+        { label: 'Vendors', title: 'Vendors', icon: Building, href: '/vendors' },
+        { label: 'Catalog', title: 'Catalog', icon: Package, href: '/catalog' },
+        { label: 'Template', title: 'PDF Template Settings', icon: FileText, href: '/templates' },
+        { label: 'Settings', title: 'Settings', icon: Settings, href: '/settings' }
     ];
 
     const renderNavItem = (item: { href: string; icon: any; label: string }, isLink: boolean = true) => {
@@ -142,7 +153,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                             <PanelLeftOpen className="h-4 w-4" />
                         </Button>
                     ) : (
-                        <Button variant="outline" className="w-full gap-2 text-red-600 hover:bg-red-50 hover:text-red-700 border-red-100" onClick={() => signOut()}>
+                        <Button variant="ghost" className="w-full gap-2 text-red-600 hover:bg-red-50 hover:text-red-700" onClick={() => signOut()}>
                             <LogOut className="h-4 w-4" />
                             Logout
                         </Button>
@@ -153,7 +164,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                             variant="ghost"
                             size="icon"
                             onClick={() => signOut()}
-                            className="w-full h-10 text-red-600 hover:text-red-700 hover:bg-red-50 border-red-100"
+                            className="w-full h-10 text-red-600 hover:text-red-700 hover:bg-red-50"
                         >
                             <LogOut className="h-4 w-4" />
                         </Button>
@@ -224,8 +235,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </aside>
 
             {/* Main Content */}
-            <main className="flex-1 overflow-y-auto overflow-x-hidden h-full">
-                <div className="p-4 max-w-7xl mx-auto">
+            <main className="flex-1 overflow-y-auto overflow-x-hidden h-full p-4">
+                <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                        <h1 className="text-xl md:text-sm uppercase font-bold tracking-tight text-gray-900">{
+                            pathTitles[pathname]
+                        }</h1>
+                    </div>
                     {children}
                 </div>
             </main>

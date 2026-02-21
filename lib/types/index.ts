@@ -113,3 +113,36 @@ export interface Vendor {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface RoomData {
+  id: string;
+  name: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  area: number;
+}
+
+export interface ComponentData {
+  id: string;
+  type: 'DOOR' | 'WINDOW';
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rotation: number;
+}
+
+export interface FloorPlan {
+  id: string;
+  projectId: string;
+  name: string;
+  data: {
+    rooms: RoomData[];
+    components: ComponentData[];
+  };
+  totalArea: number;
+  createdAt: string;
+  updatedAt: string;
+}

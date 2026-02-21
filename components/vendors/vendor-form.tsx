@@ -32,48 +32,39 @@ export function VendorForm() {
     }
 
     return (
-        <Card className="w-full">
-            <CardHeader>
-                <CardTitle>Add New Vendor</CardTitle>
-            </CardHeader>
-            <CardContent>
-                <form onSubmit={handleSubmit} id="vendor-form" className="space-y-4">
-                    <div className="space-y-2">
-                        <label htmlFor="name" className="text-sm font-medium">Name</label>
-                        <Input name="name" placeholder="ABC Interiors" required />
-                    </div>
+        <div>
+            <h3 className="text-lg uppercase font-bold border-b">Add New Vendor</h3>
+            <form onSubmit={handleSubmit} id="vendor-form" className="space-y-4">
+                <div className="space-y-2">
+                    <label htmlFor="name" className="text-sm font-medium">Name</label>
+                    <Input name="name" placeholder="ABC Interiors" required />
+                    <label htmlFor="type" className="text-sm font-medium">Type</label>
+                    <Select name="type">
+                        <option value="CONTRACTOR">Contractor</option>
+                        <option value="DESIGNER">Designer</option>
+                        <option value="CARPENTER">Carpenter</option>
+                        <option value="ELECTRICIAN">Electrician</option>
+                        <option value="PAINTER">Painter</option>
+                        <option value="PLUMBER">Plumber</option>
+                        <option value="OTHER">Other</option>
+                    </Select>
+                    <label htmlFor="city" className="text-sm font-medium">City</label>
+                    <Input name="city" placeholder="Mumbai" required />
+                </div>
 
-                    <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                            <label htmlFor="type" className="text-sm font-medium">Type</label>
-                            <Select name="type">
-                                <option value="CONTRACTOR">Contractor</option>
-                                <option value="DESIGNER">Designer</option>
-                                <option value="CARPENTER">Carpenter</option>
-                                <option value="ELECTRICIAN">Electrician</option>
-                                <option value="PAINTER">Painter</option>
-                                <option value="PLUMBER">Plumber</option>
-                                <option value="OTHER">Other</option>
-                            </Select>
-                        </div>
-                        <div className="space-y-2">
-                            <label htmlFor="city" className="text-sm font-medium">City</label>
-                            <Input name="city" placeholder="Mumbai" required />
-                        </div>
-                    </div>
+                <div className="space-y-2">
+                    <label htmlFor="services" className="text-sm font-medium">Services (comma separated)</label>
+                    <Input name="services" placeholder="Civil work, POP, Painting" />
+                </div>
 
-                    <div className="space-y-2">
-                        <label htmlFor="services" className="text-sm font-medium">Services (comma separated)</label>
-                        <Input name="services" placeholder="Civil work, POP, Painting" />
-                    </div>
+                {error && <p className="text-red-500 text-sm">{error}</p>}
 
-                    {error && <p className="text-red-500 text-sm">{error}</p>}
-
+                <div className="pb-4">
                     <Button type="submit" disabled={loading} className="w-full bg-black text-white hover:bg-gray-800">
                         {loading ? 'Creating...' : 'Create Vendor'}
                     </Button>
-                </form>
-            </CardContent>
-        </Card>
+                </div>
+            </form>
+        </div>
     );
 }

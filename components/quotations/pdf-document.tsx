@@ -298,8 +298,8 @@ export const QuotationPdfDocument = ({ quotation, config }: PdfDocumentProps) =>
                                 {/* Header */}
                                 <View style={styles.tableHeader}>
                                     <Text style={[styles.th, getColStyle('35%', 'left', 2)]}>DESCRIPTION</Text>
-                                    <Text style={[styles.th, getColStyle('12%', 'right')]}>QTY</Text>
-                                    <Text style={[styles.th, getColStyle('12%', 'center')]}>UNIT</Text>
+                                    <Text style={[styles.th, getColStyle('12%', 'right')]}>LENGTH</Text>
+                                    <Text style={[styles.th, getColStyle('12%', 'right')]}>WIDTH</Text>
                                     <Text style={[styles.th, getColStyle('15%', 'right')]}>PRICE</Text>
                                     <Text style={[styles.th, getColStyle('20%', 'right')]}>TOTAL</Text>
                                 </View>
@@ -308,8 +308,8 @@ export const QuotationPdfDocument = ({ quotation, config }: PdfDocumentProps) =>
                                 {family.items?.map((item, iIndex) => (
                                     <View key={iIndex} style={styles.tableRow}>
                                         <Text style={[styles.td, getColStyle('35%', 'left', 2)]}>{item.name}</Text>
-                                        <Text style={[styles.td, getColStyle('12%', 'right')]}>{item.quantity}</Text>
-                                        <Text style={[styles.td, getColStyle('12%', 'center')]}>{item.unitType}</Text>
+                                        <Text style={[styles.td, getColStyle('12%', 'right')]}>{item.length}</Text>
+                                        <Text style={[styles.td, getColStyle('12%', 'right')]}>{item.width}</Text>
                                         <Text style={[styles.td, getColStyle('15%', 'right')]}>Rs. {(quotation.type === 'VENDOR' ? (item.vendorPrice || 0) : item.unitPrice).toFixed(2)}</Text>
                                         <Text style={[styles.td, getColStyle('20%', 'right')]}>Rs. {item.total.toFixed(2)}</Text>
                                     </View>

@@ -38,55 +38,40 @@ export function LeadForm() {
     }
 
     return (
-        <Card className="w-full max-w-lg mx-auto">
-            <CardHeader>
-                <CardTitle>Add New Lead</CardTitle>
-            </CardHeader>
-            <CardContent>
-                <form action={handleSubmit} id="lead-form" className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                            <label htmlFor="name" className="text-sm font-medium">Name</label>
-                            <Input name="name" placeholder="John Doe" required />
-                        </div>
-                        <div className="space-y-2">
-                            <label htmlFor="phone" className="text-sm font-medium">Phone</label>
-                            <Input name="phone" placeholder="+91 98765 43210" required />
-                        </div>
-                    </div>
+        <div>
+            <h3 className="text-lg uppercase font-bold border-b">Add New Lead</h3>
+            <form action={handleSubmit} id="lead-form" className="space-y-4">
+                <div className="space-y-2">
+                    <label htmlFor="name" className="text-sm font-medium">Name</label>
+                    <Input name="name" placeholder="John Doe" required />
+                    <label htmlFor="phone" className="text-sm font-medium">Phone</label>
+                    <Input name="phone" placeholder="+91 98765 43210" required />
+                    <label htmlFor="city" className="text-sm font-medium">City</label>
+                    <Input name="city" placeholder="Mumbai" required />
+                    <label htmlFor="source" className="text-sm font-medium">Source</label>
+                    <Select name="source">
+                        <option value="WEBSITE">Website</option>
+                        <option value="WHATSAPP">WhatsApp</option>
+                        <option value="PHONE">Phone</option>
+                    </Select>
+                </div>
 
-                    <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                            <label htmlFor="city" className="text-sm font-medium">City</label>
-                            <Input name="city" placeholder="Mumbai" required />
-                        </div>
-                        <div className="space-y-2">
-                            <label htmlFor="source" className="text-sm font-medium">Source</label>
-                            <Select name="source">
-                                <option value="WEBSITE">Website</option>
-                                <option value="WHATSAPP">WhatsApp</option>
-                                <option value="PHONE">Phone</option>
-                            </Select>
-                        </div>
-                    </div>
+                <div className="space-y-2">
+                    <label htmlFor="budgetRange" className="text-sm font-medium">Budget Range (Optional)</label>
+                    <Input name="budgetRange" placeholder="e.g. 5-10 Lakhs" />
+                </div>
 
-                    <div className="space-y-2">
-                        <label htmlFor="budgetRange" className="text-sm font-medium">Budget Range (Optional)</label>
-                        <Input name="budgetRange" placeholder="e.g. 5-10 Lakhs" />
-                    </div>
+                <div className="space-y-2">
+                    <label htmlFor="propertyType" className="text-sm font-medium">Property Type (Optional)</label>
+                    <Input name="propertyType" placeholder="e.g. 2BHK Apartment" />
+                </div>
 
-                    <div className="space-y-2">
-                        <label htmlFor="propertyType" className="text-sm font-medium">Property Type (Optional)</label>
-                        <Input name="propertyType" placeholder="e.g. 2BHK Apartment" />
-                    </div>
+                {error && <p className="text-red-500 text-sm">{error}</p>}
 
-                    {error && <p className="text-red-500 text-sm">{error}</p>}
-
-                    <div className="pt-4">
-                        <SubmitButton />
-                    </div>
-                </form>
-            </CardContent>
-        </Card>
+                <div className="pb-4">
+                    <SubmitButton />
+                </div>
+            </form>
+        </div>
     );
 }
