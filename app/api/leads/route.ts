@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next-response"; // Wait, "next/server"
+import { NextRequest, NextResponse } from "next/server";
 import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
 import { PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
 import { leadSchema } from "@/lib/validations";
@@ -48,7 +48,7 @@ export async function POST(req: Request) {
     const result = leadSchema.safeParse(body);
 
     if (!result.success) {
-      return Response.json({ error: result.error.errors }, { status: 400 });
+      return Response.json({ error: result.error.issues }, { status: 400 });
     }
 
     const data = result.data;

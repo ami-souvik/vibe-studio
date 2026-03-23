@@ -41,7 +41,7 @@ export async function POST(req: Request) {
     const result = projectSchema.safeParse(body);
 
     if (!result.success) {
-      return Response.json({ error: result.error.errors }, { status: 400 });
+      return Response.json({ error: result.error.issues }, { status: 400 });
     }
 
     const data = result.data;
