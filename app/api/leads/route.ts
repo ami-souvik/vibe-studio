@@ -27,7 +27,7 @@ export async function GET(req: Request) {
     });
 
     const response = await db.send(command);
-    let items = response.Items || [];
+    let items = (response.Items || []).filter(item => item.PK?.startsWith('LEAD#'));
 
     // Filter in-memory for MVP if DynamoDB filtering is complex (e.g. status/source)
     if (statusFilter) items = items.filter(item => item.status === statusFilter);
@@ -87,8 +87,8 @@ export async function POST(req: Request) {
     const taskItem = {
       PK: `TASK#${taskId}`,
       SK: `TASK#${taskId}`,
-      GSI1PK: `LEAD`,
-      GSI1SK: id, // Link to lead via GSI1 for lookup
+      GSI1PK: `USER#${userId}`,
+      GSI1SK: `TASK#pending#${dueDate}`,
       id: taskId,
       entityType: "lead",
       entityId: id,

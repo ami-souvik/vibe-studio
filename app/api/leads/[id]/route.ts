@@ -60,6 +60,12 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
         updateExpression.push(`#${key} = :${key}`);
         expressionAttributeValues[`:${key}`] = value;
         expressionAttributeNames[`#${key}`] = key;
+
+        // Keep GSI2SK in sync if status changes
+        if (key === "status") {
+          updateExpression.push(`GSI2SK = :gsi2sk`);
+          expressionAttributeValues[`:gsi2sk`] = `LEAD#${value}`;
+        }
       }
     }
 
