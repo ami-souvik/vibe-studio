@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
-import { Menu, X, Building, FileText, Folder, LayoutGrid, Loader2, LogOut, Package, PanelLeftClose, PanelLeftOpen, Settings, User, CreditCard } from 'lucide-react';
+import { Menu, X, Building, FileText, Folder, LayoutGrid, Loader2, LogOut, Package, PanelLeftClose, PanelLeftOpen, Settings, User, CreditCard, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export default function Layout({ children }: { children: React.ReactNode }) {
@@ -41,6 +41,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     const navItems = [
         { label: 'Dashboard', title: 'Dashboard', icon: LayoutGrid, href: '/' },
         { label: 'Leads', title: 'Leads', icon: User, href: '/leads' },
+        { label: 'Site Visits', title: 'Site Visits', icon: MapPin, href: '/site-visit' },
         { label: 'Projects', title: 'Projects', icon: Folder, href: '/projects' },
         { label: 'Quotations', title: 'Quotations', icon: FileText, href: '/quotation' },
         { label: 'Payments', title: 'Payments', icon: CreditCard, href: '/payments' },
