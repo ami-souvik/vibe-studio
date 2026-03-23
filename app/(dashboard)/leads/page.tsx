@@ -57,7 +57,7 @@ export default function LeadsPage() {
                     <h2 className="text-3xl font-extrabold tracking-tight text-slate-900">Leads Pipeline</h2>
                     <p className="text-slate-500">Manage and track your customer conversions.</p>
                 </div>
-                <Button size="lg" className="shadow-lg shadow-primary/20" asChild>
+                <Button size="lg" asChild>
                     <Link href="/leads/new">
                         <Plus className="w-5 h-5 mr-2" />
                         Capture New Lead

@@ -169,7 +169,7 @@ export default function LeadDetailPage() {
                         </p>
                     </div>
                     <div className="flex gap-2">
-                        <Button size="lg" className="bg-primary hover:bg-primary/90 shadow-xl shadow-primary/20" asChild>
+                        <Button size="lg" className="bg-primary hover:bg-primary/90" asChild>
                             <a href={`/site-visit/new?leadId=${lead.id}`}>Start Site Visit</a>
                         </Button>
                         <Button size="lg" variant="outline" className="border-green-600 text-green-600 hover:bg-green-50">
