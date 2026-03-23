@@ -8,6 +8,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { cn } from '@/lib/utils';
 import { Menu, X, Building, FileText, Folder, LayoutGrid, Loader2, LogOut, Package, PanelLeftClose, PanelLeftOpen, Settings, User, CreditCard, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { SettingsDialog } from '@/components/settings-dialog';
 
 export default function Layout({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
@@ -45,7 +46,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         { label: 'Projects', title: 'Projects', icon: Folder, href: '/projects' },
         { label: 'Quotations', title: 'Quotations', icon: FileText, href: '/quotation' },
         { label: 'Payments', title: 'Payments', icon: CreditCard, href: '/payments' },
-        { label: 'Settings', title: 'Settings', icon: Settings, href: '/settings' }
     ];
 
     const currentTitle = navItems.find(item => pathname === item.href || pathname.startsWith(item.href !== '/' ? item.href : '/___impossible'))?.title || 'Dashboard';
@@ -122,26 +122,44 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
                 <div className="mt-auto flex flex-col items-center">
                     <div className="p-4 w-full border-t border-slate-100">
-                        {isExpanded && (
-                            <div className="flex items-center gap-3 mb-4 p-2 bg-slate-50 rounded-lg">
-                                <div className="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center shrink-0">
-                                    <User className="h-4 w-4 text-slate-500" />
+                        {isExpanded ? (
+                            <div className="flex items-center justify-between mb-4 p-2 bg-slate-50 rounded-xl border border-slate-100/50">
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                    <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0 border border-primary/10">
+                                        <User className="h-4 w-4 text-primary" />
+                                    </div>
+                                    <div className="flex flex-col min-w-0">
+                                        <span className="text-[13px] font-bold text-slate-900 truncate">{session?.user?.name || "User"}</span>
+                                        <span className="text-[10px] text-slate-500 truncate">{session?.user?.email}</span>
+                                    </div>
                                 </div>
-                                <div className="flex flex-col min-w-0">
-                                    <span className="text-sm font-medium text-slate-900 truncate">{session?.user?.name || "User"}</span>
-                                    <span className="text-xs text-slate-500 truncate">{session?.user?.email}</span>
+                                <SettingsDialog trigger={
+                                    <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg hover:bg-white hover:shadow-sm transition-all text-slate-400 hover:text-primary">
+                                        <Settings className="h-3.5 w-3.5" />
+                                    </Button>
+                                } />
+                            </div>
+                        ) : (
+                            <div className="flex flex-col items-center gap-4 mb-4">
+                                <SettingsDialog trigger={
+                                    <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl hover:bg-slate-100 transition-all text-slate-500">
+                                        <Settings className="h-5 w-5" />
+                                    </Button>
+                                } />
+                                <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center border border-slate-200">
+                                    <User className="h-4 w-4 text-slate-400" />
                                 </div>
                             </div>
                         )}
 
                         {isExpanded ? (
-                            <Button variant="outline" className="w-full justify-start gap-2" onClick={() => signOut()}>
-                                <LogOut className="h-4 w-4" />
-                                Logout
+                            <Button variant="outline" className="w-full justify-start gap-2 border-slate-200 hover:bg-red-50 hover:text-red-600 hover:border-red-100 transition-all group" onClick={() => signOut()}>
+                                <LogOut className="h-4 w-4 text-slate-400 group-hover:text-red-500" />
+                                <span className="text-sm font-medium">Logout</span>
                             </Button>
                         ) : (
-                            <Button variant="ghost" size="icon" className="w-full mb-2" onClick={() => signOut()}>
-                                <LogOut className="h-5 w-5 text-slate-500" />
+                            <Button variant="ghost" size="icon" className="w-full hover:bg-red-50 hover:text-red-600 transition-all" onClick={() => signOut()}>
+                                <LogOut className="h-5 w-5" />
                             </Button>
                         )}
                     </div>
@@ -200,11 +218,16 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                         </Link>
                     ))}
                 </nav>
-                <div className="p-4 border-t bg-slate-50">
-                    <Button variant="outline" className="w-full justify-start gap-2" onClick={() => signOut()}>
+                <div className="p-4 border-t bg-slate-50 flex items-center gap-2">
+                    <Button variant="outline" className="flex-1 justify-start gap-2" onClick={() => signOut()}>
                         <LogOut className="h-4 w-4" />
                         Logout
                     </Button>
+                    <SettingsDialog trigger={
+                        <Button variant="ghost" size="icon" className="h-10 w-10 border bg-white">
+                            <Settings className="h-5 w-5 text-slate-500" />
+                        </Button>
+                    } />
                 </div>
             </aside>
 
