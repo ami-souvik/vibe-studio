@@ -1,36 +1,231 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🏠 Interior Design Operating System (IDOS)
 
-## Getting Started
+## 🚀 Overview
 
-First, run the development server:
+Interior Design Operating System (IDOS) is a SaaS platform designed to streamline the entire workflow of an interior design business — from lead generation to project execution and invoicing.
+
+This system replaces fragmented tools like Excel, WhatsApp tracking, and manual processes with a centralized, scalable platform.
+
+---
+
+## 🎯 Problem Statement
+
+Interior design businesses often struggle with:
+
+* Unstructured lead management (Excel-based)
+* Missed follow-ups
+* Inconsistent site visit data
+* Manual quotation creation
+* Poor project visibility
+* Disconnected execution tracking
+
+IDOS solves this by providing a unified system.
+
+---
+
+## 🧩 Core Features
+
+### 1. CRM (Lead Management)
+
+* Capture and manage leads
+* Track lead status
+* Add call summaries
+* Follow-up task management
+
+---
+
+### 2. Site Visit Management
+
+* Structured data collection
+* Property details
+* Measurements
+* Requirements
+* Preferences
+* Budget and timeline
+
+---
+
+### 3. Project Management
+
+* Convert leads into projects
+* Track tasks and subtasks
+* Monitor execution progress
+* Supervisor updates
+
+---
+
+### 4. Quotation System
+
+* Create and manage quotations
+* Item-based costing
+* Editable and versioned
+
+---
+
+### 5. Payments & Invoicing
+
+* Milestone-based payments
+* Invoice generation
+* Payment tracking
+
+---
+
+## 🧱 Tech Stack
+
+### Frontend
+
+* Next.js (App Router)
+* TypeScript
+
+### Backend
+
+* Next.js API Routes (Serverless)
+
+### Database
+
+* AWS DynamoDB (Single-table design)
+
+### Authentication
+
+* AWS Cognito
+
+### Deployment
+
+* Vercel (Frontend)
+* AWS (Backend Services)
+
+---
+
+## 🗄️ Database Design
+
+Single table: `VibeStudioCore`
+
+### Entity Types:
+
+* Users
+* Leads
+* Projects
+* Tasks
+* Quotations
+* Payments
+
+### Key Pattern:
+
+* PK: Entity identifier
+* SK: Metadata / relations
+
+---
+
+## 🔐 Authentication
+
+* AWS Cognito is used for:
+
+  * User signup/login
+  * Session management
+* All protected routes require authentication
+
+---
+
+## 📁 Project Structure
+
+```
+/app
+  /dashboard
+  /leads
+  /projects
+  /quotation
+  /payments
+
+/components
+/lib
+  /db
+  /api
+  /utils
+
+/pages/api
+```
+
+---
+
+## ⚙️ Setup Instructions
+
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+### 2. Configure Environment Variables
+
+Create `.env.local`:
+
+```
+NEXT_PUBLIC_COGNITO_USER_POOL_ID=
+NEXT_PUBLIC_COGNITO_CLIENT_ID=
+AWS_REGION=
+AWS_ACCESS_KEY_ID=
+AWS_SECRET_ACCESS_KEY=
+DYNAMODB_TABLE=VibeStudioCore
+```
+
+---
+
+### 3. Run Development Server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 📊 MVP Scope
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Current version includes:
 
-## Learn More
+* CRM
+* Site Visit Module
+* Project Management
+* Quotation System
+* Payments Tracking
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 🔮 Future Enhancements
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+* AI-powered lead scoring
+* Automated follow-ups
+* Quotation generation using AI
+* WhatsApp API integration
+* Vendor management system
+* Real-time project monitoring
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 🧠 Vision
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+IDOS aims to become the **central operating system for interior design businesses**, combining:
+
+* CRM
+* Project Management
+* Financial tools
+* AI-driven automation
+
+---
+
+## ⚠️ Notes
+
+* Existing legacy CRM logic has been intentionally discarded
+* Only authentication (AWS Cognito) is reused
+* System is built for scalability and future AI integration
+
+---
+
+## 👨‍💻 Author
+
+Built for modern interior design businesses aiming to scale efficiently.
+
+---
+
+## 📄 License
+
+Private / Proprietary (customize as needed)

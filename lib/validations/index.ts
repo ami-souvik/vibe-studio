@@ -1,42 +1,66 @@
 import { z } from "zod";
 
-export const CreateLeadSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  phone: z.string().min(10, "Phone number must be at least 10 digits"),
-  city: z.string().min(1, "City is required"),
-  budgetRange: z.string().optional(),
-  propertyType: z.string().optional(),
-  source: z.enum(["WEBSITE", "WHATSAPP", "PHONE"]),
+export const leadSchema = z.object({
+  name: z.string().min(1, "Name is required"),
+  phone: z.string().min(10, "Valid phone number is required"),
+  source: z.string().optional().default("facebook_ads"),
+  status: z.enum(["new", "contacted", "qualified", "converted", "lost"]).default("new"),
+  lead_score: z.number().optional().default(0),
+  notes: z.string().optional()
 });
 
-export const UpdateLeadStatusSchema = z.object({
-  id: z.string(),
-  status: z.enum(['NEW', 'CONTACTED', 'QUALIFIED', 'CONVERTED', 'LOST']),
+export const projectSchema = z.object({
+  name: z.string().min(1, "Project name is required"),
+  leadId: z.string().optional(),
+  status: z.enum(["planning", "in_progress", "completed"]).default("planning"),
 });
 
-export const CreateVendorSchema = z.object({
-  name: z.string().min(2, "Name required"),
-  type: z.enum(['CONTRACTOR', 'DESIGNER', 'CARPENTER', 'ELECTRICIAN', 'PAINTER', 'PLUMBER', 'OTHER']),
-  city: z.string().min(1, "City required"),
-  services: z.string().array(),
+export const taskSchema = z.object({
+  title: z.string().min(1, "Task title is required"),
+  assigned_to: z.string(),
+  status: z.enum(["open", "in_progress", "done"]).default("open"),
+  dueDate: z.string(),
+  projectId: z.string().optional(),
+  leadId: z.string().optional(),
 });
 
-export const CreateProjectSchema = z.object({
-  leadId: z.string(),
-  name: z.string().min(1, "Project name required"),
-  clientName: z.string().min(1, "Client name required"),
-  budget: z.number().nonnegative(),
+export const siteVisitSchema = z.object({
+  projectId: z.string().optional(),
+  leadId: z.string().optional(),
+  propertyInfo: z.object({
+    type: z.enum(["flat", "house"]),
+    bhk: z.number(),
+    area: z.number(),
+    location: z.string(),
+  }),
+  measurements: z.array(z.object({ room: z.string(), dimensions: z.string() })),
+  media: z.array(z.string()),
+  requirements: z.array(z.object({ room: z.string(), items: z.array(z.string()) })),
+  preferences: z.object({
+    style: z.string(),
+    colors: z.array(z.string()),
+    materials: z.array(z.string()),
+  }),
+  budget: z.object({ min: z.number(), max: z.number() }),
+  timeline: z.string(),
+  notes: z.string(),
 });
 
-export const LineItemSchema = z.object({
-  description: z.string().min(1),
-  quantity: z.number().positive(),
-  unitPrice: z.number().nonnegative(),
-});
-
-export const CreateQuotationSchema = z.object({
+export const quotationSchema = z.object({
   projectId: z.string(),
-  type: z.enum(['CUSTOMER', 'VENDOR']),
-  lineItems: z.array(LineItemSchema),
-  version: z.number().int().positive(),
+  version: z.number(),
+  lineItems: z.array(z.object({
+    room: z.string(),
+    item: z.string(),
+    material: z.string(),
+    cost: z.number(),
+  })),
+  total: z.number(),
+});
+
+export const paymentSchema = z.object({
+  projectId: z.string(),
+  milestone: z.enum(["10%", "30%", "20%"]),
+  amount: z.number(),
+  status: z.enum(["pending", "paid"]),
 });

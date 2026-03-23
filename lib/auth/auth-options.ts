@@ -4,7 +4,6 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import CognitoProvider from "next-auth/providers/cognito";
 import { CognitoIdentityProviderClient, InitiateAuthCommand, RespondToAuthChallengeCommand, GetUserCommand } from "@aws-sdk/client-cognito-identity-provider";
 import crypto from 'crypto';
-import { services } from "@/lib/services";
 
 declare module "next-auth" {
   interface Session {
@@ -123,23 +122,8 @@ export const authOptions: NextAuthOptions = {
                             const orgName = attrs.find((a: any) => a.Name === 'custom:org_name')?.Value;
                             const role = attrs.find((a: any) => a.Name === 'custom:role')?.Value;
 
-                            // Resolve Org ID if missing but Org Name exists
-                            if (!orgId && orgName) {
-                                try {
-                                    const resolvedId = await services.getOrganizationIdByName(orgName);
-                                    if (resolvedId) {
-                                        orgId = resolvedId;
-                                    } else {
-                                        const createdId = await services.createOrganization(orgName);
-                                        if (createdId) orgId = createdId;
-                                    }
-                                } catch (e) {
-                                    console.error("Org resolution failed during login:", e);
-                                }
-                            }
-
                             return {
-                                id: username, // Fallback ID, should ideally be sub from attrs but username works for keying
+                                id: username,
                                 name: name || (given ? `${given} ${family || ''}`.trim() : null) || username.split('@')[0],
                                 email: username,
                                 org_id: orgId,

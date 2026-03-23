@@ -11,4 +11,4 @@ const client = new DynamoDBClient({
 
 export const db = DynamoDBDocumentClient.from(client);
 
-export const DYNAMO_TABLE_NAME = process.env.DYNAMO_TABLE_NAME || "VibeStudioCore";
+export const DYNAMO_TABLE_NAME = process.env.DYNAMODB_TABLE_NAME || "VibeStudioCore";

@@ -19,6 +19,7 @@ export interface Lead {
   propertyType?: string;
   source: 'WEBSITE' | 'WHATSAPP' | 'PHONE';
   status: LeadStatus;
+  projectId?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -69,6 +70,24 @@ export interface Quotation {
   sections: QuoteSection[]; // Replaces flat lineItems
   totalAmount: number;
   status: QuoteStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type InvoiceStatus = 'DRAFT' | 'SENT' | 'PAID' | 'PARTIAL' | 'CANCELLED';
+
+export interface Invoice {
+  id: string;
+  projectId: string;
+  quotationId?: string;
+  invoiceNumber: string;
+  sections: QuoteSection[];
+  totalAmount: number;
+  taxAmount?: number;
+  discountAmount?: number;
+  grandTotal: number;
+  status: InvoiceStatus;
+  dueDate?: string;
   createdAt: string;
   updatedAt: string;
 }

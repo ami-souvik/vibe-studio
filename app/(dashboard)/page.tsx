@@ -1,5 +1,54 @@
-import { redirect } from 'next/navigation';
+"use client";
 
-export default function Page() {
-    redirect('/leads');
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Folder, User, FileText, CreditCard } from "lucide-react";
+
+export default function DashboardPage() {
+    return (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <Card>
+                <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+                    <CardTitle className="text-sm font-medium">Total Leads</CardTitle>
+                    <User className="w-4 h-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                    <div className="text-2xl font-bold">12</div>
+                    <p className="text-xs text-muted-foreground">+2 from last week</p>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+                    <CardTitle className="text-sm font-medium">Active Projects</CardTitle>
+                    <Folder className="w-4 h-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                    <div className="text-2xl font-bold">4</div>
+                    <p className="text-xs text-muted-foreground">3 in progress, 1 planning</p>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+                    <CardTitle className="text-sm font-medium">Pending Quotations</CardTitle>
+                    <FileText className="w-4 h-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                    <div className="text-2xl font-bold">2</div>
+                    <p className="text-xs text-muted-foreground">Needs approval</p>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+                    <CardTitle className="text-sm font-medium">Payments Received</CardTitle>
+                    <CreditCard className="w-4 h-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                    <div className="text-2xl font-bold">$12,400</div>
+                    <p className="text-xs text-muted-foreground">This month</p>
+                </CardContent>
+            </Card>
+        </div>
+    );
 }

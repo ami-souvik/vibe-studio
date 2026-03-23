@@ -6,18 +6,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
-import { Menu, X, Building, FileText, Folder, LayoutGrid, Loader2, LogOut, Package, PanelLeftClose, PanelLeftOpen, Settings, User } from 'lucide-react';
+import { Menu, X, Building, FileText, Folder, LayoutGrid, Loader2, LogOut, Package, PanelLeftClose, PanelLeftOpen, Settings, User, CreditCard } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-
-const pathTitles = {
-    '/leads': 'Leads',
-    '/projects': 'Projects',
-    '/floor-plan': 'Floor Plan Manager',
-    '/vendors': 'Vendors',
-    '/catalog': 'Catalog',
-    '/templates': 'PDF Template Settings',
-    '/settings': 'Settings'
-}
 
 export default function Layout({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
@@ -49,18 +39,19 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     if (!session) return null;
 
     const navItems = [
+        { label: 'Dashboard', title: 'Dashboard', icon: LayoutGrid, href: '/' },
         { label: 'Leads', title: 'Leads', icon: User, href: '/leads' },
         { label: 'Projects', title: 'Projects', icon: Folder, href: '/projects' },
-        // { label: 'Floor Plan', title: 'Floor Plan Manager', icon: LayoutGrid, href: '/floor-plan' },
-        { label: 'Vendors', title: 'Vendors', icon: Building, href: '/vendors' },
-        { label: 'Catalog', title: 'Catalog', icon: Package, href: '/catalog' },
-        { label: 'Template', title: 'PDF Template Settings', icon: FileText, href: '/templates' },
+        { label: 'Quotations', title: 'Quotations', icon: FileText, href: '/quotation' },
+        { label: 'Payments', title: 'Payments', icon: CreditCard, href: '/payments' },
         { label: 'Settings', title: 'Settings', icon: Settings, href: '/settings' }
     ];
 
+    const currentTitle = navItems.find(item => pathname === item.href || pathname.startsWith(item.href !== '/' ? item.href : '/___impossible'))?.title || 'Dashboard';
+
     const renderNavItem = (item: { href: string; icon: any; label: string }, isLink: boolean = true) => {
         const Icon = item.icon;
-        const isActive = pathname === item.href;
+        const isActive = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
 
         const content = (
             <div className={cn(
@@ -83,10 +74,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                         <TooltipContent side="right" className="font-medium bg-slate-900 text-white border-0">
                             {item.label}
                         </TooltipContent>
-                        {/* Mobile specific version since tooltip trigger is hidden */}
-                        <div className="md:hidden w-full">
-                            {isLink ? <Link href={item.href} className="w-full">{content}</Link> : <div className="w-full cursor-default">{content}</div>}
-                        </div>
                     </Tooltip>
                 </TooltipProvider>
             );
@@ -105,89 +92,74 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
     return (
         <div className="flex flex-col md:flex-row h-screen bg-gray-50 overflow-hidden">
-            {/* Desktop Sidebar */}
             <aside
                 className={cn(
                     "hidden md:flex flex-col border-r bg-white/50 backdrop-blur-xl sticky top-0 transition-all duration-300 ease-in-out border-slate-200 shadow-sm z-30",
                     isExpanded ? "w-[220px]" : "w-[52px]"
                 )}
             >
-                <div className="flex h-10 items-center border-b border-slate-100 px-2 justify-between shrink-0">
+                <div className="flex h-10 items-center border-b border-slate-100 px-2 justify-between shrink-0 mt-4 mb-2">
                     {isExpanded ? (
-                        <Link href="/" className="flex items-center gap-2 font-bold text-lg text-slate-800 transition-opacity duration-300">
-                            <div className="bg-primary/10 p-1 rounded-lg">
-                                <Package className="h-4 w-4 text-primary" />
+                        <Link href="/" className="flex items-center gap-2 font-bold text-xl text-slate-800 transition-opacity duration-300 ml-2">
+                            <div className="bg-primary p-1.5 rounded-lg text-white">
+                                <Package className="h-5 w-5" />
                             </div>
-                            <span className='ellipsis truncate'>Vibe Studio</span>
+                            <span className='ellipsis truncate text-primary'>IDOS</span>
                         </Link>
                     ) : (
                         <Link href="/" className="mx-auto">
-                            <div className="bg-primary/10 p-1 rounded-lg hover:bg-primary/20 transition-colors">
-                                <Package className="h-4 w-4 text-primary" />
+                            <div className="bg-primary/10 p-1.5 rounded-lg hover:bg-primary/20 transition-colors">
+                                <Package className="h-5 w-5 text-primary" />
                             </div>
                         </Link>
                     )}
-
-                    {isExpanded && (
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => setIsExpanded(false)}
-                            className="h-8 w-8 text-slate-400 hover:text-slate-600 hover:bg-slate-100"
-                        >
-                            <PanelLeftClose className="h-4 w-4" />
-                        </Button>
-                    )}
                 </div>
+
                 <nav className="p-2 space-y-1">
                     {navItems.map(item => renderNavItem(item))}
                 </nav>
-                <div className="mt-auto p-2 border-t border-slate-100 bg-slate-50/50">
-                    {!isExpanded ? (
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => setIsExpanded(true)}
-                            className="w-full h-10 text-slate-500 hover:text-primary hover:bg-primary/5"
-                        >
-                            <PanelLeftOpen className="h-4 w-4" />
-                        </Button>
-                    ) : (
-                        <Button variant="ghost" className="w-full gap-2 text-red-600 hover:bg-red-50 hover:text-red-700" onClick={() => signOut()}>
-                            <LogOut className="h-4 w-4" />
-                            Logout
-                        </Button>
-                    )}
 
-                    {!isExpanded && (
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => signOut()}
-                            className="w-full h-10 text-red-600 hover:text-red-700 hover:bg-red-50"
-                        >
-                            <LogOut className="h-4 w-4" />
-                        </Button>
-                    )}
+                <div className="mt-auto flex flex-col items-center">
+                    <div className="p-4 w-full border-t border-slate-100">
+                        {isExpanded && (
+                            <div className="flex items-center gap-3 mb-4 p-2 bg-slate-50 rounded-lg">
+                                <div className="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center shrink-0">
+                                    <User className="h-4 w-4 text-slate-500" />
+                                </div>
+                                <div className="flex flex-col min-w-0">
+                                    <span className="text-sm font-medium text-slate-900 truncate">{session?.user?.name || "User"}</span>
+                                    <span className="text-xs text-slate-500 truncate">{session?.user?.email}</span>
+                                </div>
+                            </div>
+                        )}
+
+                        {isExpanded ? (
+                            <Button variant="outline" className="w-full justify-start gap-2" onClick={() => signOut()}>
+                                <LogOut className="h-4 w-4" />
+                                Logout
+                            </Button>
+                        ) : (
+                            <Button variant="ghost" size="icon" className="w-full mb-2" onClick={() => signOut()}>
+                                <LogOut className="h-5 w-5 text-slate-500" />
+                            </Button>
+                        )}
+                    </div>
                 </div>
             </aside>
 
             {/* Mobile Header */}
-            <div className="md:hidden flex items-center justify-between px-4 py-1 bg-white border-b sticky top-0 z-40">
+            <div className="md:hidden flex items-center justify-between px-4 py-3 bg-white border-b sticky top-0 z-40">
                 <div className="flex items-center gap-2">
                     <Button variant="ghost" size="icon" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
                         {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
                     </Button>
                     <Link href="/" className="flex items-center gap-2 font-bold text-lg text-slate-800">
-                        <div className="bg-primary/10 p-1 rounded-lg">
-                            <Package className="h-4 w-4 text-primary" />
+                        <div className="bg-primary p-1 rounded-lg text-white">
+                            <Package className="h-4 w-4" />
                         </div>
-                        <span className='ellipsis truncate'>Vibe Studio</span>
+                        <span className='text-primary'>IDOS</span>
                     </Link>
                 </div>
-                <Button variant="ghost" size="icon" onClick={() => signOut()}>
-                    <LogOut className="h-4 w-4 text-slate-500" />
-                </Button>
             </div>
 
             {/* Mobile Drawer Overlay */}
@@ -201,33 +173,34 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             {/* Mobile Drawer Content */}
             <aside
                 className={cn(
-                    "md:hidden fixed inset-y-0 left-0 w-[220px] bg-white z-50 transform transition-transform duration-300 ease-in-out shadow-2xl flex flex-col",
+                    "md:hidden fixed inset-y-0 left-0 w-[240px] bg-white z-50 transform transition-transform duration-300 ease-in-out shadow-2xl flex flex-col",
                     isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"
                 )}
             >
-                <div className="h-10 px-2 border-b flex items-center gap-2 font-bold text-lg text-slate-800">
-                    <div className="bg-primary/10 p-1 rounded-lg">
-                        <Package className="h-4 w-4 text-primary" />
+                <div className="p-4 border-b flex items-center gap-2 font-bold text-xl text-slate-800">
+                    <div className="bg-primary p-1.5 rounded-lg text-white">
+                        <Package className="h-5 w-5" />
                     </div>
-                    <span>Vibe Studio</span>
+                    <span className="text-primary">IDOS</span>
                 </div>
-                <nav className="p-2 space-y-1 flex-1">
+                <nav className="p-3 space-y-1 flex-1">
                     {navItems.map(item => (
                         <Link
                             key={item.href}
                             href={item.href}
                             className={cn(
-                                "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
-                                pathname === item.href ? "bg-primary/10 text-primary" : "text-slate-600 hover:bg-slate-50"
+                                "flex items-center gap-3 px-3 py-3 rounded-lg text-base font-medium transition-colors",
+                                (item.href === '/' ? pathname === '/' : pathname.startsWith(item.href))
+                                    ? "bg-primary/10 text-primary" : "text-slate-600 hover:bg-slate-50"
                             )}
                         >
-                            <item.icon className="h-4 w-4" />
+                            <item.icon className="h-5 w-5" />
                             {item.label}
                         </Link>
                     ))}
                 </nav>
                 <div className="p-4 border-t bg-slate-50">
-                    <Button variant="outline" className="w-full gap-2 text-red-600 hover:bg-red-50 hover:text-red-700 border-red-100" onClick={() => signOut()}>
+                    <Button variant="outline" className="w-full justify-start gap-2" onClick={() => signOut()}>
                         <LogOut className="h-4 w-4" />
                         Logout
                     </Button>
@@ -235,12 +208,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </aside>
 
             {/* Main Content */}
-            <main className="flex-1 overflow-y-auto overflow-x-hidden h-full p-4">
-                <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                        <h1 className="text-xl md:text-sm uppercase font-bold tracking-tight text-gray-900">{
-                            pathTitles[pathname]
-                        }</h1>
+            <main className="flex-1 overflow-y-auto overflow-x-hidden h-full">
+                <div className="p-6 md:p-8 max-w-7xl mx-auto space-y-6">
+                    <div className="flex items-center justify-between mb-8">
+                        <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-slate-900">{currentTitle}</h1>
                     </div>
                     {children}
                 </div>
