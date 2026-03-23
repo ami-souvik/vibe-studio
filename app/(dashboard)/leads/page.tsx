@@ -153,7 +153,7 @@ export default function LeadsPage() {
                                                 <a href={`tel:${lead.phone}`}><Phone className="w-4 h-4" /></a>
                                             </Button>
                                             <Button variant="ghost" size="icon" className="h-8 w-8 text-green-600 bg-green-50 hover:bg-green-100" asChild title="WhatsApp">
-                                                <a href={`https://wa.me/${lead.phone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">
+                                                <a href={`https://wa.me/${(lead.phone || '').replace(/\D/g, '')}`} target="_blank" rel="noreferrer">
                                                     <MessageCircle className="w-4 h-4" />
                                                 </a>
                                             </Button>
