@@ -6,6 +6,7 @@ import { Lead, CallLog, Task } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, Input, Select, Textarea } from "@/components/ui/core";
 import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
 import { Phone, Mail, Calendar, MapPin, DollarSign, Target, Plus, CheckCircle2, AlertCircle, XCircle, ArrowRightCircle, Clock, Trash, Loader2, MessageCircle, MoreVertical, Edit2, Check, X, Home } from "lucide-react";
 
 export default function LeadDetailPage() {

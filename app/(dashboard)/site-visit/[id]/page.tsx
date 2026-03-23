@@ -6,6 +6,7 @@ import { SiteVisitDraft } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/core";
 import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
 import { ArrowLeft, Home, MapPin, Ruler, CheckCircle, Clock, DollarSign, PlusCircle } from "lucide-react";
 import Link from "next/link";
 
@@ -161,6 +162,7 @@ export default function SiteVisitDetailPage() {
     );
 }
 
+
 function RequirementTag({ active, label }: { active: boolean; label: string }) {
     return (
         <div className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium border ${active ? "bg-green-50 text-green-700 border-green-100" : "bg-slate-100 text-slate-400 border-slate-200 opacity-60"
@@ -169,8 +171,4 @@ function RequirementTag({ active, label }: { active: boolean; label: string }) {
             {label}
         </div>
     );
-}
-
-function Label({ children, className }: { children: React.ReactNode; className?: string }) {
-    return <span className={className}>{children}</span>;
 }
