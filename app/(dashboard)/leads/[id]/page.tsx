@@ -317,7 +317,7 @@ export default function LeadDetailPage() {
                             </div>
                             <div className="space-y-1">
                                 <Label className="text-[10px] text-slate-400">Initial Source</Label>
-                                <Badge variant="outline" className="text-[10px] capitalize">{lead.source.replace('_', ' ')}</Badge>
+                                <Badge variant="outline" className="text-[10px] capitalize">{lead.source?.replace('_', ' ') || "Referral"}</Badge>
                             </div>
                             <div className="pt-4 border-t space-y-1">
                                 <Label className="text-[10px] text-slate-400">Assigned Notes</Label>

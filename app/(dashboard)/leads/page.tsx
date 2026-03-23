@@ -125,7 +125,7 @@ export default function LeadsPage() {
                                         {lead.email && <div className="text-xs text-slate-400 italic">{lead.email}</div>}
                                     </TableCell>
                                     <TableCell>
-                                        <Badge variant="outline" className="text-[10px] capitalize bg-slate-50">{lead.source.replace('_', ' ')}</Badge>
+                                        <Badge variant="outline" className="text-[10px] capitalize bg-slate-50">{lead.source?.replace('_', ' ') || "Referral"}</Badge>
                                     </TableCell>
                                     <TableCell>
                                         <Badge variant={lead.status === 'converted' ? 'default' : lead.status === 'lost' ? 'destructive' : 'secondary'} className="capitalize">
