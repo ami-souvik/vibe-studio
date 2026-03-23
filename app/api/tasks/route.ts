@@ -21,22 +21,15 @@ export async function POST(req: Request) {
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
 
-    const parentId = data.projectId ? `PROJECT#${data.projectId}` : `LEAD#${data.leadId}`;
-
-    if (!data.projectId && !data.leadId) {
-       return Response.json({ error: "Either projectId or leadId is required" }, { status: 400 });
-    }
+    const PK = data.entityType === 'project' ? `PROJECT#${data.entityId}` : `LEAD#${data.entityId}`;
 
     const newTask = {
-      PK: parentId,
+      PK,
       SK: `TASK#${id}`,
+      GSI1PK: `USER#${data.assigned_to}`,
+      GSI1SK: `TASK#${data.status}#${data.dueDate}`,
       id,
       ...data,
-      GSI1PK: "TASK",
-      GSI1SK: `${data.status}#${data.dueDate}`,
-      GSI2PK: `USER#${data.assigned_to}`,
-      GSI2SK: `TASK#${data.status}`,
-      subtasks: [],
       createdAt: now,
       updatedAt: now,
     };
@@ -60,41 +53,44 @@ export async function GET(req: Request) {
     const session = await getServerSession(authOptions);
     if (!session) return new Response("Unauthorized", { status: 401 });
 
-    const userId = session.user.id;
     const { searchParams } = new URL(req.url);
-    const filter = searchParams.get('filter'); // "my" or specific "projectId"
-    const projectId = searchParams.get('projectId');
+    const entityId = searchParams.get('entityId');
+    const entityType = searchParams.get('entityType');
+    const assignedTo = searchParams.get('assignedTo');
 
-    let command;
-
-    if (projectId) {
-      command = new QueryCommand({
+    if (assignedTo) {
+      const command = new QueryCommand({
         TableName: DYNAMO_TABLE_NAME,
-        KeyConditionExpression: "PK = :pk AND begins_with(SK, :sk)",
+        IndexName: "GSI1",
+        KeyConditionExpression: "GSI1PK = :pk AND begins_with(GSI1SK, :sk)",
         ExpressionAttributeValues: {
-          ":pk": `PROJECT#${projectId}`,
+          ":pk": `USER#${assignedTo}`,
           ":sk": "TASK#",
         },
       });
-    } else {
-       // get user's assigned tasks
-       command = new QueryCommand({
-        TableName: DYNAMO_TABLE_NAME,
-        IndexName: "GSI2",
-        KeyConditionExpression: "GSI2PK = :pk AND begins_with(GSI2SK, :sk)",
-        ExpressionAttributeValues: {
-          ":pk": `USER#${userId}`,
-          ":sk": "TASK#",
-        },
-      });
-    }
-
-    if (command) {
       const response = await db.send(command);
       return Response.json(response.Items || []);
     }
+
+    if (!entityId || !entityType) {
+      return Response.json({ error: "entityId and entityType are required" }, { status: 400 });
+    }
+
+    const PK = entityType === 'project' ? `PROJECT#${entityId}` : `LEAD#${entityId}`;
+
+    const command = new QueryCommand({
+      TableName: DYNAMO_TABLE_NAME,
+      KeyConditionExpression: "PK = :pk AND begins_with(SK, :sk)",
+      ExpressionAttributeValues: {
+        ":pk": PK,
+        ":sk": "TASK#",
+      },
+    });
+
+    const response = await db.send(command);
+    return Response.json(response.Items || []);
   } catch (error) {
-    console.error("GET Task error:", error);
+    console.error("GET Tasks error:", error);
     return new Response("Internal Server Error", { status: 500 });
   }
 }

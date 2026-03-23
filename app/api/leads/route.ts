@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
-import { PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { PutCommand, QueryCommand, BatchWriteCommand } from "@aws-sdk/lib-dynamodb";
 import { leadSchema } from "@/lib/validations";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth/auth-options";
@@ -11,27 +11,36 @@ export async function GET(req: Request) {
     const session = await getServerSession(authOptions);
     if (!session) return new Response("Unauthorized", { status: 401 });
 
-    const userId = session.user.id;
+    const { searchParams } = new URL(req.url);
+    const statusFilter = searchParams.get('status');
+    const sourceFilter = searchParams.get('source');
+    const searchQuery = searchParams.get('search');
 
-    // Fetch leads. GSI2 fetches by user id, but for now let's just use GSI1 PK = LEAD.
-    // Or we use GSI2 with PK=USER#userId and SK begins with LEAD#
-    // Let's assume MVP we just get user's assigned leads.
-    // If not, we can query GSI1
-    
-    // As per schema, GSI2: GSI2PK: USER#<userId>, GSI2SK begins_with LEAD#
-    const command = new QueryCommand({
+    // Currently searching by GSI1 (PK=LEAD)
+    let command = new QueryCommand({
       TableName: DYNAMO_TABLE_NAME,
-      IndexName: "GSI2",
-      KeyConditionExpression: "GSI2PK = :pk AND begins_with(GSI2SK, :sk)",
+      IndexName: "GSI1",
+      KeyConditionExpression: "GSI1PK = :pk",
       ExpressionAttributeValues: {
-        ":pk": `USER#${userId}`,
-        ":sk": "LEAD#",
+        ":pk": "LEAD",
       },
     });
 
     const response = await db.send(command);
-    
-    return Response.json(response.Items || []);
+    let items = response.Items || [];
+
+    // Filter in-memory for MVP if DynamoDB filtering is complex (e.g. status/source)
+    if (statusFilter) items = items.filter(item => item.status === statusFilter);
+    if (sourceFilter) items = items.filter(item => item.source === sourceFilter);
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      items = items.filter(item => 
+        item.name.toLowerCase().includes(q) || 
+        item.phone.toLowerCase().includes(q)
+      );
+    }
+
+    return Response.json(items);
   } catch (error) {
     console.error("GET Leads error:", error);
     return new Response("Internal Server Error", { status: 500 });
@@ -54,29 +63,47 @@ export async function POST(req: Request) {
     const data = result.data;
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
+    
+    // Auto-create Task for tomorrow
+    const taskId = crypto.randomUUID();
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const dueDate = tomorrow.toISOString().split('T')[0];
 
-    const newLead = {
+    const leadItem = {
       PK: `LEAD#${id}`,
       SK: `METADATA#${id}`,
       GSI1PK: `LEAD`,
-      GSI1SK: `${data.status}#${now}`,
+      GSI1SK: `${id}`,
       GSI2PK: `USER#${userId}`,
       GSI2SK: `LEAD#${data.status}`,
       id,
       ...data,
-      call_summaries: [],
+      lead_score: data.lead_score || 0,
       createdAt: now,
       updatedAt: now,
     };
 
-    const command = new PutCommand({
-      TableName: DYNAMO_TABLE_NAME,
-      Item: newLead,
-    });
+    const taskItem = {
+      PK: `TASK#${taskId}`,
+      SK: `TASK#${taskId}`,
+      GSI1PK: `LEAD`,
+      GSI1SK: id, // Link to lead via GSI1 for lookup
+      id: taskId,
+      entityType: "lead",
+      entityId: id,
+      title: "Initial contact",
+      dueDate: dueDate,
+      status: "pending",
+      assigned_to: userId,
+      createdAt: now,
+    };
 
-    await db.send(command);
+    // Use BatchWrite to ensure both are created (or just two Puts)
+    await db.send(new PutCommand({ TableName: DYNAMO_TABLE_NAME, Item: leadItem }));
+    await db.send(new PutCommand({ TableName: DYNAMO_TABLE_NAME, Item: taskItem }));
 
-    return Response.json(newLead);
+    return Response.json(leadItem);
   } catch (error) {
     console.error("POST Lead error:", error);
     return new Response("Internal Server Error", { status: 500 });

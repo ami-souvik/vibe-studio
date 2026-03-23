@@ -1,5 +1,5 @@
 import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
-import { PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { PutCommand, QueryCommand, GetCommand } from "@aws-sdk/lib-dynamodb";
 import { siteVisitSchema } from "@/lib/validations";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth/auth-options";
@@ -21,19 +21,16 @@ export async function POST(req: Request) {
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
 
-    // Typically attached to a Project or a Lead. For simplicity we check projectId first
     const parentId = data.projectId ? `PROJECT#${data.projectId}` : `LEAD#${data.leadId}`;
-
-    if (!data.projectId && !data.leadId) {
-       return Response.json({ error: "Either projectId or leadId is required" }, { status: 400 });
-    }
 
     const newVisit = {
       PK: parentId,
       SK: `SITEVISIT#${id}`,
+      GSI1PK: `SITEVISIT`,
+      GSI1SK: id,
       id,
       ...data,
-      status: "draft", // draft project state
+      status: "draft",
       createdAt: now,
       updatedAt: now,
     };
@@ -61,21 +58,29 @@ export async function GET(req: Request) {
     const projectId = searchParams.get('projectId');
     const leadId = searchParams.get('leadId');
 
-    const parentId = projectId ? `PROJECT#${projectId}` : `LEAD#${leadId}`;
+    let command;
 
-    if (!projectId && !leadId) {
-       return Response.json({ error: "Either projectId or leadId is required" }, { status: 400 });
+    if (projectId || leadId) {
+      const parentId = projectId ? `PROJECT#${projectId}` : `LEAD#${leadId}`;
+      command = new QueryCommand({
+        TableName: DYNAMO_TABLE_NAME,
+        KeyConditionExpression: "PK = :pk AND begins_with(SK, :sk)",
+        ExpressionAttributeValues: {
+          ":pk": parentId,
+          ":sk": "SITEVISIT#",
+        },
+      });
+    } else {
+      // Fetch all site visits using GSI1
+      command = new QueryCommand({
+        TableName: DYNAMO_TABLE_NAME,
+        IndexName: "GSI1",
+        KeyConditionExpression: "GSI1PK = :pk",
+        ExpressionAttributeValues: {
+          ":pk": "SITEVISIT",
+        },
+      });
     }
-
-    // Query site visits for a project/lead
-    const command = new QueryCommand({
-      TableName: DYNAMO_TABLE_NAME,
-      KeyConditionExpression: "PK = :pk AND begins_with(SK, :sk)",
-      ExpressionAttributeValues: {
-        ":pk": parentId,
-        ":sk": "SITEVISIT#",
-      },
-    });
 
     const response = await db.send(command);
     return Response.json(response.Items || []);
