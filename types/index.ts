@@ -3,31 +3,49 @@ export type ProjectStatus = 'planning' | 'in_progress' | 'completed';
 export type TaskStatus = 'open' | 'in_progress' | 'done';
 export type PaymentMilestone = '10%' | '30%' | '20%' | '20%' | '20%';
 
+export interface CallLog {
+  id: string; // generated at creation
+  leadId: string;
+  date: string;
+  summary: string;
+  next_step: string;
+  follow_up_date?: string;
+}
+
 export interface Lead {
   id: string; // leadId
   name: string;
   phone: string;
-  source: string; // default: 'facebook_ads'
+  email?: string;
+  source: 'facebook_ads' | 'whatsapp' | 'referral' | 'other';
   status: LeadStatus;
   lead_score: number;
-  last_contacted_at: string;
-  call_summaries: string[];
+  budget_range?: string;
+  property_type?: 'flat' | 'house' | 'office';
+  bhk?: string | number;
+  location?: string;
+  notes?: string;
+  last_contacted_at?: string;
+  next_follow_up?: string;
   createdAt: string;
+  updatedAt?: string;
 }
 
 export interface Task {
   id: string;
-  projectId?: string;
-  leadId?: string;
+  entityType: 'lead' | 'project';
+  entityId: string;
   title: string;
   assigned_to: string; // userId
-  status: TaskStatus;
+  status: 'pending' | 'completed'; // Changed to match Part 4 request
   dueDate: string;
-  subtasks: { id: string; title: string; status: TaskStatus }[];
+  createdAt: string;
 }
 
 export interface SiteVisitDraft {
   id: string;
+  leadId: string;
+  projectId?: string;
   propertyInfo: {
     type: 'flat' | 'house';
     bhk: number;
@@ -36,7 +54,14 @@ export interface SiteVisitDraft {
   };
   measurements: { room: string; dimensions: string }[];
   media: string[]; // S3 URLs
-  requirements: { room: string; items: string[] }[];
+  requirements: { 
+    room: string; 
+    wardrobe: boolean;
+    kitchen: boolean;
+    ceiling: boolean;
+    lighting: boolean;
+    notes?: string; 
+  }[];
   preferences: {
     style: string;
     colors: string[];
