@@ -311,7 +311,7 @@ export default function LeadDetailPage() {
                             </p>
                         </div>
 
-                        <div className="flex gap-2">
+                        {lead.status !== "converted" && <div className="flex gap-2">
                             <Button
                                 size="lg"
                                 variant="outline"
@@ -328,7 +328,7 @@ export default function LeadDetailPage() {
                                     "Convert to Project"
                                 )}
                             </Button>
-                        </div>
+                        </div>}
                     </div>
 
                     <div className="bg-white p-6 rounded-none border border-slate-200">
@@ -394,7 +394,7 @@ export default function LeadDetailPage() {
                             </CardHeader>
                             <CardContent className="p-0">
                                 {showLogForm && (
-                                    <div className="p-8 border-b border-slate-100 space-y-4 bg-slate-50/30">
+                                    <div className="p-4 border-b border-slate-100 space-y-4 bg-slate-50/30">
                                         <div className="grid grid-cols-2 gap-4">
                                             <div className="space-y-1">
                                                 <Label className="text-[10px] uppercase font-bold text-slate-400">Interaction Summary</Label>
@@ -495,9 +495,9 @@ export default function LeadDetailPage() {
                                 <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Next Actions</p>
                                 <Button variant="ghost" size="icon" className="h-6 w-6 rounded-none" onClick={() => setShowTaskForm(!showTaskForm)}><Plus className="w-4 h-4" /></Button>
                             </CardHeader>
-                            <CardContent className="p-6 space-y-6">
+                            <CardContent className="p-0">
                                 {showTaskForm && (
-                                    <div className="p-4 bg-white border border-slate-200 space-y-4 animate-in fade-in duration-200">
+                                    <div className="p-4 border-b border-slate-200 space-y-4 bg-slate-50/30">
                                         <Input placeholder="Task description..." value={newTask.title} onChange={(e) => setNewTask({ ...newTask, title: e.target.value })} className="text-sm rounded-none border-slate-200" />
                                         <Input type="date" value={newTask.dueDate} onChange={(e) => setNewTask({ ...newTask, dueDate: e.target.value })} className="text-xs h-9 rounded-none border-slate-200" />
                                         <Button size="sm" className="w-full rounded-none" onClick={addTask} disabled={isUpdating}>Create Task</Button>
@@ -522,7 +522,7 @@ export default function LeadDetailPage() {
                                             </div>
                                         </div>
                                     ))}
-                                    {tasks.length === 0 && <p className="text-[10px] text-center text-slate-400 py-4 serif-italic">No pending actions.</p>}
+                                    {tasks.length === 0 && <p className="p-12 text-center text-slate-400 serif-italic">No pending actions.</p>}
                                 </div>
                             </CardContent>
                         </Card>
