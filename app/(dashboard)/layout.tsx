@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import { Menu, X, Building, FileText, Folder, LayoutGrid, Loader2, LogOut, Package, PanelLeftClose, PanelLeftOpen, Settings, User, CreditCard, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SettingsDialog } from '@/components/settings-dialog';
+import { AgenticChatPanel } from '@/components/agentic-chat';
 
 export default function Layout({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
@@ -239,6 +240,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                     {children}
                 </div>
             </main>
+            <AgenticChatPanel />
         </div>
     );
 }

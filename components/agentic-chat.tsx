@@ -1,0 +1,186 @@
+"use client";
+
+import { useState, useRef, useEffect } from "react";
+import {
+    Send,
+    Sparkles,
+    X,
+    MessageSquare,
+    ChevronRight,
+    Command,
+    History,
+    Mic,
+    Paperclip,
+    Maximize2,
+    Minimize2
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/core";
+import { cn } from "@/lib/utils";
+
+interface Message {
+    id: string;
+    role: "user" | "assistant";
+    content: string;
+    timestamp: Date;
+}
+
+export function AgenticChatPanel() {
+    const [isOpen, setIsOpen] = useState(false);
+    const [isMinimized, setIsMinimized] = useState(false);
+    const [input, setInput] = useState("");
+    const [messages, setMessages] = useState<Message[]>([
+        {
+            id: "1",
+            role: "assistant",
+            content: "Welcome to RYV Studio. I can help you with site visit logs, quotation drafting, or architectural research. What are we working on today?",
+            timestamp: new Date()
+        }
+    ]);
+    const scrollRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (scrollRef.current) {
+            scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+        }
+    }, [messages, isOpen]);
+
+    const handleSend = () => {
+        if (!input.trim()) return;
+
+        const userMsg: Message = {
+            id: Date.now().toString(),
+            role: "user",
+            content: input,
+            timestamp: new Date()
+        };
+
+        setMessages(prev => [...prev, userMsg]);
+        setInput("");
+
+        // Simulate agent response
+        setTimeout(() => {
+            const assistantMsg: Message = {
+                id: (Date.now() + 1).toString(),
+                role: "assistant",
+                content: "I'm processing that. I can see you're currently looking at the leads dashboard. Would you like me to summarize the hottest prospects?",
+                timestamp: new Date()
+            };
+            setMessages(prev => [...prev, assistantMsg]);
+        }, 1000);
+    };
+
+    if (!isOpen) {
+        return (
+            <Button
+                onClick={() => setIsOpen(true)}
+                className="fixed bottom-8 right-8 h-14 w-14 rounded-none bg-slate-900 border-2 border-slate-900 text-white shadow-[8px_8px_0px_0px_rgba(0,0,0,0.1)] hover:translate-y-[-2px] hover:translate-x-[-2px] hover:shadow-[10px_10px_0px_0px_rgba(0,0,0,0.1)] transition-all z-50 group"
+            >
+                <MessageSquare className="h-6 w-6 group-hover:scale-110 transition-transform" />
+            </Button>
+        );
+    }
+
+    return (
+        <div
+            className={cn(
+                "fixed bottom-8 right-8 bg-[#F8F5F2] border-4 border-slate-900 shadow-[12px_12px_0px_0px_rgba(0,0,0,0.15)] flex flex-col z-50 transition-all duration-300 overflow-hidden",
+                isMinimized ? "h-16 w-80" : "h-[600px] w-[400px]"
+            )}
+        >
+            {/* Header - Newspaper Masthead Style */}
+            <div className="border-b-2 border-slate-900 p-4 flex items-center justify-between bg-white">
+                <div className="flex items-center gap-3">
+                    <div className="bg-slate-900 p-1">
+                        <Command className="h-4 w-4 text-white" />
+                    </div>
+                    <div>
+                        <h3 className="font-serif font-black text-sm uppercase tracking-tighter leading-none">The Atelier Assistant</h3>
+                        <p className="text-[9px] font-bold uppercase tracking-widest text-slate-400 mt-1 flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" /> Agent Intelligence Active
+                        </p>
+                    </div>
+                </div>
+                <div className="flex items-center gap-1">
+                    <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-slate-100 rounded-none" onClick={() => setIsMinimized(!isMinimized)}>
+                        {isMinimized ? <Maximize2 className="h-4 w-4" /> : <Minimize2 className="h-4 w-4" />}
+                    </Button>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-red-50 hover:text-red-500 rounded-none" onClick={() => setIsOpen(false)}>
+                        <X className="h-4 w-4" />
+                    </Button>
+                </div>
+            </div>
+
+            {!isMinimized && (
+                <>
+                    {/* Chat History */}
+                    <div
+                        ref={scrollRef}
+                        className="flex-1 overflow-y-auto p-6 space-y-6 scrollbar-thin scrollbar-thumb-slate-200"
+                    >
+                        {messages.map((msg) => (
+                            <div key={msg.id} className={cn(
+                                "flex flex-col max-w-[85%]",
+                                msg.role === "user" ? "ml-auto items-end" : "items-start"
+                            )}>
+                                <div className={cn(
+                                    "p-4 text-sm leading-relaxed",
+                                    msg.role === "user"
+                                        ? "bg-slate-900 text-white font-medium"
+                                        : "bg-white border-2 border-slate-900 text-slate-800 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.05)]"
+                                )}>
+                                    {msg.content}
+                                </div>
+                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-2 px-1">
+                                    {msg.role === "user" ? "Client" : "Atelier"} • {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                </span>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* Footer / Input Area */}
+                    <div className="p-4 bg-white border-t-2 border-slate-900">
+                        <div className="relative group">
+                            <textarea
+                                value={input}
+                                onChange={(e) => setInput(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === "Enter" && !e.shiftKey) {
+                                        e.preventDefault();
+                                        handleSend();
+                                    }
+                                }}
+                                placeholder="Type a command or ask a question..."
+                                className="w-full min-h-[100px] p-4 pr-12 text-sm bg-slate-50 border-2 border-slate-200 focus:border-slate-900 focus:ring-0 transition-all font-serif resize-none"
+                            />
+                            <div className="absolute top-2 right-2 flex flex-col gap-2">
+                                <Button size="icon" variant="ghost" className="h-8 w-8 text-slate-400 hover:text-slate-900">
+                                    <Paperclip className="h-4 w-4" />
+                                </Button>
+                                <Button size="icon" variant="ghost" className="h-8 w-8 text-slate-400 hover:text-slate-900">
+                                    <Mic className="h-4 w-4" />
+                                </Button>
+                            </div>
+                            <Button
+                                onClick={handleSend}
+                                className="mt-4 w-full bg-slate-900 text-white rounded-none border-2 border-slate-900 font-bold uppercase tracking-widest text-xs h-10 hover:bg-white hover:text-slate-900 transition-all flex gap-2"
+                            >
+                                <Send className="h-3 w-3" /> Execute Selection
+                            </Button>
+                        </div>
+                        <div className="flex gap-4 mt-4 px-2">
+                            <div className="flex items-center gap-1.5">
+                                <Sparkles className="w-3 h-3 text-slate-300" />
+                                <span className="text-[9px] font-bold uppercase tracking-widest text-slate-300">Generative Draft</span>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                                <History className="w-3 h-3 text-slate-300" />
+                                <span className="text-[9px] font-bold uppercase tracking-widest text-slate-300">Archival Context</span>
+                            </div>
+                        </div>
+                    </div>
+                </>
+            )}
+        </div>
+    );
+}
