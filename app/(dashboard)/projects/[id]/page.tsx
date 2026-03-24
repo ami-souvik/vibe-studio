@@ -63,7 +63,7 @@ export default function ProjectDetailPage() {
     const progressPercent = totalSubtasks > 0 ? Math.round((completedSubtasks / totalSubtasks) * 100) : 0;
 
     return (
-        <div className="max-w-6xl mx-auto space-y-8 pb-20">
+        <div className="max-w-6xl mx-auto space-y-4 pb-20">
             <div className="flex justify-between items-start">
                 <div className="flex flex-col gap-2">
                     <h1 className="text-4xl font-extrabold tracking-tight text-slate-900">{project.name}</h1>
@@ -85,7 +85,7 @@ export default function ProjectDetailPage() {
                 <MetricCard label="Days Running" value="45" icon={<Clock className="w-4 h-4" />} />
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-12">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-2 mt-12">
                 <div className="lg:col-span-2 space-y-6">
                     <div className="flex justify-between items-center mb-4">
                         <h2 className="text-2xl font-bold">Execution Board</h2>
@@ -142,7 +142,7 @@ export default function ProjectDetailPage() {
                     </div>
                 </div>
 
-                <div className="space-y-8">
+                <div className="space-y-4">
                     <Card className="border-primary/10 bg-gradient-to-br from-primary/5 to-white">
                         <CardHeader><CardTitle className="text-lg">Project Health</CardTitle></CardHeader>
                         <CardContent className="space-y-6">

@@ -29,9 +29,9 @@ export default function PaymentsPage() {
                 </Button>
             </div>
 
-            <div className="border rounded-md bg-white">
+            <div className="border rounded-xl bg-card/50 overflow-hidden">
                 <Table>
-                    <TableHeader>
+                    <TableHeader className="bg-card">
                         <TableRow>
                             <TableHead>Project ID</TableHead>
                             <TableHead>Milestone</TableHead>

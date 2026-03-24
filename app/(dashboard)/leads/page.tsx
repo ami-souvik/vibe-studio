@@ -7,6 +7,7 @@ import { Input, Select } from "@/components/ui/core";
 import { Lead } from "@/types";
 import { Plus, Phone, MessageCircle, Search, Filter, Check } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 
 export default function LeadsPage() {
@@ -15,6 +16,8 @@ export default function LeadsPage() {
     const [search, setSearch] = useState("");
     const [statusFilter, setStatusFilter] = useState("all");
     const [sourceFilter, setSourceFilter] = useState("all");
+
+    const router = useRouter();
 
     useEffect(() => {
         const query = new URLSearchParams();
@@ -54,21 +57,21 @@ export default function LeadsPage() {
         <div className="space-y-6">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
-                    <h2 className="text-3xl font-extrabold tracking-tight text-slate-900">Leads Pipeline</h2>
-                    <p className="text-slate-500">Manage and track your customer conversions.</p>
+                    <h2 className="text-3xl font-extrabold tracking-tight text-foreground">Leads Pipeline</h2>
+                    <p className="text-muted-foreground">Manage and track your customer conversions.</p>
                 </div>
                 <Button size="lg" asChild>
                     <Link href="/leads/new">
-                        <Plus className="w-5 h-5 mr-2" />
+                        <Plus className="w-5 h-5" />
                         Capture New Lead
                     </Link>
                 </Button>
             </div>
 
             {/* Filters Bar */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 rounded-xl">
                 <div className="relative col-span-1 md:col-span-2">
-                    <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                    <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                     <Input
                         placeholder="Search by name or phone..."
                         className="pl-10"
@@ -93,9 +96,9 @@ export default function LeadsPage() {
                 </Select>
             </div>
 
-            <div className="border rounded-xl bg-white shadow-sm overflow-hidden">
+            <div className="border rounded-xl bg-card/50 shadow-sm overflow-hidden">
                 <Table>
-                    <TableHeader className="bg-slate-50 border-b">
+                    <TableHeader className="bg-card border-b">
                         <TableRow>
                             <TableHead className="font-bold py-4">Lead Name</TableHead>
                             <TableHead className="font-bold">Contact Info</TableHead>
@@ -115,17 +118,21 @@ export default function LeadsPage() {
                             <TableRow><TableCell colSpan={7} className="text-center py-20 text-slate-400 font-medium">No leads match your search criteria.</TableCell></TableRow>
                         ) : (
                             leads.map(lead => (
-                                <TableRow key={lead.id} className="group hover:bg-slate-50/50 transition-colors">
+                                <TableRow
+                                    key={lead.id}
+                                    className="group hover:bg-slate-50/5 transition-colors cursor-pointer"
+                                    onClick={() => router.push(`/leads/${lead.id}`)}
+                                >
                                     <TableCell className="py-4">
-                                        <div className="font-bold text-slate-900">{lead.name}</div>
+                                        <div className="font-bold">{lead.name}</div>
                                         <div className="text-[10px] text-slate-400 font-mono">{lead.id.slice(0, 8)}</div>
                                     </TableCell>
                                     <TableCell>
-                                        <div className="text-sm font-medium text-slate-600">{lead.phone}</div>
+                                        <div className="text-sm font-medium">{lead.phone}</div>
                                         {lead.email && <div className="text-xs text-slate-400 italic">{lead.email}</div>}
                                     </TableCell>
                                     <TableCell>
-                                        <Badge variant="outline" className="text-[10px] capitalize bg-slate-50">{lead.source?.replace('_', ' ') || "Referral"}</Badge>
+                                        <Badge variant="outline" className="text-[10px] capitalize bg-slate-50/5">{lead.source?.replace('_', ' ') || "Referral"}</Badge>
                                     </TableCell>
                                     <TableCell>
                                         <Badge variant={lead.status === 'converted' ? 'default' : lead.status === 'lost' ? 'destructive' : 'secondary'} className="capitalize">
@@ -149,10 +156,23 @@ export default function LeadsPage() {
                                     </TableCell>
                                     <TableCell className="text-right pr-6">
                                         <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                            <Button variant="ghost" size="icon" className="h-8 w-8 text-blue-600 bg-blue-50 hover:bg-blue-100" asChild>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                className="h-8 w-8 text-blue-600 bg-blue-50 hover:bg-blue-100"
+                                                asChild
+                                                onClick={(e) => e.stopPropagation()}
+                                            >
                                                 <a href={`tel:${lead.phone}`}><Phone className="w-4 h-4" /></a>
                                             </Button>
-                                            <Button variant="ghost" size="icon" className="h-8 w-8 text-green-600 bg-green-50 hover:bg-green-100" asChild title="WhatsApp">
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                className="h-8 w-8 text-green-600 bg-green-50 hover:bg-green-100"
+                                                asChild
+                                                title="WhatsApp"
+                                                onClick={(e) => e.stopPropagation()}
+                                            >
                                                 <a href={`https://wa.me/${(lead.phone || '').replace(/\D/g, '')}`} target="_blank" rel="noreferrer">
                                                     <MessageCircle className="w-4 h-4" />
                                                 </a>
@@ -162,15 +182,15 @@ export default function LeadsPage() {
                                                     variant="ghost"
                                                     size="icon"
                                                     className="h-8 w-8 text-indigo-600 bg-indigo-50 hover:bg-indigo-100"
-                                                    onClick={() => handleStatusUpdate(lead.id, 'contacted')}
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handleStatusUpdate(lead.id, 'contacted');
+                                                    }}
                                                     title="Mark as Contacted"
                                                 >
                                                     <Check className="w-4 h-4" />
                                                 </Button>
                                             )}
-                                            <Button variant="ghost" size="sm" className="h-8 px-3 font-bold" asChild>
-                                                <Link href={`/leads/${lead.id}`}>View Profile</Link>
-                                            </Button>
                                         </div>
                                     </TableCell>
                                 </TableRow>

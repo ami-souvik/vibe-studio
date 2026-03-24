@@ -33,9 +33,9 @@ export default function SiteVisitsPage() {
                 </Button>
             </div>
 
-            <div className="border rounded-xl bg-white shadow-sm overflow-hidden">
+            <div className="border rounded-xl bg-card/50 overflow-hidden">
                 <Table>
-                    <TableHeader className="bg-slate-50">
+                    <TableHeader className="bg-card">
                         <TableRow>
                             <TableHead>Location</TableHead>
                             <TableHead>Property</TableHead>
