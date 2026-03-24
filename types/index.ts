@@ -36,8 +36,13 @@ export interface Task {
   entityId: string;
   title: string;
   assigned_to: string; // userId
-  status: 'pending' | 'completed'; // Changed to match Part 4 request
+  status: TaskStatus;
   dueDate: string;
+  subtasks?: {
+    id: string;
+    title: string;
+    status: TaskStatus;
+  }[];
   createdAt: string;
 }
 
@@ -80,12 +85,23 @@ export interface Project {
   createdAt: string;
 }
 
+export interface CatalogItem {
+  id: string;
+  category: string;
+  item: string;
+  details: string;
+  defaultUnitPrice?: number;
+  isComplimentary?: boolean;
+}
+
 export interface QuotationLineItem {
   id: string;
-  room: string;
+  roomName: string; // e.g. "Kitchen", "Bedroom 1"
   item: string;
-  material: string;
-  cost: number;
+  size: string;
+  details: string;
+  quantity: number;
+  amount: number;
 }
 
 export interface Quotation {
@@ -94,7 +110,10 @@ export interface Quotation {
   version: number;
   lineItems: QuotationLineItem[];
   total: number;
+  discount: number;
+  finalPrice: number;
   status: 'draft' | 'sent' | 'approved' | 'rejected';
+  validUntil: string;
   createdAt: string;
 }
 
