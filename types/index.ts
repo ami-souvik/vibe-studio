@@ -20,7 +20,6 @@ export interface Lead {
   source: 'facebook_ads' | 'whatsapp' | 'referral' | 'other';
   status: LeadStatus;
   lead_score: number;
-  budget_range?: string;
   property_type?: 'flat' | 'house' | 'office';
   bhk?: string | number;
   location?: string;
@@ -67,7 +66,6 @@ export interface SiteVisitDraft {
     colors: string[];
     materials: string[];
   };
-  budget: { min: number; max: number };
   timeline: string;
   notes: string;
   createdAt: string;

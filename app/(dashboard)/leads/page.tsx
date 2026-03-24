@@ -104,7 +104,6 @@ export default function LeadsPage() {
                             <TableHead className="font-bold">Contact Info</TableHead>
                             <TableHead className="font-bold">Source</TableHead>
                             <TableHead className="font-bold">Status</TableHead>
-                            <TableHead className="font-bold">Budget</TableHead>
                             <TableHead className="font-bold">Follow-up</TableHead>
                             <TableHead className="text-right pr-6 font-bold">Actions</TableHead>
                         </TableRow>
@@ -138,9 +137,6 @@ export default function LeadsPage() {
                                         <Badge variant={lead.status === 'converted' ? 'default' : lead.status === 'lost' ? 'destructive' : 'secondary'} className="capitalize">
                                             {lead.status}
                                         </Badge>
-                                    </TableCell>
-                                    <TableCell className="text-sm font-semibold text-slate-700">
-                                        {lead.budget_range || "N/A"}
                                     </TableCell>
                                     <TableCell>
                                         {lead.next_follow_up ? (

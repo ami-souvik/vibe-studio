@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/core";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, Home, MapPin, Ruler, CheckCircle, Clock, DollarSign, PlusCircle } from "lucide-react";
+import { ArrowLeft, Home, MapPin, Ruler, CheckCircle, Clock, PlusCircle } from "lucide-react";
 import Link from "next/link";
 
 export default function SiteVisitDetailPage() {
@@ -61,50 +61,34 @@ export default function SiteVisitDetailPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <Card className="md:col-span-2">
+                <Card className="md:col-span-3">
                     <CardHeader>
-                        <CardTitle className="text-lg flex items-center gap-2">
-                            <Home className="w-5 h-5 text-primary" /> Property Information
+                        <CardTitle className="text-xl font-bold font-serif flex items-center gap-3">
+                            <Home className="w-5 h-5 text-slate-400" /> Property Details
                         </CardTitle>
                     </CardHeader>
-                    <CardContent className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+                    <CardContent className="grid grid-cols-2 md:grid-cols-5 gap-8 py-6">
                         <div>
-                            <Label className="text-xs uppercase text-slate-400 font-bold">Type</Label>
-                            <p className="font-semibold text-slate-700 capitalize">{visit.propertyInfo.type}</p>
+                            <Label className="text-[10px] uppercase text-slate-400 font-bold tracking-widest">Type</Label>
+                            <p className="font-bold text-slate-900 capitalize font-serif text-lg">{visit.propertyInfo.type}</p>
                         </div>
                         <div>
-                            <Label className="text-xs uppercase text-slate-400 font-bold">BHK</Label>
-                            <p className="font-semibold text-slate-700">{visit.propertyInfo.bhk}</p>
+                            <Label className="text-[10px] uppercase text-slate-400 font-bold tracking-widest">BHK</Label>
+                            <p className="font-bold text-slate-900 font-serif text-lg">{visit.propertyInfo.bhk}</p>
                         </div>
                         <div>
-                            <Label className="text-xs uppercase text-slate-400 font-bold">Area</Label>
-                            <p className="font-semibold text-slate-700">{visit.propertyInfo.area} sq.ft</p>
+                            <Label className="text-[10px] uppercase text-slate-400 font-bold tracking-widest">Area</Label>
+                            <p className="font-bold text-slate-900 font-serif text-lg">{visit.propertyInfo.area} sq.ft</p>
                         </div>
-                        <div className="col-span-2 lg:col-span-1">
-                            <Label className="text-xs uppercase text-slate-400 font-bold">Location</Label>
-                            <p className="font-semibold text-slate-700 break-words flex items-center gap-1">
-                                <MapPin className="w-3 h-3" /> {visit.propertyInfo.location}
+                        <div className="md:col-span-1">
+                            <Label className="text-[10px] uppercase text-slate-400 font-bold tracking-widest">Timeline</Label>
+                            <p className="font-bold text-slate-900 font-serif text-lg flex items-center gap-2"><Clock className="w-4 h-4 text-slate-300" /> {visit.timeline}</p>
+                        </div>
+                        <div className="col-span-2 md:col-span-1 border-l pl-8 border-slate-100">
+                            <Label className="text-[10px] uppercase text-slate-400 font-bold tracking-widest">Location</Label>
+                            <p className="font-bold text-slate-900 flex items-center gap-2 mt-1">
+                                <MapPin className="w-4 h-4 text-slate-400" /> {visit.propertyInfo.location}
                             </p>
-                        </div>
-                    </CardContent>
-                </Card>
-
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="text-lg flex items-center gap-2">
-                            <DollarSign className="w-5 h-5 text-primary" /> Budget & Timeline
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div>
-                            <Label className="text-xs uppercase text-slate-400 font-bold">Budget Range</Label>
-                            <p className="text-xl font-bold text-slate-800">
-                                ${visit.budget.min.toLocaleString()} - ${visit.budget.max.toLocaleString()}
-                            </p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <Clock className="w-4 h-4 text-slate-400" />
-                            <p className="text-sm font-medium text-slate-600">Expected: {visit.timeline}</p>
                         </div>
                     </CardContent>
                 </Card>

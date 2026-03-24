@@ -8,7 +8,7 @@ import { leadSchema } from "@/lib/validations";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, Input, Select, Textarea } from "@/components/ui/core";
 import { Label } from "@/components/ui/label";
-import { Loader2, Plus, User, Phone, Mail, MapPin, DollarSign, Home, Calendar } from "lucide-react";
+import { Loader2, Plus, User, Phone, Mail, MapPin, Home, Calendar } from "lucide-react";
 
 export default function LeadCreationPage() {
     const router = useRouter();
@@ -117,13 +117,6 @@ export default function LeadCreationPage() {
                         <CardTitle className="text-lg">Qualification Fields</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-6">
-                        <div className="space-y-2">
-                            <Label>Budget Range</Label>
-                            <div className="relative">
-                                <DollarSign className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
-                                <Input {...register("budget_range")} placeholder="e.g. $10,000 - $15,000" className="pl-10" />
-                            </div>
-                        </div>
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label>Property Type</Label>

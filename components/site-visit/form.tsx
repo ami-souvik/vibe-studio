@@ -27,7 +27,6 @@ export function SiteVisitForm({ leadId, initialData }: { leadId: string; initial
             measurements: [{ room: "Living Room", dimensions: "" }],
             requirements: [{ room: "Living Room", wardrobe: false, kitchen: false, ceiling: false, lighting: false }],
             preferences: { style: "Modern", colors: [], materials: [] },
-            budget: { min: 500000, max: 1000000 },
             timeline: "3 months",
             notes: "",
         },
@@ -162,7 +161,7 @@ export function SiteVisitForm({ leadId, initialData }: { leadId: string; initial
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Preferences & Budget</CardTitle>
+                    <CardTitle>Client Preferences</CardTitle>
                 </CardHeader>
                 <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
@@ -172,14 +171,6 @@ export function SiteVisitForm({ leadId, initialData }: { leadId: string; initial
                     <div className="space-y-2">
                         <Label>Estimated Timeline</Label>
                         <Input {...register("timeline")} placeholder="e.g. 4-6 months" />
-                    </div>
-                    <div className="space-y-2">
-                        <Label>Min Budget ($)</Label>
-                        <Input type="number" {...register("budget.min", { valueAsNumber: true })} />
-                    </div>
-                    <div className="space-y-2">
-                        <Label>Max Budget ($)</Label>
-                        <Input type="number" {...register("budget.max", { valueAsNumber: true })} />
                     </div>
                     <div className="col-span-full space-y-2">
                         <Label>Additional Notes</Label>

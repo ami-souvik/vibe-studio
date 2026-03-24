@@ -7,7 +7,6 @@ export const leadSchema = z.object({
   source: z.enum(["facebook_ads", "whatsapp", "referral", "other"]).default("facebook_ads"),
   status: z.enum(["new", "contacted", "qualified", "converted", "lost"]).default("new"),
   lead_score: z.number().optional().default(0),
-  budget_range: z.string().optional(),
   property_type: z.enum(["flat", "house", "office"]).optional(),
   bhk: z.union([z.string(), z.number()]).optional(),
   location: z.string().optional(),
@@ -62,7 +61,6 @@ export const siteVisitSchema = z.object({
     colors: z.array(z.string()),
     materials: z.array(z.string()),
   }),
-  budget: z.object({ min: z.number(), max: z.number() }),
   timeline: z.string(),
   notes: z.string().optional().default(""),
 });

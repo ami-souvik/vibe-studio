@@ -41,7 +41,6 @@ export default function SiteVisitsPage() {
                             <TableHead>Property</TableHead>
                             <TableHead>Created</TableHead>
                             <TableHead>Parent</TableHead>
-                            <TableHead>Budget</TableHead>
                             <TableHead>Actions</TableHead>
                         </TableRow>
                     </TableHeader>
@@ -79,9 +78,6 @@ export default function SiteVisitsPage() {
                                         <Badge variant={visit.projectId ? 'default' : 'secondary'} className="text-[10px]">
                                             {visit.projectId ? `Project: ${visit.projectId.slice(-4)}` : `Lead: ${visit.leadId.slice(-4)}`}
                                         </Badge>
-                                    </TableCell>
-                                    <TableCell className="font-mono text-xs font-bold text-slate-600">
-                                        ${visit.budget.min.toLocaleString()} - {visit.budget.max.toLocaleString()}
                                     </TableCell>
                                     <TableCell>
                                         <Button variant="ghost" size="sm" asChild>
