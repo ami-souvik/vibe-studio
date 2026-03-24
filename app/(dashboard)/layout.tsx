@@ -153,9 +153,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                         )}
 
                         {isExpanded ? (
-                            <Button variant="outline" className="w-full justify-start gap-2 border-slate-200 hover:bg-red-50 hover:text-red-600 hover:border-red-100 transition-all group" onClick={() => signOut()}>
-                                <LogOut className="h-4 w-4 text-slate-400 group-hover:text-red-500" />
-                                <span className="text-sm font-medium">Logout</span>
+                            <Button variant="outline" className="w-full justify-start gap-2 border-slate-200 hover:bg-red-50 hover:border-red-100 transition-all group" onClick={() => signOut()}>
+                                <LogOut className="h-4 w-4 text-slate-400 group-hover:text-red-400" />
+                                <span className="text-sm text-slate-400 group-hover:text-red-400 font-medium">Logout</span>
                             </Button>
                         ) : (
                             <Button variant="ghost" size="icon" className="w-full hover:bg-red-50 hover:text-red-600 transition-all" onClick={() => signOut()}>
@@ -170,7 +170,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <div className="md:hidden flex items-center justify-between px-4 py-3 bg-background border-b sticky top-0 z-40">
                 <div className="flex items-center gap-2">
                     <Button variant="ghost" size="icon" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
-                        {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+                        <div className="text-primary">
+                            {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+                        </div>
                     </Button>
                     <Link href="/" className="flex items-center gap-2 font-bold text-lg text-slate-800">
                         <div className="bg-primary p-1 rounded-lg text-white">
@@ -219,9 +221,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                     ))}
                 </nav>
                 <div className="p-4 border-t bg-muted/30 flex items-center gap-2">
-                    <Button variant="outline" className="flex-1 justify-start gap-2" onClick={() => signOut()}>
-                        <LogOut className="h-4 w-4" />
-                        Logout
+                    <Button variant="outline" className="flex-1 justify-start gap-2 group" onClick={() => signOut()}>
+                        <LogOut className="h-4 w-4 text-slate-400 group-hover:text-red-400" />
+                        <span className="text-sm text-slate-400 group-hover:text-red-400 font-medium">Logout</span>
                     </Button>
                     <SettingsDialog trigger={
                         <Button variant="ghost" size="icon" className="h-10 w-10 border bg-background">
