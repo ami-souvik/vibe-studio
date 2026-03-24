@@ -1,12 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Lead, CallLog, Task } from "@/types";
+import { Lead, CallLog, Task, SiteVisitDraft } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, Input, Select, Textarea } from "@/components/ui/core";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
-import { Phone, Mail, Calendar, MapPin, DollarSign, Target, Plus, CheckCircle2, AlertCircle, XCircle, ArrowRightCircle, Clock, Trash, Loader2, MessageCircle, MoreVertical, Edit2, Check, X, Home, User } from "lucide-react";
+import { Phone, Mail, Calendar, MapPin, DollarSign, Target, Plus, CheckCircle2, AlertCircle, XCircle, ArrowRightCircle, Clock, Trash, Loader2, MessageCircle, MoreVertical, Edit2, Check, X, Home, User, Eye, ClipboardList } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 
 export default function LeadDetailPage() {
@@ -15,6 +15,7 @@ export default function LeadDetailPage() {
     const [lead, setLead] = useState<Lead | null>(null);
     const [callLogs, setCallLogs] = useState<CallLog[]>([]);
     const [tasks, setTasks] = useState<Task[]>([]);
+    const [siteVisits, setSiteVisits] = useState<SiteVisitDraft[]>([]);
     const [loading, setLoading] = useState(true);
     const [isUpdating, setIsUpdating] = useState(false);
     const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
@@ -31,15 +32,17 @@ export default function LeadDetailPage() {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const [leadRes, logsRes, tasksRes] = await Promise.all([
+                const [leadRes, logsRes, tasksRes, visitsRes] = await Promise.all([
                     fetch(`/api/leads/${id}`),
                     fetch(`/api/call-logs?leadId=${id}`),
-                    fetch(`/api/tasks?entityId=${id}&entityType=lead`)
+                    fetch(`/api/tasks?entityId=${id}&entityType=lead`),
+                    fetch(`/api/site-visit?leadId=${id}`)
                 ]);
                 const leadData = await leadRes.json();
                 setLead(leadData);
                 setCallLogs(await logsRes.json());
                 setTasks(await tasksRes.json());
+                setSiteVisits(await visitsRes.json());
             } catch (e) {
                 console.error(e);
             } finally {
@@ -48,6 +51,54 @@ export default function LeadDetailPage() {
         };
         fetchData();
     }, [id]);
+
+    const [isConverting, setIsConverting] = useState(false);
+
+    const convertToProject = async () => {
+        if (!lead || !confirm(`Are you sure you want to convert ${lead.name} to a project?`)) return;
+        setIsConverting(true);
+        try {
+            const projectRes = await fetch("/api/projects", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    name: `${lead.name}'s Interior Project`,
+                    leadId: id,
+                    status: "planning"
+                }),
+            });
+
+            if (projectRes.ok) {
+                const newProject = await projectRes.json();
+                // Update lead status to converted
+                await fetch(`/api/leads/${id}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ status: "converted" }),
+                });
+                router.push(`/projects/${newProject.id}`);
+            }
+        } catch (e) {
+            console.error(e);
+        } finally {
+            setIsConverting(false);
+        }
+    };
+
+    const deleteLead = async () => {
+        if (!confirm("Are you sure you want to delete this lead? This action cannot be undone.")) return;
+        setIsUpdating(true);
+        try {
+            const res = await fetch(`/api/leads/${id}`, { method: "DELETE" });
+            if (res.ok) {
+                router.push("/leads");
+            }
+        } catch (e) {
+            console.error(e);
+        } finally {
+            setIsUpdating(false);
+        }
+    };
 
     const updateLead = async (data: Partial<Lead>) => {
         setIsUpdating(true);
@@ -246,9 +297,14 @@ export default function LeadDetailPage() {
                         <div>
                             <div className="flex items-center gap-3">
                                 <h1 className="text-2xl font-extrabold tracking-tight">{lead.name}</h1>
-                                <Button variant="ghost" size="icon" onClick={handleEditClick}>
-                                    <Edit2 className="w-4 h-4 text-slate-400" />
-                                </Button>
+                                <div className="flex items-center gap-1">
+                                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleEditClick}>
+                                        <Edit2 className="w-4 h-4 text-slate-400" />
+                                    </Button>
+                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-red-400 hover:text-red-600 hover:bg-red-50" onClick={deleteLead}>
+                                        <Trash className="w-4 h-4" />
+                                    </Button>
+                                </div>
                             </div>
                             <p className="text-sm text-slate-500 mt-1 flex items-center gap-2">
                                 <Phone className="w-4 h-4" /> {lead.phone}
@@ -256,30 +312,62 @@ export default function LeadDetailPage() {
                         </div>
 
                         <div className="flex gap-2">
-                            <Button size="lg" className="bg-primary hover:bg-primary/90" asChild>
-                                <a href={`/site-visit/new?leadId=${lead.id}`}>Start Site Visit</a>
-                            </Button>
-                            <Button size="lg" variant="outline" className="border-green-600 text-green-600 hover:bg-green-50">
-                                Convert to Project
+                            <Button
+                                size="lg"
+                                variant="outline"
+                                className="border-green-600 text-green-600 hover:bg-green-50"
+                                onClick={convertToProject}
+                                disabled={isConverting || isUpdating}
+                            >
+                                {isConverting ? (
+                                    <>
+                                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                        Converting...
+                                    </>
+                                ) : (
+                                    "Convert to Project"
+                                )}
                             </Button>
                         </div>
                     </div>
 
                     <div className="bg-card p-4 rounded-3xl border border-white/5 shadow-sm">
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">Pipeline Status</p>
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-3">Update Lead Progress</p>
                         <div className="flex gap-2">
-                            {["new", "contacted", "qualified", "converted", "lost"].map((s) => (
-                                <button
-                                    key={s}
-                                    onClick={() => updateLead({ status: s as any })}
-                                    className={`flex-1 py-3 rounded-xl text-xs font-bold transition-all ${lead.status === s
-                                        ? "bg-primary text-white"
-                                        : "bg-slate-50/5 text-slate-400 hover:bg-slate-100"
-                                        }`}
+                            {lead.status === "new" && (
+                                <Button onClick={() => updateLead({ status: "contacted" })} className="flex-1 h-12 rounded-xl font-bold bg-primary hover:bg-primary/90">
+                                    Mark as Contacted
+                                </Button>
+                            )}
+                            {lead.status === "contacted" && (
+                                <Button onClick={() => updateLead({ status: "qualified" })} className="flex-1 h-12 rounded-xl font-bold bg-primary hover:bg-primary/90">
+                                    Mark as Qualified
+                                </Button>
+                            )}
+                            {lead.status === "qualified" && (
+                                <Button onClick={() => updateLead({ status: "converted" })} className="flex-1 h-12 rounded-xl font-bold bg-green-600 hover:bg-green-700">
+                                    Mark as Converted
+                                </Button>
+                            )}
+                            {lead.status !== "lost" && (
+                                <Button
+                                    variant="outline"
+                                    onClick={() => updateLead({ status: "lost" })}
+                                    className={`h-12 rounded-xl font-bold border-red-200 text-red-600 hover:bg-red-50 ${["new", "contacted", "qualified"].includes(lead.status) ? "w-1/3" : "flex-1"}`}
                                 >
-                                    {s.toUpperCase()}
-                                </button>
-                            ))}
+                                    Mark as Lost
+                                </Button>
+                            )}
+                            {lead.status === "converted" && (
+                                <div className="flex-1 h-12 flex items-center justify-center rounded-xl bg-green-50 text-green-700 font-bold border border-green-100">
+                                    <Check className="w-4 h-4 mr-2" /> Lead Converted
+                                </div>
+                            )}
+                            {lead.status === "lost" && (
+                                <div className="flex-1 h-12 flex items-center justify-center rounded-xl bg-red-50 text-red-700 font-bold border border-red-100">
+                                    <XCircle className="w-4 h-4 mr-2" /> Lead Lost
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -342,6 +430,45 @@ export default function LeadDetailPage() {
                                                     </div>
                                                 )}
                                             </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </CardContent>
+                        </Card>
+
+                        {/* Site Visits Section */}
+                        <Card className="rounded-3xl border border-white/5">
+                            <CardHeader className="flex flex-row items-center justify-between border-b px-6 py-4 bg-card">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 rounded-xl bg-white border flex items-center justify-center text-primary shadow-sm"><ClipboardList className="w-5 h-5" /></div>
+                                    <div>
+                                        <CardTitle className="text-lg">Site Visits</CardTitle>
+                                        <CardDescription className="text-xs">Physical inspection logs & measurements</CardDescription>
+                                    </div>
+                                </div>
+                                <Button size="sm" asChild>
+                                    <a href={`/site-visit/new?leadId=${lead.id}`}>Start New Visit</a>
+                                </Button>
+                            </CardHeader>
+                            <CardContent className="p-0">
+                                <div className="divide-y">
+                                    {siteVisits.length === 0 && <div className="p-12 text-center text-slate-400">No site visits recorded yet.</div>}
+                                    {siteVisits.map((visit) => (
+                                        <div key={visit.id} className="p-6 hover:bg-slate-50/5 transition-colors group">
+                                            <div className="flex justify-between items-start mb-4">
+                                                <div>
+                                                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{new Date(visit.createdAt).toLocaleString()}</span>
+                                                    <h3 className="text-sm font-bold mt-1 capitalize">{visit.propertyInfo.type} - {visit.propertyInfo.bhk} BHK</h3>
+                                                    <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5"><MapPin className="w-3 h-3" /> {visit.propertyInfo.location}</p>
+                                                </div>
+                                                <div className="flex gap-2">
+                                                    <Badge variant="outline" className="text-[10px] bg-slate-50">Draft Visit</Badge>
+                                                    <Button variant="ghost" size="icon" className="h-8 w-8" asChild>
+                                                        <a href={`/site-visit/${visit.id}`}><Eye className="w-4 h-4" /></a>
+                                                    </Button>
+                                                </div>
+                                            </div>
+                                            {visit.notes && <p className="text-xs text-slate-600 line-clamp-2 italic">"{visit.notes}"</p>}
                                         </div>
                                     ))}
                                 </div>

@@ -34,17 +34,9 @@ const APPEARANCES = ["System", "Light", "Dark"]
 export function SettingsDialog({ trigger }: { trigger: React.ReactNode }) {
     const { theme, setTheme } = useTheme()
     const [activeTab, setActiveTab] = React.useState("General")
-    const [accentColor, setAccentColor] = React.useState("Ocean")
+    const [accentColor, setAccentColor] = React.useState(localStorage.getItem("ryv-accent-color") || "Ocean")
     const [isAccentMenuOpen, setIsAccentMenuOpen] = React.useState(false)
     const [isThemeMenuOpen, setIsThemeMenuOpen] = React.useState(false)
-
-    // Load accent color from localStorage on mount
-    React.useEffect(() => {
-        const savedColor = localStorage.getItem("ryv-accent-color")
-        if (savedColor && ACCENT_COLORS.some(c => c.label === savedColor)) {
-            setAccentColor(savedColor)
-        }
-    }, [])
 
     React.useEffect(() => {
         const root = document.documentElement;
