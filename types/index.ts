@@ -126,3 +126,11 @@ export interface Payment {
   invoiceUrl?: string;
   recordedAt?: string;
 }
+
+export interface ChatMessage {
+  id: string;
+  userId: string;
+  role: "user" | "assistant";
+  content: string;
+  timestamp: string;
+}

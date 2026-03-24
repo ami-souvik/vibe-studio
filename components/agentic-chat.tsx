@@ -29,24 +29,34 @@ export function AgenticChatPanel() {
     const [isOpen, setIsOpen] = useState(false);
     const [isMinimized, setIsMinimized] = useState(false);
     const [input, setInput] = useState("");
-    const [messages, setMessages] = useState<Message[]>([
-        {
-            id: "1",
-            role: "assistant",
-            content: "Welcome to RYV Studio. I can help you with site visit logs, quotation drafting, or architectural research. What are we working on today?",
-            timestamp: new Date()
-        }
-    ]);
+    const [messages, setMessages] = useState<Message[]>([]);
+    const [isLoading, setIsLoading] = useState(false);
     const scrollRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (isOpen) {
+            fetchMessages();
+        }
+    }, [isOpen]);
+
+    const fetchMessages = async () => {
+        try {
+            const res = await fetch("/api/chat");
+            const data = await res.json();
+            if (Array.isArray(data)) {
+                setMessages(data.map(m => ({ ...m, timestamp: new Date(m.timestamp) })));
+            }
+        } catch (e) { console.error(e); }
+    };
 
     useEffect(() => {
         if (scrollRef.current) {
             scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
         }
-    }, [messages, isOpen]);
+    }, [messages, isOpen, isLoading]);
 
-    const handleSend = () => {
-        if (!input.trim()) return;
+    const handleSend = async () => {
+        if (!input.trim() || isLoading) return;
 
         const userMsg: Message = {
             id: Date.now().toString(),
@@ -57,17 +67,24 @@ export function AgenticChatPanel() {
 
         setMessages(prev => [...prev, userMsg]);
         setInput("");
+        setIsLoading(true);
 
-        // Simulate agent response
-        setTimeout(() => {
-            const assistantMsg: Message = {
-                id: (Date.now() + 1).toString(),
-                role: "assistant",
-                content: "I'm processing that. I can see you're currently looking at the leads dashboard. Would you like me to summarize the hottest prospects?",
-                timestamp: new Date()
-            };
-            setMessages(prev => [...prev, assistantMsg]);
-        }, 1000);
+        try {
+            const res = await fetch("/api/chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ content: userMsg.content })
+            });
+            const assistantMsg = await res.json();
+            setMessages(prev => [...prev, {
+                ...assistantMsg,
+                timestamp: new Date(assistantMsg.timestamp)
+            }]);
+        } catch (e) {
+            console.error(e);
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     if (!isOpen) {
@@ -136,10 +153,17 @@ export function AgenticChatPanel() {
                                 </span>
                             </div>
                         ))}
+                        {isLoading && (
+                            <div className="flex flex-col items-start max-w-[85%] pb-4">
+                                <div className="p-4 bg-white border-2 border-slate-900 text-slate-400 italic text-xs animate-pulse shadow-[4px_4px_0px_0px_rgba(0,0,0,0.05)]">
+                                    Atelier is drafting a response...
+                                </div>
+                            </div>
+                        )}
                     </div>
 
                     {/* Footer / Input Area */}
-                    <div className="p-4 bg-white border-t-2 border-slate-900">
+                    <div className="bg-white border-t-2 border-slate-900">
                         <div className="relative group">
                             <textarea
                                 value={input}
@@ -151,24 +175,17 @@ export function AgenticChatPanel() {
                                     }
                                 }}
                                 placeholder="Type a command or ask a question..."
-                                className="w-full min-h-[100px] p-4 pr-12 text-sm bg-slate-50 border-2 border-slate-200 focus:border-slate-900 focus:ring-0 transition-all font-serif resize-none"
+                                className="w-full min-h-[100px] p-2 pr-12 text-sm bg-slate-50 border-2 border-slate-200 focus:border-slate-900 focus:ring-0 transition-all font-serif resize-none"
                             />
-                            <div className="absolute top-2 right-2 flex flex-col gap-2">
-                                <Button size="icon" variant="ghost" className="h-8 w-8 text-slate-400 hover:text-slate-900">
-                                    <Paperclip className="h-4 w-4" />
-                                </Button>
-                                <Button size="icon" variant="ghost" className="h-8 w-8 text-slate-400 hover:text-slate-900">
-                                    <Mic className="h-4 w-4" />
+                            <div className="absolute bottom-4 right-2 flex flex-col gap-2">
+                                <Button
+                                    onClick={handleSend}
+                                    className="py-2.5 px-1.5 bg-slate-900 text-white border-2 border-slate-900 hover:bg-white hover:text-slate-900">
+                                    <Send className="h-3 w-3" />
                                 </Button>
                             </div>
-                            <Button
-                                onClick={handleSend}
-                                className="mt-4 w-full bg-slate-900 text-white rounded-none border-2 border-slate-900 font-bold uppercase tracking-widest text-xs h-10 hover:bg-white hover:text-slate-900 transition-all flex gap-2"
-                            >
-                                <Send className="h-3 w-3" /> Execute Selection
-                            </Button>
                         </div>
-                        <div className="flex gap-4 mt-4 px-2">
+                        <div className="flex gap-4 mt-2 mb-3 px-4">
                             <div className="flex items-center gap-1.5">
                                 <Sparkles className="w-3 h-3 text-slate-300" />
                                 <span className="text-[9px] font-bold uppercase tracking-widest text-slate-300">Generative Draft</span>
