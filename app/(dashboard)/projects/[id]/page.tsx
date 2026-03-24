@@ -6,26 +6,30 @@ import { Project, Task, TaskStatus } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, Input, Select } from "@/components/ui/core";
 import { Badge } from "@/components/ui/badge";
-import { User, Calendar, CheckCircle, Clock, Plus, LayoutList, ChevronDown, ChevronRight, CheckSquare, Square, MoreVertical, MessageSquare } from "lucide-react";
+import { User, Calendar, CheckCircle, Clock, Plus, LayoutList, ChevronDown, ChevronRight, CheckSquare, Square, MoreVertical, MessageSquare, DollarSign, FileText } from "lucide-react";
 
 export default function ProjectDetailPage() {
     const { id } = useParams();
     const router = useRouter();
     const [project, setProject] = useState<Project | null>(null);
     const [tasks, setTasks] = useState<Task[]>([]);
+    const [quotations, setQuotations] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const fetchProjectData = async () => {
             try {
-                const [projRes, tasksRes] = await Promise.all([
+                const [projRes, tasksRes, quoteRes] = await Promise.all([
                     fetch(`/api/projects/${id}`),
-                    fetch(`/api/tasks?entityId=${id}&entityType=project`)
+                    fetch(`/api/tasks?entityId=${id}&entityType=project`),
+                    fetch(`/api/quotation?projectId=${id}`)
                 ]);
                 const projectData = await projRes.json();
                 const tasksData = await tasksRes.json();
+                const quoteData = await quoteRes.json();
                 setProject(projectData);
                 setTasks(Array.isArray(tasksData) ? tasksData : []);
+                setQuotations(quoteData);
             } catch (e) {
                 console.error(e);
             } finally {
@@ -38,7 +42,7 @@ export default function ProjectDetailPage() {
     const updateSubtaskStatus = async (taskId: string, subtaskId: string, status: TaskStatus) => {
         // Optimistic UI
         setTasks(prev => prev.map(t => {
-            if (t.id === taskId) {
+            if (t.id === taskId && t.subtasks) {
                 return {
                     ...t,
                     subtasks: t.subtasks.map(s => s.id === subtaskId ? { ...s, status } : s)
@@ -80,8 +84,8 @@ export default function ProjectDetailPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <MetricCard label="Progress" value={`${progressPercent}%`} icon={<LayoutList className="w-4 h-4" />} color="text-primary" />
+                <MetricCard label="Project Value" value={`Rs. ${quotations[0]?.finalPrice?.toLocaleString() || "0"}`} icon={<DollarSign className="w-4 h-4" />} color="text-slate-900" />
                 <MetricCard label="Open Tasks" value={tasks.length.toString()} icon={<CheckSquare className="w-4 h-4" />} />
-                <MetricCard label="Supervisor Notes" value="12" icon={<MessageSquare className="w-4 h-4" />} />
                 <MetricCard label="Days Running" value="45" icon={<Clock className="w-4 h-4" />} />
             </div>
 
@@ -160,6 +164,33 @@ export default function ProjectDetailPage() {
                                 <ProjectUpdateItem title="Living Room Cutting Completed" user="Ravi S." time="2h ago" />
                                 <ProjectUpdateItem title="Kitchen Material Delivered" user="Priya D." time="5h ago" />
                                 <ProjectUpdateItem title="Installation for Master Bed started" user="Hitesh G." time="Yesterday" />
+                            </div>
+                        </CardContent>
+                    </Card>
+
+                    <Card className="rounded-none border-slate-200">
+                        <CardHeader className="bg-slate-50 border-b">
+                            <CardTitle className="text-sm font-bold uppercase tracking-widest flex items-center gap-2">
+                                <FileText className="w-4 h-4" /> Project Documents
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent className="p-0">
+                            <div className="divide-y divide-slate-100">
+                                {quotations.length === 0 && <div className="p-8 text-center text-slate-400 italic text-xs">No documents available yet.</div>}
+                                {quotations.map(q => (
+                                    <div key={q.id} className="p-4 flex justify-between items-center group hover:bg-slate-50 transition-colors">
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-8 h-8 rounded-none bg-white border flex items-center justify-center text-slate-400"><FileText className="w-4 h-4" /></div>
+                                            <div>
+                                                <p className="text-xs font-bold">Estimation v{q.version}</p>
+                                                <p className="text-[10px] text-slate-400 uppercase font-bold tracking-tight">Value: Rs. {q.finalPrice?.toLocaleString()}</p>
+                                            </div>
+                                        </div>
+                                        <Button variant="ghost" size="sm" className="h-8 text-[10px] uppercase font-bold tracking-widest text-slate-300 group-hover:text-primary" asChild>
+                                            <a href={`/quotation/${q.id}`}>View</a>
+                                        </Button>
+                                    </div>
+                                ))}
                             </div>
                         </CardContent>
                     </Card>
