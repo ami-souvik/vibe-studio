@@ -26,29 +26,35 @@ import {
     DialogTrigger
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
+import { useTheme } from "next-themes"
+import { ACCENT_COLORS } from "@/components/accent-provider"
 
-const ACCENT_COLORS = [
-    { name: "Default", color: "oklch(0 0 0)", accent: "oklch(0.51 0.23 277)" },
-    { name: "Green", color: "oklch(0.65 0.2 160)", accent: "oklch(0.65 0.2 160)" },
-    { name: "Blue", color: "oklch(0.55 0.24 262)", accent: "oklch(0.55 0.24 262)" },
-    { name: "Red", color: "oklch(0.6 0.24 25)", accent: "oklch(0.6 0.24 25)" },
-    { name: "Orange", color: "oklch(0.7 0.22 50)", accent: "oklch(0.7 0.22 50)" },
-    { name: "Purple", color: "oklch(0.51 0.23 277)", accent: "oklch(0.51 0.23 277)" },
-]
+const APPEARANCES = ["System", "Light", "Dark"]
 
 export function SettingsDialog({ trigger }: { trigger: React.ReactNode }) {
+    const { theme, setTheme } = useTheme()
     const [activeTab, setActiveTab] = React.useState("General")
-    const [accentColor, setAccentColor] = React.useState("Default")
-    const [isMenuOpen, setIsMenuOpen] = React.useState(false)
+    const [accentColor, setAccentColor] = React.useState("Ocean")
+    const [isAccentMenuOpen, setIsAccentMenuOpen] = React.useState(false)
+    const [isThemeMenuOpen, setIsThemeMenuOpen] = React.useState(false)
+
+    // Load accent color from localStorage on mount
+    React.useEffect(() => {
+        const savedColor = localStorage.getItem("ryv-accent-color")
+        if (savedColor && ACCENT_COLORS.some(c => c.label === savedColor)) {
+            setAccentColor(savedColor)
+        }
+    }, [])
 
     React.useEffect(() => {
         const root = document.documentElement;
-        const color = ACCENT_COLORS.find(c => c.name === accentColor);
+        const color = ACCENT_COLORS.find(c => c.label === accentColor);
         if (color) {
             root.style.setProperty('--primary', color.color);
             root.style.setProperty('--accent', color.accent);
             root.style.setProperty('--sidebar-primary', color.color);
             root.style.setProperty('--sidebar-accent', color.accent);
+            localStorage.setItem("ryv-accent-color", accentColor)
         }
     }, [accentColor]);
 
@@ -68,10 +74,10 @@ export function SettingsDialog({ trigger }: { trigger: React.ReactNode }) {
             <DialogTrigger asChild>
                 {trigger}
             </DialogTrigger>
-            <DialogContent className="max-w-[800px] h-[600px] p-0 gap-0 border-none bg-[#1A1A1A] text-white">
+            <DialogContent className="max-w-[800px] h-[480px] p-0 gap-0 border border-border bg-background text-foreground overflow-hidden">
                 <div className="flex h-full overflow-hidden">
                     {/* Sidebar */}
-                    <aside className="w-[200px] border-r border-white/5 bg-[#121212] p-4 flex flex-col gap-1 overflow-y-auto">
+                    <aside className="w-[200px] border-r border-border bg-card p-4 flex flex-col gap-1 overflow-y-auto">
                         {tabs.map((tab) => {
                             const Icon = tab.icon;
                             return (
@@ -81,11 +87,11 @@ export function SettingsDialog({ trigger }: { trigger: React.ReactNode }) {
                                     className={cn(
                                         "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all text-left",
                                         activeTab === tab.id
-                                            ? "bg-white/10 text-white shadow-[0_0_20px_rgba(255,255,255,0.05)]"
-                                            : "text-white/40 hover:text-white/60 hover:bg-white/5"
+                                            ? "bg-primary/10 text-primary shadow-sm"
+                                            : "text-muted-foreground hover:text-foreground hover:bg-muted"
                                     )}
                                 >
-                                    <Icon className={cn("h-4 w-4", activeTab === tab.id ? "text-white" : "text-white/40")} />
+                                    <Icon className={cn("h-4 w-4", activeTab === tab.id ? "text-primary" : "text-muted-foreground")} />
                                     {tab.label}
                                 </button>
                             )
@@ -93,72 +99,39 @@ export function SettingsDialog({ trigger }: { trigger: React.ReactNode }) {
                     </aside>
 
                     {/* Content */}
-                    <main className="flex-1 flex flex-col min-w-0 bg-[#1A1A1A] overflow-y-auto">
+                    <main className="flex-1 flex flex-col min-w-0 bg-background overflow-y-auto">
                         <DialogHeader className="p-8 pb-4">
-                            <DialogTitle className="text-2xl font-bold tracking-tight text-white">{activeTab}</DialogTitle>
+                            <DialogTitle className="text-2xl font-bold tracking-tight text-foreground">{activeTab}</DialogTitle>
                         </DialogHeader>
 
                         <div className="p-8 pt-0 space-y-8">
                             {activeTab === "General" ? (
                                 <div className="space-y-6">
-                                    {/* Security Card */}
-                                    <div className="relative p-6 rounded-2xl bg-[#0D0D0D] border border-white/5 overflow-hidden group">
-                                        <div className="absolute top-0 right-0 p-4">
-                                            <X className="w-4 h-4 text-white/20 cursor-pointer hover:text-white/40" />
-                                        </div>
-                                        <div className="space-y-4">
-                                            <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center border border-white/10">
-                                                <ShieldCheck className="w-6 h-6 text-white" />
-                                            </div>
-                                            <div className="space-y-2">
-                                                <h3 className="font-bold text-lg text-white">Secure your account</h3>
-                                                <p className="text-white/40 text-sm leading-relaxed">
-                                                    Add multi-factor authentication (MFA), like a passkey or text message,
-                                                    to help protect your account when logging in.
-                                                </p>
-                                            </div>
-                                            <Button className="bg-white text-black hover:bg-white/90 rounded-full py-5 px-6 font-bold shadow-xl shadow-white/5">
-                                                Set up MFA
-                                            </Button>
-                                        </div>
-                                    </div>
-
                                     {/* Settings List */}
                                     <div className="space-y-1">
-                                        <div className="flex items-center justify-between py-4 border-b border-white/5 group transition-colors hover:bg-white/5 px-2 rounded-lg">
-                                            <span className="text-sm font-medium text-white/80">Appearance</span>
-                                            <div className="flex items-center gap-2 text-white/40 text-sm font-medium transition-colors group-hover:text-white">
-                                                System <ChevronDown className="w-4 h-4" />
-                                            </div>
-                                        </div>
-
-                                        <div className="flex items-center justify-between py-4 border-b border-white/5 group px-2 rounded-lg relative">
-                                            <span className="text-sm font-medium text-white/80">Accent color</span>
+                                        <div className="flex items-center justify-between py-4 border-b border-border/50 group px-2 rounded-lg relative">
+                                            <span className="text-sm font-medium text-foreground/80">Appearance</span>
                                             <div className="relative">
                                                 <button
-                                                    onClick={() => setIsMenuOpen(!isMenuOpen)}
-                                                    className="flex items-center gap-2 text-white/40 text-sm font-medium transition-colors hover:text-white"
+                                                    onClick={() => setIsThemeMenuOpen(!isThemeMenuOpen)}
+                                                    className="flex items-center gap-2 text-muted-foreground text-sm font-medium transition-colors hover:text-foreground capitalize"
                                                 >
-                                                    <div className={cn("w-3 h-3 rounded-full")} style={{ backgroundColor: ACCENT_COLORS.find(c => c.name === accentColor)?.color }} />
-                                                    {accentColor} <ChevronDown className="w-4 h-4 text-white/20" />
+                                                    {theme || "System"} <ChevronDown className="w-4 h-4 text-muted-foreground/30" />
                                                 </button>
 
-                                                {isMenuOpen && (
-                                                    <div className="absolute right-0 top-full mt-2 w-48 bg-[#2A2A2A] border border-white/10 rounded-xl shadow-2xl z-50 py-1 animate-in fade-in duration-200 lg:w-[200px]">
-                                                        {ACCENT_COLORS.map((c) => (
+                                                {isThemeMenuOpen && (
+                                                    <div className="absolute right-0 top-full mt-2 w-48 bg-popover border border-border rounded-xl shadow-2xl z-50 py-1 animate-in fade-in duration-200">
+                                                        {APPEARANCES.map((a) => (
                                                             <button
-                                                                key={c.name}
+                                                                key={a}
                                                                 onClick={() => {
-                                                                    setAccentColor(c.name);
-                                                                    setIsMenuOpen(false);
+                                                                    setTheme(a.toLowerCase());
+                                                                    setIsThemeMenuOpen(false);
                                                                 }}
-                                                                className="w-full flex items-center justify-between px-4 py-2 text-sm hover:bg-white/5 text-white/60 hover:text-white"
+                                                                className="w-full flex items-center justify-between px-4 py-2 text-sm hover:bg-muted text-muted-foreground hover:text-foreground"
                                                             >
-                                                                <div className="flex items-center gap-3">
-                                                                    <div className="w-3 h-3 rounded-full" style={{ backgroundColor: c.color }} />
-                                                                    {c.name}
-                                                                </div>
-                                                                {accentColor === c.name && <Check className="w-4 h-4 text-white" />}
+                                                                {a}
+                                                                {theme === a.toLowerCase() && <Check className="w-4 h-4 text-primary" />}
                                                             </button>
                                                         ))}
                                                     </div>
@@ -166,41 +139,75 @@ export function SettingsDialog({ trigger }: { trigger: React.ReactNode }) {
                                             </div>
                                         </div>
 
-                                        <div className="flex items-center justify-between py-4 border-b border-white/5 group px-2 rounded-lg hover:bg-white/5 transition-colors cursor-pointer">
-                                            <span className="text-sm font-medium text-white/80">Language</span>
-                                            <div className="flex items-center gap-2 text-white/40 text-sm font-medium transition-colors group-hover:text-white">
-                                                Auto-detect <ChevronDown className="w-4 h-4" />
+                                        <div className="flex items-center justify-between py-4 border-b border-border/50 group px-2 rounded-lg relative">
+                                            <span className="text-sm font-medium text-foreground/80">Accent color</span>
+                                            <div className="relative">
+                                                <button
+                                                    onClick={() => setIsAccentMenuOpen(!isAccentMenuOpen)}
+                                                    className="flex items-center gap-2 text-muted-foreground text-sm font-medium transition-colors hover:text-foreground"
+                                                >
+                                                    <div className={cn("w-3 h-3 rounded-full")} style={{ backgroundColor: ACCENT_COLORS.find(c => c.label === accentColor)?.color }} />
+                                                    {accentColor} <ChevronDown className="w-4 h-4 text-muted-foreground/30" />
+                                                </button>
+
+                                                {isAccentMenuOpen && (
+                                                    <div className="absolute right-0 top-full mt-2 w-48 bg-popover border border-border rounded-xl shadow-2xl z-50 py-1 animate-in fade-in duration-200 lg:w-[200px]">
+                                                        {ACCENT_COLORS.map((c) => (
+                                                            <button
+                                                                key={c.label}
+                                                                onClick={() => {
+                                                                    setAccentColor(c.label);
+                                                                    setIsAccentMenuOpen(false);
+                                                                }}
+                                                                className="w-full flex items-center justify-between px-4 py-2 text-sm hover:bg-muted text-muted-foreground hover:text-foreground"
+                                                            >
+                                                                <div className="flex items-center gap-3">
+                                                                    <div className="w-4 h-4 rounded-full border border-border/10" style={{ backgroundColor: c.color }} />
+                                                                    {c.label}
+                                                                </div>
+                                                                {accentColor === c.label && <Check className="w-4 h-4 text-primary" />}
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                )}
                                             </div>
                                         </div>
 
-                                        <div className="space-y-1 py-4 border-b border-white/5 px-2 rounded-lg group hover:bg-white/5 transition-colors cursor-pointer">
+                                        <div className="flex items-center justify-between py-4 border-b border-border/50 group px-2 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer">
+                                            <span className="text-sm font-medium text-foreground/80">Language</span>
+                                            <div className="flex items-center gap-2 text-muted-foreground text-sm font-medium transition-colors group-hover:text-foreground">
+                                                Auto-detect <ChevronDown className="w-4 h-4 text-muted-foreground/30" />
+                                            </div>
+                                        </div>
+
+                                        <div className="space-y-1 py-4 border-b border-border/50 px-2 rounded-lg group hover:bg-muted/50 transition-colors cursor-pointer">
                                             <div className="flex items-center justify-between">
-                                                <span className="text-sm font-medium text-white/80">Spoken language</span>
-                                                <div className="flex items-center gap-2 text-white/40 text-sm font-medium transition-colors group-hover:text-white">
-                                                    Auto-detect <ChevronDown className="w-4 h-4" />
+                                                <span className="text-sm font-medium text-foreground/80">Spoken language</span>
+                                                <div className="flex items-center gap-2 text-muted-foreground text-sm font-medium transition-colors group-hover:text-foreground">
+                                                    Auto-detect <ChevronDown className="w-4 h-4 text-muted-foreground/30" />
                                                 </div>
                                             </div>
-                                            <p className="text-[11px] text-white/20 leading-relaxed max-w-[300px]">
+                                            <p className="text-[11px] text-muted-foreground/40 leading-relaxed max-w-[300px]">
                                                 For best results, select the language you mainly speak. If it's not listed, it may still be supported via auto-detection.
                                             </p>
                                         </div>
 
-                                        <div className="flex items-center justify-between py-6 group px-2 rounded-lg hover:bg-white/5 transition-colors cursor-pointer">
-                                            <span className="text-sm font-medium text-white/80">Voice</span>
+                                        <div className="flex items-center justify-between py-6 group px-2 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer">
+                                            <span className="text-sm font-medium text-foreground/80">Voice</span>
                                             <div className="flex items-center gap-3">
-                                                <button className="flex items-center gap-2 bg-white/5 px-3 py-1.5 rounded-full hover:bg-white/10 transition-all shadow-inner border border-white/5">
-                                                    <Play className="w-3 h-3 fill-white" />
-                                                    <span className="text-[11px] font-black uppercase tracking-widest text-white/80">Play</span>
+                                                <button className="flex items-center gap-2 bg-muted px-3 py-1.5 rounded-full hover:bg-accent hover:text-accent-foreground transition-all border border-border">
+                                                    <Play className="w-3 h-3 fill-current" />
+                                                    <span className="text-[11px] font-black uppercase tracking-widest">Play</span>
                                                 </button>
-                                                <div className="flex items-center gap-2 text-white/40 text-sm font-medium transition-colors group-hover:text-white">
-                                                    Maple <ChevronDown className="w-4 h-4" />
+                                                <div className="flex items-center gap-2 text-muted-foreground text-sm font-medium transition-colors group-hover:text-foreground">
+                                                    Maple <ChevronDown className="w-4 h-4 text-muted-foreground/30" />
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                             ) : (
-                                <div className="h-[400px] flex items-center justify-center text-white/20 font-medium italic">
+                                <div className="h-[400px] flex items-center justify-center text-muted-foreground/20 font-medium italic">
                                     Tab {activeTab} is under maintenance.
                                 </div>
                             )}

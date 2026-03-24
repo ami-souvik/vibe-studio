@@ -83,11 +83,11 @@
 }
 
 .dark {
-  --background: oklch(0.13 0.028 261.692);
+  --background: oklch(0.22 0 0);
   --foreground: oklch(0.985 0.002 247.839);
-  --card: oklch(0.21 0.034 264.665);
+  --card: oklch(0.18 0 0);
   --card-foreground: oklch(0.985 0.002 247.839);
-  --popover: oklch(0.21 0.034 264.665);
+  --popover: oklch(23.075% 0.00003 271.152);
   --popover-foreground: oklch(0.985 0.002 247.839);
   --primary: oklch(0.59 0.20 277);
   --primary-foreground: oklch(0.96 0.02 272);
@@ -128,4 +128,9 @@
 
 th {
   @apply font-medium;
+}
+
+::selection {
+  background-color: var(--primary);
+  color: oklch(1 0 0);
 }

@@ -3,6 +3,8 @@ import { Geist, Geist_Mono, Outfit } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "sonner";
 import AuthContext from "@/context/AuthContext";
+import { ThemeProvider } from "@/components/theme-provider";
+import { AccentProvider } from "@/components/accent-provider";
 
 const outfit = Outfit({ subsets: ['latin'], variable: '--font-sans' });
 
@@ -29,14 +31,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={outfit.variable}>
+    <html lang="en" className={outfit.variable} suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <AuthContext>
-          <Toaster position="top-center" richColors />
-          {children}
-        </AuthContext>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+          <AccentProvider>
+            <AuthContext>
+              <Toaster position="top-center" richColors />
+              {children}
+            </AuthContext>
+          </AccentProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
