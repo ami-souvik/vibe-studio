@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Phone, Mail, Calendar, MapPin, DollarSign, Target, Plus, CheckCircle2, AlertCircle, XCircle, ArrowRightCircle, Clock, Trash, Loader2, MessageCircle, MoreVertical, Edit2, Check, X, Home, User, Eye, ClipboardList } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
 
 export default function LeadDetailPage() {
     const { id } = useParams();
@@ -27,7 +28,7 @@ export default function LeadDetailPage() {
 
     // Task form
     const [showTaskForm, setShowTaskForm] = useState(false);
-    const [newTask, setNewTask] = useState({ title: "", dueDate: "" });
+    const [newTask, setNewTask] = useState({ title: "", dueDate: "", taskType: "Follow-up" as Task["taskType"] });
 
     useEffect(() => {
         const fetchData = async () => {
@@ -171,7 +172,7 @@ export default function LeadDetailPage() {
                 const saved = await res.json();
                 setTasks([saved, ...tasks]);
                 setShowTaskForm(false);
-                setNewTask({ title: "", dueDate: "" });
+                setNewTask({ title: "", dueDate: "", taskType: "Follow-up" });
             }
         } catch (e) {
             console.error(e);
@@ -181,7 +182,7 @@ export default function LeadDetailPage() {
     };
 
     const toggleTaskStatus = async (task: Task) => {
-        const nextStatus = task.status === 'completed' ? 'pending' : 'completed';
+        const nextStatus = task.status === 'done' ? 'open' : 'done';
         try {
             const res = await fetch(`/api/tasks/${task.id}`, {
                 method: "PATCH",
@@ -498,9 +499,32 @@ export default function LeadDetailPage() {
                             <CardContent className="p-0">
                                 {showTaskForm && (
                                     <div className="p-4 border-b border-slate-200 space-y-4 bg-slate-50/30">
-                                        <Input placeholder="Task description..." value={newTask.title} onChange={(e) => setNewTask({ ...newTask, title: e.target.value })} className="text-sm rounded-none border-slate-200" />
-                                        <Input type="date" value={newTask.dueDate} onChange={(e) => setNewTask({ ...newTask, dueDate: e.target.value })} className="text-xs h-9 rounded-none border-slate-200" />
-                                        <Button size="sm" className="w-full rounded-none" onClick={addTask} disabled={isUpdating}>Create Task</Button>
+                                        <div className="grid grid-cols-2 gap-4">
+                                            <div className="space-y-1">
+                                                <Label className="text-[10px] uppercase font-bold text-slate-400">Task Type</Label>
+                                                <Select
+                                                    value={newTask.taskType}
+                                                    onChange={(e: any) => setNewTask({ ...newTask, taskType: e.target.value })}
+                                                    className="rounded-none border-slate-200 text-xs h-9"
+                                                >
+                                                    <option value="Follow-up">Customer Follow-up</option>
+                                                    <option value="Negotiation">Negotiation</option>
+                                                    <option value="Quotation">Quotation Draft</option>
+                                                    <option value="Site Visit">Site Visit</option>
+                                                    <option value="Design">Design Review</option>
+                                                    <option value="Other">Other</option>
+                                                </Select>
+                                            </div>
+                                            <div className="space-y-1">
+                                                <Label className="text-[10px] uppercase font-bold text-slate-400">Due Date</Label>
+                                                <Input type="date" value={newTask.dueDate} onChange={(e) => setNewTask({ ...newTask, dueDate: e.target.value })} className="text-xs h-9 rounded-none border-slate-200" />
+                                            </div>
+                                        </div>
+                                        <div className="space-y-1">
+                                            <Label className="text-[10px] uppercase font-bold text-slate-400">Task Description</Label>
+                                            <Input placeholder="Description..." value={newTask.title} onChange={(e) => setNewTask({ ...newTask, title: e.target.value })} className="text-sm rounded-none border-slate-200" />
+                                        </div>
+                                        <Button size="sm" className="w-full rounded-none font-bold uppercase tracking-widest text-[10px]" onClick={addTask} disabled={isUpdating}>Create Task</Button>
                                     </div>
                                 )}
 
@@ -510,14 +534,23 @@ export default function LeadDetailPage() {
                                             <div className="flex items-start gap-3 overflow-hidden">
                                                 <button
                                                     onClick={() => toggleTaskStatus(task)}
-                                                    className={`w-4 h-4 mt-1 rounded-none border flex items-center justify-center shrink-0 transition-all ${task.status === 'completed' ? 'bg-primary border-primary text-white' : 'border-slate-300 hover:border-primary'
+                                                    className={`w-4 h-4 mt-0.5 rounded-none border flex items-center justify-center shrink-0 transition-all ${task.status === 'done' ? 'bg-slate-900 border-slate-900 text-white' : 'border-slate-300 hover:border-slate-900'
                                                         }`}
                                                 >
-                                                    {task.status === 'completed' && <Check className="w-3 h-3" />}
+                                                    {task.status === 'done' && <Check className="w-3 h-3" />}
                                                 </button>
-                                                <div className="overflow-hidden">
-                                                    <p className={`text-sm leading-tight transition-all font-serif ${task.status === 'completed' ? 'text-slate-300 line-through' : 'text-slate-800 font-bold'}`}>{task.title}</p>
-                                                    <p className="text-[10px] text-slate-400 uppercase tracking-widest font-bold mt-1">Due {new Date(task.dueDate).toLocaleDateString()}</p>
+                                                <div className="flex flex-col min-w-0">
+                                                    <div className="flex items-center gap-2 flex-wrap">
+                                                        <span className={cn("text-xs font-bold truncate transition-all", task.status === 'done' ? "line-through text-slate-300" : "text-slate-900")}>
+                                                            {task.title}
+                                                        </span>
+                                                        {task.taskType && (
+                                                            <Badge variant="outline" className="text-[9px] uppercase px-1 h-3.5 rounded-none border-slate-200 text-slate-400 font-bold tracking-tighter shrink-0">
+                                                                {task.taskType}
+                                                            </Badge>
+                                                        )}
+                                                    </div>
+                                                    <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">Due {new Date(task.dueDate).toLocaleDateString()}</p>
                                                 </div>
                                             </div>
                                         </div>

@@ -4,7 +4,7 @@ import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { Quote, Loader2 } from 'lucide-react';
+import { Package, Loader2 } from 'lucide-react';
 import LoginForm from '@/components/login/LoginForm';
 
 const LoginPage: React.FC = () => {
@@ -34,9 +34,9 @@ const LoginPage: React.FC = () => {
         <div className="flex flex-col items-center text-center">
           <Link href="/" className="mb-8 flex items-center space-x-2 transition-transform hover:scale-105">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-lg shadow-primary/20">
-              <Quote className="h-6 w-6 fill-current" />
+              <Package className="h-6 w-6" />
             </div>
-            <span className="text-2xl font-bold tracking-tight">Vibe Studio</span>
+            <h1 className="text-4xl font-bold tracking-tight">Atelier</h1>
           </Link>
 
           <div className="relative w-full overflow-hidden rounded-2xl border border-border bg-card p-8 shadow-xl">

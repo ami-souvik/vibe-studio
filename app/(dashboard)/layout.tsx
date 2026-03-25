@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
-import { Menu, X, Building, FileText, Folder, LayoutGrid, Loader2, LogOut, Package, PanelLeftClose, PanelLeftOpen, Settings, User, CreditCard, MapPin } from 'lucide-react';
+import { Menu, X, FileText, Folder, LayoutGrid, Loader2, LogOut, Package, Settings, User, CreditCard, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SettingsDialog } from '@/components/settings-dialog';
 import { AgenticChatPanel } from '@/components/agentic-chat';
@@ -106,7 +106,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                             <div className="bg-primary p-1.5 rounded-lg text-white">
                                 <Package className="h-5 w-5" />
                             </div>
-                            <span className='ellipsis truncate text-primary'>IDOS</span>
+                            <h1 className='ellipsis truncate text-primary'>Atelier</h1>
                         </Link>
                     ) : (
                         <Link href="/" className="mx-auto">
@@ -179,7 +179,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                         <div className="bg-primary p-1 rounded-lg text-white">
                             <Package className="h-4 w-4" />
                         </div>
-                        <span className='text-primary'>IDOS</span>
+                        <h1 className='text-primary'>Atelier</h1>
                     </Link>
                 </div>
             </div>
@@ -203,7 +203,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                     <div className="bg-primary p-1.5 rounded-lg text-white">
                         <Package className="h-5 w-5" />
                     </div>
-                    <span className="text-primary">IDOS</span>
+                    <h1 className="text-primary">Atelier</h1>
                 </div>
                 <nav className="p-3 space-y-1 flex-1">
                     {navItems.map(item => (
