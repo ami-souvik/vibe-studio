@@ -28,7 +28,10 @@ export default function NewQuotationPage() {
     const searchParams = useSearchParams();
     const router = useRouter();
     const projectId = searchParams.get("projectId");
+    const quotationId = searchParams.get("id");
 
+    const [projects, setProjects] = useState<Project[]>([]);
+    const [selectedProjectId, setSelectedProjectId] = useState(projectId || "");
     const [project, setProject] = useState<Project | null>(null);
     const [lineItems, setLineItems] = useState<QuotationLineItem[]>([]);
     const [discount, setDiscount] = useState(0);
@@ -36,19 +39,34 @@ export default function NewQuotationPage() {
     const [isSaving, setIsSaving] = useState(false);
     const [activeRoom, setActiveRoom] = useState("KITCHEN");
 
-    // Initialize with a default room
     useEffect(() => {
-        if (projectId) {
-            fetch(`/api/projects/${projectId}`)
-                .then(res => res.json())
-                .then(data => setProject(data));
-        }
+        fetch('/api/projects').then(res => res.json()).then(data => setProjects(data));
 
-        // Set default validity to 30 days
-        const date = new Date();
-        date.setDate(date.getDate() + 30);
-        setValidUntil(date.toISOString().split('T')[0]);
-    }, [projectId]);
+        if (quotationId) {
+            fetch(`/api/quotation/${quotationId}`)
+                .then(res => res.json())
+                .then(data => {
+                    setSelectedProjectId(data.projectId);
+                    setLineItems(data.lineItems);
+                    setDiscount(data.discount);
+                    setValidUntil(data.validUntil);
+                });
+        }
+    }, [quotationId]);
+
+    useEffect(() => {
+        if (selectedProjectId) {
+            fetch(`/api/projects/${selectedProjectId}`)
+                .then(res => res.json())
+                .then(data => {
+                    setProject(data);
+                    // Set default validity to 30 days
+                    const date = new Date();
+                    date.setDate(date.getDate() + 30);
+                    setValidUntil(date.toISOString().split('T')[0]);
+                });
+        }
+    }, [selectedProjectId]);
 
     const rooms = Array.from(new Set(lineItems.map(item => item.roomName)));
     if (rooms.length === 0 && activeRoom) {
@@ -86,14 +104,17 @@ export default function NewQuotationPage() {
     const finalPrice = Math.max(0, subtotal - discount);
 
     const saveQuotation = async () => {
-        if (!projectId) return;
+        if (!selectedProjectId) return;
         setIsSaving(true);
         try {
-            const res = await fetch("/api/quotation", {
-                method: "POST",
+            const url = quotationId ? `/api/quotation/${quotationId}` : "/api/quotation";
+            const method = quotationId ? "PUT" : "POST";
+
+            const res = await fetch(url, {
+                method,
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    projectId,
+                    projectId: selectedProjectId,
                     lineItems,
                     total: subtotal,
                     discount,
@@ -104,7 +125,7 @@ export default function NewQuotationPage() {
                 })
             });
             if (res.ok) {
-                router.push(`/projects/${projectId}`);
+                router.push(`/projects/${selectedProjectId}`);
             }
         } catch (e) {
             console.error(e);
@@ -124,11 +145,24 @@ export default function NewQuotationPage() {
             {/* Header section - News Style */}
             <div className="border-b-4 border-slate-900 pb-6 flex justify-between items-end">
                 <div>
-                    <h1 className="text-5xl font-black font-serif tracking-tighter text-slate-900 uppercase">Quotation Builder</h1>
-                    <div className="flex gap-4 mt-2 text-sm font-bold uppercase tracking-widest text-slate-400">
+                    <h1 className="text-3xl font-bold tracking-tight text-slate-900">Quotation Builder</h1>
+                    <div className="flex gap-4 mt-2 text-sm text-slate-400 items-center">
                         <span className="flex items-center gap-1"><Calendar className="w-4 h-4" /> {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
                         <span>•</span>
-                        <span>Project: {project?.name || "Loading..."}</span>
+                        <div className="flex items-center gap-2">
+                            <Label className="text-[10px] uppercase font-bold text-slate-400">Project:</Label>
+                            <Select
+                                value={selectedProjectId}
+                                onChange={(e) => {
+                                    setSelectedProjectId(e.target.value);
+                                    fetch(`/api/projects/${e.target.value}`).then(r => r.json()).then(d => setProject(d));
+                                }}
+                                className="h-7 py-0 px-2 rounded-none border-slate-200 text-xs w-48 font-serif"
+                            >
+                                <option value="">Select Project...</option>
+                                {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                            </Select>
+                        </div>
                     </div>
                 </div>
                 <div className="flex gap-3">
@@ -144,7 +178,7 @@ export default function NewQuotationPage() {
                 <div className="lg:col-span-1 space-y-6">
                     <Card className="rounded-none border-2 border-slate-200 shadow-none">
                         <CardHeader className="bg-slate-50 border-b-2 border-slate-200">
-                            <CardTitle className="text-sm font-bold uppercase tracking-widest flex items-center gap-2">
+                            <CardTitle className="text-sm font-bold flex items-center gap-2">
                                 <Search className="w-4 h-4" /> Product Catalog
                             </CardTitle>
                         </CardHeader>

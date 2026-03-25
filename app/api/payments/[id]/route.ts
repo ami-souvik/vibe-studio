@@ -1,0 +1,75 @@
+import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
+import { QueryCommand, PutCommand } from "@aws-sdk/lib-dynamodb";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth/auth-options";
+
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) return new Response("Unauthorized", { status: 401 });
+
+    const resolvedParams = await params;
+    const id = resolvedParams.id;
+
+    // Use GSI1 to find the payment by its ID
+    const command = new QueryCommand({
+      TableName: DYNAMO_TABLE_NAME,
+      IndexName: "GSI1",
+      KeyConditionExpression: "GSI1PK = :pk AND GSI1SK = :sk",
+      ExpressionAttributeValues: {
+        ":pk": "PAYMENT",
+        ":sk": id,
+      },
+    });
+
+    const response = await db.send(command);
+
+    if (!response.Items || response.Items.length === 0) {
+      return new Response("Not Found", { status: 404 });
+    }
+
+    return Response.json(response.Items[0]);
+  } catch (error) {
+    console.error("GET Payment by ID error:", error);
+    return new Response("Internal Server Error", { status: 500 });
+  }
+}
+
+export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) return new Response("Unauthorized", { status: 401 });
+
+    const resolvedParams = await params;
+    const id = resolvedParams.id;
+    const body = await req.json();
+
+    const getCommand = new QueryCommand({
+      TableName: DYNAMO_TABLE_NAME,
+      IndexName: "GSI1",
+      KeyConditionExpression: "GSI1PK = :pk AND GSI1SK = :sk",
+      ExpressionAttributeValues: { ":pk": "PAYMENT", ":sk": id },
+    });
+
+    const getRes = await db.send(getCommand);
+    if (!getRes.Items?.[0]) return new Response("Not Found", { status: 404 });
+
+    const existing = getRes.Items[0];
+    const updatedPayment = {
+      ...existing,
+      ...body,
+      updatedAt: new Date().toISOString(),
+    };
+
+    const putCommand = new PutCommand({
+      TableName: DYNAMO_TABLE_NAME,
+      Item: updatedPayment,
+    });
+
+    await db.send(putCommand);
+    return Response.json(updatedPayment);
+  } catch (error) {
+    console.error("PUT Payment error:", error);
+    return new Response("Internal Server Error", { status: 500 });
+  }
+}

@@ -1,9 +1,10 @@
 "use client";
 
 import { useSearchParams, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, Input, Select } from "@/components/ui/core";
+import { Project } from "@/types";
 import { Label } from "@/components/ui/label";
 import { CreditCard, DollarSign, Calendar, FileCheck, CheckCircle2, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -12,21 +13,41 @@ export default function NewPaymentPage() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const projectId = searchParams.get("projectId") || "";
-
+    const paymentId = searchParams.get("id");
+    const [projects, setProjects] = useState<Project[]>([]);
+    const [selectedProjectId, setSelectedProjectId] = useState(projectId);
     const [loading, setLoading] = useState(false);
     const [milestone, setMilestone] = useState("10%");
     const [amount, setAmount] = useState(50000);
     const [status, setStatus] = useState("paid");
 
+    useEffect(() => {
+        fetch("/api/projects").then(res => res.json()).then(data => setProjects(data));
+
+        if (paymentId) {
+            fetch(`/api/payments/${paymentId}`)
+                .then(res => res.json())
+                .then(data => {
+                    setSelectedProjectId(data.projectId);
+                    setMilestone(data.milestone);
+                    setAmount(data.amount);
+                    setStatus(data.status);
+                });
+        }
+    }, [paymentId]);
+
     const savePayment = async (e: React.FormEvent) => {
         e.preventDefault();
         setLoading(true);
         try {
-            const res = await fetch("/api/payments", {
-                method: "POST",
+            const url = paymentId ? `/api/payments/${paymentId}` : "/api/payments";
+            const method = paymentId ? "PUT" : "POST";
+
+            const res = await fetch(url, {
+                method,
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    projectId,
+                    projectId: selectedProjectId,
                     milestone,
                     amount,
                     status,
@@ -46,8 +67,18 @@ export default function NewPaymentPage() {
     return (
         <div className="max-w-2xl mx-auto space-y-8 pb-32">
             <div className="flex flex-col gap-1">
-                <h1 className="text-3xl font-bold tracking-tight text-slate-900">Record Payment</h1>
-                <p className="text-slate-500 mt-1">Milestone tracking for Project: {projectId}</p>
+                <h1 className="text-3xl font-bold tracking-tight text-slate-900">{paymentId ? 'Edit Payment' : 'Record Payment'}</h1>
+                <div className="flex items-center gap-2 mt-2">
+                    <Label className="text-[10px] uppercase font-bold text-slate-400">Project:</Label>
+                    <Select
+                        value={selectedProjectId}
+                        onChange={(e) => setSelectedProjectId(e.target.value)}
+                        className="h-8 py-0 px-2 rounded-none border-slate-200 text-xs w-64"
+                    >
+                        <option value="">Select Project...</option>
+                        {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                    </Select>
+                </div>
             </div>
 
             <form onSubmit={savePayment} className="space-y-6">
@@ -92,7 +123,7 @@ export default function NewPaymentPage() {
                         </div>
 
                         <div className="pt-4 border-t flex flex-col gap-3">
-                            <PaymentAudit label="Project Link" value={projectId} icon={<FileCheck className="w-4 h-4" />} />
+                            <PaymentAudit label="Project Link" value={selectedProjectId || "None"} icon={<FileCheck className="w-4 h-4" />} />
                             <PaymentAudit label="Calculated Percentage" value={milestone} icon={<DollarSign className="w-4 h-4" />} />
                         </div>
                     </CardContent>
