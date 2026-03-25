@@ -17,9 +17,8 @@ export default function QuotationDetailPage() {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const res = await fetch(`/api/quotation`); // We'll assume a generic call returns it if we search by ID, but for now we'll fetch all and filter or add a specific route
-                const data = await res.json();
-                const q = data.find((item: any) => item.id === id);
+                const res = await fetch(`/api/quotation/${id}`);
+                const q = await res.json();
                 setQuotation(q);
 
                 if (q) {

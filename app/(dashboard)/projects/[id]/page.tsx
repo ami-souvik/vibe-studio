@@ -6,7 +6,8 @@ import { Project, Task, TaskStatus } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, Input, Select } from "@/components/ui/core";
 import { Badge } from "@/components/ui/badge";
-import { User, Calendar, CheckCircle, Clock, Plus, LayoutList, ChevronDown, ChevronRight, CheckSquare, Square, MoreVertical, MessageSquare, DollarSign, FileText } from "lucide-react";
+import { User, Calendar, CheckCircle, Clock, Plus, LayoutList, ChevronDown, ChevronRight, CheckSquare, Square, MoreVertical, MessageSquare, DollarSign, FileText, CreditCard } from "lucide-react";
+import Link from "next/link";
 
 export default function ProjectDetailPage() {
     const { id } = useParams();
@@ -14,22 +15,26 @@ export default function ProjectDetailPage() {
     const [project, setProject] = useState<Project | null>(null);
     const [tasks, setTasks] = useState<Task[]>([]);
     const [quotations, setQuotations] = useState<any[]>([]);
+    const [payments, setPayments] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const fetchProjectData = async () => {
             try {
-                const [projRes, tasksRes, quoteRes] = await Promise.all([
+                const [projRes, tasksRes, quoteRes, payRes] = await Promise.all([
                     fetch(`/api/projects/${id}`),
                     fetch(`/api/tasks?entityId=${id}&entityType=project`),
-                    fetch(`/api/quotation?projectId=${id}`)
+                    fetch(`/api/quotation?projectId=${id}`),
+                    fetch(`/api/payments?projectId=${id}`)
                 ]);
                 const projectData = await projRes.json();
                 const tasksData = await tasksRes.json();
                 const quoteData = await quoteRes.json();
+                const payData = await payRes.json();
                 setProject(projectData);
                 setTasks(Array.isArray(tasksData) ? tasksData : []);
                 setQuotations(quoteData);
+                setPayments(payData);
             } catch (e) {
                 console.error(e);
             } finally {
@@ -71,15 +76,15 @@ export default function ProjectDetailPage() {
             <div className="flex justify-between items-start">
                 <div className="flex flex-col gap-2">
                     <h1 className="text-4xl font-extrabold tracking-tight text-slate-900">{project.name}</h1>
-                    <div className="flex items-center gap-4 text-slate-500">
-                        <div className="flex items-center gap-1"><User className="w-4 h-4" /> <span>Hitesh Gupta (Supervisor)</span></div>
-                        <div className="flex items-center gap-1"><Calendar className="w-4 h-4" /> <span>Started {new Date(project.createdAt).toLocaleDateString()}</span></div>
-                    </div>
                 </div>
                 <div className="flex gap-2">
-                    <Button variant="outline">Project Settings</Button>
+                    <Button variant="outline" asChild><Link href={`/payments/new?projectId=${project.id}`}>Record Payment</Link></Button>
                     <Button asChild><Link href={`/quotation/new?projectId=${project.id}`}>New Quotation</Link></Button>
                 </div>
+            </div>
+            <div className="grid grid-cols-2 items-center gap-4 text-slate-500">
+                <div className="flex items-center gap-1"><User className="w-4 h-4" /> <span>Hitesh Gupta (Supervisor)</span></div>
+                <div className="flex items-center gap-1"><Calendar className="w-4 h-4" /> <span>Started {new Date(project.createdAt).toLocaleDateString()}</span></div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -171,6 +176,31 @@ export default function ProjectDetailPage() {
                     <Card className="rounded-none border-slate-200">
                         <CardHeader className="bg-slate-50 border-b">
                             <CardTitle className="text-sm font-bold uppercase tracking-widest flex items-center gap-2">
+                                <CreditCard className="w-4 h-4" /> Recent Payments
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent className="p-0">
+                            <div className="divide-y divide-slate-100">
+                                {payments.length === 0 && <div className="p-8 text-center text-slate-400 italic text-xs">No payments recorded.</div>}
+                                {payments.map(p => (
+                                    <div key={p.id} className="p-4 flex justify-between items-center bg-white group hover:bg-slate-50 transition-colors">
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-8 h-8 rounded-none bg-green-50 border border-green-200 flex items-center justify-center text-green-600"><DollarSign className="w-4 h-4" /></div>
+                                            <div>
+                                                <p className="text-xs font-bold">{p.milestone} Milestone</p>
+                                                <p className="text-[10px] text-slate-400 uppercase font-bold tracking-tight">Amt: Rs. {p.amount?.toLocaleString()} • {p.status}</p>
+                                            </div>
+                                        </div>
+                                        <Badge className="bg-slate-100 text-slate-400 text-[8px] border-none">REF-{p.id.slice(-4).toUpperCase()}</Badge>
+                                    </div>
+                                ))}
+                            </div>
+                        </CardContent>
+                    </Card>
+
+                    <Card className="rounded-none border-slate-200">
+                        <CardHeader className="bg-slate-50 border-b">
+                            <CardTitle className="text-sm font-bold uppercase tracking-widest flex items-center gap-2">
                                 <FileText className="w-4 h-4" /> Project Documents
                             </CardTitle>
                         </CardHeader>
@@ -202,9 +232,9 @@ export default function ProjectDetailPage() {
 
 function MetricCard({ label, value, icon, color }: { label: string, value: string, icon: any, color?: string }) {
     return (
-        <Card className="p-4 shadow-sm hover:shadow-md transition-shadow">
+        <Card className="py-2 shadow-sm hover:shadow-md transition-shadow">
             <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-slate-50 border flex items-center justify-center text-slate-400 group-hover:text-primary transition-colors">
+                <div className="w-10 h-10 rounded-xl border-r flex items-center justify-center text-slate-400 group-hover:text-primary transition-colors">
                     {icon}
                 </div>
                 <div>
@@ -226,8 +256,4 @@ function ProjectUpdateItem({ title, user, time }: { title: string, user: string,
             </div>
         </div>
     );
-}
-
-function Link({ children, href }: { children: React.ReactNode, href: string }) {
-    return <a href={href}>{children}</a>;
 }
