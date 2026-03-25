@@ -101,6 +101,8 @@ export async function POST(req: Request) {
         const toolEntries: any[] = [];
 
         for (const toolCall of toolCalls) {
+            if (toolCall.type !== 'function') continue;
+
             const name = toolCall.function.name as keyof typeof tools;
             const args = JSON.parse(toolCall.function.arguments);
             

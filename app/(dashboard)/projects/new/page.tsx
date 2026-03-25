@@ -109,7 +109,6 @@ export default function NewProjectPage() {
                             <ul className="text-sm space-y-2 text-slate-600">
                                 <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-green-500" /> Mapping {siteVisit.propertyInfo.bhk} BHK property specs</li>
                                 <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-green-500" /> Transferring {siteVisit.measurements.length} room measurements</li>
-                                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-green-500" /> Importing budget data: ${siteVisit.budget.min} - ${siteVisit.budget.max}</li>
                             </ul>
                         </CardContent>
                     </Card>
