@@ -24,6 +24,8 @@ export async function POST(req: Request) {
     const newPayment = {
       PK: `PROJECT#${data.projectId}`,
       SK: `PAYMENT#${id}`,
+      GSI1PK: "PAYMENT",
+      GSI1SK: id,
       id,
       ...data,
       recordedAt: now,
@@ -53,18 +55,27 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const projectId = searchParams.get('projectId');
 
-    if (!projectId) {
-       return Response.json({ error: "projectId is required" }, { status: 400 });
-    }
+    let command;
 
-    const command = new QueryCommand({
-      TableName: DYNAMO_TABLE_NAME,
-      KeyConditionExpression: "PK = :pk AND begins_with(SK, :sk)",
-      ExpressionAttributeValues: {
-        ":pk": `PROJECT#${projectId}`,
-        ":sk": "PAYMENT#",
-      },
-    });
+    if (projectId) {
+      command = new QueryCommand({
+        TableName: DYNAMO_TABLE_NAME,
+        KeyConditionExpression: "PK = :pk AND begins_with(SK, :sk)",
+        ExpressionAttributeValues: {
+          ":pk": `PROJECT#${projectId}`,
+          ":sk": "PAYMENT#",
+        },
+      });
+    } else {
+      command = new QueryCommand({
+        TableName: DYNAMO_TABLE_NAME,
+        IndexName: "GSI1",
+        KeyConditionExpression: "GSI1PK = :pk",
+        ExpressionAttributeValues: {
+          ":pk": "PAYMENT",
+        },
+      });
+    }
 
     const response = await db.send(command);
     return Response.json(response.Items || []);

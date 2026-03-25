@@ -23,9 +23,12 @@ export default function SiteVisitsPage() {
 
     return (
         <div className="space-y-4">
-            <div className="flex justify-between items-center">
-                <h2 className="text-xl font-semibold">Site Visits</h2>
-                <Button asChild>
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <h2 className="text-3xl font-extrabold tracking-tight text-foreground">Site Visits</h2>
+                    <p className="text-muted-foreground">Log and track on-field property measurements and requirements.</p>
+                </div>
+                <Button size="lg" asChild>
                     <Link href="/leads">
                         <Plus className="w-4 h-4 mr-2" />
                         New Visit (Search Lead)
