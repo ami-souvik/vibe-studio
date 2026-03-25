@@ -41,7 +41,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     if (!session) return null;
 
     const navItems = [
-        { label: 'Dashboard', title: 'Dashboard', icon: LayoutGrid, href: '/' },
+        // { label: 'Dashboard', title: 'Dashboard', icon: LayoutGrid, href: '/' },
         { label: 'Leads', title: 'Leads', icon: User, href: '/leads' },
         { label: 'Site Visits', title: 'Site Visits', icon: MapPin, href: '/site-visit' },
         { label: 'Projects', title: 'Projects', icon: Folder, href: '/projects' },
