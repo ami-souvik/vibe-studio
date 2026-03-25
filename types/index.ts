@@ -38,6 +38,7 @@ export interface Task {
   assigned_to: string; // userId
   status: TaskStatus;
   dueDate: string;
+  taskType?: "Follow-up" | "Negotiation" | "Quotation" | "Site Visit" | "Design" | "Other";
   subtasks?: {
     id: string;
     title: string;
@@ -133,4 +134,10 @@ export interface ChatMessage {
   role: "user" | "assistant";
   content: string;
   timestamp: string;
+  toolCall?: {
+    name: string;
+    arguments: string;
+    status: 'executing' | 'success' | 'failed';
+  };
+  toolResult?: any;
 }

@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth/auth-options";
 import crypto from "crypto";
 import OpenAI from "openai";
+import { tools, toolDefinitions } from "@/lib/agent/tools";
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
@@ -17,60 +18,144 @@ export async function POST(req: Request) {
     }
 
     const { content } = await req.json();
-    const userId = session.user.email; // Using email as identifier
+    const userEmail = session.user.email; 
+    const userId = session.user.id; 
     const now = new Date().toISOString();
 
-    // 1. Save User Message
+    // 1. Fetch Context (Recent Leads/Projects) to help agent with IDs
+    const leadsCommand = new QueryCommand({
+        TableName: DYNAMO_TABLE_NAME,
+        IndexName: "GSI1",
+        KeyConditionExpression: "GSI1PK = :pk",
+        ExpressionAttributeValues: { ":pk": "LEAD" },
+        Limit: 10
+    });
+    const leadsResp = await db.send(leadsCommand);
+    const contextLeads = leadsResp.Items?.map(l => ({ id: l.id, name: l.name, status: l.status })) || [];
+
+    const projectsCommand = new QueryCommand({
+        TableName: DYNAMO_TABLE_NAME,
+        IndexName: "GSI1",
+        KeyConditionExpression: "GSI1PK = :pk",
+        ExpressionAttributeValues: { ":pk": "PROJECT" },
+        Limit: 10
+    });
+    const projectsResp = await db.send(projectsCommand);
+    const contextProjects = projectsResp.Items?.map(p => ({ id: p.id, name: p.name, status: p.status })) || [];
+
+    // 2. Fetch Chat History
+    const historyCommand = new QueryCommand({
+        TableName: DYNAMO_TABLE_NAME,
+        KeyConditionExpression: "PK = :pk AND begins_with(SK, :sk)",
+        ExpressionAttributeValues: { ":pk": `USER#${userEmail}`, ":sk": "MESSAGE#" },
+        Limit: 10,
+        ScanIndexForward: false // Latest first
+    });
+    const historyResp = await db.send(historyCommand);
+    const history = (historyResp.Items || []).reverse().map(m => ({
+        role: m.role,
+        content: m.content
+    }));
+
+    // 3. Save User Message
     const userMessageId = crypto.randomUUID();
-    const userMessage = {
-      PK: `USER#${userId}`,
+    const userEntry = {
+      PK: `USER#${userEmail}`,
       SK: `MESSAGE#${now}#${userMessageId}`,
-      GSI1PK: `CHAT`,
-      GSI1SK: now,
       id: userMessageId,
-      userId,
+      userId: userEmail,
       role: "user",
       content,
       timestamp: now,
     };
+    await db.send(new PutCommand({ TableName: DYNAMO_TABLE_NAME, Item: userEntry }));
 
-    await db.send(new PutCommand({
-      TableName: DYNAMO_TABLE_NAME,
-      Item: userMessage,
-    }));
+    // 4. Initial OpenAI Call
+    const systemPrompt = `You are the Atelier Assistant for Reflect Your Vibe (RYV). 
+    Help the user create leads, site visits, and projects. 
+    CURRENT CONTEXT:
+    RELEVANT LEADS: ${JSON.stringify(contextLeads)}
+    RELEVANT PROJECTS: ${JSON.stringify(contextProjects)}
+    
+    If the user asks to do something (e.g. "Add a lead Hitesh"), use the available tools. 
+    Always confirm the action in your response.`;
 
-    // 2. Call OpenAI
+    const messages: any[] = [
+        { role: "system", content: systemPrompt },
+        ...history,
+        { role: "user", content }
+    ];
+
     const completion = await openai.chat.completions.create({
       model: "gpt-4o",
-      messages: [
-        { role: "system", content: "You are the Atelier Assistant, an AI interior design project manager for Reflect Your Vibe (RYV). Help the user with site visits, leads, and architecture." },
-        { role: "user", content }
-      ],
+      messages,
+      tools: toolDefinitions.map(t => ({ type: "function", function: t })),
+      tool_choice: "auto",
     });
 
-    const assistantContent = completion.choices[0].message.content || "I'm sorry, I couldn't generate a response.";
+    const choice = completion.choices[0];
+    let assistantMessage: any;
+
+    if (choice.message.tool_calls) {
+        const toolCalls = choice.message.tool_calls;
+        const toolEntries: any[] = [];
+
+        for (const toolCall of toolCalls) {
+            const name = toolCall.function.name as keyof typeof tools;
+            const args = JSON.parse(toolCall.function.arguments);
+            
+            // Execute Tool
+            const result = await tools[name](userId, args);
+
+            toolEntries.push({
+                role: "tool",
+                tool_call_id: toolCall.id,
+                content: JSON.stringify(result)
+            });
+
+            // Save Tool Execution Message to DB (Hidden or meta)
+            const toolMsgId = crypto.randomUUID();
+            await db.send(new PutCommand({
+                TableName: DYNAMO_TABLE_NAME,
+                Item: {
+                    PK: `USER#${userEmail}`,
+                    SK: `MESSAGE#${new Date().toISOString()}#${toolMsgId}`,
+                    role: "assistant",
+                    content: `Executing ${name}...`,
+                    toolCall: { name, arguments: toolCall.function.arguments, status: 'success' },
+                    toolResult: result,
+                    timestamp: new Date().toISOString()
+                }
+            }));
+        }
+
+        // Final completion with tool results
+        const finalCompletion = await openai.chat.completions.create({
+            model: "gpt-4o",
+            messages: [...messages, choice.message, ...toolEntries]
+        });
+
+        assistantMessage = finalCompletion.choices[0].message;
+    } else {
+        assistantMessage = choice.message;
+    }
+
     const assistantNow = new Date().toISOString();
     const assistantMessageId = crypto.randomUUID();
 
-    // 3. Save Assistant Message
-    const assistantMessage = {
-      PK: `USER#${userId}`,
+    const savedAssistantMsg = {
+      PK: `USER#${userEmail}`,
       SK: `MESSAGE#${assistantNow}#${assistantMessageId}`,
-      GSI1PK: `CHAT`,
-      GSI1SK: assistantNow,
       id: assistantMessageId,
-      userId,
+      userId: userEmail,
       role: "assistant",
-      content: assistantContent,
+      content: assistantMessage.content || "Action completed.",
       timestamp: assistantNow,
     };
 
-    await db.send(new PutCommand({
-      TableName: DYNAMO_TABLE_NAME,
-      Item: assistantMessage,
-    }));
+    await db.send(new PutCommand({ TableName: DYNAMO_TABLE_NAME, Item: savedAssistantMsg }));
 
-    return Response.json(assistantMessage);
+    return Response.json(savedAssistantMsg);
   } catch (error) {
     console.error("Chat API error:", error);
     return new Response("Internal Server Error", { status: 500 });
@@ -88,24 +173,19 @@ export async function GET(req: Request) {
     const command = new QueryCommand({
       TableName: DYNAMO_TABLE_NAME,
       KeyConditionExpression: "PK = :pk AND begins_with(SK, :sk)",
-      ExpressionAttributeValues: {
-        ":pk": `USER#${userId}`,
-        ":sk": "MESSAGE#",
-      },
-      ScanIndexForward: true, // Chronological
+      ExpressionAttributeValues: { ":pk": `USER#${userId}`, ":sk": "MESSAGE#" },
+      ScanIndexForward: true,
     });
 
     const response = await db.send(command);
-    
-    // Sort and limit if necessary - for now simple list
-    const messages = response.Items?.map(item => ({
-        id: item.id,
+    return Response.json(response.Items?.map(item => ({
+        id: item.id || crypto.randomUUID(),
         role: item.role,
         content: item.content,
         timestamp: new Date(item.timestamp),
-    })) || [];
-
-    return Response.json(messages);
+        toolCall: item.toolCall,
+        toolResult: item.toolResult
+    })) || []);
   } catch (error) {
     console.error("Chat GET error:", error);
     return new Response("Internal Server Error", { status: 500 });
