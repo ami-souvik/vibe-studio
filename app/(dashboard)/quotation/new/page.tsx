@@ -2,29 +2,22 @@
 
 import { useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Quotation, QuotationLineItem, Project, CatalogItem } from "@/types";
+import { QuotationLineItem, Project } from "@/types";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, Input, Select, Textarea } from "@/components/ui/core";
-import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, Input, Select } from "@/components/ui/core";
 import { Label } from "@/components/ui/label";
 import {
     Plus,
     Trash,
     Calculator,
-    Save,
-    FileText,
     ChevronDown,
     Search,
-    Layers,
-    ArrowLeft,
     CheckCircle2,
     Calendar,
-    Printer
+    Database
 } from "lucide-react";
 import { INITIAL_PRICE_LIST, PriceListItem, MaterialType } from "@/lib/prices";
-import { PRODUCT_CATALOG } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import crypto from "crypto";
 import { PageHeader } from "@/components/dashboard/page-header";
 
 export default function NewQuotationPage() {
@@ -35,28 +28,28 @@ export default function NewQuotationPage() {
 
     const [projects, setProjects] = useState<Project[]>([]);
     const [selectedProjectId, setSelectedProjectId] = useState(projectId || "");
+    const [projectSearch, setProjectSearch] = useState("");
+    const [isProjectPickerOpen, setIsProjectPickerOpen] = useState(false);
     const [project, setProject] = useState<Project | null>(null);
     const [lineItems, setLineItems] = useState<QuotationLineItem[]>([]);
     const [discount, setDiscount] = useState(0);
     const [validUntil, setValidUntil] = useState("");
     const [isSaving, setIsSaving] = useState(false);
-    const [activeRoom, setActiveRoom] = useState("KITCHEN");
+    const [rooms, setRooms] = useState<string[]>(["LIVING ROOM", "KITCHEN"]);
+    const [activeRoom, setActiveRoom] = useState("LIVING ROOM");
     const [isLoadingData, setIsLoadingData] = useState(true);
     const [priceList, setPriceList] = useState<PriceListItem[]>(INITIAL_PRICE_LIST);
-    const [presets, setPresets] = useState<CatalogItem[]>([]);
-    const [catalogTab, setCatalogTab] = useState<'master' | 'presets'>('master');
+    const [masterSearch, setMasterSearch] = useState("");
 
     useEffect(() => {
         const loadBaseData = async () => {
             try {
-                const [projRes, pricesRes, presetsRes] = await Promise.all([
+                const [projRes, pricesRes] = await Promise.all([
                     fetch('/api/projects').then(res => res.json()),
-                    fetch('/api/prices').then(res => res.json()),
-                    fetch('/api/presets').then(res => res.json())
+                    fetch('/api/prices').then(res => res.json())
                 ]);
                 setProjects(projRes);
                 setPriceList(pricesRes);
-                setPresets(presetsRes);
                 setIsLoadingData(false);
             } catch (e) {
                 console.error("Error loading builder data:", e);
@@ -74,6 +67,13 @@ export default function NewQuotationPage() {
                     setLineItems(data.lineItems);
                     setDiscount(data.discount);
                     setValidUntil(data.validUntil);
+
+                    // Extract unique rooms from line items
+                    const existingRooms = Array.from(new Set(data.lineItems.map((li: any) => li.roomName))) as string[];
+                    if (existingRooms.length > 0) {
+                        setRooms(existingRooms);
+                        setActiveRoom(existingRooms[0]);
+                    }
                 });
         }
     }, [quotationId]);
@@ -92,19 +92,34 @@ export default function NewQuotationPage() {
         }
     }, [selectedProjectId]);
 
-    const addItem = (item: CatalogItem | PriceListItem) => {
-        const isMaster = 'rates' in item;
+    const addItem = (item: PriceListItem) => {
         const newItem: QuotationLineItem = {
             id: Math.random().toString(36).substr(2, 9),
             roomName: activeRoom,
             item: item.item,
             size: "",
-            material: isMaster ? 'MR' : undefined,
-            details: isMaster ? "" : (item as CatalogItem).details,
+            material: 'MR',
+            details: "",
             quantity: 1,
-            amount: isMaster ? (item.rates.MR || item.rates.FIXED || 0) : ((item as CatalogItem).defaultUnitPrice || 0)
+            amount: item.rates.MR || item.rates.FIXED || 0
         };
         setLineItems([...lineItems, newItem]);
+    };
+
+    const addRoom = () => {
+        const name = prompt("Enter Room Name (e.g. Master Bedroom, Balcony):");
+        if (name && !rooms.includes(name.toUpperCase())) {
+            const upName = name.toUpperCase();
+            setRooms([...rooms, upName]);
+            setActiveRoom(upName);
+        }
+    };
+
+    const removeRoom = (roomName: string) => {
+        if (!confirm(`Are you sure you want to remove ${roomName} and all its items?`)) return;
+        setLineItems(lineItems.filter(li => li.roomName !== roomName));
+        setRooms(rooms.filter(r => r !== roomName));
+        if (activeRoom === roomName) setActiveRoom(rooms[0] || "");
     };
 
     const updateItem = (id: string, updates: Partial<QuotationLineItem>) => {
@@ -140,7 +155,10 @@ export default function NewQuotationPage() {
     const finalPrice = Math.max(0, subtotal - discount);
 
     const saveQuotation = async () => {
-        if (!selectedProjectId) return;
+        if (!selectedProjectId) {
+            alert("Please select a target project first.");
+            return;
+        }
         setIsSaving(true);
         try {
             const url = quotationId ? `/api/quotation/${quotationId}` : "/api/quotation";
@@ -176,6 +194,9 @@ export default function NewQuotationPage() {
         return acc;
     }, {} as Record<string, QuotationLineItem[]>);
 
+    const filteredProjects = projects.filter(p => p.name.toLowerCase().includes(projectSearch.toLowerCase()));
+    const filteredMasterItems = priceList.filter(item => item.item.toLowerCase().includes(masterSearch.toLowerCase()));
+
     const headerActions = (
         <div className="flex gap-3">
             <Button variant="outline" className="rounded-none border-2 border-slate-900 font-bold uppercase px-6" onClick={() => router.back()}>
@@ -194,24 +215,57 @@ export default function NewQuotationPage() {
                 description="Engineered estimation for client deliverables."
                 actions={headerActions}
             >
-                <div className="flex items-center gap-6 text-sm text-slate-500 border-t border-slate-100 pt-4 mt-4">
+                <div className="flex items-center gap-6 text-sm text-slate-500 border-t border-slate-100 pt-4 mt-4 relative">
                     <div className="flex items-center gap-2">
                         <Calendar className="w-4 h-4" />
                         <span className="font-medium">{new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
                     </div>
                     <div className="flex items-center gap-2">
                         <span className="font-bold text-slate-900 uppercase text-[10px] tracking-widest leading-none">Assign to:</span>
-                        <Select
-                            value={selectedProjectId}
-                            onChange={(e) => {
-                                setSelectedProjectId(e.target.value);
-                                fetch(`/api/projects/${e.target.value}`).then(r => r.json()).then(d => setProject(d));
-                            }}
-                            className="h-8 py-0 px-2 rounded-none border-slate-200 w-64 bg-white"
-                        >
-                            <option value="">Select Target Project...</option>
-                            {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-                        </Select>
+                        <div className="relative">
+                            <div
+                                className="h-9 px-4 flex items-center justify-between border-2 border-slate-900 bg-white cursor-pointer min-w-[280px]"
+                                onClick={() => setIsProjectPickerOpen(!isProjectPickerOpen)}
+                            >
+                                <span className={cn("text-xs font-bold uppercase tracking-tight", !selectedProjectId && "text-slate-300")}>
+                                    {projects.find(p => p.id === selectedProjectId)?.name || "Search & Select Project..."}
+                                </span>
+                                <ChevronDown className="w-4 h-4" />
+                            </div>
+
+                            {isProjectPickerOpen && (
+                                <div className="absolute top-10 left-0 w-full bg-white border-2 border-slate-900 z-50 shadow-2xl">
+                                    <div className="p-2 border-b">
+                                        <Input
+                                            placeholder="Type project name..."
+                                            value={projectSearch}
+                                            onChange={(e) => setProjectSearch(e.target.value)}
+                                            className="h-8 rounded-none border-slate-200 text-xs"
+                                            autoFocus
+                                        />
+                                    </div>
+                                    <div className="max-h-64 overflow-y-auto">
+                                        {filteredProjects.map(p => (
+                                            <div
+                                                key={p.id}
+                                                className="px-4 py-2 hover:bg-slate-50 cursor-pointer border-b last:border-0"
+                                                onClick={() => {
+                                                    setSelectedProjectId(p.id);
+                                                    setProjectSearch("");
+                                                    setIsProjectPickerOpen(false);
+                                                }}
+                                            >
+                                                <p className="text-xs font-bold uppercase">{p.name}</p>
+                                                <p className="text-[10px] text-slate-400 font-mono italic">{p.id.slice(0, 8)}</p>
+                                            </div>
+                                        ))}
+                                        {filteredProjects.length === 0 && (
+                                            <p className="p-4 text-center text-[10px] text-slate-400 italic">No matches found</p>
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
                     </div>
                 </div>
             </PageHeader>
@@ -220,126 +274,128 @@ export default function NewQuotationPage() {
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
                 {/* Left Sidebar: Product Catalog - Pick from List */}
                 <div className="lg:col-span-1 space-y-6">
-                    <Card className="rounded-none border-2 border-slate-200 shadow-none">
-                        <CardHeader className="bg-slate-50 border-b-2 border-slate-200 p-0">
-                            <div className="flex border-b">
-                                <button
-                                    onClick={() => setCatalogTab('master')}
-                                    className={cn(
-                                        "flex-1 py-3 text-[10px] font-bold uppercase tracking-widest transition-colors",
-                                        catalogTab === 'master' ? "bg-white border-b-2 border-slate-900" : "bg-slate-50 text-slate-400 hover:text-slate-600"
-                                    )}
-                                >
-                                    Master Items
-                                </button>
-                                <button
-                                    onClick={() => setCatalogTab('presets')}
-                                    className={cn(
-                                        "flex-1 py-3 text-[10px] font-bold uppercase tracking-widest transition-colors",
-                                        catalogTab === 'presets' ? "bg-white border-b-2 border-slate-900" : "bg-slate-50 text-slate-400 hover:text-slate-600"
-                                    )}
-                                >
-                                    Presets
-                                </button>
-                            </div>
+                    <Card className="rounded-none border-2 border-slate-900 shadow-none">
+                        <CardHeader className="bg-slate-900 p-4">
+                            <h3 className="text-white text-[10px] font-black uppercase tracking-[0.2em] flex items-center justify-between">
+                                Master Items Catalog
+                                <Database className="w-3 h-3 opacity-50" />
+                            </h3>
                         </CardHeader>
                         <CardContent className="p-0">
-                            {catalogTab === 'master' ? (
-                                <div className="max-h-[600px] overflow-y-auto divide-y">
-                                    {priceList.map(item => (
-                                        <div key={item.id} className="p-4 hover:bg-slate-50 transition-colors group cursor-pointer" onClick={() => addItem(item)}>
-                                            <div className="flex justify-between items-start">
-                                                <div>
-                                                    <p className="text-sm font-bold text-slate-800">{item.item}</p>
-                                                    <p className="text-[9px] text-slate-400 font-medium uppercase tracking-tighter mt-0.5">
-                                                        {item.type.replace('_', ' ')} • {item.rates.FIXED ? `Rs. ${item.rates.FIXED}` : `From Rs. ${item.rates.MDF}`}
-                                                    </p>
-                                                </div>
-                                                <Button size="icon" variant="ghost" className="h-6 w-6 rounded-none text-slate-300 group-hover:text-primary transition-all">
-                                                    <Plus className="w-4 h-4" />
-                                                </Button>
-                                            </div>
-                                        </div>
-                                    ))}
+                            <div className="p-3 bg-white border-b-2 border-slate-100">
+                                <div className="relative">
+                                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
+                                    <Input
+                                        placeholder="Search catalog..."
+                                        value={masterSearch}
+                                        onChange={(e) => setMasterSearch(e.target.value)}
+                                        className="h-8 pl-8 rounded-none border-slate-200 text-xs focus-visible:ring-slate-900"
+                                    />
                                 </div>
-                            ) : (
-                                <>
-                                    <div className="p-4 bg-white border-b">
-                                        <Select value={activeRoom} onChange={(e) => setActiveRoom(e.target.value)} className="rounded-none border-slate-200 h-8 text-xs">
-                                            <option value="KITCHEN">Kitchen</option>
-                                            <option value="BEDROOM">Two Bedrooms</option>
-                                            <option value="LIVING & DINING">Living & Dining</option>
-                                            <option value="OTHER">Others</option>
-                                        </Select>
-                                    </div>
-                                    <div className="max-h-[600px] overflow-y-auto divide-y">
-                                        {presets.filter(ci => ci.category === activeRoom).map(product => (
-                                            <div key={product.id} className="p-4 hover:bg-slate-50 transition-colors group cursor-pointer" onClick={() => addItem(product)}>
-                                                <div className="flex justify-between items-start">
-                                                    <div>
-                                                        <p className="text-sm font-bold text-slate-800">{product.item}</p>
-                                                        <p className="text-[10px] text-slate-400 font-medium uppercase tracking-tighter mt-0.5">{product.details}</p>
-                                                    </div>
-                                                    <Button size="icon" variant="ghost" className="h-6 w-6 rounded-none text-slate-300 group-hover:text-primary transition-all">
-                                                        <Plus className="w-4 h-4" />
-                                                    </Button>
-                                                </div>
+                            </div>
+
+                            <div className="max-h-[600px] overflow-y-auto divide-y divide-slate-50">
+                                {filteredMasterItems.map(item => (
+                                    <div key={item.id} className="p-4 hover:bg-slate-50 transition-colors group cursor-pointer" onClick={() => addItem(item)}>
+                                        <div className="flex justify-between items-start">
+                                            <div>
+                                                <p className="text-sm font-bold text-slate-800">{item.item}</p>
+                                                <p className="text-[9px] text-slate-400 font-medium uppercase tracking-tighter mt-0.5">
+                                                    {item.type.replace('_', ' ')} • Rs. {item.rates.MR || item.rates.FIXED || 0}
+                                                </p>
                                             </div>
-                                        ))}
-                                        {presets.filter(ci => ci.category === activeRoom).length === 0 && (
-                                            <p className="p-10 text-center text-[10px] text-slate-400 font-bold uppercase tracking-widest italic">No presets in this category</p>
-                                        )}
+                                            <Button size="icon" variant="ghost" className="h-6 w-6 rounded-none text-slate-300 group-hover:text-primary transition-all">
+                                                <Plus className="w-4 h-4" />
+                                            </Button>
+                                        </div>
                                     </div>
-                                </>
-                            )}
+                                ))}
+                                {filteredMasterItems.length === 0 && (
+                                    <p className="p-10 text-center text-[10px] text-slate-400 uppercase font-bold tracking-widest italic">No matching items</p>
+                                )}
+                            </div>
+                        </CardContent>
+                    </Card>
+
+                    {/* Rooms Selector */}
+                    <Card className="rounded-none border-2 border-slate-200 shadow-none overflow-hidden">
+                        <CardHeader className="bg-slate-50 p-3 border-b border-slate-200 flex flex-row items-center justify-between space-y-0">
+                            <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Project Areas</h3>
+                            <Button variant="ghost" size="sm" onClick={addRoom} className="h-6 px-2 text-[9px] font-black uppercase text-slate-900 border border-slate-900 hover:bg-slate-900 hover:text-white rounded-none">
+                                <Plus className="w-3 h-3 mr-1" /> Add Room
+                            </Button>
+                        </CardHeader>
+                        <CardContent className="p-2 space-y-1">
+                            {rooms.map(room => (
+                                <div
+                                    key={room}
+                                    className={cn(
+                                        "px-4 py-3 flex items-center justify-between cursor-pointer border transition-all",
+                                        activeRoom === room
+                                            ? "bg-slate-900 border-slate-900 text-white shadow-lg"
+                                            : "bg-white border-transparent text-slate-600 hover:border-slate-200"
+                                    )}
+                                    onClick={() => setActiveRoom(room)}
+                                >
+                                    <span className="text-[11px] font-bold tracking-wide">{room}</span>
+                                    {activeRoom === room && <div className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />}
+                                </div>
+                            ))}
                         </CardContent>
                     </Card>
                 </div>
 
                 {/* Main Content: Quotation Editor */}
-                <div className="lg:col-span-3 space-y-8">
-                    {Object.keys(groupedItems).length === 0 && (
-                        <div className="h-64 border-2 border-dashed border-slate-200 flex flex-col items-center justify-center text-slate-400 bg-slate-50/50">
-                            <Calculator className="w-12 h-12 opacity-20 mb-4" />
-                            <p className="font-serif italic text-lg">Select items from the catalog to build your quotation.</p>
-                        </div>
-                    )}
+                <div className="lg:col-span-3 space-y-12">
+                    {rooms.map((room) => {
+                        const items = lineItems.filter(li => li.roomName === room);
+                        if (items.length === 0 && room !== activeRoom) return null;
 
-                    {Object.entries(groupedItems).map(([room, items]) => (
-                        <div key={room} className="space-y-4">
-                            <div className="bg-slate-900 text-white px-6 py-2 flex justify-between items-center">
-                                <h3 className="text-sm font-bold uppercase tracking-[0.3em]">{room}</h3>
-                                <span className="font-mono text-sm">Room Total: Rs. {calculateRoomTotal(room).toLocaleString()}</span>
-                            </div>
+                        return (
+                            <div key={room} className="space-y-4 animate-in fade-in duration-500">
+                                <div className="bg-slate-900 text-white px-6 py-2.5 flex justify-between items-center relative">
+                                    <div className="flex items-center gap-4">
+                                        <div className="w-2 h-2 bg-white" />
+                                        <h3 className="text-xs font-bold uppercase tracking-[0.4em]">{room}</h3>
+                                    </div>
+                                    <div className="flex items-center gap-6">
+                                        <span className="font-mono text-[11px] font-bold text-slate-400">Section Subtotal: <span className="text-white">Rs. {calculateRoomTotal(room).toLocaleString()}</span></span>
+                                        <button
+                                            onClick={() => removeRoom(room)}
+                                            className="text-slate-500 hover:text-red-400 transition-colors"
+                                        >
+                                            <Trash className="w-4 h-4" />
+                                        </button>
+                                    </div>
+                                </div>
 
-                            <div className="border border-slate-900 overflow-hidden">
-                                <table className="w-full text-left border-collapse">
-                                    <thead>
-                                        <tr className="bg-slate-100 border-b border-slate-900">
-                                            <th className="px-6 py-3 text-[10px] font-bold uppercase tracking-widest text-slate-600">Item</th>
-                                            <th className="px-6 py-3 text-[10px] font-bold uppercase tracking-widest text-slate-600">Material</th>
-                                            <th className="px-6 py-3 text-[10px] font-bold uppercase tracking-widest text-slate-600">Size / Details</th>
-                                            <th className="px-6 py-3 text-[10px] font-bold uppercase tracking-widest text-slate-600 text-center">Qty</th>
-                                            <th className="px-6 py-3 text-[10px] font-bold uppercase tracking-widest text-slate-600 text-right">Amount</th>
-                                            <th className="px-4 py-3 w-10"></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-slate-100 bg-white">
-                                        {items.map((item) => (
-                                            <tr key={item.id} className="group hover:bg-slate-50/50 transition-colors">
-                                                <td className="px-6 py-4">
-                                                    <Input
-                                                        value={item.item}
-                                                        onChange={(e) => updateItem(item.id, { item: e.target.value })}
-                                                        className="h-8 border-none p-0 focus-visible:ring-0 font-bold text-sm bg-transparent"
-                                                    />
-                                                </td>
-                                                <td className="px-6 py-4">
-                                                    {item.material ? (
+                                <div className="border-x border-b border-slate-900 overflow-hidden bg-slate-50/20 backdrop-blur-sm">
+                                    <table className="w-full text-left border-collapse">
+                                        <thead>
+                                            <tr className="bg-slate-200/50 border-b border-slate-900">
+                                                <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-900">Item Name</th>
+                                                <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-900">Material</th>
+                                                <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-900">Details / Specs</th>
+                                                <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-900 text-center">Qty</th>
+                                                <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-900 text-right">Rate</th>
+                                                <th className="px-4 py-4 w-10"></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-slate-100 bg-white">
+                                            {items.map((item) => (
+                                                <tr key={item.id} className="group hover:bg-slate-50/50 transition-colors">
+                                                    <td className="px-6 py-4">
+                                                        <Input
+                                                            value={item.item}
+                                                            onChange={(e) => updateItem(item.id, { item: e.target.value })}
+                                                            className="h-8 border-none p-0 focus-visible:ring-0 font-bold text-sm bg-transparent"
+                                                        />
+                                                    </td>
+                                                    <td className="px-6 py-4">
                                                         <Select
                                                             value={item.material}
                                                             onChange={(e) => updateItem(item.id, { material: e.target.value })}
-                                                            className="h-7 py-0 px-1 border-slate-200 text-[10px] font-bold uppercase"
+                                                            className="h-7 py-0 px-2 border-slate-200 text-[10px] font-bold uppercase rounded-none"
                                                         >
                                                             <option value="MDF">MDF</option>
                                                             <option value="MR">MR</option>
@@ -347,97 +403,139 @@ export default function NewQuotationPage() {
                                                             <option value="BWP_ROYAL">BWP Royal</option>
                                                             <option value="BWP_CENTURY">BWP Century</option>
                                                         </Select>
-                                                    ) : (
-                                                        <span className="text-[10px] text-slate-300 uppercase italic">Custom</span>
-                                                    )}
-                                                </td>
-                                                <td className="px-6 py-4">
-                                                    <div className="flex flex-col gap-1">
-                                                        <Input
-                                                            value={item.size}
-                                                            placeholder="Size (e.g. 6'x3')"
-                                                            onChange={(e) => updateItem(item.id, { size: e.target.value })}
-                                                            className="h-6 border-none p-0 focus-visible:ring-0 text-xs font-mono bg-transparent"
-                                                        />
-                                                        <Input
-                                                            value={item.details}
-                                                            placeholder="Additional details..."
-                                                            onChange={(e) => updateItem(item.id, { details: e.target.value })}
-                                                            className="h-6 border-none p-0 focus-visible:ring-0 text-[10px] italic bg-transparent"
-                                                        />
-                                                    </div>
-                                                </td>
-                                                <td className="px-6 py-4 text-center">
-                                                    <Input
-                                                        type="number"
-                                                        value={item.quantity}
-                                                        onChange={(e) => updateItem(item.id, { quantity: parseInt(e.target.value) })}
-                                                        className="h-8 w-12 border-none p-0 focus-visible:ring-0 text-center text-sm font-bold mx-auto bg-transparent"
-                                                    />
-                                                </td>
-                                                <td className="px-6 py-4 text-right">
-                                                    <div className="flex items-center justify-end gap-1">
-                                                        <span className="text-xs text-slate-400">Rs.</span>
+                                                    </td>
+                                                    <td className="px-6 py-4">
+                                                        <div className="flex flex-col gap-1">
+                                                            <Input
+                                                                value={item.size}
+                                                                placeholder="Size (e.g. 6'x3')"
+                                                                onChange={(e) => updateItem(item.id, { size: e.target.value })}
+                                                                className="h-6 border-none p-0 focus-visible:ring-0 text-xs font-mono bg-transparent"
+                                                            />
+                                                            <Input
+                                                                value={item.details}
+                                                                placeholder="Specs..."
+                                                                onChange={(e) => updateItem(item.id, { details: e.target.value })}
+                                                                className="h-6 border-none p-0 focus-visible:ring-0 text-[10px] italic bg-transparent text-slate-400"
+                                                            />
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-6 py-4 text-center">
                                                         <Input
                                                             type="number"
-                                                            value={item.amount}
-                                                            onChange={(e) => updateItem(item.id, { amount: parseFloat(e.target.value) })}
-                                                            className="h-8 w-24 border-none p-0 focus-visible:ring-0 text-right text-sm font-bold bg-transparent"
+                                                            value={item.quantity}
+                                                            onChange={(e) => updateItem(item.id, { quantity: parseInt(e.target.value) })}
+                                                            className="h-8 w-12 border-none p-0 focus-visible:ring-0 text-center text-sm font-bold mx-auto bg-transparent"
                                                         />
-                                                    </div>
-                                                </td>
-                                                <td className="px-4 py-4">
-                                                    <button onClick={() => removeItem(item.id)} className="text-slate-200 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100">
-                                                        <Trash className="w-4 h-4" />
-                                                    </button>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
+                                                    </td>
+                                                    <td className="px-6 py-4 text-right">
+                                                        <div className="flex items-center justify-end gap-1">
+                                                            <span className="text-xs text-slate-300">Rs.</span>
+                                                            <Input
+                                                                type="number"
+                                                                value={item.amount}
+                                                                onChange={(e) => updateItem(item.id, { amount: parseFloat(e.target.value) })}
+                                                                className="h-8 w-24 border-none p-0 focus-visible:ring-0 text-right text-xs font-mono font-bold bg-transparent"
+                                                            />
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-4 py-4">
+                                                        <button onClick={() => removeItem(item.id)} className="text-slate-200 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100">
+                                                            <Trash className="w-4 h-4" />
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                            {items.length === 0 && (
+                                                <tr>
+                                                    <td colSpan={6} className="px-6 py-12 text-center">
+                                                        <p className="text-[10px] font-bold text-slate-300 uppercase tracking-widest italic flex items-center justify-center gap-2">
+                                                            <Plus className="w-3 h-3" /> Select items from the catalog for this room
+                                                        </p>
+                                                    </td>
+                                                </tr>
+                                            )}
+                                        </tbody>
+                                        {items.length > 0 && (
+                                            <tfoot>
+                                                <tr className="bg-slate-50 border-t border-slate-100">
+                                                    <td colSpan={4} className="px-6 py-2 text-right text-[10px] font-bold uppercase text-slate-400">Room Total</td>
+                                                    <td className="px-6 py-2 text-right font-mono font-bold text-slate-900 border-l border-white">Rs. {calculateRoomTotal(room).toLocaleString()}</td>
+                                                    <td />
+                                                </tr>
+                                            </tfoot>
+                                        )}
+                                    </table>
+                                </div>
+                            </div>
+                        );
+                    })}
+
+                    {lineItems.length === 0 && (
+                        <div className="h-96 border-4 border-dashed border-slate-100 flex flex-col items-center justify-center text-slate-300 bg-white">
+                            <Calculator className="w-16 h-16 opacity-10 mb-6" />
+                            <p className="text-xl font-serif italic text-slate-400">Initialize your quotation by adding items to project areas.</p>
+                            <div className="mt-8 flex gap-4">
+                                <Button variant="outline" onClick={addRoom} className="rounded-none border-slate-300 uppercase text-[10px] font-bold tracking-widest">
+                                    <Plus className="w-4 h-4 mr-2" /> Add a Room
+                                </Button>
                             </div>
                         </div>
-                    ))}
+                    )}
 
-                    {/* Final Totals Section - Sample style */}
-                    <div className="flex justify-end pt-8">
-                        <div className="w-96 space-y-2">
-                            <div className="flex justify-between items-center border-b border-slate-100 py-3">
-                                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Total Estimation</span>
-                                <span className="font-mono font-bold text-slate-900">Rs. {subtotal.toLocaleString()}</span>
-                            </div>
-                            <div className="flex justify-between items-center border-b border-slate-100 py-3">
-                                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Special Discount (-)</span>
-                                <div className="flex items-center gap-2">
-                                    <span className="text-xs text-slate-300">Rs.</span>
-                                    <Input
-                                        type="number"
-                                        value={discount}
-                                        onChange={(e) => setDiscount(parseFloat(e.target.value) || 0)}
-                                        className="h-8 w-24 text-right border-none p-0 focus-visible:ring-0 font-bold bg-transparent"
-                                    />
+                    {/* Final Summary Card */}
+                    <div className="flex justify-end pt-12 border-t-2 border-slate-900">
+                        <div className="w-full max-w-lg space-y-4">
+                            <div className="bg-white border-2 border-slate-900 p-8 space-y-6 shadow-[12px_12px_0_0_rgba(15,23,42,0.05)]">
+                                <div className="space-y-4">
+                                    <div className="flex justify-between items-center">
+                                        <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-slate-400">Gross Estimation</span>
+                                        <span className="font-mono font-bold text-slate-900 italic">Rs. {subtotal.toLocaleString()}</span>
+                                    </div>
+                                    <div className="flex justify-between items-center pb-4 border-b border-slate-100">
+                                        <div className="flex flex-col">
+                                            <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-slate-400">Contractual Discount</span>
+                                            <span className="text-[9px] text-slate-300 uppercase tracking-tighter">Applied on subtotal</span>
+                                        </div>
+                                        <div className="flex items-center gap-2">
+                                            <span className="text-[10px] font-mono text-slate-300">(-) Rs.</span>
+                                            <Input
+                                                type="number"
+                                                value={discount}
+                                                onChange={(e) => setDiscount(parseFloat(e.target.value) || 0)}
+                                                className="h-8 w-32 text-right border-none p-0 focus-visible:ring-0 font-bold bg-slate-50/50 px-2 rounded-none"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className="flex justify-between items-center pt-2">
+                                        <h2 className="text-sm font-black uppercase tracking-[0.3em] text-slate-900">Final Quote Value</h2>
+                                        <div className="flex flex-col items-end">
+                                            <span className="text-2xl font-mono font-black text-slate-900 tracking-tighter">Rs. {finalPrice.toLocaleString()}</span>
+                                            <span className="text-[9px] text-slate-400 uppercase font-medium">Incl. standard materials & execution</span>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                            <div className="flex justify-between items-center py-6 bg-slate-900 px-6 mt-4">
-                                <span className="text-sm font-bold uppercase tracking-widest text-slate-300">Final Quote Value</span>
-                                <span className="text-xl font-mono font-black text-white">Rs. {finalPrice.toLocaleString()}</span>
-                            </div>
 
-                            <div className="pt-8 space-y-4">
-                                <div className="space-y-2">
-                                    <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Validity Period</Label>
-                                    <Input
-                                        type="date"
-                                        value={validUntil}
-                                        onChange={(e) => setValidUntil(e.target.value)}
-                                        className="rounded-none border-slate-200 text-sm font-bold"
-                                    />
-                                </div>
-                                <div className="p-4 bg-slate-50 border border-slate-200 flex items-start gap-3">
-                                    <CheckCircle2 className="w-4 h-4 text-slate-400 mt-0.5" />
-                                    <p className="text-[10px] text-slate-500 font-medium uppercase leading-relaxed">
-                                        This quote remains valid until the date specified above. Final pricing may vary based on actual on-site measurements and material selections at execution.
-                                    </p>
+                                <div className="pt-6 space-y-4 border-t-2 border-slate-900">
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div className="space-y-2">
+                                            <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Validity</Label>
+                                            <Input
+                                                type="date"
+                                                value={validUntil}
+                                                onChange={(e) => setValidUntil(e.target.value)}
+                                                className="rounded-none border-slate-900 h-9 text-xs font-bold"
+                                            />
+                                        </div>
+                                        <div className="flex flex-col justify-end">
+                                            <div className="p-3 bg-slate-50 border border-slate-200 flex items-start gap-2">
+                                                <CheckCircle2 className="w-3 h-3 text-slate-900 mt-0.5" />
+                                                <p className="text-[9px] text-slate-500 font-medium uppercase leading-relaxed">
+                                                    Quote valid for 30 days.
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
