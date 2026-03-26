@@ -72,11 +72,10 @@ export default function ProjectsPage() {
                         <Table>
                             <TableHeader className="bg-card border-b">
                                 <TableRow>
-                                    <TableHead className="font-bold py-4 px-6 border-r">Project Name</TableHead>
-                                    <TableHead className="font-bold text-center border-r">Status</TableHead>
-                                    <TableHead className="font-bold border-r px-6">Supervisor</TableHead>
-                                    <TableHead className="font-bold border-r px-6">Created</TableHead>
-                                    <th className="text-right pr-6 font-bold text-[11px] uppercase tracking-widest text-slate-400">Actions</th>
+                                    <TableHead className="font-bold py-4 px-6">Project Name</TableHead>
+                                    <TableHead className="font-bold text-center">Status</TableHead>
+                                    <TableHead className="font-bold px-6">Supervisor</TableHead>
+                                    <TableHead className="font-bold px-6">Created</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -90,12 +89,12 @@ export default function ProjectsPage() {
                                             <div className="font-bold text-slate-900 leading-tight">{project.name}</div>
                                             <div className="text-[10px] text-slate-300 font-mono tracking-tighter uppercase mt-0.5">{project.id.slice(0, 12)}</div>
                                         </TableCell>
-                                        <TableCell className="text-center border-l bg-slate-50/20 px-4">
+                                        <TableCell className="text-center bg-slate-50/20 px-4">
                                             <Badge variant={project.status === 'completed' ? 'default' : 'secondary'} className="capitalize border-slate-900 bg-white rounded-none text-[10px] uppercase font-black tracking-widest">
                                                 {project.status.replace("_", " ")}
                                             </Badge>
                                         </TableCell>
-                                        <TableCell className="border-l px-6">
+                                        <TableCell className="px-6">
                                             <div className="flex items-center gap-2">
                                                 <div className="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center text-[10px] font-bold text-slate-400 border border-slate-200 uppercase">
                                                     {project.supervisorId?.slice(0, 1)}
@@ -103,23 +102,8 @@ export default function ProjectsPage() {
                                                 <span className="text-sm font-medium text-slate-600">{project.supervisorId}</span>
                                             </div>
                                         </TableCell>
-                                        <TableCell className="text-[10px] text-slate-400 font-bold border-l px-6 uppercase tracking-widest">
+                                        <TableCell className="text-[10px] text-slate-400 font-bold px-6 uppercase tracking-widest">
                                             {new Date(project.createdAt).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })}
-                                        </TableCell>
-                                        <TableCell className="text-right pr-6">
-                                            <div className="flex justify-end opacity-0 group-hover:opacity-100 transition-opacity">
-                                                <Button
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    className="h-8 text-[10px] font-bold uppercase tracking-widest text-primary"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        router.push(`/projects/${project.id}`);
-                                                    }}
-                                                >
-                                                    View Dashboard <ChevronRight className="w-3 h-3 ml-1" />
-                                                </Button>
-                                            </div>
                                         </TableCell>
                                     </TableRow>
                                 ))}

@@ -59,7 +59,6 @@ export default function SiteVisitsPage() {
                                     <TableHead className="font-bold py-4">Location</TableHead>
                                     <TableHead className="font-bold">Property</TableHead>
                                     <TableHead className="font-bold text-center">Reference</TableHead>
-                                    <th className="text-right pr-6 font-bold text-[11px] uppercase tracking-widest text-slate-400">Actions</th>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -87,21 +86,6 @@ export default function SiteVisitsPage() {
                                             <Badge variant={visit.projectId ? 'default' : 'secondary'} className="text-[10px] rounded-none uppercase font-bold tracking-widest">
                                                 {visit.projectId ? `Project` : `Lead`}
                                             </Badge>
-                                        </TableCell>
-                                        <TableCell className="text-right pr-6">
-                                            <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                <Button
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    className="h-8 text-[10px] font-bold uppercase tracking-widest text-primary hover:bg-slate-100"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        router.push(`/site-visit/${visit.id}`);
-                                                    }}
-                                                >
-                                                    <FileText className="w-3 h-3 mr-1" /> Open Details
-                                                </Button>
-                                            </div>
                                         </TableCell>
                                     </TableRow>
                                 ))}

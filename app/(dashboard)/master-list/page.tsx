@@ -20,6 +20,16 @@ export default function MasterListPage() {
     const [activeTab, setActiveTab] = useState<'master' | 'history' | 'presets'>('master');
     const [previewVersion, setPreviewVersion] = useState<PriceListItem[] | null>(null);
 
+    // Highlighting State for Master List
+    const [changedRows, setChangedRows] = useState<Set<string>>(new Set());
+    const [addedRows, setAddedRows] = useState<Set<string>>(new Set());
+    const [changedCells, setChangedCells] = useState<Set<string>>(new Set());
+
+    // Highlighting State for Presets
+    const [changedPresetsRows, setChangedPresetsRows] = useState<Set<string>>(new Set());
+    const [addedPresetsRows, setAddedPresetsRows] = useState<Set<string>>(new Set());
+    const [changedPresetsCells, setChangedPresetsCells] = useState<Set<string>>(new Set());
+
     useEffect(() => {
         fetchData();
     }, []);
@@ -34,11 +44,31 @@ export default function MasterListPage() {
         setPriceList(pricesRes);
         setHistory(historyRes);
         setPresets(presetsRes);
+
+        // Reset tracking on fresh load
+        setChangedRows(new Set());
+        setAddedRows(new Set());
+        setChangedCells(new Set());
+
+        setChangedPresetsRows(new Set());
+        setAddedPresetsRows(new Set());
+        setChangedPresetsCells(new Set());
+
         setIsLoading(false);
     };
 
     const updateItem = (id: string, updates: Partial<PriceListItem>) => {
         setPriceList(priceList.map(item => item.id === id ? { ...item, ...updates } : item));
+
+        // Track row change
+        setChangedRows(prev => new Set(prev).add(id));
+
+        // Track individual cell changes
+        const newCells = new Set(changedCells);
+        Object.keys(updates).forEach(key => {
+            newCells.add(`${id}-${key}`);
+        });
+        setChangedCells(newCells);
     };
 
     const updateRate = (id: string, material: string, rate: number) => {
@@ -49,6 +79,10 @@ export default function MasterListPage() {
                 rates: { ...item.rates, [material]: rate }
             };
         }));
+
+        // Track row and specific rate cell
+        setChangedRows(prev => new Set(prev).add(id));
+        setChangedCells(prev => new Set(prev).add(`${id}-rate-${material}`));
     };
 
     const addItem = () => {
@@ -60,6 +94,8 @@ export default function MasterListPage() {
             rates: { MDF: 0, MR: 0, BWR: 0, BWP_ROYAL: 0, BWP_CENTURY: 0 }
         };
         setPriceList([newItem, ...priceList]);
+        setChangedRows(prev => new Set(prev).add(newItem.id));
+        setAddedRows(prev => new Set(prev).add(newItem.id));
     };
 
     const deleteItem = (id: string) => {
@@ -124,6 +160,11 @@ export default function MasterListPage() {
             defaultUnitPrice: item.rates.MR || item.rates.FIXED || 0
         };
         setPresets([newPreset, ...presets]);
+
+        // Track preset additions
+        setAddedPresetsRows(prev => new Set(prev).add(newPreset.id));
+        setChangedPresetsRows(prev => new Set(prev).add(newPreset.id));
+
         setMessage("Added to presets. Switch tab to edit & save.");
         setTimeout(() => setMessage(""), 3000);
     };
@@ -137,10 +178,20 @@ export default function MasterListPage() {
             defaultUnitPrice: 0
         };
         setPresets([newPreset, ...presets]);
+
+        // Track preset additions
+        setAddedPresetsRows(prev => new Set(prev).add(newPreset.id));
+        setChangedPresetsRows(prev => new Set(prev).add(newPreset.id));
     };
 
     const updatePreset = (id: string, updates: Partial<CatalogItem>) => {
         setPresets(presets.map(p => p.id === id ? { ...p, ...updates } : p));
+
+        // Track preset changes
+        setChangedPresetsRows(prev => new Set(prev).add(id));
+        const newCells = new Set(changedPresetsCells);
+        Object.keys(updates).forEach(key => newCells.add(`${id}-${key}`));
+        setChangedPresetsCells(newCells);
     };
 
     const deletePreset = (id: string) => {
@@ -157,6 +208,7 @@ export default function MasterListPage() {
             });
             if (res.ok) {
                 setMessage("Presets saved successfully.");
+                fetchData(); // Reset highlights
                 setTimeout(() => setMessage(""), 3000);
             }
         } catch (e) { console.error(e); }
@@ -210,12 +262,12 @@ export default function MasterListPage() {
             {previewVersion && (
                 <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-8">
                     <Card className="max-w-5xl w-full bg-white rounded-none border-4 border-slate-900 max-h-[90vh] flex flex-col shadow-2xl">
-                        <div className="p-6 bg-slate-900 text-white flex justify-between items-center">
+                        <div className="border-b-2 border-slate-900 px-6 pt-2 pb-4 w-full flex justify-between items-center">
                             <div>
-                                <h2 className="text-xl font-black uppercase tracking-widest">Version Preview</h2>
+                                <h2 className="text-xl">Version Preview</h2>
                                 <p className="text-xs text-slate-400">ReadOnly snapshot. Restore to edit.</p>
                             </div>
-                            <Button variant="ghost" className="text-white hover:bg-white/10" onClick={() => setPreviewVersion(null)}>
+                            <Button variant="ghost" onClick={() => setPreviewVersion(null)}>
                                 <X className="w-6 h-6" />
                             </Button>
                         </div>
@@ -314,26 +366,48 @@ export default function MasterListPage() {
                         </thead>
                         <tbody className="divide-y divide-slate-200">
                             {priceList.map((item) => (
-                                <tr key={item.id} className="hover:bg-slate-50 transition-colors group">
-                                    <td className="px-4 py-4">
+                                <tr
+                                    key={item.id}
+                                    className={cn(
+                                        "hover:bg-slate-50 transition-colors group relative",
+                                        addedRows.has(item.id) && "bg-green-50/60 hover:bg-green-100/60",
+                                        !addedRows.has(item.id) && changedRows.has(item.id) && "bg-yellow-50/40 hover:bg-yellow-100/40"
+                                    )}
+                                >
+                                    <td className="px-4 py-4 relative">
+                                        {changedRows.has(item.id) && (
+                                            <div className={cn(
+                                                "absolute left-0 top-0 bottom-0 w-1",
+                                                addedRows.has(item.id) ? "bg-green-500" : "bg-yellow-500"
+                                            )} />
+                                        )}
                                         <Input
                                             value={item.slNo}
                                             onChange={(e) => updateItem(item.id, { slNo: e.target.value })}
-                                            className="w-10 h-8 text-[10px] font-mono border-none p-0 focus-visible:ring-0 bg-transparent"
+                                            className={cn(
+                                                "w-10 h-8 text-[10px] font-mono border-none p-0 focus-visible:ring-0 bg-transparent",
+                                                changedCells.has(`${item.id}-slNo`) && "text-yellow-700 font-bold"
+                                            )}
                                         />
                                     </td>
                                     <td className="px-4 py-4">
                                         <Input
                                             value={item.item}
                                             onChange={(e) => updateItem(item.id, { item: e.target.value })}
-                                            className="h-8 font-bold text-sm border-none p-0 focus-visible:ring-0 bg-transparent min-w-[200px]"
+                                            className={cn(
+                                                "h-8 font-bold text-sm border-none p-0 focus-visible:ring-0 bg-transparent min-w-[200px]",
+                                                changedCells.has(`${item.id}-item`) && "text-yellow-700 bg-yellow-50/50 px-2 -ml-2 rounded"
+                                            )}
                                         />
                                     </td>
                                     <td className="px-4 py-4">
                                         <Select
                                             value={item.type}
                                             onChange={(e) => updateItem(item.id, { type: e.target.value as any })}
-                                            className="h-8 py-0 px-2 rounded-none border-slate-200 text-[10px] font-bold uppercase"
+                                            className={cn(
+                                                "h-8 py-0 px-2 rounded-none border-slate-200 text-[10px] font-bold uppercase",
+                                                changedCells.has(`${item.id}-type`) && "border-yellow-400 bg-yellow-50/50"
+                                            )}
                                         >
                                             <option value="PER_SQFT">PER SQFT</option>
                                             <option value="PER_PC">PER PC</option>
@@ -345,7 +419,10 @@ export default function MasterListPage() {
                                             type="number"
                                             value={item.rates.MDF || 0}
                                             onChange={(e) => updateRate(item.id, 'MDF', parseFloat(e.target.value))}
-                                            className="w-20 h-8 text-xs font-mono border-slate-200 rounded-none bg-transparent"
+                                            className={cn(
+                                                "w-20 h-8 text-xs font-mono border-slate-200 rounded-none bg-transparent",
+                                                changedCells.has(`${item.id}-rate-MDF`) && "border-yellow-400 bg-yellow-50"
+                                            )}
                                         />
                                     </td>
                                     <td className="px-4 py-4">
@@ -353,7 +430,10 @@ export default function MasterListPage() {
                                             type="number"
                                             value={item.rates.MR || 0}
                                             onChange={(e) => updateRate(item.id, 'MR', parseFloat(e.target.value))}
-                                            className="w-20 h-8 text-xs font-mono border-slate-200 rounded-none bg-transparent font-bold"
+                                            className={cn(
+                                                "w-20 h-8 text-xs font-mono border-slate-200 rounded-none bg-transparent font-bold",
+                                                changedCells.has(`${item.id}-rate-MR`) && "border-yellow-400 bg-yellow-50"
+                                            )}
                                         />
                                     </td>
                                     <td className="px-4 py-4">
@@ -361,7 +441,10 @@ export default function MasterListPage() {
                                             type="number"
                                             value={item.rates.BWR || 0}
                                             onChange={(e) => updateRate(item.id, 'BWR', parseFloat(e.target.value))}
-                                            className="w-20 h-8 text-xs font-mono border-slate-200 rounded-none bg-transparent"
+                                            className={cn(
+                                                "w-20 h-8 text-xs font-mono border-slate-200 rounded-none bg-transparent",
+                                                changedCells.has(`${item.id}-rate-BWR`) && "border-yellow-400 bg-yellow-50"
+                                            )}
                                         />
                                     </td>
                                     <td className="px-4 py-4">
@@ -369,7 +452,10 @@ export default function MasterListPage() {
                                             type="number"
                                             value={item.rates.BWP_ROYAL || 0}
                                             onChange={(e) => updateRate(item.id, 'BWP_ROYAL', parseFloat(e.target.value))}
-                                            className="w-20 h-8 text-xs font-mono border-slate-200 rounded-none bg-transparent"
+                                            className={cn(
+                                                "w-20 h-8 text-xs font-mono border-slate-200 rounded-none bg-transparent",
+                                                changedCells.has(`${item.id}-rate-BWP_ROYAL`) && "border-yellow-400 bg-yellow-50"
+                                            )}
                                         />
                                     </td>
                                     <td className="px-4 py-4">
@@ -377,7 +463,10 @@ export default function MasterListPage() {
                                             type="number"
                                             value={item.rates.BWP_CENTURY || 0}
                                             onChange={(e) => updateRate(item.id, 'BWP_CENTURY', parseFloat(e.target.value))}
-                                            className="w-20 h-8 text-xs font-mono border-slate-200 rounded-none bg-transparent"
+                                            className={cn(
+                                                "w-20 h-8 text-xs font-mono border-slate-200 rounded-none bg-transparent",
+                                                changedCells.has(`${item.id}-rate-BWP_CENTURY`) && "border-yellow-400 bg-yellow-50"
+                                            )}
                                         />
                                     </td>
                                     <td className="px-4 py-4">
@@ -385,7 +474,10 @@ export default function MasterListPage() {
                                             type="number"
                                             value={item.rates.FIXED || 0}
                                             onChange={(e) => updateRate(item.id, 'FIXED', parseFloat(e.target.value))}
-                                            className="w-20 h-8 text-xs font-mono border-slate-200 rounded-none bg-transparent italic"
+                                            className={cn(
+                                                "w-20 h-8 text-xs font-mono border-slate-200 rounded-none bg-transparent italic",
+                                                changedCells.has(`${item.id}-rate-FIXED`) && "border-yellow-400 bg-yellow-50 font-bold"
+                                            )}
                                         />
                                     </td>
                                     <td className="px-4 py-4 text-center">
@@ -473,12 +565,28 @@ export default function MasterListPage() {
                         </thead>
                         <tbody className="divide-y divide-slate-200">
                             {presets.map((preset) => (
-                                <tr key={preset.id} className="hover:bg-slate-50 transition-colors group bg-white">
-                                    <td className="px-6 py-4">
+                                <tr
+                                    key={preset.id}
+                                    className={cn(
+                                        "hover:bg-slate-50 transition-colors group bg-white relative",
+                                        addedPresetsRows.has(preset.id) && "bg-green-50/60 hover:bg-green-100/60",
+                                        !addedPresetsRows.has(preset.id) && changedPresetsRows.has(preset.id) && "bg-yellow-50/40 hover:bg-yellow-100/40"
+                                    )}
+                                >
+                                    <td className="px-6 py-4 relative">
+                                        {changedPresetsRows.has(preset.id) && (
+                                            <div className={cn(
+                                                "absolute left-0 top-0 bottom-0 w-1",
+                                                addedPresetsRows.has(preset.id) ? "bg-green-500" : "bg-yellow-500"
+                                            )} />
+                                        )}
                                         <Select
                                             value={preset.category}
                                             onChange={(e) => updatePreset(preset.id, { category: e.target.value })}
-                                            className="h-8 py-0 px-2 rounded-none border-slate-200 text-[10px] font-bold uppercase"
+                                            className={cn(
+                                                "h-8 py-0 px-2 rounded-none border-slate-200 text-[10px] font-bold uppercase",
+                                                changedPresetsCells.has(`${preset.id}-category`) && "border-yellow-400 bg-yellow-50"
+                                            )}
                                         >
                                             <option value="KITCHEN">Kitchen</option>
                                             <option value="BEDROOM">Bedroom</option>
@@ -490,14 +598,20 @@ export default function MasterListPage() {
                                         <Input
                                             value={preset.item}
                                             onChange={(e) => updatePreset(preset.id, { item: e.target.value })}
-                                            className="h-8 font-bold text-sm border-none p-0 focus-visible:ring-0 bg-transparent"
+                                            className={cn(
+                                                "h-8 font-bold text-sm border-none p-0 focus-visible:ring-0 bg-transparent",
+                                                changedPresetsCells.has(`${preset.id}-item`) && "text-yellow-700 bg-yellow-50 px-2 -ml-2 rounded"
+                                            )}
                                         />
                                     </td>
                                     <td className="px-6 py-4">
                                         <Input
                                             value={preset.details}
                                             onChange={(e) => updatePreset(preset.id, { details: e.target.value })}
-                                            className="h-8 text-xs italic border-none p-0 focus-visible:ring-0 bg-transparent text-slate-500"
+                                            className={cn(
+                                                "h-8 text-xs italic border-none p-0 focus-visible:ring-0 bg-transparent text-slate-500",
+                                                changedPresetsCells.has(`${preset.id}-details`) && "text-yellow-700 font-bold"
+                                            )}
                                         />
                                     </td>
                                     <td className="px-6 py-4">
@@ -507,7 +621,10 @@ export default function MasterListPage() {
                                                 type="number"
                                                 value={preset.defaultUnitPrice}
                                                 onChange={(e) => updatePreset(preset.id, { defaultUnitPrice: parseFloat(e.target.value) })}
-                                                className="h-8 w-24 border-none p-0 focus-visible:ring-0 bg-transparent"
+                                                className={cn(
+                                                    "h-8 w-24 border-none p-0 focus-visible:ring-0 bg-transparent",
+                                                    changedPresetsCells.has(`${preset.id}-defaultUnitPrice`) && "text-yellow-700 bg-yellow-50 px-1 rounded ring-1 ring-yellow-400"
+                                                )}
                                             />
                                         </div>
                                     </td>
