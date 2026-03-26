@@ -65,7 +65,7 @@ export default function QuotationDetailPage() {
                 <CardContent className="p-12 space-y-12">
                     <div className="flex justify-between items-start border-b-2 border-slate-900 pb-8">
                         <div className="space-y-4">
-                            <h2 className="text-3xl font-black font-serif tracking-tighter uppercase leading-none">REFLECT YOUR VIBE</h2>
+                            <h2 className="text-3xl font-black font-serif tracking-tighter leading-none">Reflect your <em>Vibe</em></h2>
                             <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-slate-400">Interior Execution & Design Studio</p>
                         </div>
                         <div className="text-right space-y-1">

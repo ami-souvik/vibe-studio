@@ -10,6 +10,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/core";
+import { toast } from "sonner";
+
+import { PageHeader } from "@/components/dashboard/page-header";
 
 export default function LeadsPage() {
     const [leads, setLeads] = useState<Lead[]>([]);
@@ -56,18 +59,19 @@ export default function LeadsPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                <div>
-                    <h2 className="text-3xl font-extrabold tracking-tight text-foreground">Leads Pipeline</h2>
-                    <p className="text-muted-foreground">Manage and track your customer conversions.</p>
-                </div>
-                <Button size="lg" asChild className="w-full md:w-auto">
-                    <Link href="/leads/new">
-                        <Plus className="w-5 h-5 mr-2" />
-                        Capture New Lead
-                    </Link>
-                </Button>
-            </div>
+            <PageHeader
+                title="Leads Pipeline"
+                description="Manage and track your customer conversions."
+                actions={
+                    <Button asChild className="rounded-none bg-slate-900 text-white font-bold uppercase px-8 hover:bg-slate-800">
+                        <Link href="/leads/new">
+                            <Plus className="w-4 h-4 mr-2" />
+                            Capture New Lead
+                        </Link>
+                    </Button>
+                }
+            />
+
 
             {/* Filters Bar */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -132,7 +136,7 @@ export default function LeadsPage() {
                                             {lead.email && <div className="text-xs text-slate-400 italic">{lead.email}</div>}
                                         </TableCell>
                                         <TableCell>
-                                            <Badge variant="outline" className="text-[10px] capitalize bg-slate-50/5">{lead.source?.replace('_', ' ') || "Referral"}</Badge>
+                                            <Badge variant="outline" className="capitalize border-slate-900 bg-white rounded-none text-[10px] uppercase font-black tracking-widest">{lead.source?.replace('_', ' ') || "Referral"}</Badge>
                                         </TableCell>
                                         <TableCell>
                                             <Badge variant={lead.status === 'converted' ? 'default' : lead.status === 'lost' ? 'destructive' : 'secondary'} className="capitalize">
@@ -205,7 +209,7 @@ export default function LeadsPage() {
                                         <div className="space-y-1">
                                             <h3 className="font-bold text-lg leading-tight">{lead.name}</h3>
                                             <div className="flex items-center gap-2">
-                                                <Badge variant="outline" className="text-[9px] uppercase tracking-tighter bg-slate-50">{lead.source?.replace('_', ' ') || "Source"}</Badge>
+                                                <Badge variant="outline" className="capitalize border-slate-900 bg-white rounded-none text-[9px] uppercase font-black tracking-widest">{lead.source?.replace('_', ' ') || "Source"}</Badge>
                                                 <span className="text-[10px] text-slate-300 font-mono">{lead.id.slice(0, 8)}</span>
                                             </div>
                                         </div>

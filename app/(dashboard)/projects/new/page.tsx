@@ -7,7 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, Input, Select } from "@/components/ui/core";
 import { Label } from "@/components/ui/label";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Info, Loader2 } from "lucide-react";
+import { CheckCircle2, Info, Loader2, Target } from "lucide-react";
+
+
+import { PageHeader } from "@/components/dashboard/page-header";
 
 export default function NewProjectPage() {
     const router = useRouter();
@@ -33,8 +36,8 @@ export default function NewProjectPage() {
         }
     }, [siteVisitId]);
 
-    const convertToProject = async (e: React.FormEvent) => {
-        e.preventDefault();
+    const convertToProject = async (e?: React.FormEvent) => {
+        if (e) e.preventDefault();
         setSubmitting(true);
         try {
             const res = await fetch("/api/projects", {
@@ -66,12 +69,40 @@ export default function NewProjectPage() {
         </div>
     );
 
+    const headerActions = (
+        <div className="flex gap-3">
+            <Button variant="outline" className="rounded-none border-2 border-slate-900 font-bold uppercase px-6" onClick={() => router.back()}>
+                Cancel
+            </Button>
+            <Button onClick={() => convertToProject()} disabled={submitting} className="rounded-none bg-slate-900 text-white font-bold uppercase px-8 hover:bg-slate-800">
+                {submitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
+                Initialize Execution
+            </Button>
+        </div>
+    );
+
     return (
-        <div className="max-w-2xl mx-auto space-y-8">
-            <div>
-                <h1 className="text-3xl font-bold tracking-tight text-slate-900">Initialize Project</h1>
-                <p className="text-slate-500 mt-1">Transforming lead concept into execution.</p>
-            </div>
+        <div className="max-w-4xl mx-auto space-y-8 pb-32">
+            <PageHeader
+                title="Initialize Execution"
+                description="Engineered transformation of design surveys into operational projects."
+                actions={headerActions}
+            >
+                <div className="flex items-center gap-6 text-sm text-slate-500 border-t border-slate-100 pt-4">
+                    <div className="flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4" />
+                        <span className="font-medium">Baseline Survey: {siteVisitId || "N/A"}</span>
+                    </div>
+                    {siteVisit?.leadId && (
+                        <div className="flex items-center gap-2">
+                            <Target className="w-4 h-4" />
+                            <span className="font-medium font-mono text-[10px]">LEAD# {siteVisit.leadId.slice(-8).toUpperCase()}</span>
+                        </div>
+                    )}
+                </div>
+            </PageHeader>
+
+
 
             <form onSubmit={convertToProject} className="space-y-6">
                 <Card>
@@ -114,14 +145,8 @@ export default function NewProjectPage() {
                     </Card>
                 )}
 
-                <div className="flex gap-4">
-                    <Button type="button" variant="outline" className="flex-1" onClick={() => router.back()}>Cancel</Button>
-                    <Button type="submit" disabled={submitting} className="flex-1 shadow-lg shadow-primary/20">
-                        {submitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
-                        Initialize Execution
-                    </Button>
-                </div>
             </form>
         </div>
     );
 }
+

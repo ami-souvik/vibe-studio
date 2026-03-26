@@ -10,6 +10,8 @@ import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Input, Card, CardContent } from "@/components/ui/core";
 
+import { PageHeader } from "@/components/dashboard/page-header";
+
 export default function PaymentsPage() {
     const [payments, setPayments] = useState<Payment[]>([]);
     const [projects, setProjects] = useState<Record<string, string>>({});
@@ -55,18 +57,19 @@ export default function PaymentsPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                <div>
-                    <h2 className="text-3xl font-extrabold tracking-tight text-foreground">Capital Flow</h2>
-                    <p className="text-muted-foreground">Manage project milestones and financial incoming ledger.</p>
-                </div>
-                <Button size="lg" asChild className="w-full md:w-auto">
-                    <Link href="/payments/new">
-                        <Plus className="w-5 h-5 mr-2" />
-                        Record Payment
-                    </Link>
-                </Button>
-            </div>
+            <PageHeader
+                title="Capital Flow"
+                description="Manage project milestones and financial incoming ledger."
+                actions={
+                    <Button asChild className="rounded-none bg-slate-900 text-white font-bold uppercase px-8 hover:bg-slate-800">
+                        <Link href="/payments/new">
+                            <Plus className="w-4 h-4 mr-2" />
+                            Record Payment
+                        </Link>
+                    </Button>
+                }
+            />
+
 
             {/* Filters Bar */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">

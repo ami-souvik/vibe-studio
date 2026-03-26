@@ -21,8 +21,11 @@ import {
     Calendar,
     Printer
 } from "lucide-react";
+import { INITIAL_PRICE_LIST, PriceListItem, MaterialType } from "@/lib/prices";
 import { PRODUCT_CATALOG } from "@/lib/catalog";
+import { cn } from "@/lib/utils";
 import crypto from "crypto";
+import { PageHeader } from "@/components/dashboard/page-header";
 
 export default function NewQuotationPage() {
     const searchParams = useSearchParams();
@@ -38,9 +41,30 @@ export default function NewQuotationPage() {
     const [validUntil, setValidUntil] = useState("");
     const [isSaving, setIsSaving] = useState(false);
     const [activeRoom, setActiveRoom] = useState("KITCHEN");
+    const [isLoadingData, setIsLoadingData] = useState(true);
+    const [priceList, setPriceList] = useState<PriceListItem[]>(INITIAL_PRICE_LIST);
+    const [presets, setPresets] = useState<CatalogItem[]>([]);
+    const [catalogTab, setCatalogTab] = useState<'master' | 'presets'>('master');
 
     useEffect(() => {
-        fetch('/api/projects').then(res => res.json()).then(data => setProjects(data));
+        const loadBaseData = async () => {
+            try {
+                const [projRes, pricesRes, presetsRes] = await Promise.all([
+                    fetch('/api/projects').then(res => res.json()),
+                    fetch('/api/prices').then(res => res.json()),
+                    fetch('/api/presets').then(res => res.json())
+                ]);
+                setProjects(projRes);
+                setPriceList(pricesRes);
+                setPresets(presetsRes);
+                setIsLoadingData(false);
+            } catch (e) {
+                console.error("Error loading builder data:", e);
+                setIsLoadingData(false);
+            }
+        };
+
+        loadBaseData();
 
         if (quotationId) {
             fetch(`/api/quotation/${quotationId}`)
@@ -68,26 +92,38 @@ export default function NewQuotationPage() {
         }
     }, [selectedProjectId]);
 
-    const rooms = Array.from(new Set(lineItems.map(item => item.roomName)));
-    if (rooms.length === 0 && activeRoom) {
-        // Just for UI consistency
-    }
-
-    const addItem = (catalogItem: CatalogItem) => {
+    const addItem = (item: CatalogItem | PriceListItem) => {
+        const isMaster = 'rates' in item;
         const newItem: QuotationLineItem = {
             id: Math.random().toString(36).substr(2, 9),
             roomName: activeRoom,
-            item: catalogItem.item,
+            item: item.item,
             size: "",
-            details: catalogItem.details,
+            material: isMaster ? 'MR' : undefined,
+            details: isMaster ? "" : (item as CatalogItem).details,
             quantity: 1,
-            amount: catalogItem.defaultUnitPrice || 0
+            amount: isMaster ? (item.rates.MR || item.rates.FIXED || 0) : ((item as CatalogItem).defaultUnitPrice || 0)
         };
         setLineItems([...lineItems, newItem]);
     };
 
     const updateItem = (id: string, updates: Partial<QuotationLineItem>) => {
-        setLineItems(lineItems.map(item => item.id === id ? { ...item, ...updates } : item));
+        const newItems = lineItems.map(item => {
+            if (item.id !== id) return item;
+            const updated = { ...item, ...updates };
+
+            // Auto-update amount if material or item changes for master items
+            if (updates.material || (updates.item && priceList.find(p => p.item === updates.item))) {
+                const masterItem = priceList.find(p => p.item === updated.item);
+                if (masterItem) {
+                    const material = (updated.material || 'MR') as MaterialType;
+                    const newRate = masterItem.rates[material as keyof typeof masterItem.rates] || masterItem.rates.FIXED || 0;
+                    updated.amount = newRate;
+                }
+            }
+            return updated;
+        });
+        setLineItems(newItems);
     };
 
     const removeItem = (id: string) => {
@@ -140,75 +176,122 @@ export default function NewQuotationPage() {
         return acc;
     }, {} as Record<string, QuotationLineItem[]>);
 
+    const headerActions = (
+        <div className="flex gap-3">
+            <Button variant="outline" className="rounded-none border-2 border-slate-900 font-bold uppercase px-6" onClick={() => router.back()}>
+                Cancel
+            </Button>
+            <Button className="rounded-none bg-slate-900 text-white font-bold uppercase px-8 hover:bg-slate-800" onClick={saveQuotation} disabled={isSaving}>
+                {isSaving ? "Finalizing..." : "Save Quote"}
+            </Button>
+        </div>
+    );
+
     return (
-        <div className="max-w-7xl mx-auto space-y-8 pb-32">
-            {/* Header section - News Style */}
-            <div className="border-b-4 border-slate-900 pb-6 flex justify-between items-end">
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight text-slate-900">Quotation Builder</h1>
-                    <div className="flex gap-4 mt-2 text-sm text-slate-400 items-center">
-                        <span className="flex items-center gap-1"><Calendar className="w-4 h-4" /> {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
-                        <span>•</span>
-                        <div className="flex items-center gap-2">
-                            <Label className="text-[10px] uppercase font-bold text-slate-400">Project:</Label>
-                            <Select
-                                value={selectedProjectId}
-                                onChange={(e) => {
-                                    setSelectedProjectId(e.target.value);
-                                    fetch(`/api/projects/${e.target.value}`).then(r => r.json()).then(d => setProject(d));
-                                }}
-                                className="h-7 py-0 px-2 rounded-none border-slate-200 text-xs w-48 font-serif"
-                            >
-                                <option value="">Select Project...</option>
-                                {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-                            </Select>
-                        </div>
+        <div className="max-w-7xl mx-auto space-y-8 pb-32 font-sans">
+            <PageHeader
+                title="Quotation Builder"
+                description="Engineered estimation for client deliverables."
+                actions={headerActions}
+            >
+                <div className="flex items-center gap-6 text-sm text-slate-500 border-t border-slate-100 pt-4 mt-4">
+                    <div className="flex items-center gap-2">
+                        <Calendar className="w-4 h-4" />
+                        <span className="font-medium">{new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <span className="font-bold text-slate-900 uppercase text-[10px] tracking-widest leading-none">Assign to:</span>
+                        <Select
+                            value={selectedProjectId}
+                            onChange={(e) => {
+                                setSelectedProjectId(e.target.value);
+                                fetch(`/api/projects/${e.target.value}`).then(r => r.json()).then(d => setProject(d));
+                            }}
+                            className="h-8 py-0 px-2 rounded-none border-slate-200 w-64 bg-white"
+                        >
+                            <option value="">Select Target Project...</option>
+                            {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                        </Select>
                     </div>
                 </div>
-                <div className="flex gap-3">
-                    <Button variant="outline" className="rounded-none border-2 border-slate-900 font-bold uppercase px-6" onClick={() => router.back()}>Cancel</Button>
-                    <Button className="rounded-none bg-slate-900 text-white font-bold uppercase px-8 hover:bg-slate-800 flex gap-2" onClick={saveQuotation} disabled={isSaving}>
-                        {isSaving ? "Saving..." : <><Save className="w-4 h-4" /> Save Quote</>}
-                    </Button>
-                </div>
-            </div>
+            </PageHeader>
+
 
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
                 {/* Left Sidebar: Product Catalog - Pick from List */}
                 <div className="lg:col-span-1 space-y-6">
                     <Card className="rounded-none border-2 border-slate-200 shadow-none">
-                        <CardHeader className="bg-slate-50 border-b-2 border-slate-200">
-                            <CardTitle className="text-sm font-bold flex items-center gap-2">
-                                <Search className="w-4 h-4" /> Product Catalog
-                            </CardTitle>
+                        <CardHeader className="bg-slate-50 border-b-2 border-slate-200 p-0">
+                            <div className="flex border-b">
+                                <button
+                                    onClick={() => setCatalogTab('master')}
+                                    className={cn(
+                                        "flex-1 py-3 text-[10px] font-bold uppercase tracking-widest transition-colors",
+                                        catalogTab === 'master' ? "bg-white border-b-2 border-slate-900" : "bg-slate-50 text-slate-400 hover:text-slate-600"
+                                    )}
+                                >
+                                    Master Items
+                                </button>
+                                <button
+                                    onClick={() => setCatalogTab('presets')}
+                                    className={cn(
+                                        "flex-1 py-3 text-[10px] font-bold uppercase tracking-widest transition-colors",
+                                        catalogTab === 'presets' ? "bg-white border-b-2 border-slate-900" : "bg-slate-50 text-slate-400 hover:text-slate-600"
+                                    )}
+                                >
+                                    Presets
+                                </button>
+                            </div>
                         </CardHeader>
                         <CardContent className="p-0">
-                            <div className="p-4 bg-white border-b">
-                                <Select value={activeRoom} onChange={(e) => setActiveRoom(e.target.value)} className="rounded-none border-slate-200">
-                                    <option value="KITCHEN">Kitchen</option>
-                                    <option value="BEDROOM">Two Bedrooms</option>
-                                    <option value="LIVING & DINING">Living & Dining</option>
-                                    <option value="OTHER">Others</option>
-                                </Select>
-                            </div>
-                            <div className="max-h-[600px] overflow-y-auto divide-y">
-                                {PRODUCT_CATALOG.filter(ci => ci.category === activeRoom).map(product => (
-                                    <div key={product.id} className="p-4 hover:bg-slate-50 transition-colors group cursor-pointer" onClick={() => addItem(product)}>
-                                        <div className="flex justify-between items-start">
-                                            <div>
-                                                <p className="text-sm font-bold text-slate-800">{product.item}</p>
-                                                <p className="text-[10px] text-slate-400 font-medium uppercase tracking-tighter mt-0.5">{product.details}</p>
+                            {catalogTab === 'master' ? (
+                                <div className="max-h-[600px] overflow-y-auto divide-y">
+                                    {priceList.map(item => (
+                                        <div key={item.id} className="p-4 hover:bg-slate-50 transition-colors group cursor-pointer" onClick={() => addItem(item)}>
+                                            <div className="flex justify-between items-start">
+                                                <div>
+                                                    <p className="text-sm font-bold text-slate-800">{item.item}</p>
+                                                    <p className="text-[9px] text-slate-400 font-medium uppercase tracking-tighter mt-0.5">
+                                                        {item.type.replace('_', ' ')} • {item.rates.FIXED ? `Rs. ${item.rates.FIXED}` : `From Rs. ${item.rates.MDF}`}
+                                                    </p>
+                                                </div>
+                                                <Button size="icon" variant="ghost" className="h-6 w-6 rounded-none text-slate-300 group-hover:text-primary transition-all">
+                                                    <Plus className="w-4 h-4" />
+                                                </Button>
                                             </div>
-                                            <Button size="icon" variant="ghost" className="h-6 w-6 rounded-none text-slate-300 group-hover:text-primary transition-all">
-                                                <Plus className="w-4 h-4" />
-                                            </Button>
                                         </div>
-                                        <div className="mt-2 text-xs font-mono font-bold text-slate-700">
-                                            {product.isComplimentary ? "Complimentary" : `Rs. ${product.defaultUnitPrice?.toLocaleString()}`}
-                                        </div>
+                                    ))}
+                                </div>
+                            ) : (
+                                <>
+                                    <div className="p-4 bg-white border-b">
+                                        <Select value={activeRoom} onChange={(e) => setActiveRoom(e.target.value)} className="rounded-none border-slate-200 h-8 text-xs">
+                                            <option value="KITCHEN">Kitchen</option>
+                                            <option value="BEDROOM">Two Bedrooms</option>
+                                            <option value="LIVING & DINING">Living & Dining</option>
+                                            <option value="OTHER">Others</option>
+                                        </Select>
                                     </div>
-                                ))}
-                            </div>
+                                    <div className="max-h-[600px] overflow-y-auto divide-y">
+                                        {presets.filter(ci => ci.category === activeRoom).map(product => (
+                                            <div key={product.id} className="p-4 hover:bg-slate-50 transition-colors group cursor-pointer" onClick={() => addItem(product)}>
+                                                <div className="flex justify-between items-start">
+                                                    <div>
+                                                        <p className="text-sm font-bold text-slate-800">{product.item}</p>
+                                                        <p className="text-[10px] text-slate-400 font-medium uppercase tracking-tighter mt-0.5">{product.details}</p>
+                                                    </div>
+                                                    <Button size="icon" variant="ghost" className="h-6 w-6 rounded-none text-slate-300 group-hover:text-primary transition-all">
+                                                        <Plus className="w-4 h-4" />
+                                                    </Button>
+                                                </div>
+                                            </div>
+                                        ))}
+                                        {presets.filter(ci => ci.category === activeRoom).length === 0 && (
+                                            <p className="p-10 text-center text-[10px] text-slate-400 font-bold uppercase tracking-widest italic">No presets in this category</p>
+                                        )}
+                                    </div>
+                                </>
+                            )}
                         </CardContent>
                     </Card>
                 </div>
@@ -234,8 +317,8 @@ export default function NewQuotationPage() {
                                     <thead>
                                         <tr className="bg-slate-100 border-b border-slate-900">
                                             <th className="px-6 py-3 text-[10px] font-bold uppercase tracking-widest text-slate-600">Item</th>
-                                            <th className="px-6 py-3 text-[10px] font-bold uppercase tracking-widest text-slate-600">Size (')</th>
-                                            <th className="px-6 py-3 text-[10px] font-bold uppercase tracking-widest text-slate-600">Details</th>
+                                            <th className="px-6 py-3 text-[10px] font-bold uppercase tracking-widest text-slate-600">Material</th>
+                                            <th className="px-6 py-3 text-[10px] font-bold uppercase tracking-widest text-slate-600">Size / Details</th>
                                             <th className="px-6 py-3 text-[10px] font-bold uppercase tracking-widest text-slate-600 text-center">Qty</th>
                                             <th className="px-6 py-3 text-[10px] font-bold uppercase tracking-widest text-slate-600 text-right">Amount</th>
                                             <th className="px-4 py-3 w-10"></th>
@@ -252,19 +335,37 @@ export default function NewQuotationPage() {
                                                     />
                                                 </td>
                                                 <td className="px-6 py-4">
-                                                    <Input
-                                                        value={item.size}
-                                                        placeholder="e.g. 6'x3'"
-                                                        onChange={(e) => updateItem(item.id, { size: e.target.value })}
-                                                        className="h-8 border-none p-0 focus-visible:ring-0 text-xs font-mono bg-transparent"
-                                                    />
+                                                    {item.material ? (
+                                                        <Select
+                                                            value={item.material}
+                                                            onChange={(e) => updateItem(item.id, { material: e.target.value })}
+                                                            className="h-7 py-0 px-1 border-slate-200 text-[10px] font-bold uppercase"
+                                                        >
+                                                            <option value="MDF">MDF</option>
+                                                            <option value="MR">MR</option>
+                                                            <option value="BWR">BWR</option>
+                                                            <option value="BWP_ROYAL">BWP Royal</option>
+                                                            <option value="BWP_CENTURY">BWP Century</option>
+                                                        </Select>
+                                                    ) : (
+                                                        <span className="text-[10px] text-slate-300 uppercase italic">Custom</span>
+                                                    )}
                                                 </td>
                                                 <td className="px-6 py-4">
-                                                    <Input
-                                                        value={item.details}
-                                                        onChange={(e) => updateItem(item.id, { details: e.target.value })}
-                                                        className="h-8 border-none p-0 focus-visible:ring-0 text-xs italic bg-transparent"
-                                                    />
+                                                    <div className="flex flex-col gap-1">
+                                                        <Input
+                                                            value={item.size}
+                                                            placeholder="Size (e.g. 6'x3')"
+                                                            onChange={(e) => updateItem(item.id, { size: e.target.value })}
+                                                            className="h-6 border-none p-0 focus-visible:ring-0 text-xs font-mono bg-transparent"
+                                                        />
+                                                        <Input
+                                                            value={item.details}
+                                                            placeholder="Additional details..."
+                                                            onChange={(e) => updateItem(item.id, { details: e.target.value })}
+                                                            className="h-6 border-none p-0 focus-visible:ring-0 text-[10px] italic bg-transparent"
+                                                        />
+                                                    </div>
                                                 </td>
                                                 <td className="px-6 py-4 text-center">
                                                     <Input
@@ -346,3 +447,4 @@ export default function NewQuotationPage() {
         </div>
     );
 }
+

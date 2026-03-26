@@ -100,6 +100,7 @@ export interface QuotationLineItem {
   roomName: string; // e.g. "Kitchen", "Bedroom 1"
   item: string;
   size: string;
+  material?: string; // e.g. "MDF", "MR", "BWP_ROYAL"
   details: string;
   quantity: number;
   amount: number;

@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Phone, Mail, Calendar, MapPin, DollarSign, Target, Plus, CheckCircle2, AlertCircle, XCircle, ArrowRightCircle, Clock, Trash, Loader2, MessageCircle, MoreVertical, Edit2, Check, X, Home, User, Eye, ClipboardList } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { PageHeader } from "@/components/dashboard/page-header";
 
 export default function LeadDetailPage() {
     const { id } = useParams();
@@ -292,86 +293,94 @@ export default function LeadDetailPage() {
                 </DialogContent>
             </Dialog>
             <div className="space-y-4 max-w-6xl mx-auto">
-                {/* Header & Status Workflow */}
-                <div className="flex flex-col gap-6">
-                    <div className="flex justify-between items-start">
-                        <div>
-                            <div className="flex items-center gap-3">
-                                <h1 className="text-4xl font-bold tracking-tight font-serif">{lead.name}</h1>
-                                <div className="flex items-center gap-1">
-                                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleEditClick}>
-                                        <Edit2 className="w-4 h-4 text-slate-400" />
-                                    </Button>
-                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-red-400 hover:text-red-600 hover:bg-red-50" onClick={deleteLead}>
-                                        <Trash className="w-4 h-4" />
-                                    </Button>
-                                </div>
-                            </div>
-                            <p className="text-sm text-slate-500 mt-1 flex items-center gap-2">
-                                <Phone className="w-4 h-4" /> {lead.phone}
-                            </p>
-                        </div>
-
-                        {lead.status !== "converted" && <div className="flex gap-2">
-                            <Button
-                                size="lg"
-                                variant="outline"
-                                className="border-slate-300 text-slate-800 rounded-none hover:bg-slate-50 transition-colors h-11 px-6 text-sm font-bold uppercase tracking-widest"
-                                onClick={convertToProject}
-                                disabled={isConverting || isUpdating}
-                            >
-                                {isConverting ? (
-                                    <>
-                                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                                        Converting...
-                                    </>
-                                ) : (
-                                    "Convert to Project"
-                                )}
-                            </Button>
-                        </div>}
-                    </div>
-
-                    <div className="bg-white p-6 rounded-none border border-slate-200">
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-4">Lead Status Workflow</p>
+                <PageHeader
+                    title={lead.name}
+                    description={`Lead status: ${lead.status.toUpperCase()} • Recorded on ${new Date(lead.createdAt || "").toLocaleDateString()}`}
+                    actions={
                         <div className="flex gap-3">
-                            {lead.status === "new" && (
-                                <Button onClick={() => updateLead({ status: "contacted" })} className="flex-1 h-11 rounded-none font-bold">
-                                    Mark as Contacted
-                                </Button>
-                            )}
-                            {lead.status === "contacted" && (
-                                <Button onClick={() => updateLead({ status: "qualified" })} className="flex-1 h-11 rounded-none font-bold">
-                                    Mark as Qualified
-                                </Button>
-                            )}
-                            {lead.status === "qualified" && (
-                                <Button onClick={() => updateLead({ status: "converted" })} className="flex-1 h-11 rounded-none font-bold">
-                                    Mark as Converted
-                                </Button>
-                            )}
-                            {lead.status !== "lost" && lead.status !== "converted" && (
+                            <Button variant="outline" className="rounded-none border-2 border-slate-900 font-bold uppercase px-4" onClick={handleEditClick}>
+                                <Edit2 className="w-4 h-4 mr-2" /> Edit
+                            </Button>
+                            <Button variant="outline" className="rounded-none border-2 border-red-200 text-red-500 hover:bg-red-50 font-bold uppercase px-4" onClick={deleteLead}>
+                                <Trash className="w-4 h-4 mr-2" /> Delete
+                            </Button>
+                            {lead.status !== "converted" && (
                                 <Button
-                                    variant="outline"
-                                    onClick={() => updateLead({ status: "lost" })}
-                                    className={`h-11 rounded-none font-bold border-slate-200 text-slate-600 hover:bg-slate-50 ${["new", "contacted", "qualified"].includes(lead.status) ? "w-1/3" : "flex-1"}`}
+                                    className="rounded-none bg-slate-900 text-white font-bold uppercase px-8 hover:bg-slate-800"
+                                    onClick={convertToProject}
+                                    disabled={isConverting || isUpdating}
                                 >
-                                    Mark as Lost
+                                    {isConverting ? (
+                                        <>
+                                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                            Converting...
+                                        </>
+                                    ) : (
+                                        "Convert to Project"
+                                    )}
                                 </Button>
-                            )}
-                            {lead.status === "converted" && (
-                                <div className="flex-1 h-11 flex items-center justify-center rounded-none bg-slate-50 text-slate-800 font-bold border border-slate-200">
-                                    <Check className="w-4 h-4 mr-2" /> Lead Converted
-                                </div>
-                            )}
-                            {lead.status === "lost" && (
-                                <div className="flex-1 h-11 flex items-center justify-center rounded-none bg-slate-50 text-slate-400 font-bold border border-slate-200 italic font-serif">
-                                    <XCircle className="w-4 h-4 mr-2" /> Lead Closed (Lost)
-                                </div>
                             )}
                         </div>
+                    }
+                >
+                    <div className="flex flex-wrap items-center gap-6 text-sm text-slate-500 border-t border-slate-100 pt-4">
+                        <div className="flex items-center gap-2">
+                            <Phone className="w-4 h-4" />
+                            <span className="font-medium">{lead.phone}</span>
+                        </div>
+                        {lead.email && (
+                            <div className="flex items-center gap-2">
+                                <Mail className="w-4 h-4" />
+                                <span className="font-medium">{lead.email}</span>
+                            </div>
+                        )}
+                        <div className="flex items-center gap-2">
+                            <Badge variant="outline" className="rounded-none border-slate-900 bg-white text-[10px] font-black uppercase tracking-widest">{lead.source?.replace('_', ' ')}</Badge>
+                        </div>
+                    </div>
+                </PageHeader>
+
+                {/* Status Workflow */}
+                <div className="bg-white p-6 rounded-none border border-slate-200">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-4">Lead Status Workflow</p>
+                    <div className="flex gap-3">
+                        {lead.status === "new" && (
+                            <Button onClick={() => updateLead({ status: "contacted" })} className="flex-1 h-11 rounded-none font-bold uppercase tracking-widest bg-slate-100 text-slate-900 hover:bg-slate-200 border-b-2 border-slate-900">
+                                Mark as Contacted
+                            </Button>
+                        )}
+                        {lead.status === "contacted" && (
+                            <Button onClick={() => updateLead({ status: "qualified" })} className="flex-1 h-11 rounded-none font-bold uppercase tracking-widest bg-slate-100 text-slate-900 hover:bg-slate-200 border-b-2 border-slate-900">
+                                Mark as Qualified
+                            </Button>
+                        )}
+                        {lead.status === "qualified" && (
+                            <Button onClick={() => updateLead({ status: "converted" })} className="flex-1 h-11 rounded-none font-bold uppercase tracking-widest bg-slate-100 text-slate-900 hover:bg-slate-200 border-b-2 border-slate-900">
+                                Mark as Converted
+                            </Button>
+                        )}
+                        {lead.status !== "lost" && lead.status !== "converted" && (
+                            <Button
+                                variant="outline"
+                                onClick={() => updateLead({ status: "lost" })}
+                                className={`h-11 rounded-none font-bold uppercase tracking-widest border-slate-200 text-slate-400 hover:bg-slate-50 ${["new", "contacted", "qualified"].includes(lead.status) ? "w-1/3" : "flex-1"}`}
+                            >
+                                Mark as Lost
+                            </Button>
+                        )}
+                        {lead.status === "converted" && (
+                            <div className="flex-1 h-11 flex items-center justify-center rounded-none bg-slate-50 text-slate-800 font-bold border border-slate-200 uppercase tracking-widest text-xs">
+                                <Check className="w-4 h-4 mr-2" /> Lead Converted
+                            </div>
+                        )}
+                        {lead.status === "lost" && (
+                            <div className="flex-1 h-11 flex items-center justify-center rounded-none bg-slate-50 text-slate-400 font-bold border border-slate-200 italic font-serif uppercase tracking-widest text-xs">
+                                <XCircle className="w-4 h-4 mr-2" /> Lead Closed (Lost)
+                            </div>
+                        )}
                     </div>
                 </div>
+
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
                     <div className="lg:col-span-2 space-y-4">

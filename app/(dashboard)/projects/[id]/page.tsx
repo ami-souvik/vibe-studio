@@ -9,6 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { User, Calendar, CheckCircle, Clock, Plus, LayoutList, ChevronDown, ChevronRight, CheckSquare, Square, MoreVertical, MessageSquare, DollarSign, FileText, CreditCard } from "lucide-react";
 import Link from "next/link";
 
+import { PageHeader } from "@/components/dashboard/page-header";
+
 export default function ProjectDetailPage() {
     const { id } = useParams();
     const router = useRouter();
@@ -71,21 +73,44 @@ export default function ProjectDetailPage() {
     const completedSubtasks = tasks.reduce((acc, t) => acc + (t.subtasks?.filter(s => s.status === 'done').length || 0), 0);
     const progressPercent = totalSubtasks > 0 ? Math.round((completedSubtasks / totalSubtasks) * 100) : 0;
 
+    const headerActions = (
+        <div className="flex gap-3">
+            <Button variant="outline" className="rounded-none border-2 border-slate-900 font-bold uppercase px-6" asChild>
+                <Link href={`/payments/new?projectId=${project.id}`}>
+                    <CreditCard className="w-4 h-4 mr-2" /> Record Payment
+                </Link>
+            </Button>
+            <Button className="rounded-none bg-slate-900 text-white font-bold uppercase px-8 hover:bg-slate-800" asChild>
+                <Link href={`/quotation/new?projectId=${project.id}`}>
+                    <Plus className="w-4 h-4 mr-2" /> New Quotation
+                </Link>
+            </Button>
+        </div>
+    );
+
     return (
-        <div className="max-w-6xl mx-auto space-y-4 pb-20">
-            <div className="flex justify-between items-start">
-                <div className="flex flex-col gap-2">
-                    <h1 className="text-4xl font-extrabold tracking-tight text-slate-900">{project.name}</h1>
+        <div className="max-w-6xl mx-auto space-y-8 pb-20">
+            <PageHeader
+                title={project.name}
+                description="Execution oversight, milestone tracking, and task management."
+                actions={headerActions}
+            >
+                <div className="flex items-center gap-6 text-sm text-slate-500 border-t border-slate-100 pt-4">
+                    <div className="flex items-center gap-2">
+                        <User className="w-4 h-4" />
+                        <span className="font-medium">Hitesh Gupta (Supervisor)</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <Calendar className="w-4 h-4" />
+                        <span className="font-medium">Started {new Date(project.createdAt).toLocaleDateString()}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <Badge variant="outline" className="rounded-none border-slate-900 bg-white text-[10px] font-black uppercase tracking-widest">{project.status}</Badge>
+                    </div>
                 </div>
-                <div className="flex gap-2">
-                    <Button variant="outline" asChild><Link href={`/payments/new?projectId=${project.id}`}>Record Payment</Link></Button>
-                    <Button asChild><Link href={`/quotation/new?projectId=${project.id}`}>New Quotation</Link></Button>
-                </div>
-            </div>
-            <div className="grid grid-cols-2 items-center gap-4 text-slate-500">
-                <div className="flex items-center gap-1"><User className="w-4 h-4" /> <span>Hitesh Gupta (Supervisor)</span></div>
-                <div className="flex items-center gap-1"><Calendar className="w-4 h-4" /> <span>Started {new Date(project.createdAt).toLocaleDateString()}</span></div>
-            </div>
+            </PageHeader>
+
+
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <MetricCard label="Progress" value={`${progressPercent}%`} icon={<LayoutList className="w-4 h-4" />} color="text-primary" />
@@ -175,7 +200,7 @@ export default function ProjectDetailPage() {
 
                     <Card className="rounded-none border-slate-200">
                         <CardHeader className="bg-slate-50 border-b">
-                            <CardTitle className="text-sm font-bold uppercase tracking-widest flex items-center gap-2">
+                            <CardTitle className="text-sm font-bold flex items-center gap-2">
                                 <CreditCard className="w-4 h-4" /> Recent Payments
                             </CardTitle>
                         </CardHeader>
@@ -200,7 +225,7 @@ export default function ProjectDetailPage() {
 
                     <Card className="rounded-none border-slate-200">
                         <CardHeader className="bg-slate-50 border-b">
-                            <CardTitle className="text-sm font-bold uppercase tracking-widest flex items-center gap-2">
+                            <CardTitle className="text-sm font-bold flex items-center gap-2">
                                 <FileText className="w-4 h-4" /> Project Documents
                             </CardTitle>
                         </CardHeader>

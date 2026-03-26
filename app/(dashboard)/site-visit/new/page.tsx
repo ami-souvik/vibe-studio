@@ -3,6 +3,8 @@
 import { useSearchParams } from "next/navigation";
 import { SiteVisitForm } from "@/components/site-visit/form";
 
+import { PageHeader } from "@/components/dashboard/page-header";
+
 export default function NewSiteVisitPage() {
     const searchParams = useSearchParams();
     const leadId = searchParams.get("leadId");
@@ -18,11 +20,12 @@ export default function NewSiteVisitPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex flex-col gap-1">
-                <h1 className="text-3xl font-bold tracking-tight text-slate-900">New Site Visit</h1>
-                <p className="text-slate-500">Capturing property details and client measurements for Lead: {leadId}</p>
-            </div>
+            <PageHeader
+                title="Property Survey"
+                description={`Capturing technical site data for Lead Context: ${leadId}`}
+            />
             <SiteVisitForm leadId={leadId} />
         </div>
     );
 }
+

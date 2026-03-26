@@ -7,8 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/core";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, Home, MapPin, Ruler, CheckCircle, Clock, PlusCircle } from "lucide-react";
+import { ArrowLeft, Home, MapPin, Ruler, CheckCircle, Clock, PlusCircle, Calendar, Target } from "lucide-react";
 import Link from "next/link";
+
+import { PageHeader } from "@/components/dashboard/page-header";
 
 export default function SiteVisitDetailPage() {
     const { id } = useParams();
@@ -38,27 +40,44 @@ export default function SiteVisitDetailPage() {
         </div>
     );
 
+    const headerActions = (
+        <div className="flex gap-3">
+            <Button variant="outline" className="rounded-none border-2 border-slate-900 font-bold uppercase px-6" onClick={() => router.back()}>
+                <ArrowLeft className="h-4 w-4 mr-2" /> Back
+            </Button>
+            {!visit.projectId && (
+                <Button className="rounded-none bg-slate-900 text-white font-bold uppercase px-8 hover:bg-slate-800" asChild>
+                    <Link href={`/projects/new?fromSiteVisit=${visit.id}`}>
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        Convert to Project
+                    </Link>
+                </Button>
+            )}
+        </div>
+    );
+
     return (
         <div className="space-y-8 max-w-5xl mx-auto pb-20">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
-                    <Button variant="outline" size="icon" onClick={() => router.back()}>
-                        <ArrowLeft className="h-4 w-4" />
-                    </Button>
-                    <div>
-                        <h1 className="text-3xl font-bold tracking-tight text-slate-900">Site Visit Summary</h1>
-                        <p className="text-slate-500">Created on {new Date(visit.createdAt).toLocaleDateString()}</p>
+            <PageHeader
+                title="Site Survey Summary"
+                description="Property audit completed for lead conversion and design baseline."
+                actions={headerActions}
+            >
+                <div className="flex items-center gap-6 text-sm text-slate-500 border-t border-slate-100 pt-4">
+                    <div className="flex items-center gap-2">
+                        <Calendar className="w-4 h-4" />
+                        <span className="font-medium">Created on {new Date(visit.createdAt).toLocaleDateString()}</span>
                     </div>
+                    {visit.leadId && (
+                        <div className="flex items-center gap-2">
+                            <Target className="w-4 h-4" />
+                            <span className="font-medium font-mono text-[10px]">LEAD# {visit.leadId.slice(-8).toUpperCase()}</span>
+                        </div>
+                    )}
                 </div>
-                {!visit.projectId && (
-                    <Button size="lg" className="shadow-lg" asChild>
-                        <Link href={`/projects/new?fromSiteVisit=${visit.id}`}>
-                            <PlusCircle className="mr-2 h-5 w-5" />
-                            Convert to Project
-                        </Link>
-                    </Button>
-                )}
-            </div>
+            </PageHeader>
+
+
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <Card className="md:col-span-3">

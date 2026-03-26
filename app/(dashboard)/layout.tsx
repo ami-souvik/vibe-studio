@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
-import { Menu, X, FileText, Folder, LayoutGrid, Loader2, LogOut, Package, Settings, User, CreditCard, MapPin } from 'lucide-react';
+import { Menu, X, FileText, Folder, LayoutGrid, Loader2, LogOut, Package, Settings, User, CreditCard, MapPin, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SettingsDialog } from '@/components/settings-dialog';
 import { AgenticChatPanel } from '@/components/agentic-chat';
@@ -47,6 +47,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         { label: 'Projects', title: 'Projects', icon: Folder, href: '/projects' },
         { label: 'Quotations', title: 'Quotations', icon: FileText, href: '/quotation' },
         { label: 'Payments', title: 'Payments', icon: CreditCard, href: '/payments' },
+        { label: 'Master List', title: 'Master List', icon: Package, href: '/master-list' },
     ];
 
     const currentTitle = navItems.find(item => pathname === item.href || pathname.startsWith(item.href !== '/' ? item.href : '/___impossible'))?.title || 'Dashboard';
@@ -70,7 +71,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             return (
                 <TooltipProvider key={item.label} delayDuration={0}>
                     <Tooltip>
-                        <TooltipTrigger asChild className="hidden md:flex">
+                        <TooltipTrigger asChild className="hidden md:flex justify-center">
                             {isLink ? <Link href={item.href} className="w-full">{content}</Link> : <div className="w-full cursor-default">{content}</div>}
                         </TooltipTrigger>
                         <TooltipContent side="right" className="font-medium bg-slate-900 text-white border-0">
@@ -93,27 +94,47 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     };
 
     return (
-        <div className="flex flex-col md:flex-row h-screen bg-background overflow-hidden">
+        <div className="flex flex-col md:flex-row h-screen bg-background overflow-hidden font-sans">
             <aside
                 className={cn(
                     "hidden md:flex flex-col border-r bg-card/50 backdrop-blur-xl sticky top-0 transition-all duration-300 ease-in-out border-white/5 shadow-sm z-30",
-                    isExpanded ? "w-[220px]" : "w-[52px]"
+                    isExpanded ? "w-[220px]" : "w-[64px]"
                 )}
             >
-                <div className="flex h-10 items-center px-2 justify-between shrink-0 mt-4 mb-2">
+                <div className={cn("flex items-center px-2 shrink-0 transition-all duration-300", isExpanded ? "h-14 mt-4 mb-2 justify-between" : "flex-col gap-4 mt-6 mb-6 justify-center")}>
                     {isExpanded ? (
-                        <Link href="/" className="flex items-center gap-2 font-bold text-xl text-foreground transition-opacity duration-300 ml-2">
-                            <div className="bg-primary p-1.5 rounded-lg text-white">
-                                <Package className="h-5 w-5" />
-                            </div>
-                            <h1 className='ellipsis truncate text-primary'>Atelier</h1>
-                        </Link>
+                        <>
+                            <Link href="/" className="flex items-center gap-2 font-bold text-xl text-foreground transition-opacity duration-300 ml-2">
+                                <div className="bg-primary p-1.5 rounded-lg text-white">
+                                    <Package className="h-5 w-5" />
+                                </div>
+                                <h1 className='ellipsis truncate text-primary'>Atelier</h1>
+                            </Link>
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => setIsExpanded(false)}
+                                className="h-8 w-8 text-slate-400 hover:text-primary hover:bg-primary/5 rounded-lg transition-all"
+                            >
+                                <ChevronLeft className="h-4 w-4" />
+                            </Button>
+                        </>
                     ) : (
-                        <Link href="/" className="mx-auto">
-                            <div className="bg-primary/10 p-1.5 rounded-lg hover:bg-primary/20 transition-colors">
-                                <Package className="h-5 w-5 text-primary" />
-                            </div>
-                        </Link>
+                        <>
+                            <Link href="/">
+                                <div className="bg-primary/10 p-1.5 rounded-lg hover:bg-primary/20 transition-colors">
+                                    <Package className="h-5 w-5 text-primary" />
+                                </div>
+                            </Link>
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => setIsExpanded(true)}
+                                className="h-8 w-8 text-slate-400 hover:text-primary hover:bg-primary/5 rounded-lg transition-all"
+                            >
+                                <ChevronRight className="h-4 w-4" />
+                            </Button>
+                        </>
                     )}
                 </div>
 

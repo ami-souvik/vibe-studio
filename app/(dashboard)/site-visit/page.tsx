@@ -10,6 +10,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/core";
 
+import { PageHeader } from "@/components/dashboard/page-header";
+
 export default function SiteVisitsPage() {
     const [visits, setVisits] = useState<SiteVisitDraft[]>([]);
     const [loading, setLoading] = useState(true);
@@ -26,18 +28,19 @@ export default function SiteVisitsPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                <div>
-                    <h2 className="text-3xl font-extrabold tracking-tight text-foreground">Site Visits</h2>
-                    <p className="text-muted-foreground">Log and track on-field property measurements and requirements.</p>
-                </div>
-                <Button size="lg" asChild className="w-full md:w-auto">
-                    <Link href="/leads">
-                        <Plus className="w-5 h-5 mr-2" />
-                        New Visit (Search Lead)
-                    </Link>
-                </Button>
-            </div>
+            <PageHeader
+                title="Property Surveys"
+                description="Log and track on-field property measurements and requirements."
+                actions={
+                    <Button asChild className="rounded-none bg-slate-900 text-white font-bold uppercase px-8 hover:bg-slate-800">
+                        <Link href="/leads">
+                            <Plus className="w-4 h-4 mr-2" />
+                            New Survey
+                        </Link>
+                    </Button>
+                }
+            />
+
 
             {loading ? (
                 <div className="py-20 text-center animate-pulse text-slate-400 font-serif">Surveying archives...</div>

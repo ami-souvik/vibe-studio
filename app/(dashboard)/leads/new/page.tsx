@@ -10,6 +10,8 @@ import { Card, CardContent, CardHeader, CardTitle, Input, Select, Textarea } fro
 import { Label } from "@/components/ui/label";
 import { Loader2, Plus, User, Phone, Mail, MapPin, Home, Calendar } from "lucide-react";
 
+import { PageHeader } from "@/components/dashboard/page-header";
+
 export default function LeadCreationPage() {
     const router = useRouter();
     const [loading, setLoading] = useState(false);
@@ -49,12 +51,24 @@ export default function LeadCreationPage() {
 
     return (
         <div className="max-w-4xl mx-auto space-y-8 pb-32">
-            <div>
-                <h1 className="text-3xl font-bold tracking-tight text-slate-900">Add New Lead</h1>
-                <p className="text-slate-500 mt-1">Capture customer information to start your IDOS pipeline.</p>
-            </div>
+            <PageHeader
+                title="Add New Lead"
+                description="Capture customer information to start your IDOS pipeline."
+                actions={
+                    <>
+                        <Button type="button" variant="outline" className="rounded-none border-2 border-slate-900 font-bold uppercase" onClick={() => router.back()}>
+                            Cancel
+                        </Button>
+                        <Button onClick={handleSubmit(onSubmit)} disabled={loading} className="rounded-none bg-slate-900 text-white font-bold uppercase px-8 hover:bg-slate-800">
+                            {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Plus className="w-4 h-4 mr-2" />}
+                            Finalize Lead
+                        </Button>
+                    </>
+                }
+            />
 
             <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
                 {/* Main Info */}
                 <Card className="lg:col-span-2">
                     <CardHeader className="flex flex-row items-center gap-2 text-primary">
@@ -158,14 +172,6 @@ export default function LeadCreationPage() {
                         </div>
                     </CardContent>
                 </Card>
-
-                <div className="lg:col-span-2 flex gap-4 mt-4">
-                    <Button type="button" variant="outline" className="flex-1" onClick={() => router.back()}>Cancel</Button>
-                    <Button type="submit" disabled={loading} className="flex-1 shadow-2xl shadow-primary/30">
-                        {loading ? <Loader2 className="w-5 h-5 mr-2 animate-spin" /> : <Plus className="w-5 h-5 mr-2" />}
-                        Finalize & Categorize Lead
-                    </Button>
-                </div>
             </form>
         </div>
     );

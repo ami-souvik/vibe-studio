@@ -9,6 +9,8 @@ import { Label } from "@/components/ui/label";
 import { CreditCard, DollarSign, Calendar, FileCheck, CheckCircle2, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
+import { PageHeader } from "@/components/dashboard/page-header";
+
 export default function NewPaymentPage() {
     const router = useRouter();
     const searchParams = useSearchParams();
@@ -64,22 +66,44 @@ export default function NewPaymentPage() {
         }
     };
 
+    const headerActions = (
+        <div className="flex gap-3">
+            <Button variant="outline" className="rounded-none border-2 border-slate-900 font-bold uppercase px-6" onClick={() => router.back()}>
+                Cancel
+            </Button>
+            <Button onClick={savePayment} disabled={loading} className="rounded-none bg-slate-900 text-white font-bold uppercase px-8 hover:bg-slate-800">
+                {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <DollarSign className="w-4 h-4 mr-2" />}
+                {paymentId ? 'Update Payment' : 'Record Payment'}
+            </Button>
+        </div>
+    );
+
     return (
-        <div className="max-w-2xl mx-auto space-y-8 pb-32">
-            <div className="flex flex-col gap-1">
-                <h1 className="text-3xl font-bold tracking-tight text-slate-900">{paymentId ? 'Edit Payment' : 'Record Payment'}</h1>
-                <div className="flex items-center gap-2 mt-2">
-                    <Label className="text-[10px] uppercase font-bold text-slate-400">Project:</Label>
-                    <Select
-                        value={selectedProjectId}
-                        onChange={(e) => setSelectedProjectId(e.target.value)}
-                        className="h-8 py-0 px-2 rounded-none border-slate-200 text-xs w-64"
-                    >
-                        <option value="">Select Project...</option>
-                        {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-                    </Select>
+        <div className="max-w-4xl mx-auto space-y-8 pb-32">
+            <PageHeader
+                title={paymentId ? 'Edit Ledger Entry' : 'New Ledger Entry'}
+                description="Manage transaction history and project receivables."
+                actions={headerActions}
+            >
+                <div className="flex items-center gap-6 text-sm text-slate-500 border-t border-slate-100">
+                    <div className="flex items-center gap-2">
+                        <Calendar className="w-4 h-4" />
+                        <span className="font-medium">{new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <span className="font-bold text-slate-900 uppercase text-[10px] tracking-widest leading-none">Associate Project:</span>
+                        <Select
+                            value={selectedProjectId}
+                            onChange={(e) => setSelectedProjectId(e.target.value)}
+                            className="h-8 py-0 px-2 rounded-none border-slate-200 w-64 bg-white"
+                        >
+                            <option value="">Select Target Project...</option>
+                            {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                        </Select>
+                    </div>
                 </div>
-            </div>
+            </PageHeader>
+
 
             <form onSubmit={savePayment} className="space-y-6">
                 <Card>
@@ -129,17 +153,11 @@ export default function NewPaymentPage() {
                     </CardContent>
                 </Card>
 
-                <div className="flex gap-4">
-                    <Button type="button" variant="outline" className="flex-1" onClick={() => router.back()}>Cancel</Button>
-                    <Button type="submit" disabled={loading} className="flex-1 shadow-xl shadow-primary/20">
-                        {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        Record & Generate Invoice
-                    </Button>
-                </div>
             </form>
         </div>
     );
 }
+
 
 function PaymentAudit({ label, value, icon }: { label: string, value: string, icon: any }) {
     return (
