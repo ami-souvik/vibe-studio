@@ -4,11 +4,12 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Quotation, Project } from "@/types";
-import { Plus, Search, FileText, ChevronRight, Calculator, Edit, Eye, Clock } from "lucide-react";
+import { Plus, Search, FileText, ChevronRight, Calculator, Edit, Eye, Clock, Trash } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Input, Card, CardContent } from "@/components/ui/core";
+import { toast } from "sonner";
 
 import { PageHeader } from "@/components/dashboard/page-header";
 
@@ -49,6 +50,22 @@ export default function QuotationPage() {
 
         fetchData();
     }, []);
+
+    const handleDelete = async (id: string) => {
+        if (!confirm("Are you sure you want to permanently delete this quotation?")) return;
+        try {
+            const res = await fetch(`/api/quotation/${id}`, { method: "DELETE" });
+            if (res.ok) {
+                setQuotations(quotations.filter(q => q.id !== id));
+                toast.success("Quotation record erased");
+            } else {
+                toast.error("Failed to delete quotation");
+            }
+        } catch (e) {
+            console.error(e);
+            toast.error("Internal delete error");
+        }
+    };
 
     const filteredQuotations = quotations.filter(q => {
         const projectName = projects[q.projectId]?.toLowerCase() || "";
@@ -146,6 +163,18 @@ export default function QuotationPage() {
                                                 >
                                                     <Link href={`/quotation/${quote.id}`}><Eye className="w-3 h-3 mr-1" /> View</Link>
                                                 </Button>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    className="h-8 w-8 text-slate-300 hover:text-red-600 hover:bg-red-50"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handleDelete(quote.id);
+                                                    }}
+                                                    title="Delete Quotation"
+                                                >
+                                                    <Trash className="w-4 h-4" />
+                                                </Button>
                                             </div>
                                         </TableCell>
                                     </TableRow>
@@ -203,6 +232,17 @@ export default function QuotationPage() {
                                                     onClick={(e) => e.stopPropagation()}
                                                 >
                                                     <Link href={`/quotation/new?id=${quote.id}`}><Edit className="w-3 h-3" /></Link>
+                                                </Button>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    className="h-8 text-[10px] font-bold uppercase tracking-widest text-slate-300 hover:text-red-500"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handleDelete(quote.id);
+                                                    }}
+                                                >
+                                                    <Trash className="w-3 h-3" />
                                                 </Button>
                                                 <Button
                                                     variant="ghost"

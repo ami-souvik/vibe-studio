@@ -4,11 +4,12 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Payment, Project } from "@/types";
-import { Plus, Search, Landmark, ChevronRight, Calculator, Edit, Eye, ShieldCheck, DollarSign } from "lucide-react";
+import { Plus, Search, Landmark, ChevronRight, Calculator, Edit, Eye, ShieldCheck, DollarSign, Trash } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Input, Card, CardContent } from "@/components/ui/core";
+import { toast } from "sonner";
 
 import { PageHeader } from "@/components/dashboard/page-header";
 
@@ -49,6 +50,22 @@ export default function PaymentsPage() {
 
         fetchData();
     }, []);
+
+    const handleDelete = async (id: string) => {
+        if (!confirm("Are you sure you want to permanently delete this payment record?")) return;
+        try {
+            const res = await fetch(`/api/payments/${id}`, { method: "DELETE" });
+            if (res.ok) {
+                setPayments(payments.filter(p => p.id !== id));
+                toast.success("Payment record purged");
+            } else {
+                toast.error("Failed to delete record");
+            }
+        } catch (e) {
+            console.error(e);
+            toast.error("Internal delete error");
+        }
+    };
 
     const filteredPayments = payments.filter(p => {
         const projectName = projects[p.projectId]?.toLowerCase() || "";
@@ -152,6 +169,18 @@ export default function PaymentsPage() {
                                                 >
                                                     <Link href={`/projects/${p.projectId}`}><ChevronRight className="h-4 w-4 mr-1 text-primary" /> View</Link>
                                                 </Button>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    className="h-8 w-8 text-slate-300 hover:text-red-600 hover:bg-red-50"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handleDelete(p.id);
+                                                    }}
+                                                    title="Delete Payment"
+                                                >
+                                                    <Trash className="w-4 h-4" />
+                                                </Button>
                                             </div>
                                         </TableCell>
                                     </TableRow>
@@ -209,6 +238,17 @@ export default function PaymentsPage() {
                                                     onClick={(e) => e.stopPropagation()}
                                                 >
                                                     <Link href={`/payments/new?id=${p.id}`}><Edit className="w-3 h-3" /></Link>
+                                                </Button>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    className="h-8 text-slate-300 hover:text-red-500"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handleDelete(p.id);
+                                                    }}
+                                                >
+                                                    <Trash className="w-4 h-4" />
                                                 </Button>
                                                 <div className="text-xs font-bold text-primary flex items-center gap-1" onClick={(e) => {
                                                     e.stopPropagation();

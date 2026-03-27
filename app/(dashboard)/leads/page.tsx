@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Input, Select } from "@/components/ui/core";
 import { Lead } from "@/types";
-import { Plus, Phone, MessageCircle, Search, Filter, Check, ChevronRight, User } from "lucide-react";
+import { Plus, Phone, MessageCircle, Search, Filter, Check, ChevronRight, User, Trash } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
@@ -46,9 +46,26 @@ export default function LeadsPage() {
             });
             if (res.ok) {
                 setLeads(leads.map(l => l.id === id ? { ...l, status: newStatus as any } : l));
+                toast.success("Status updated");
             }
         } catch (e) {
             console.error(e);
+        }
+    };
+
+    const handleDelete = async (id: string) => {
+        if (!confirm("Are you sure you want to permanently delete this lead?")) return;
+        try {
+            const res = await fetch(`/api/leads/${id}`, { method: "DELETE" });
+            if (res.ok) {
+                setLeads(leads.filter(l => l.id !== id));
+                toast.success("Lead record purged");
+            } else {
+                toast.error("Failed to delete record");
+            }
+        } catch (e) {
+            console.error(e);
+            toast.error("Internal delete error");
         }
     };
 
@@ -192,6 +209,18 @@ export default function LeadsPage() {
                                                         <Check className="w-4 h-4" />
                                                     </Button>
                                                 )}
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="h-8 w-8 text-slate-400 hover:text-red-600 hover:bg-red-50"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handleDelete(lead.id);
+                                                    }}
+                                                    title="Delete Lead"
+                                                >
+                                                    <Trash className="w-4 h-4" />
+                                                </Button>
                                             </div>
                                         </TableCell>
                                     </TableRow>
@@ -254,9 +283,22 @@ export default function LeadsPage() {
                                                 </a>
                                             </Button>
                                         </div>
-                                        <Button variant="ghost" className="text-xs font-bold group" onClick={() => router.push(`/leads/${lead.id}`)}>
-                                            Details <ChevronRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />
-                                        </Button>
+                                        <div className="flex gap-2">
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                className="h-10 w-10 text-slate-300 hover:text-red-600"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleDelete(lead.id);
+                                                }}
+                                            >
+                                                <Trash className="w-5 h-5" />
+                                            </Button>
+                                            <Button variant="ghost" className="text-xs font-bold group" onClick={() => router.push(`/leads/${lead.id}`)}>
+                                                Details <ChevronRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />
+                                            </Button>
+                                        </div>
                                     </div>
                                 </CardContent>
                             </Card>

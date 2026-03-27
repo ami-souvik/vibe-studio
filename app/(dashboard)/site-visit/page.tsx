@@ -5,10 +5,11 @@ import { SiteVisitDraft } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Calendar, Plus, ChevronRight, Calculator, FileText } from "lucide-react";
+import { MapPin, Calendar, Plus, ChevronRight, Calculator, FileText, Trash } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/core";
+import { toast } from "sonner";
 
 import { PageHeader } from "@/components/dashboard/page-header";
 
@@ -25,6 +26,22 @@ export default function SiteVisitsPage() {
                 setLoading(false);
             });
     }, []);
+
+    const handleDelete = async (id: string) => {
+        if (!confirm("Are you sure you want to permanently delete this survey record?")) return;
+        try {
+            const res = await fetch(`/api/site-visit/${id}`, { method: "DELETE" });
+            if (res.ok) {
+                setVisits(visits.filter(v => v.id !== id));
+                toast.success("Survey record purged");
+            } else {
+                toast.error("Failed to delete record");
+            }
+        } catch (e) {
+            console.error(e);
+            toast.error("Internal delete error");
+        }
+    };
 
     return (
         <div className="space-y-6">
@@ -59,6 +76,7 @@ export default function SiteVisitsPage() {
                                     <TableHead className="font-bold py-4">Location</TableHead>
                                     <TableHead className="font-bold">Property</TableHead>
                                     <TableHead className="font-bold text-center">Reference</TableHead>
+                                    <TableHead className="text-right pr-6 font-bold">Actions</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -86,6 +104,19 @@ export default function SiteVisitsPage() {
                                             <Badge variant={visit.projectId ? 'default' : 'secondary'} className="text-[10px] rounded-none uppercase font-bold tracking-widest">
                                                 {visit.projectId ? `Project` : `Lead`}
                                             </Badge>
+                                        </TableCell>
+                                        <TableCell className="text-right pr-6">
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                className="h-8 w-8 text-slate-300 hover:text-red-600 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-opacity"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleDelete(visit.id);
+                                                }}
+                                            >
+                                                <Trash className="w-4 h-4" />
+                                            </Button>
                                         </TableCell>
                                     </TableRow>
                                 ))}
@@ -132,8 +163,21 @@ export default function SiteVisitsPage() {
 
                                         <div className="flex items-center justify-between pt-2">
                                             <div className="text-[9px] font-bold text-slate-300 uppercase font-mono">{visit.id.slice(0, 8)}</div>
-                                            <div className="text-xs font-bold text-primary flex items-center gap-1">
-                                                Full Survey <ChevronRight className="w-3 h-3" />
+                                            <div className="flex gap-2 items-center">
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="h-8 w-8 text-slate-300 hover:text-red-500"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handleDelete(visit.id);
+                                                    }}
+                                                >
+                                                    <Trash className="w-4 h-4" />
+                                                </Button>
+                                                <div className="text-xs font-bold text-primary flex items-center gap-1">
+                                                    Full Survey <ChevronRight className="w-3 h-3" />
+                                                </div>
                                             </div>
                                         </div>
                                     </div>

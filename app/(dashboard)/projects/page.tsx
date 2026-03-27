@@ -4,11 +4,12 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Project } from "@/types";
-import { Plus, Search, ChevronRight, Briefcase, User, Calendar } from "lucide-react";
+import { Plus, Search, ChevronRight, Briefcase, User, Calendar, Trash } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Input, Card, CardContent } from "@/components/ui/core";
+import { toast } from "sonner";
 
 import { PageHeader } from "@/components/dashboard/page-header";
 
@@ -26,6 +27,22 @@ export default function ProjectsPage() {
                 setLoading(false);
             });
     }, []);
+
+    const handleDelete = async (id: string) => {
+        if (!confirm("Are you sure you want to permanently delete this project? This will NOT delete associated site visits or quotations.")) return;
+        try {
+            const res = await fetch(`/api/projects/${id}`, { method: "DELETE" });
+            if (res.ok) {
+                setProjects(projects.filter(p => p.id !== id));
+                toast.success("Project record archived");
+            } else {
+                toast.error("Failed to delete project");
+            }
+        } catch (e) {
+            console.error(e);
+            toast.error("Internal delete error");
+        }
+    };
 
     const filteredProjects = projects.filter(p =>
         p.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -76,6 +93,7 @@ export default function ProjectsPage() {
                                     <TableHead className="font-bold text-center">Status</TableHead>
                                     <TableHead className="font-bold px-6">Supervisor</TableHead>
                                     <TableHead className="font-bold px-6">Created</TableHead>
+                                    <TableHead className="text-right pr-6 font-bold">Actions</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -104,6 +122,19 @@ export default function ProjectsPage() {
                                         </TableCell>
                                         <TableCell className="text-[10px] text-slate-400 font-bold px-6 uppercase tracking-widest">
                                             {new Date(project.createdAt).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })}
+                                        </TableCell>
+                                        <TableCell className="text-right pr-6">
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                className="h-8 w-8 text-slate-300 hover:text-red-600 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-opacity"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleDelete(project.id);
+                                                }}
+                                            >
+                                                <Trash className="w-4 h-4" />
+                                            </Button>
                                         </TableCell>
                                     </TableRow>
                                 ))}
@@ -151,8 +182,21 @@ export default function ProjectsPage() {
 
                                         <div className="flex items-center justify-between pt-2 px-2 pb-2">
                                             <div className="text-[9px] font-bold text-slate-300 uppercase font-mono">{project.id.slice(0, 12)}</div>
-                                            <div className="text-xs font-bold text-primary flex items-center gap-1">
-                                                Open Dashboard <ChevronRight className="w-3 h-3" />
+                                            <div className="flex gap-2 items-center">
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="h-8 w-8 text-slate-300 hover:text-red-500"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handleDelete(project.id);
+                                                    }}
+                                                >
+                                                    <Trash className="w-4 h-4" />
+                                                </Button>
+                                                <div className="text-xs font-bold text-primary flex items-center gap-1">
+                                                    Open Dashboard <ChevronRight className="w-3 h-3" />
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
