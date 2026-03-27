@@ -122,12 +122,34 @@ export default function NewQuotationPage() {
         if (activeRoom === roomName) setActiveRoom(rooms[0] || "");
     };
 
+    const parseAreaFromSpecs = (specs: string): number => {
+        if (!specs) return 1;
+        const parts = specs.toLowerCase().split('x');
+        if (parts.length !== 2) return 1;
+
+        const parseDim = (dim: string): number => {
+            const feetMatch = dim.match(/(\d+)\s*'/);
+            const inchMatch = dim.match(/(\d+)\s*"/);
+            const feet = feetMatch ? parseFloat(feetMatch[1]) : 0;
+            const inches = inchMatch ? parseFloat(inchMatch[1]) : 0;
+            return feet + (inches / 12);
+        };
+
+        const area = parseDim(parts[0]) * parseDim(parts[1]);
+        return area > 0 ? area : 1;
+    };
+
+    const getItemComputedTotal = (item: QuotationLineItem) => {
+        const area = parseAreaFromSpecs(item.details || "");
+        return (item.amount || 0) * (item.quantity || 1) * area;
+    };
+
     const updateItem = (id: string, updates: Partial<QuotationLineItem>) => {
         const newItems = lineItems.map(item => {
             if (item.id !== id) return item;
             const updated = { ...item, ...updates };
 
-            // Auto-update amount if material or item changes for master items
+            // Auto-update rate (amount) if material or item changes
             if (updates.material || (updates.item && priceList.find(p => p.item === updates.item))) {
                 const masterItem = priceList.find(p => p.item === updated.item);
                 if (masterItem) {
@@ -148,10 +170,10 @@ export default function NewQuotationPage() {
     const calculateRoomTotal = (roomName: string) => {
         return lineItems
             .filter(item => item.roomName === roomName)
-            .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+            .reduce((sum, item) => sum + getItemComputedTotal(item), 0);
     };
 
-    const subtotal = lineItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+    const subtotal = lineItems.reduce((sum, item) => sum + getItemComputedTotal(item), 0);
     const finalPrice = Math.max(0, subtotal - discount);
 
     const saveQuotation = async () => {
@@ -378,6 +400,7 @@ export default function NewQuotationPage() {
                                                 <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-900">Details / Specs</th>
                                                 <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-900 text-center">Qty</th>
                                                 <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-900 text-right">Rate</th>
+                                                <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-900 text-right">Total</th>
                                                 <th className="px-4 py-4 w-10"></th>
                                             </tr>
                                         </thead>
@@ -386,15 +409,15 @@ export default function NewQuotationPage() {
                                                 <tr key={item.id} className="group hover:bg-slate-50/50 transition-colors">
                                                     <td className="px-6 py-4">
                                                         <Input
-                                                            value={item.item}
-                                                            onChange={(e) => updateItem(item.id, { item: e.target.value })}
+                                                            value={item.item || ""}
+                                                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateItem(item.id, { item: e.target.value })}
                                                             className="h-8 border-none p-0 focus-visible:ring-0 font-bold text-sm bg-transparent"
                                                         />
                                                     </td>
                                                     <td className="px-6 py-4">
                                                         <Select
                                                             value={item.material}
-                                                            onChange={(e) => updateItem(item.id, { material: e.target.value })}
+                                                            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => updateItem(item.id, { material: e.target.value })}
                                                             className="h-7 py-0 px-2 border-slate-200 text-[10px] font-bold uppercase rounded-none"
                                                         >
                                                             <option value="MDF">MDF</option>
@@ -405,42 +428,45 @@ export default function NewQuotationPage() {
                                                         </Select>
                                                     </td>
                                                     <td className="px-6 py-4">
-                                                        <div className="flex flex-col gap-1">
-                                                            <Input
-                                                                value={item.size}
-                                                                placeholder="Size (e.g. 6'x3')"
-                                                                onChange={(e) => updateItem(item.id, { size: e.target.value })}
-                                                                className="h-6 border-none p-0 focus-visible:ring-0 text-xs font-mono bg-transparent"
-                                                            />
-                                                            <Input
-                                                                value={item.details}
-                                                                placeholder="Specs..."
-                                                                onChange={(e) => updateItem(item.id, { details: e.target.value })}
-                                                                className="h-6 border-none p-0 focus-visible:ring-0 text-[10px] italic bg-transparent text-slate-400"
-                                                            />
-                                                        </div>
+                                                        <Input
+                                                            value={item.details || ""}
+                                                            placeholder="6'0 x 3'0 or Custom Specs"
+                                                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateItem(item.id, { details: e.target.value })}
+                                                            className="h-7 border-none p-0 focus-visible:ring-0 text-xs font-mono bg-transparent"
+                                                        />
                                                     </td>
                                                     <td className="px-6 py-4 text-center">
                                                         <Input
                                                             type="number"
-                                                            value={item.quantity}
-                                                            onChange={(e) => updateItem(item.id, { quantity: parseInt(e.target.value) })}
+                                                            value={item.quantity || 1}
+                                                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateItem(item.id, { quantity: parseInt(e.target.value) || 0 })}
                                                             className="h-8 w-12 border-none p-0 focus-visible:ring-0 text-center text-sm font-bold mx-auto bg-transparent"
                                                         />
                                                     </td>
                                                     <td className="px-6 py-4 text-right">
                                                         <div className="flex items-center justify-end gap-1">
-                                                            <span className="text-xs text-slate-300">Rs.</span>
+                                                            <span className="text-[10px] text-slate-300">Rs.</span>
                                                             <Input
                                                                 type="number"
-                                                                value={item.amount}
-                                                                onChange={(e) => updateItem(item.id, { amount: parseFloat(e.target.value) })}
+                                                                value={item.amount || 0}
+                                                                onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateItem(item.id, { amount: parseFloat(e.target.value) || 0 })}
                                                                 className="h-8 w-24 border-none p-0 focus-visible:ring-0 text-right text-xs font-mono font-bold bg-transparent"
                                                             />
                                                         </div>
                                                     </td>
-                                                    <td className="px-4 py-4">
-                                                        <button onClick={() => removeItem(item.id)} className="text-slate-200 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100">
+                                                    <td className="px-6 py-4 text-right bg-slate-50/50">
+                                                        <div className="flex items-center justify-end gap-1">
+                                                            <span className="text-[10px] text-slate-400">Rs.</span>
+                                                            <span className="text-sm font-bold font-mono text-slate-900">
+                                                                {getItemComputedTotal(item).toLocaleString()}
+                                                            </span>
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-4 py-4 text-right">
+                                                        <button
+                                                            onClick={() => removeItem(item.id)}
+                                                            className="text-slate-300 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100"
+                                                        >
                                                             <Trash className="w-4 h-4" />
                                                         </button>
                                                     </td>
@@ -448,7 +474,7 @@ export default function NewQuotationPage() {
                                             ))}
                                             {items.length === 0 && (
                                                 <tr>
-                                                    <td colSpan={6} className="px-6 py-12 text-center">
+                                                    <td colSpan={7} className="px-6 py-12 text-center">
                                                         <p className="text-[10px] font-bold text-slate-300 uppercase tracking-widest italic flex items-center justify-center gap-2">
                                                             <Plus className="w-3 h-3" /> Select items from the catalog for this room
                                                         </p>
@@ -458,9 +484,13 @@ export default function NewQuotationPage() {
                                         </tbody>
                                         {items.length > 0 && (
                                             <tfoot>
-                                                <tr className="bg-slate-50 border-t border-slate-100">
-                                                    <td colSpan={4} className="px-6 py-2 text-right text-[10px] font-bold uppercase text-slate-400">Room Total</td>
-                                                    <td className="px-6 py-2 text-right font-mono font-bold text-slate-900 border-l border-white">Rs. {calculateRoomTotal(room).toLocaleString()}</td>
+                                                <tr className="bg-slate-100/50 border-t border-slate-900">
+                                                    <td colSpan={5} className="px-6 py-3 text-right text-[10px] font-black uppercase tracking-widest text-slate-500">
+                                                        {room} Subtotal
+                                                    </td>
+                                                    <td className="px-6 py-3 text-right font-mono font-bold text-slate-900">
+                                                        Rs. {calculateRoomTotal(room).toLocaleString()}
+                                                    </td>
                                                     <td />
                                                 </tr>
                                             </tfoot>
