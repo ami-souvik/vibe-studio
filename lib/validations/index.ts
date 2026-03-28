@@ -48,16 +48,18 @@ export const siteVisitSchema = z.object({
     area: z.number(),
     location: z.string(),
   }),
-  measurements: z.array(z.object({ room: z.string(), dimensions: z.string() })),
+  measurements: z.array(
+    z.object({ room: z.string(), dimensions: z.string(), sqft: z.number().optional() })
+  ),
   media: z.array(z.string()).optional().default([]),
-  requirements: z.array(z.object({ 
-    room: z.string(), 
-    wardrobe: z.boolean(),
-    kitchen: z.boolean(),
-    ceiling: z.boolean(),
-    lighting: z.boolean(),
-    notes: z.string().optional(),
-  })),
+  requirements: z.array(
+    z.object({
+      room: z.string(),
+      category: z.enum(["Room", "Kitchen", "Bathroom", "Other", "Custom"]),
+      options: z.array(z.string()),
+      notes: z.string().optional(),
+    })
+  ),
   preferences: z.object({
     style: z.string(),
     colors: z.array(z.string()),
@@ -70,12 +72,14 @@ export const siteVisitSchema = z.object({
 export const quotationSchema = z.object({
   projectId: z.string(),
   version: z.number(),
-  lineItems: z.array(z.object({
-    room: z.string(),
-    item: z.string(),
-    material: z.string(),
-    cost: z.number(),
-  })),
+  lineItems: z.array(
+    z.object({
+      room: z.string(),
+      item: z.string(),
+      material: z.string(),
+      cost: z.number(),
+    })
+  ),
   total: z.number(),
 });
 

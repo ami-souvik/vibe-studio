@@ -57,14 +57,12 @@ export interface SiteVisitDraft {
     area: number;
     location: string;
   };
-  measurements: { room: string; dimensions: string }[];
+  measurements: { room: string; dimensions: string; sqft?: number }[];
   media: string[]; // S3 URLs
   requirements: {
     room: string;
-    wardrobe: boolean;
-    kitchen: boolean;
-    ceiling: boolean;
-    lighting: boolean;
+    category: "Room" | "Kitchen" | "Bathroom" | "Other" | "Custom";
+    options: string[];
     notes?: string;
   }[];
   preferences: {
