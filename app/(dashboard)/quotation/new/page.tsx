@@ -20,6 +20,7 @@ import {
 import { INITIAL_PRICE_LIST, PriceListItem, MaterialType } from "@/lib/prices";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/dashboard/page-header";
+import { getItemComputedTotal } from "@/lib/quotation-utils";
 import { QuotationPreviewDialog } from "@/components/quotations/quotation-preview-dialog";
 import { toast } from "sonner";
 
@@ -122,28 +123,6 @@ export default function NewQuotationPage() {
     setLineItems(lineItems.filter((li) => li.roomName !== roomName));
     setRooms(rooms.filter((r) => r !== roomName));
     if (activeRoom === roomName) setActiveRoom(rooms[0] || "");
-  };
-
-  const parseAreaFromSpecs = (specs: string): number => {
-    if (!specs) return 1;
-    const parts = specs.toLowerCase().split("x");
-    if (parts.length !== 2) return 1;
-
-    const parseDim = (dim: string): number => {
-      const feetMatch = dim.match(/(\d+)\s*'/);
-      const inchMatch = dim.match(/(\d+)\s*"/);
-      const feet = feetMatch ? parseFloat(feetMatch[1]) : 0;
-      const inches = inchMatch ? parseFloat(inchMatch[1]) : 0;
-      return feet + inches / 12;
-    };
-
-    const area = parseDim(parts[0]) * parseDim(parts[1]);
-    return area > 0 ? area : 1;
-  };
-
-  const getItemComputedTotal = (item: QuotationLineItem) => {
-    const area = parseAreaFromSpecs(item.size || "");
-    return (item.amount || 0) * (item.quantity || 1) * area;
   };
 
   const updateItem = (id: string, updates: Partial<QuotationLineItem>) => {

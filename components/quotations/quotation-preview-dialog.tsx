@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { QuotationLineItem, Project } from "@/types";
 import { BadgeCheck, FileText, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { getItemComputedTotal } from "@/lib/quotation-utils";
 
 interface PreviewDialogProps {
   open: boolean;
@@ -136,7 +137,10 @@ export function QuotationPreviewDialog({
                         Qty
                       </th>
                       <th className="py-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 text-right">
-                        Amount (INR)
+                        Rate (INR)
+                      </th>
+                      <th className="py-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 text-right">
+                        Total
                       </th>
                     </tr>
                   </thead>
@@ -151,8 +155,11 @@ export function QuotationPreviewDialog({
                         </td>
                         <td className="py-4 text-xs font-mono">{item.size || "-"}</td>
                         <td className="py-4 text-center font-bold">x{item.quantity}</td>
-                        <td className="py-4 text-right font-mono font-bold">
-                          Rs. {Number(item.amount).toLocaleString()}
+                        <td className="py-4 text-right font-mono text-slate-500 whitespace-nowrap">
+                          {Number(item.amount).toLocaleString()}
+                        </td>
+                        <td className="py-4 text-right font-mono font-bold text-slate-900 whitespace-nowrap">
+                          Rs. {getItemComputedTotal(item).toLocaleString()}
                         </td>
                       </tr>
                     ))}

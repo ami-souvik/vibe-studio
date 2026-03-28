@@ -6,6 +6,7 @@ import { Quotation, Project, QuotationLineItem } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/core";
 import { ArrowLeft, Printer, Mail, BadgeCheck } from "lucide-react";
+import { getItemComputedTotal } from "@/lib/quotation-utils";
 
 export default function QuotationDetailPage() {
   const { id } = useParams();
@@ -145,11 +146,14 @@ export default function QuotationDetailPage() {
                       <th className="py-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">
                         Size/Spec
                       </th>
-                      <th className="py-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                        Quantity
+                      <th className="py-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 text-center">
+                        Qty
                       </th>
                       <th className="py-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 text-right">
-                        Amount
+                        Rate
+                      </th>
+                      <th className="py-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 text-right">
+                        Total
                       </th>
                     </tr>
                   </thead>
@@ -166,8 +170,11 @@ export default function QuotationDetailPage() {
                         <td className="py-4 text-sm font-bold text-center w-24">
                           x{item.quantity}
                         </td>
-                        <td className="py-4 text-sm font-bold text-right font-mono">
-                          Rs. {Number(item.amount).toLocaleString()}
+                        <td className="py-4 text-sm font-bold text-right font-mono text-slate-500 whitespace-nowrap">
+                          {Number(item.amount).toLocaleString()}
+                        </td>
+                        <td className="py-4 text-sm font-bold text-right font-mono text-slate-900 whitespace-nowrap">
+                          Rs. {getItemComputedTotal(item).toLocaleString()}
                         </td>
                       </tr>
                     ))}
