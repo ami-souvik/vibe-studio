@@ -1,0 +1,23 @@
+# PRE-COMMIT HOOKS
+# -----------------------------------------------------------------------------
+# Atelier OS (AOS) - Pre-commit validation pipeline
+# Ensures code quality, formatting, and build integrity before archival.
+# -----------------------------------------------------------------------------
+
+pre-commit:
+  parallel: true
+  commands:
+    # Format staged files using Prettier
+    prettier:
+      glob: "*.{js,ts,jsx,tsx,json,css,md}"
+      run: npx prettier --write {staged_files}
+      stage_fixed: true
+
+    # Lint staged files using ESLint
+    eslint:
+      glob: "*.{js,ts,jsx,tsx}"
+      run: npx eslint {staged_files}
+
+    # Full production build validation
+    build-integrity:
+      run: npm run build

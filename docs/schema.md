@@ -1,33 +1,35 @@
 # Database Schema Design (DynamoDB)
 
-Single-table design approach for IDOS (Interior Design Operating System).
+Single-table design approach for AOS (Interior Design Operating System).
 
 Table Name: `VibeStudioCore`
 
 ## Partition Key and Sort Key Design
 
-| Entity | PK | SK | Example PK | Example SK | Description |
-|---|---|---|---|---|---|
-| **User** | USER#<userId> | PROFILE#<userId> | USER#123 | PROFILE#123 | User profile info |
-| **Lead** | LEAD#<leadId> | METADATA#<leadId> | LEAD#456 | METADATA#456 | Core lead information |
-| **Project** | PROJECT#<projectId> | METADATA#<projectId> | PROJECT#789 | METADATA#789 | Core project info |
-| **Site Visit** | PROJECT#<projectId> | SITEVISIT#<visitId> | PROJECT#789 | SITEVISIT#abc | Site visit draft attached to project/lead |
-| **Quotation** | PROJECT#<projectId> | QUOTATION#<quoteId> | PROJECT#789 | QUOTATION#xyz | Quotation attached to a project |
-| **Task** | PROJECT#<projectId> | TASK#<taskId> | PROJECT#789 | TASK#101 | Task attached to a project |
-| **Subtask** | TASK#<taskId> | SUBTASK#<subtaskId> | TASK#101 | SUBTASK#222 | Subtask attached to a task |
-| **Payment** | PROJECT#<projectId> | PAYMENT#<paymentId> | PROJECT#789 | PAYMENT#333 | Payment related to a project |
-| **Lead Task** | LEAD#<leadId> | TASK#<taskId> | LEAD#456 | TASK#444 | Follow-up task attached to a lead |
+| Entity         | PK                  | SK                   | Example PK  | Example SK    | Description                               |
+| -------------- | ------------------- | -------------------- | ----------- | ------------- | ----------------------------------------- |
+| **User**       | USER#<userId>       | PROFILE#<userId>     | USER#123    | PROFILE#123   | User profile info                         |
+| **Lead**       | LEAD#<leadId>       | METADATA#<leadId>    | LEAD#456    | METADATA#456  | Core lead information                     |
+| **Project**    | PROJECT#<projectId> | METADATA#<projectId> | PROJECT#789 | METADATA#789  | Core project info                         |
+| **Site Visit** | PROJECT#<projectId> | SITEVISIT#<visitId>  | PROJECT#789 | SITEVISIT#abc | Site visit draft attached to project/lead |
+| **Quotation**  | PROJECT#<projectId> | QUOTATION#<quoteId>  | PROJECT#789 | QUOTATION#xyz | Quotation attached to a project           |
+| **Task**       | PROJECT#<projectId> | TASK#<taskId>        | PROJECT#789 | TASK#101      | Task attached to a project                |
+| **Subtask**    | TASK#<taskId>       | SUBTASK#<subtaskId>  | TASK#101    | SUBTASK#222   | Subtask attached to a task                |
+| **Payment**    | PROJECT#<projectId> | PAYMENT#<paymentId>  | PROJECT#789 | PAYMENT#333   | Payment related to a project              |
+| **Lead Task**  | LEAD#<leadId>       | TASK#<taskId>        | LEAD#456    | TASK#444      | Follow-up task attached to a lead         |
 
-*Note: For simpler access patterns in MVP, we align Site Visits under Projects (or Leads if pre-project).*
+_Note: For simpler access patterns in MVP, we align Site Visits under Projects (or Leads if pre-project)._
 
 ## Global Secondary Indexes (GSIs)
 
 ### GSI1: Fetching lists by entity type or status
+
 - **GSI1PK**: EntityType (e.g., `LEAD`, `PROJECT`, `TASK`)
 - **GSI1SK**: Status/Date (e.g., `NEW#2024-01-01T00:00:00Z` or `IN_PROGRESS#2024-01-01T00:00:00Z`)
   - Enables queries like: "Get all leads with status NEW ordered by date"
 
 ### GSI2: Fetching items assigned to / owned by a user
+
 - **GSI2PK**: USER#<userId> (Assigned user or supervisor)
 - **GSI2SK**: EntityType#Status (e.g., `PROJECT#in_progress`, `TASK#open`)
   - Enables queries like: "Get all projects assigned to USER#123"
@@ -35,13 +37,14 @@ Table Name: `VibeStudioCore`
 ## Entities Schema details
 
 ### 1. Lead
+
 - PK: `LEAD#<leadId>`
 - SK: `METADATA#<leadId>`
 - GSI1PK: `LEAD`
 - GSI1SK: `<status>#<createdAt>`
 - GSI2PK: `USER#<userId>`
 - GSI2SK: `LEAD#<status>`
-- Attributes: 
+- Attributes:
   - `name`: String
   - `phone`: String
   - `source`: String (facebook_ads, etc)
@@ -51,6 +54,7 @@ Table Name: `VibeStudioCore`
   - `call_summaries`: List of Objects
 
 ### 2. Project Draft / Site Visit
+
 - PK: `LEAD#<leadId>` or `PROJECT#<projectId>`
 - SK: `SITEVISIT#<visitId>`
 - Attributes:
@@ -65,6 +69,7 @@ Table Name: `VibeStudioCore`
   - `status`: String
 
 ### 3. Project
+
 - PK: `PROJECT#<projectId>`
 - SK: `METADATA#<projectId>`
 - GSI1PK: `PROJECT`
@@ -78,6 +83,7 @@ Table Name: `VibeStudioCore`
   - `createdAt`: String
 
 ### 4. Task
+
 - PK: `PROJECT#<projectId>` or `LEAD#<leadId>`
 - SK: `TASK#<taskId>`
 - GSI1PK: `TASK`
@@ -91,6 +97,7 @@ Table Name: `VibeStudioCore`
   - `subtasks`: List of Objects (title, status)
 
 ### 5. Quotation
+
 - PK: `PROJECT#<projectId>`
 - SK: `QUOTATION#<quotationId>`
 - Attributes:
@@ -101,6 +108,7 @@ Table Name: `VibeStudioCore`
   - `status`: String
 
 ### 6. Payment
+
 - PK: `PROJECT#<projectId>`
 - SK: `PAYMENT#<paymentId>`
 - Attributes:

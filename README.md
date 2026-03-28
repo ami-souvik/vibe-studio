@@ -1,8 +1,8 @@
-# 🏠 Interior Design Operating System (IDOS)
+# 🏠 Atelier Operating System (AOS)
 
 ## 🚀 Overview
 
-Interior Design Operating System (IDOS) is a SaaS platform designed to streamline the entire workflow of an interior design business — from lead generation to project execution and invoicing.
+Atelier Operating System (AOS) is a SaaS platform designed to streamline the entire workflow of an interior design business — from lead generation to project execution and invoicing.
 
 This system replaces fragmented tools like Excel, WhatsApp tracking, and manual processes with a centralized, scalable platform.
 
@@ -12,14 +12,14 @@ This system replaces fragmented tools like Excel, WhatsApp tracking, and manual 
 
 Interior design businesses often struggle with:
 
-* Unstructured lead management (Excel-based)
-* Missed follow-ups
-* Inconsistent site visit data
-* Manual quotation creation
-* Poor project visibility
-* Disconnected execution tracking
+- Unstructured lead management (Excel-based)
+- Missed follow-ups
+- Inconsistent site visit data
+- Manual quotation creation
+- Poor project visibility
+- Disconnected execution tracking
 
-IDOS solves this by providing a unified system.
+AOS solves this by providing a unified system.
 
 ---
 
@@ -27,46 +27,46 @@ IDOS solves this by providing a unified system.
 
 ### 1. CRM (Lead Management)
 
-* Capture and manage leads
-* Track lead status
-* Add call summaries
-* Follow-up task management
+- Capture and manage leads
+- Track lead status
+- Add call summaries
+- Follow-up task management
 
 ---
 
 ### 2. Site Visit Management
 
-* Structured data collection
-* Property details
-* Measurements
-* Requirements
-* Preferences
-* Budget and timeline
+- Structured data collection
+- Property details
+- Measurements
+- Requirements
+- Preferences
+- Budget and timeline
 
 ---
 
 ### 3. Project Management
 
-* Convert leads into projects
-* Track tasks and subtasks
-* Monitor execution progress
-* Supervisor updates
+- Convert leads into projects
+- Track tasks and subtasks
+- Monitor execution progress
+- Supervisor updates
 
 ---
 
 ### 4. Quotation System
 
-* Create and manage quotations
-* Item-based costing
-* Editable and versioned
+- Create and manage quotations
+- Item-based costing
+- Editable and versioned
 
 ---
 
 ### 5. Payments & Invoicing
 
-* Milestone-based payments
-* Invoice generation
-* Payment tracking
+- Milestone-based payments
+- Invoice generation
+- Payment tracking
 
 ---
 
@@ -74,25 +74,25 @@ IDOS solves this by providing a unified system.
 
 ### Frontend
 
-* Next.js (App Router)
-* TypeScript
+- Next.js (App Router)
+- TypeScript
 
 ### Backend
 
-* Next.js API Routes (Serverless)
+- Next.js API Routes (Serverless)
 
 ### Database
 
-* AWS DynamoDB (Single-table design)
+- AWS DynamoDB (Single-table design)
 
 ### Authentication
 
-* AWS Cognito
+- AWS Cognito
 
 ### Deployment
 
-* Vercel (Frontend)
-* AWS (Backend Services)
+- Vercel (Frontend)
+- AWS (Backend Services)
 
 ---
 
@@ -102,27 +102,27 @@ Single table: `VibeStudioCore`
 
 ### Entity Types:
 
-* Users
-* Leads
-* Projects
-* Tasks
-* Quotations
-* Payments
+- Users
+- Leads
+- Projects
+- Tasks
+- Quotations
+- Payments
 
 ### Key Pattern:
 
-* PK: Entity identifier
-* SK: Metadata / relations
+- PK: Entity identifier
+- SK: Metadata / relations
 
 ---
 
 ## 🔐 Authentication
 
-* AWS Cognito is used for:
+- AWS Cognito is used for:
+  - User signup/login
+  - Session management
 
-  * User signup/login
-  * Session management
-* All protected routes require authentication
+- All protected routes require authentication
 
 ---
 
@@ -182,41 +182,41 @@ npm run dev
 
 Current version includes:
 
-* CRM
-* Site Visit Module
-* Project Management
-* Quotation System
-* Payments Tracking
+- CRM
+- Site Visit Module
+- Project Management
+- Quotation System
+- Payments Tracking
 
 ---
 
 ## 🔮 Future Enhancements
 
-* AI-powered lead scoring
-* Automated follow-ups
-* Quotation generation using AI
-* WhatsApp API integration
-* Vendor management system
-* Real-time project monitoring
+- AI-powered lead scoring
+- Automated follow-ups
+- Quotation generation using AI
+- WhatsApp API integration
+- Vendor management system
+- Real-time project monitoring
 
 ---
 
 ## 🧠 Vision
 
-IDOS aims to become the **central operating system for interior design businesses**, combining:
+AOS aims to become the **central operating system for interior design businesses**, combining:
 
-* CRM
-* Project Management
-* Financial tools
-* AI-driven automation
+- CRM
+- Project Management
+- Financial tools
+- AI-driven automation
 
 ---
 
 ## ⚠️ Notes
 
-* Existing legacy CRM logic has been intentionally discarded
-* Only authentication (AWS Cognito) is reused
-* System is built for scalability and future AI integration
+- Existing legacy CRM logic has been intentionally discarded
+- Only authentication (AWS Cognito) is reused
+- System is built for scalability and future AI integration
 
 ---
 

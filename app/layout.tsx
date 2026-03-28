@@ -6,9 +6,9 @@ import AuthContext from "@/context/AuthContext";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AccentProvider } from "@/components/accent-provider";
 
-const outfit = Outfit({ subsets: ['latin'], variable: '--font-sans' });
-const newsreader = Newsreader({ subsets: ['latin'], variable: '--font-serif', style: 'italic' });
-const newsreaderNormal = Newsreader({ subsets: ['latin'], variable: '--font-serif-normal' });
+const outfit = Outfit({ subsets: ["latin"], variable: "--font-sans" });
+const newsreader = Newsreader({ subsets: ["latin"], variable: "--font-serif", style: "italic" });
+const newsreaderNormal = Newsreader({ subsets: ["latin"], variable: "--font-serif-normal" });
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -21,8 +21,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Vibe Studio",
-  description: "Vibe Studio - Interior Design Mangement Studio",
+  title: "Atelier",
+  description: "Atelier - Interior Design Mangement Studio",
 };
 
 export default function RootLayout({
@@ -31,7 +31,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${outfit.variable} ${newsreader.variable} ${newsreaderNormal.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${outfit.variable} ${newsreader.variable} ${newsreaderNormal.variable}`}
+      suppressHydrationWarning
+    >
       <body
         className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased bg-[#FBFBFB] text-[#1A1A1A]`}
       >

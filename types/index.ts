@@ -1,7 +1,7 @@
-export type LeadStatus = 'new' | 'contacted' | 'qualified' | 'converted' | 'lost';
-export type ProjectStatus = 'planning' | 'in_progress' | 'completed';
-export type TaskStatus = 'open' | 'in_progress' | 'done';
-export type PaymentMilestone = '10%' | '30%' | '20%' | '20%' | '20%';
+export type LeadStatus = "new" | "contacted" | "qualified" | "converted" | "lost";
+export type ProjectStatus = "planning" | "in_progress" | "completed";
+export type TaskStatus = "open" | "in_progress" | "done";
+export type PaymentMilestone = "10%" | "30%" | "20%" | "20%" | "20%";
 
 export interface CallLog {
   id: string; // generated at creation
@@ -17,10 +17,10 @@ export interface Lead {
   name: string;
   phone: string;
   email?: string;
-  source: 'facebook_ads' | 'whatsapp' | 'referral' | 'other';
+  source: "facebook_ads" | "whatsapp" | "referral" | "other";
   status: LeadStatus;
   lead_score: number;
-  property_type?: 'flat' | 'house' | 'office';
+  property_type?: "flat" | "house" | "office";
   bhk?: string | number;
   location?: string;
   notes?: string;
@@ -32,7 +32,7 @@ export interface Lead {
 
 export interface Task {
   id: string;
-  entityType: 'lead' | 'project';
+  entityType: "lead" | "project";
   entityId: string;
   title: string;
   assigned_to: string; // userId
@@ -52,20 +52,20 @@ export interface SiteVisitDraft {
   leadId: string;
   projectId?: string;
   propertyInfo: {
-    type: 'flat' | 'house';
+    type: "flat" | "house";
     bhk: number;
     area: number;
     location: string;
   };
   measurements: { room: string; dimensions: string }[];
   media: string[]; // S3 URLs
-  requirements: { 
-    room: string; 
+  requirements: {
+    room: string;
     wardrobe: boolean;
     kitchen: boolean;
     ceiling: boolean;
     lighting: boolean;
-    notes?: string; 
+    notes?: string;
   }[];
   preferences: {
     style: string;
@@ -101,7 +101,7 @@ export interface QuotationLineItem {
   item: string;
   size: string;
   material?: string; // e.g. "MDF", "MR", "BWP_ROYAL"
-  details: string;
+  details?: string;
   quantity: number;
   amount: number;
 }
@@ -114,7 +114,7 @@ export interface Quotation {
   total: number;
   discount: number;
   finalPrice: number;
-  status: 'draft' | 'sent' | 'approved' | 'rejected';
+  status: "draft" | "sent" | "approved" | "rejected";
   validUntil: string;
   createdAt: string;
 }
@@ -124,7 +124,7 @@ export interface Payment {
   projectId: string;
   milestone: PaymentMilestone;
   amount: number;
-  status: 'pending' | 'paid';
+  status: "pending" | "paid";
   invoiceUrl?: string;
   recordedAt?: string;
 }
@@ -138,7 +138,7 @@ export interface ChatMessage {
   toolCall?: {
     name: string;
     arguments: string;
-    status: 'executing' | 'success' | 'failed';
+    status: "executing" | "success" | "failed";
   };
-  toolResult?: any;
+  toolResult?: unknown;
 }
