@@ -78,7 +78,7 @@ export default function QuotationPage() {
                 title="Estimation Archives"
                 description="Manage project quotations and financial drafts."
                 actions={
-                    <Button asChild className="rounded-none bg-slate-900 text-white font-bold uppercase px-8 hover:bg-slate-800">
+                    <Button asChild>
                         <Link href="/quotation/new">
                             <Plus className="w-4 h-4 mr-2" />
                             Create Quotation
@@ -112,11 +112,11 @@ export default function QuotationPage() {
                         <Table>
                             <TableHeader className="bg-card border-b">
                                 <TableRow>
-                                    <TableHead className="font-bold py-4 px-6 border-r">Project Archive</TableHead>
-                                    <TableHead className="font-bold text-center border-r">Version</TableHead>
-                                    <TableHead className="font-bold text-center border-r">Status</TableHead>
-                                    <TableHead className="font-bold text-right border-r px-6">Valuation (INR)</TableHead>
-                                    <TableHead className="font-bold px-6 border-r">Expiry</TableHead>
+                                    <TableHead className="font-bold py-4 px-6">Project Archive</TableHead>
+                                    <TableHead className="font-bold text-center">Version</TableHead>
+                                    <TableHead className="font-bold text-center">Status</TableHead>
+                                    <TableHead className="font-bold text-right px-6">Valuation (INR)</TableHead>
+                                    <TableHead className="font-bold px-6">Expiry</TableHead>
                                     <th className="text-right pr-6 font-bold text-[11px] uppercase tracking-widest text-slate-400">Actions</th>
                                 </TableRow>
                             </TableHeader>
@@ -127,28 +127,28 @@ export default function QuotationPage() {
                                         className="group hover:bg-slate-50 transition-colors cursor-pointer"
                                         onClick={() => router.push(`/quotation/${quote.id}`)}
                                     >
-                                        <TableCell className="py-6 px-6">
+                                        <TableCell>
                                             <div className="font-bold text-slate-900 leading-tight">{projects[quote.projectId] || "Unknown Client"}</div>
                                             <div className="text-[10px] text-slate-300 font-mono tracking-tighter uppercase mt-0.5">{quote.id.slice(0, 12)}</div>
                                         </TableCell>
-                                        <TableCell className="text-center font-mono text-xs border-l">v{quote.version}</TableCell>
-                                        <TableCell className="text-center border-l bg-slate-50/20">
+                                        <TableCell className="text-center font-mono text-xs">v{quote.version}</TableCell>
+                                        <TableCell className="text-center bg-slate-50/20">
                                             <Badge variant={quote.status === 'approved' ? 'default' : quote.status === 'rejected' ? 'destructive' : 'secondary'} className="capitalize border-slate-900 bg-white rounded-none text-[10px] uppercase font-black tracking-widest">
                                                 {quote.status}
                                             </Badge>
                                         </TableCell>
-                                        <TableCell className="font-mono font-bold text-slate-900 tabular-nums text-right border-l px-6">
+                                        <TableCell className="font-mono font-bold text-slate-900 tabular-nums text-right">
                                             {quote.finalPrice?.toLocaleString() || quote.total?.toLocaleString()}
                                         </TableCell>
-                                        <TableCell className="text-[10px] text-slate-400 font-bold border-l px-6 uppercase tracking-widest">
+                                        <TableCell className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
                                             {quote.validUntil ? new Date(quote.validUntil).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }) : "--"}
                                         </TableCell>
-                                        <TableCell className="text-right pr-6">
+                                        <TableCell className="text-right">
                                             <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                                 <Button
                                                     variant="ghost"
-                                                    size="sm"
-                                                    className="h-8 text-[10px] font-bold uppercase tracking-widest text-slate-400 hover:text-slate-900"
+                                                    size="xs"
+                                                    className="text-slate-400 hover:text-slate-900"
                                                     asChild
                                                     onClick={(e) => e.stopPropagation()}
                                                 >
@@ -156,8 +156,8 @@ export default function QuotationPage() {
                                                 </Button>
                                                 <Button
                                                     variant="ghost"
-                                                    size="sm"
-                                                    className="h-8 text-[10px] font-bold uppercase tracking-widest text-primary"
+                                                    size="xs"
+                                                    className="text-primary"
                                                     asChild
                                                     onClick={(e) => e.stopPropagation()}
                                                 >
@@ -165,8 +165,8 @@ export default function QuotationPage() {
                                                 </Button>
                                                 <Button
                                                     variant="ghost"
-                                                    size="sm"
-                                                    className="h-8 w-8 text-slate-300 hover:text-red-600 hover:bg-red-50"
+                                                    size="icon-sm"
+                                                    className="text-slate-300 hover:text-red-600 hover:bg-red-50"
                                                     onClick={(e) => {
                                                         e.stopPropagation();
                                                         handleDelete(quote.id);

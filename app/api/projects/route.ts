@@ -1,5 +1,5 @@
 import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
-import { PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { PutCommand, QueryCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { projectSchema } from "@/lib/validations";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth/auth-options";
@@ -47,16 +47,17 @@ export async function POST(req: Request) {
     const data = result.data;
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
+    const supervisor = data.supervisorId === "current-user" ? userId : (data.supervisorId || userId);
 
     const newProject = {
       PK: `PROJECT#${id}`,
       SK: `METADATA#${id}`,
       GSI1PK: `DOCUMENT`, // generic type
       GSI1SK: `${data.status}#${now}`,
-      GSI2PK: `USER#${userId}`, // Supervisor
+      GSI2PK: `USER#${supervisor}`, // Supervisor
       GSI2SK: `PROJECT#${data.status}`,
       id,
-      supervisorId: userId,
+      supervisorId: supervisor,
       ...data,
       createdAt: now,
       updatedAt: now,
@@ -68,6 +69,18 @@ export async function POST(req: Request) {
     });
 
     await db.send(command);
+
+    // Update Lead status if leadId is provided
+    if (data.leadId) {
+      const updateLeadCmd = new UpdateCommand({
+        TableName: DYNAMO_TABLE_NAME,
+        Key: { PK: `LEAD#${data.leadId}`, SK: `METADATA#${data.leadId}` },
+        UpdateExpression: "SET #s = :status, updatedAt = :now",
+        ExpressionAttributeNames: { "#s": "status" },
+        ExpressionAttributeValues: { ":status": "converted", ":now": now }
+      });
+      await db.send(updateLeadCmd);
+    }
 
     return Response.json(newProject);
   } catch (error) {

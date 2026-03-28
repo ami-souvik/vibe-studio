@@ -1,0 +1,189 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { leadSchema } from "@/lib/validations";
+import { Button } from "@/components/ui/button";
+import { Input, Select } from "@/components/ui/core";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { User, Phone, Mail, Loader2, Trash } from "lucide-react";
+import { toast } from "sonner";
+import { Lead } from "@/types";
+
+interface LeadDialogProps {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    lead?: Lead | null;
+    onSuccess?: (lead: Lead) => void;
+    onDelete?: (id: string) => void;
+}
+
+export function LeadDialog({ open, onOpenChange, lead, onSuccess, onDelete }: LeadDialogProps) {
+    const [loading, setLoading] = useState(false);
+    const isEdit = !!lead;
+
+    const {
+        register,
+        handleSubmit,
+        reset,
+        formState: { errors },
+    } = useForm({
+        resolver: zodResolver(leadSchema),
+        defaultValues: {
+            name: "",
+            phone: "",
+            email: "",
+            source: "facebook_ads",
+            status: "new",
+        },
+    });
+
+    useEffect(() => {
+        if (open) {
+            if (lead) {
+                reset({
+                    name: lead.name,
+                    phone: lead.phone,
+                    email: lead.email || "",
+                    source: lead.source as any,
+                    status: lead.status as any,
+                });
+            } else {
+                reset({
+                    name: "",
+                    phone: "",
+                    email: "",
+                    source: "facebook_ads",
+                    status: "new",
+                });
+            }
+        }
+    }, [open, lead, reset]);
+
+    const onSubmit = async (data: any) => {
+        setLoading(true);
+        const url = isEdit ? `/api/leads/${lead.id}` : "/api/leads";
+        const method = isEdit ? "PUT" : "POST";
+
+        try {
+            const res = await fetch(url, {
+                method,
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data),
+            });
+
+            if (res.ok) {
+                const savedLead = await res.json();
+                toast.success(isEdit ? "Lead updated successfully" : "Lead captured successfully");
+                if (onSuccess) onSuccess(savedLead);
+                onOpenChange(false);
+            } else {
+                toast.error("Process failed. Please verify the input.");
+            }
+        } catch (e) {
+            console.error(e);
+            toast.error("Internal connection error");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <Dialog open={open} onOpenChange={onOpenChange}>
+            <DialogContent className="max-w-2xl bg-background border-2 border-slate-900 shadow-[12px_12px_0px_0px_rgba(0,0,0,0.1)] rounded-none p-0 overflow-hidden">
+                <DialogHeader className="p-6 bg-white border-b border-border/50">
+                    <DialogTitle className="text-2xl font-bold font-serif">
+                        {isEdit ? "Update Lead Credentials" : "Initialize New Lead"}
+                    </DialogTitle>
+                    <DialogDescription className="text-slate-400">
+                        {isEdit ? "Modify the contact information for this conversion record." : "Capture primary details to start a new sales journey."}
+                    </DialogDescription>
+                </DialogHeader>
+
+                <form onSubmit={handleSubmit(onSubmit)} className="px-8 py-4 space-y-6">
+                    <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Full name</Label>
+                        <div className="relative">
+                            <User className="absolute left-3 top-3.5 h-4 w-4 text-slate-400" />
+                            <Input {...register("name")} placeholder="Enter full name" className="pl-10 h-12 rounded-none border-slate-200 focus:border-slate-900 transition-colors bg-slate-50/10" required />
+                        </div>
+                        {errors.name && <p className="text-xs text-red-500 font-bold">{errors.name.message as string}</p>}
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="space-y-2">
+                            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                                Phone number <span className="text-slate-300 italic">(Without +91)</span>
+                            </Label>
+                            <div className="relative">
+                                <Phone className="absolute left-3 top-3.5 h-4 w-4 text-slate-400" />
+                                <Input {...register("phone")} placeholder="9876543210" className="pl-10 h-12 rounded-none border-slate-200 focus:border-slate-900 transition-colors bg-slate-50/10" required />
+                            </div>
+                            {errors.phone && <p className="text-xs text-red-500 font-bold">{errors.phone.message as string}</p>}
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Email Address (Optional)</Label>
+                            <div className="relative">
+                                <Mail className="absolute left-3 top-3.5 h-4 w-4 text-slate-400" />
+                                <Input {...register("email")} placeholder="client@example.com" className="pl-10 h-12 rounded-none border-slate-200 focus:border-slate-900 transition-colors bg-slate-50/10" />
+                            </div>
+                            {errors.email && <p className="text-xs text-red-500 font-bold">{errors.email.message as string}</p>}
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4 pt-4 border-t border-slate-100">
+                        <div className="space-y-2">
+                            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Acquisition Source</Label>
+                            <Select {...register("source")} className="h-12 rounded-none border-slate-200 uppercase text-[11px] font-bold tracking-widest bg-slate-50/10">
+                                <option value="facebook_ads">Facebook Ads</option>
+                                <option value="whatsapp">WhatsApp</option>
+                                <option value="referral">Referral</option>
+                                <option value="other">Other</option>
+                            </Select>
+                        </div>
+                        <div className="space-y-2">
+                            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Current Pipeline Status</Label>
+                            <Select {...register("status")} className="h-12 rounded-none border-slate-200 uppercase text-[11px] font-bold tracking-widest bg-slate-50/10">
+                                <option value="new">New</option>
+                                <option value="contacted">Contacted</option>
+                                <option value="qualified">Qualified</option>
+                                <option value="converted">Converted</option>
+                                <option value="lost">Lost</option>
+                            </Select>
+                        </div>
+                    </div>
+
+                    <DialogFooter className="pt-6 flex flex-col md:flex-row items-center justify-between gap-4 border-t border-slate-100 mt-6 pt-6">
+                        <div className="flex w-full md:w-auto">
+                            {isEdit && onDelete && (
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    onClick={() => {
+                                        onDelete(lead.id);
+                                        onOpenChange(false);
+                                    }}
+                                    className="text-red-500 hover:text-red-700 hover:bg-red-50 rounded-none font-bold uppercase tracking-widest text-[10px] w-full md:w-auto"
+                                >
+                                    <Trash className="w-4 h-4 mr-2" />
+                                    Delete Record
+                                </Button>
+                            )}
+                        </div>
+                        <div className="flex items-center gap-3 w-full md:w-auto justify-end">
+                            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)} className="text-slate-400">
+                                Cancel
+                            </Button>
+                            <Button type="submit" disabled={loading} size="lg" className="min-w-[140px]">
+                                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : isEdit ? "Update Contact" : "Initialize Lead"}
+                            </Button>
+                        </div>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+}

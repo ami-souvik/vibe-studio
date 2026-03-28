@@ -34,7 +34,9 @@ export const taskSchema = z.object({
 export const projectSchema = z.object({
   name: z.string().min(1, "Project name is required"),
   leadId: z.string().optional(),
+  siteVisitId: z.string().optional(),
   status: z.enum(["planning", "in_progress", "completed"]).default("planning"),
+  supervisorId: z.string().optional(),
 });
 
 export const siteVisitSchema = z.object({

@@ -1,5 +1,5 @@
 import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
-import { PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { PutCommand, QueryCommand, ScanCommand } from "@aws-sdk/lib-dynamodb";
 import { taskSchema } from "@/lib/validations";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth/auth-options";
@@ -68,12 +68,20 @@ export async function GET(req: Request) {
           ":sk": "TASK#",
         },
       });
-      const response = await db.send(command);
+      const response: any = await db.send(command);
       return Response.json(response.Items || []);
     }
 
     if (!entityId || !entityType) {
-      return Response.json({ error: "entityId and entityType are required" }, { status: 400 });
+      const command = new ScanCommand({
+        TableName: DYNAMO_TABLE_NAME,
+        FilterExpression: "begins_with(SK, :sk)",
+        ExpressionAttributeValues: {
+          ":sk": "TASK#",
+        },
+      });
+      const response: any = await db.send(command);
+      return Response.json(response.Items || []);
     }
 
     const PK = entityType === 'project' ? `PROJECT#${entityId}` : `LEAD#${entityId}`;
@@ -87,7 +95,7 @@ export async function GET(req: Request) {
       },
     });
 
-    const response = await db.send(command);
+    const response: any = await db.send(command);
     return Response.json(response.Items || []);
   } catch (error) {
     console.error("GET Tasks error:", error);

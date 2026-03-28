@@ -4,16 +4,17 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Project } from "@/types";
-import { Plus, Search, ChevronRight, Briefcase, User, Calendar, Trash } from "lucide-react";
-import Link from "next/link";
+import { Search, Plus, Calendar, User, Trash, ChevronRight } from "lucide-react";
+import { ProjectDialog } from "@/components/projects/project-dialog";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
-import { Input, Card, CardContent } from "@/components/ui/core";
+import { Card, CardContent, Input } from "@/components/ui/core";
 import { toast } from "sonner";
 
 import { PageHeader } from "@/components/dashboard/page-header";
 
 export default function ProjectsPage() {
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [projects, setProjects] = useState<Project[]>([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState("");
@@ -55,11 +56,9 @@ export default function ProjectsPage() {
                 title="Project Master"
                 description="Active atelier operations and client deliverable tracking."
                 actions={
-                    <Button asChild className="rounded-none bg-slate-900 text-white font-bold uppercase px-8 hover:bg-slate-800">
-                        <Link href="/projects/new">
-                            <Plus className="w-4 h-4 mr-2" />
-                            New Project
-                        </Link>
+                    <Button onClick={() => setIsDialogOpen(true)}>
+                        <Plus className="w-4 h-4 mr-2" />
+                        Initialize Project
                     </Button>
                 }
             />
@@ -103,16 +102,16 @@ export default function ProjectsPage() {
                                         className="group hover:bg-slate-50 transition-colors cursor-pointer"
                                         onClick={() => router.push(`/projects/${project.id}`)}
                                     >
-                                        <TableCell className="py-6 px-6">
+                                        <TableCell>
                                             <div className="font-bold text-slate-900 leading-tight">{project.name}</div>
                                             <div className="text-[10px] text-slate-300 font-mono tracking-tighter uppercase mt-0.5">{project.id.slice(0, 12)}</div>
                                         </TableCell>
-                                        <TableCell className="text-center bg-slate-50/20 px-4">
+                                        <TableCell className="text-center bg-slate-50/20">
                                             <Badge variant={project.status === 'completed' ? 'default' : 'secondary'} className="capitalize border-slate-900 bg-white rounded-none text-[10px] uppercase font-black tracking-widest">
                                                 {project.status.replace("_", " ")}
                                             </Badge>
                                         </TableCell>
-                                        <TableCell className="px-6">
+                                        <TableCell>
                                             <div className="flex items-center gap-2">
                                                 <div className="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center text-[10px] font-bold text-slate-400 border border-slate-200 uppercase">
                                                     {project.supervisorId?.slice(0, 1)}
@@ -120,14 +119,14 @@ export default function ProjectsPage() {
                                                 <span className="text-sm font-medium text-slate-600">{project.supervisorId}</span>
                                             </div>
                                         </TableCell>
-                                        <TableCell className="text-[10px] text-slate-400 font-bold px-6 uppercase tracking-widest">
+                                        <TableCell className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
                                             {new Date(project.createdAt).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })}
                                         </TableCell>
-                                        <TableCell className="text-right pr-6">
+                                        <TableCell className="text-right">
                                             <Button
                                                 variant="ghost"
-                                                size="icon"
-                                                className="h-8 w-8 text-slate-300 hover:text-red-600 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-opacity"
+                                                size="icon-sm"
+                                                className="text-slate-300 hover:text-red-600 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-opacity"
                                                 onClick={(e) => {
                                                     e.stopPropagation();
                                                     handleDelete(project.id);
@@ -206,6 +205,10 @@ export default function ProjectsPage() {
                     </div>
                 </>
             )}
+            <ProjectDialog
+                open={isDialogOpen}
+                onOpenChange={setIsDialogOpen}
+            />
         </div>
     );
 }

@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
-import { Menu, X, FileText, Folder, LayoutGrid, Loader2, LogOut, Package, Settings, User, CreditCard, MapPin, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Menu, X, FileText, Folder, LayoutGrid, Loader2, LogOut, Package, Settings, User, CreditCard, MapPin, ChevronLeft, ChevronRight, ClipboardList } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SettingsDialog } from '@/components/settings-dialog';
 import { AgenticChatPanel } from '@/components/agentic-chat';
@@ -42,6 +42,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
     const navItems = [
         // { label: 'Dashboard', title: 'Dashboard', icon: LayoutGrid, href: '/' },
+        { label: 'Tasks', title: 'Tasks', icon: ClipboardList, href: '/tasks' },
         { label: 'Leads', title: 'Leads', icon: User, href: '/leads' },
         { label: 'Site Visits', title: 'Site Visits', icon: MapPin, href: '/site-visit' },
         { label: 'Projects', title: 'Projects', icon: Folder, href: '/projects' },
@@ -58,8 +59,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
         const content = (
             <div className={cn(
-                'flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary hover:bg-slate-100 dark:hover:bg-slate-100/5',
-                isActive && 'bg-background text-primary shadow-sm border border-border',
+                'flex items-center gap-3 rounded-none px-3 py-2 text-muted-foreground transition-all hover:text-primary hover:bg-primary/5',
+                isActive && 'bg-primary/10 text-primary border-none',
                 !isExpanded && 'md:justify-center md:px-2'
             )}>
                 <Icon className={cn("h-4 w-4 shrink-0 transition-colors", isActive ? "text-primary" : "text-slate-500")} />
@@ -105,7 +106,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                     {isExpanded ? (
                         <>
                             <Link href="/" className="flex items-center gap-2 font-bold text-xl text-foreground transition-opacity duration-300 ml-2">
-                                <div className="bg-primary p-1.5 rounded-lg text-white">
+                                <div className="bg-primary p-1.5 rounded-none text-white">
                                     <Package className="h-5 w-5" />
                                 </div>
                                 <h1 className='ellipsis truncate text-primary'>Atelier</h1>
@@ -122,7 +123,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                     ) : (
                         <>
                             <Link href="/">
-                                <div className="bg-primary/10 p-1.5 rounded-lg hover:bg-primary/20 transition-colors">
+                                <div className="bg-primary/10 p-1.5 rounded-none hover:bg-primary/20 transition-colors">
                                     <Package className="h-5 w-5 text-primary" />
                                 </div>
                             </Link>
@@ -145,9 +146,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 <div className="mt-auto flex flex-col items-center">
                     <div className="p-4 w-full">
                         {isExpanded ? (
-                            <div className="flex items-center justify-between mb-4 p-2 bg-muted/30 rounded-xl border border-border/50">
+                            <div className="flex items-center justify-between mb-4 p-2 bg-muted/30 rounded-none border border-border/50">
                                 <div className="flex items-center gap-2.5 min-w-0">
-                                    <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0 border border-primary/10">
+                                    <div className="w-8 h-8 rounded-none bg-primary/10 flex items-center justify-center shrink-0 border border-primary/10">
                                         <User className="h-4 w-4 text-primary" />
                                     </div>
                                     <div className="flex flex-col min-w-0">
@@ -156,7 +157,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                                     </div>
                                 </div>
                                 <SettingsDialog trigger={
-                                    <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg hover:bg-background hover:shadow-sm transition-all text-muted-foreground hover:text-primary">
+                                    <Button variant="ghost" size="icon-sm" className="rounded-none hover:bg-background hover:shadow-sm transition-all text-muted-foreground hover:text-primary">
                                         <Settings className="h-3.5 w-3.5" />
                                     </Button>
                                 } />
@@ -164,24 +165,24 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                         ) : (
                             <div className="flex flex-col items-center gap-4 mb-4">
                                 <SettingsDialog trigger={
-                                    <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl hover:bg-slate-100 transition-all text-slate-500">
+                                    <Button variant="ghost" size="icon-sm" className="rounded-none hover:bg-slate-100 transition-all text-slate-500">
                                         <Settings className="h-5 w-5" />
                                     </Button>
                                 } />
-                                <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center border border-slate-200">
+                                <div className="w-8 h-8 rounded-none bg-slate-100 flex items-center justify-center border border-slate-200">
                                     <User className="h-4 w-4 text-slate-400" />
                                 </div>
                             </div>
                         )}
 
                         {isExpanded ? (
-                            <Button variant="outline" className="w-full justify-start gap-2 border-slate-200 hover:bg-red-50 hover:border-red-100 transition-all group" onClick={() => signOut()}>
+                            <Button variant="outline" className="w-full justify-start gap-2 border-slate-200 hover:bg-red-50 hover:border-red-100 transition-all group rounded-none" onClick={() => signOut()}>
                                 <LogOut className="h-4 w-4 text-slate-400 group-hover:text-red-400" />
                                 <span className="text-sm text-slate-400 group-hover:text-red-400 font-medium">Logout</span>
                             </Button>
                         ) : (
                             <Button variant="ghost" size="icon" className="w-full hover:bg-red-50 hover:text-red-600 transition-all" onClick={() => signOut()}>
-                                <LogOut className="h-5 w-5" />
+                                <LogOut className="h-4 w-4" />
                             </Button>
                         )}
                     </div>
@@ -197,7 +198,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                         </div>
                     </Button>
                     <Link href="/" className="flex items-center gap-2 font-bold text-lg text-slate-800">
-                        <div className="bg-primary p-1 rounded-lg text-white">
+                        <div className="bg-primary p-1 rounded-none text-white">
                             <Package className="h-4 w-4" />
                         </div>
                         <h1 className='text-primary'>Atelier</h1>
@@ -221,7 +222,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 )}
             >
                 <div className="p-4 border-b flex items-center gap-2 font-bold text-xl text-slate-800">
-                    <div className="bg-primary p-1.5 rounded-lg text-white">
+                    <div className="bg-primary p-1.5 rounded-none text-white">
                         <Package className="h-5 w-5" />
                     </div>
                     <h1 className="text-primary">Atelier</h1>
@@ -234,7 +235,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                             className={cn(
                                 "flex items-center gap-3 px-3 py-3 rounded-lg text-base font-medium transition-colors",
                                 (item.href === '/' ? pathname === '/' : pathname.startsWith(item.href))
-                                    ? "bg-primary/10 text-primary" : "text-slate-600 hover:bg-slate-50"
+                                    ? "bg-primary/10 text-primary rounded-none" : "text-slate-600 hover:bg-slate-50 rounded-none"
                             )}
                         >
                             <item.icon className="h-5 w-5" />

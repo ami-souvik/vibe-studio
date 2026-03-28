@@ -375,10 +375,10 @@ export default function NewQuotationPage() {
 
                         return (
                             <div key={room} className="space-y-4 animate-in fade-in duration-500">
-                                <div className="bg-slate-900 text-white px-6 py-2.5 flex justify-between items-center relative">
+                                <div className="bg-slate-900 px-6 py-2.5 flex justify-between items-center relative">
                                     <div className="flex items-center gap-4">
                                         <div className="w-2 h-2 bg-white" />
-                                        <h3 className="text-xs font-bold uppercase tracking-[0.4em]">{room}</h3>
+                                        <h3 className="text-xs text-white font-bold uppercase tracking-[0.4em]">{room}</h3>
                                     </div>
                                     <div className="flex items-center gap-6">
                                         <span className="font-mono text-[11px] font-bold text-slate-400">Section Subtotal: <span className="text-white">Rs. {calculateRoomTotal(room).toLocaleString()}</span></span>
@@ -394,7 +394,7 @@ export default function NewQuotationPage() {
                                 <div className="border-x border-b border-slate-900 overflow-hidden bg-slate-50/20 backdrop-blur-sm">
                                     <table className="w-full text-left border-collapse">
                                         <thead>
-                                            <tr className="bg-slate-200/50 border-b border-slate-900">
+                                            <tr className="bg-slate-200/50 border-y border-slate-900">
                                                 <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-900">Item Name</th>
                                                 <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-900">Material</th>
                                                 <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-900">Details / Specs</th>
@@ -457,7 +457,7 @@ export default function NewQuotationPage() {
                                                     <td className="px-6 py-4 text-right bg-slate-50/50">
                                                         <div className="flex items-center justify-end gap-1">
                                                             <span className="text-[10px] text-slate-400">Rs.</span>
-                                                            <span className="text-sm font-bold font-mono text-slate-900">
+                                                            <span className="w-full text-sm font-bold font-mono text-slate-900">
                                                                 {getItemComputedTotal(item).toLocaleString()}
                                                             </span>
                                                         </div>
@@ -489,7 +489,12 @@ export default function NewQuotationPage() {
                                                         {room} Subtotal
                                                     </td>
                                                     <td className="px-6 py-3 text-right font-mono font-bold text-slate-900">
-                                                        Rs. {calculateRoomTotal(room).toLocaleString()}
+                                                        <div className="flex items-center justify-end gap-1">
+                                                            <span className="text-[10px] text-slate-400">Rs.</span>
+                                                            <span className="w-full font-bold font-mono text-slate-900">
+                                                                {calculateRoomTotal(room).toLocaleString()}
+                                                            </span>
+                                                        </div>
                                                     </td>
                                                     <td />
                                                 </tr>

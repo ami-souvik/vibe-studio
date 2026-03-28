@@ -9,23 +9,23 @@ import { Slot } from "radix-ui";
 // Basic Card
 export function Card({ className, asChild = false, ...props }: React.HTMLAttributes<HTMLDivElement> & { asChild?: boolean }) {
     const Comp = asChild ? Slot.Root : "div"
-    return <Comp className={cn("rounded-lg border bg-card text-card-foreground shadow-sm overflow-hidden", className)} {...props} />
+    return <Comp className={cn("rounded-none border bg-card text-card-foreground shadow-none overflow-hidden", className)} {...props} />
 }
 
 export function CardHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-    return <div className={cn("flex flex-col space-y-1.5 px-3 py-4", className)} {...props} />
+    return <div className={cn("flex flex-col space-y-1.5 px-6 py-5 border-b", className)} {...props} />
 }
 
 export function CardTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
-    return <h3 className={cn("text-lg md:text-2xl font-semibold leading-none tracking-tight", className)} {...props} />
+    return <h3 className={cn("text-xs font-bold uppercase tracking-[0.2em] leading-none", className)} {...props} />
 }
 
 export function CardContent({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-    return <div className={cn("px-3 py-4", className)} {...props} />
+    return <div className={cn("px-6 py-6", className)} {...props} />
 }
 
 export function CardDescription({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
-    return <p className={cn("text-sm text-slate-500", className)} {...props} />
+    return <p className={cn("text-[10px] font-bold uppercase tracking-widest text-slate-400 mt-1", className)} {...props} />
 }
 
 // Input
@@ -35,7 +35,7 @@ export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttribute
             <input
                 type={type}
                 className={cn(
-                    "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+                    "flex h-11 w-full rounded-none border border-slate-200 bg-white px-4 py-2 text-sm transition-all focus-visible:outline-none focus:border-primary focus:ring-1 focus:ring-primary/10 placeholder:text-slate-400 disabled:cursor-not-allowed disabled:opacity-50",
                     className
                 )}
                 ref={ref}
@@ -52,7 +52,7 @@ export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttrib
         return (
             <select
                 className={cn(
-                    "flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+                    "flex h-11 w-full items-center justify-between rounded-none border border-slate-200 bg-white px-4 py-2 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-50",
                     className
                 )}
                 ref={ref}
@@ -71,7 +71,7 @@ export const Checkbox = React.forwardRef<HTMLInputElement, React.InputHTMLAttrib
             <input
                 type="checkbox"
                 className={cn(
-                    "h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary",
+                    "h-4 w-4 rounded-none border-slate-300 text-primary focus:ring-primary",
                     className
                 )}
                 ref={ref}
@@ -88,7 +88,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTML
         return (
             <textarea
                 className={cn(
-                    "flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+                    "flex min-h-[100px] w-full rounded-none border border-slate-200 bg-white px-4 py-3 text-sm transition-all focus-visible:outline-none focus:border-primary focus:ring-1 focus:ring-primary/10 placeholder:text-slate-400 disabled:cursor-not-allowed disabled:opacity-50",
                     className
                 )}
                 ref={ref}

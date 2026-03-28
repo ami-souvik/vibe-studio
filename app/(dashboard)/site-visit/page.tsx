@@ -49,7 +49,7 @@ export default function SiteVisitsPage() {
                 title="Property Surveys"
                 description="Log and track on-field property measurements and requirements."
                 actions={
-                    <Button asChild className="rounded-none bg-slate-900 text-white font-bold uppercase px-8 hover:bg-slate-800">
+                    <Button asChild>
                         <Link href="/leads">
                             <Plus className="w-4 h-4 mr-2" />
                             New Survey
@@ -108,8 +108,8 @@ export default function SiteVisitsPage() {
                                         <TableCell className="text-right pr-6">
                                             <Button
                                                 variant="ghost"
-                                                size="icon"
-                                                className="h-8 w-8 text-slate-300 hover:text-red-600 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-opacity"
+                                                size="icon-sm"
+                                                className="text-slate-300 hover:text-red-600 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-opacity"
                                                 onClick={(e) => {
                                                     e.stopPropagation();
                                                     handleDelete(visit.id);

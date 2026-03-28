@@ -1,9 +1,9 @@
 import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
-import { UpdateCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { UpdateCommand, QueryCommand, DeleteCommand } from "@aws-sdk/lib-dynamodb";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth/auth-options";
 
-export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await getServerSession(authOptions);
     if (!session) return new Response("Unauthorized", { status: 401 });
@@ -11,31 +11,75 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     const resolvedParams = await params;
     const id = resolvedParams.id;
     const body = await req.json();
-    const { status, parentPK } = body;
+    const { status, parentPK, entityId, entityType, title, dueDate, taskType } = body;
 
-    if (!parentPK) return Response.json({ error: "parentPK is required for task update" }, { status: 400 });
+    const PK = parentPK || (entityId && entityType ? (entityType === 'project' ? `PROJECT#${entityId}` : `LEAD#${entityId}`) : null);
+
+    if (!PK) return Response.json({ error: "entity context required for task update" }, { status: 400 });
+
+    const updateParts = ["updatedAt = :now"];
+    const attrValues: any = { ":now": new Date().toISOString() };
+    const attrNames: any = {};
+
+    if (status) {
+      updateParts.push("#s = :status");
+      attrValues[":status"] = status;
+      attrNames["#s"] = "status";
+    }
+    if (title) {
+        updateParts.push("title = :title");
+        attrValues[":title"] = title;
+    }
+    if (dueDate) {
+        updateParts.push("dueDate = :dueDate");
+        attrValues[":dueDate"] = dueDate;
+    }
+    if (taskType) {
+        updateParts.push("taskType = :taskType");
+        attrValues[":taskType"] = taskType;
+    }
 
     const command = new UpdateCommand({
       TableName: DYNAMO_TABLE_NAME,
-      Key: {
-        PK: parentPK,
-        SK: `TASK#${id}`,
-      },
-      UpdateExpression: "SET #s = :status, updatedAt = :now",
-      ExpressionAttributeValues: {
-        ":status": status,
-        ":now": new Date().toISOString(),
-      },
-      ExpressionAttributeNames: {
-        "#s": "status",
-      },
+      Key: { PK, SK: `TASK#${id}` },
+      UpdateExpression: `SET ${updateParts.join(", ")}`,
+      ExpressionAttributeValues: attrValues,
+      ExpressionAttributeNames: Object.keys(attrNames).length > 0 ? attrNames : undefined,
       ReturnValues: "ALL_NEW",
     });
 
     const response = await db.send(command);
     return Response.json(response.Attributes);
   } catch (error) {
-    console.error("PATCH Task error:", error);
+    console.error("PUT Task error:", error);
+    return new Response("Internal Server Error", { status: 500 });
+  }
+}
+
+export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) return new Response("Unauthorized", { status: 401 });
+
+    const resolvedParams = await params;
+    const id = resolvedParams.id;
+    const { searchParams } = new URL(req.url);
+    const parentPK = searchParams.get('parentPK');
+
+    if (!parentPK) return Response.json({ error: "parentPK is required for task delete" }, { status: 400 });
+
+    const command = new DeleteCommand({
+      TableName: DYNAMO_TABLE_NAME,
+      Key: {
+        PK: parentPK,
+        SK: `TASK#${id}`,
+      },
+    });
+
+    await db.send(command);
+    return new Response(null, { status: 204 });
+  } catch (error) {
+    console.error("DELETE Task error:", error);
     return new Response("Internal Server Error", { status: 500 });
   }
 }

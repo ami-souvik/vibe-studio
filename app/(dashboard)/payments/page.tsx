@@ -78,7 +78,7 @@ export default function PaymentsPage() {
                 title="Capital Flow"
                 description="Manage project milestones and financial incoming ledger."
                 actions={
-                    <Button asChild className="rounded-none bg-slate-900 text-white font-bold uppercase px-8 hover:bg-slate-800">
+                    <Button asChild>
                         <Link href="/payments/new">
                             <Plus className="w-4 h-4 mr-2" />
                             Record Payment
@@ -153,8 +153,8 @@ export default function PaymentsPage() {
                                             <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                                 <Button
                                                     variant="ghost"
-                                                    size="sm"
-                                                    className="h-8 text-[10px] font-bold uppercase tracking-widest text-slate-400 hover:text-slate-900"
+                                                    size="xs"
+                                                    className="text-slate-400 hover:text-slate-900"
                                                     asChild
                                                     onClick={(e) => e.stopPropagation()}
                                                 >
@@ -162,8 +162,8 @@ export default function PaymentsPage() {
                                                 </Button>
                                                 <Button
                                                     variant="ghost"
-                                                    size="sm"
-                                                    className="h-8 text-[10px] font-bold uppercase tracking-widest text-primary"
+                                                    size="xs"
+                                                    className="text-primary"
                                                     asChild
                                                     onClick={(e) => e.stopPropagation()}
                                                 >
@@ -171,8 +171,8 @@ export default function PaymentsPage() {
                                                 </Button>
                                                 <Button
                                                     variant="ghost"
-                                                    size="sm"
-                                                    className="h-8 w-8 text-slate-300 hover:text-red-600 hover:bg-red-50"
+                                                    size="icon-sm"
+                                                    className="text-slate-300 hover:text-red-600 hover:bg-red-50"
                                                     onClick={(e) => {
                                                         e.stopPropagation();
                                                         handleDelete(p.id);

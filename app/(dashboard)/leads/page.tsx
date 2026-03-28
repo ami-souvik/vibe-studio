@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/core";
 import { toast } from "sonner";
+import { LeadDialog } from "@/components/leads/lead-dialog";
 
 import { PageHeader } from "@/components/dashboard/page-header";
 
@@ -20,6 +21,7 @@ export default function LeadsPage() {
     const [search, setSearch] = useState("");
     const [statusFilter, setStatusFilter] = useState("all");
     const [sourceFilter, setSourceFilter] = useState("all");
+    const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
 
     const router = useRouter();
 
@@ -80,12 +82,17 @@ export default function LeadsPage() {
                 title="Leads Pipeline"
                 description="Manage and track your customer conversions."
                 actions={
-                    <Button asChild className="rounded-none bg-slate-900 text-white font-bold uppercase px-8 hover:bg-slate-800">
-                        <Link href="/leads/new">
+                    <>
+                        <Button onClick={() => setIsCreateDialogOpen(true)}>
                             <Plus className="w-4 h-4 mr-2" />
                             Capture New Lead
-                        </Link>
-                    </Button>
+                        </Button>
+                        <LeadDialog
+                            open={isCreateDialogOpen}
+                            onOpenChange={setIsCreateDialogOpen}
+                            onSuccess={(newLead) => setLeads([newLead, ...leads])}
+                        />
+                    </>
                 }
             />
 
@@ -144,7 +151,7 @@ export default function LeadsPage() {
                                         className="group hover:bg-slate-50/5 transition-colors cursor-pointer"
                                         onClick={() => router.push(`/leads/${lead.id}`)}
                                     >
-                                        <TableCell className="py-4">
+                                        <TableCell>
                                             <div className="font-bold">{lead.name}</div>
                                             <div className="text-[10px] text-slate-400 font-mono">{lead.id.slice(0, 8)}</div>
                                         </TableCell>
@@ -176,8 +183,8 @@ export default function LeadsPage() {
                                             <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                                 <Button
                                                     variant="ghost"
-                                                    size="icon"
-                                                    className="h-8 w-8 text-blue-600 bg-blue-50 hover:bg-blue-100"
+                                                    size="icon-sm"
+                                                    className="text-blue-600 bg-blue-50"
                                                     asChild
                                                     onClick={(e) => e.stopPropagation()}
                                                 >
@@ -185,8 +192,8 @@ export default function LeadsPage() {
                                                 </Button>
                                                 <Button
                                                     variant="ghost"
-                                                    size="icon"
-                                                    className="h-8 w-8 text-green-600 bg-green-50 hover:bg-green-100"
+                                                    size="icon-sm"
+                                                    className="text-green-600 bg-green-50"
                                                     asChild
                                                     title="WhatsApp"
                                                     onClick={(e) => e.stopPropagation()}
@@ -198,8 +205,8 @@ export default function LeadsPage() {
                                                 {lead.status === 'new' && (
                                                     <Button
                                                         variant="ghost"
-                                                        size="icon"
-                                                        className="h-8 w-8 text-indigo-600 bg-indigo-50 hover:bg-indigo-100"
+                                                        size="icon-sm"
+                                                        className="text-indigo-600 bg-indigo-50"
                                                         onClick={(e) => {
                                                             e.stopPropagation();
                                                             handleStatusUpdate(lead.id, 'contacted');
@@ -211,8 +218,8 @@ export default function LeadsPage() {
                                                 )}
                                                 <Button
                                                     variant="ghost"
-                                                    size="icon"
-                                                    className="h-8 w-8 text-slate-400 hover:text-red-600 hover:bg-red-50"
+                                                    size="icon-sm"
+                                                    className="text-slate-400 hover:text-red-600 hover:bg-red-50"
                                                     onClick={(e) => {
                                                         e.stopPropagation();
                                                         handleDelete(lead.id);
