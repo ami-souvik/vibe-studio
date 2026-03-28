@@ -70,6 +70,63 @@ export async function POST(req: Request) {
 
     await db.send(command);
 
+    // Automated Task Generation from Site Visit
+    if (data.siteVisitId) {
+      const siteVisitQuery = new QueryCommand({
+        TableName: DYNAMO_TABLE_NAME,
+        IndexName: "GSI1",
+        KeyConditionExpression: "GSI1PK = :pk AND GSI1SK = :sk",
+        ExpressionAttributeValues: {
+          ":pk": "SITEVISIT",
+          ":sk": data.siteVisitId,
+        },
+      });
+      const siteVisitRes = await db.send(siteVisitQuery);
+      const siteVisit = siteVisitRes.Items?.[0];
+
+      if (siteVisit && siteVisit.requirements) {
+        // Create tasks for each requirement
+        for (const req of siteVisit.requirements) {
+          const taskId = crypto.randomUUID();
+          const taskDueDate = new Date();
+          taskDueDate.setDate(taskDueDate.getDate() + 14);
+
+          const newTask = {
+            PK: `PROJECT#${id}`,
+            SK: `TASK#${taskId}`,
+            GSI1PK: `USER#${supervisor}`,
+            GSI1SK: `TASK#open#${taskDueDate.toISOString()}`,
+            id: taskId,
+            entityType: "project",
+            entityId: id,
+            title: `Execution: ${req.room} (${req.category})`,
+            status: "open",
+            dueDate: taskDueDate.toISOString(),
+            assigned_to: supervisor,
+            taskType: "Design",
+            subtasks: req.options.map((opt: string) => ({
+              id: crypto.randomUUID(),
+              title: opt,
+              status: "open"
+            })),
+            notes: req.notes,
+            createdAt: now,
+            updatedAt: now,
+          };
+
+          await db.send(new PutCommand({ TableName: DYNAMO_TABLE_NAME, Item: newTask }));
+        }
+
+        // Link project to site visit
+        await db.send(new UpdateCommand({
+          TableName: DYNAMO_TABLE_NAME,
+          Key: { PK: siteVisit.PK, SK: siteVisit.SK },
+          UpdateExpression: "SET projectId = :pid, updatedAt = :now",
+          ExpressionAttributeValues: { ":pid": id, ":now": now }
+        }));
+      }
+    }
+
     // Update Lead status if leadId is provided
     if (data.leadId) {
       const updateLeadCmd = new UpdateCommand({

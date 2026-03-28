@@ -8,8 +8,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, Input, Selec
 import { Badge } from "@/components/ui/badge";
 import { User, Calendar, CheckCircle, Clock, Plus, LayoutList, ChevronDown, ChevronRight, CheckSquare, Square, MoreVertical, MessageSquare, DollarSign, FileText, CreditCard } from "lucide-react";
 import Link from "next/link";
-
 import { PageHeader } from "@/components/dashboard/page-header";
+import { TaskDialog } from "@/components/tasks/task-dialog";
 
 export default function ProjectDetailPage() {
     const { id } = useParams();
@@ -19,6 +19,13 @@ export default function ProjectDetailPage() {
     const [quotations, setQuotations] = useState<any[]>([]);
     const [payments, setPayments] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
+    const [taskDialogOpen, setTaskDialogOpen] = useState(false);
+
+    const fetchTasks = async () => {
+        const res = await fetch(`/api/tasks?entityId=${id}&entityType=project`);
+        const data = await res.json();
+        setTasks(Array.isArray(data) ? data : []);
+    };
 
     useEffect(() => {
         const fetchProjectData = async () => {
@@ -47,18 +54,32 @@ export default function ProjectDetailPage() {
     }, [id]);
 
     const updateSubtaskStatus = async (taskId: string, subtaskId: string, status: TaskStatus) => {
-        // Optimistic UI
+        const tObj = tasks.find(t => t.id === taskId);
+        if (!tObj) return;
+
+        const newSubtasks = tObj.subtasks?.map(s => s.id === subtaskId ? { ...s, status } : s);
+
+        // Optimistic UI update
         setTasks(prev => prev.map(t => {
-            if (t.id === taskId && t.subtasks) {
-                return {
-                    ...t,
-                    subtasks: t.subtasks.map(s => s.id === subtaskId ? { ...s, status } : s)
-                };
+            if (t.id === taskId) {
+                return { ...t, subtasks: newSubtasks };
             }
             return t;
         }));
 
-        // In actual production, we'd hit a PATCH api/tasks/[id] endpoint here.
+        try {
+            await fetch(`/api/tasks/${taskId}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    entityId: id,
+                    entityType: "project",
+                    subtasks: newSubtasks
+                })
+            });
+        } catch (e) {
+            console.error(e);
+        }
     };
 
     if (loading) return (
@@ -122,8 +143,10 @@ export default function ProjectDetailPage() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-2 mt-12">
                 <div className="lg:col-span-2 space-y-6">
                     <div className="flex justify-between items-center mb-4">
-                        <h2 className="text-2xl font-bold">Execution Board</h2>
-                        <Button size="sm"><Plus className="w-4 h-4 mr-2" /> New Task</Button>
+                        <h2 className="text-2xl font-bold uppercase tracking-tighter">Execution Board</h2>
+                        <Button size="sm" onClick={() => setTaskDialogOpen(true)} className="rounded-none bg-slate-900">
+                            <Plus className="w-4 h-4 mr-2" /> New Task
+                        </Button>
                     </div>
 
                     <div className="space-y-4">
@@ -251,6 +274,13 @@ export default function ProjectDetailPage() {
                     </Card>
                 </div>
             </div>
+            <TaskDialog
+                open={taskDialogOpen}
+                onOpenChange={setTaskDialogOpen}
+                entityId={id as string}
+                entityType="project"
+                onSuccess={fetchTasks}
+            />
         </div>
     );
 }

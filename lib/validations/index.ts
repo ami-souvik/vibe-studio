@@ -29,6 +29,11 @@ export const taskSchema = z.object({
   dueDate: z.string().min(1, "Due date is required"),
   assigned_to: z.string().optional().default("current-user"),
   status: z.enum(["open", "done"]).default("open"),
+  subtasks: z.array(z.object({
+    title: z.string().min(1),
+    status: z.enum(["open", "done"]).default("open")
+  })).optional().default([]),
+  notes: z.string().optional(),
 });
 
 export const projectSchema = z.object({

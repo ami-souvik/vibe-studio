@@ -11,7 +11,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     const resolvedParams = await params;
     const id = resolvedParams.id;
     const body = await req.json();
-    const { status, parentPK, entityId, entityType, title, dueDate, taskType } = body;
+    const { status, parentPK, entityId, entityType, title, dueDate, taskType, subtasks } = body;
 
     const PK = parentPK || (entityId && entityType ? (entityType === 'project' ? `PROJECT#${entityId}` : `LEAD#${entityId}`) : null);
 
@@ -37,6 +37,10 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     if (taskType) {
         updateParts.push("taskType = :taskType");
         attrValues[":taskType"] = taskType;
+    }
+    if (subtasks) {
+        updateParts.push("subtasks = :subtasks");
+        attrValues[":subtasks"] = subtasks;
     }
 
     const command = new UpdateCommand({
