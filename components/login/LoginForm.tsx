@@ -6,7 +6,7 @@ import { signIn } from "next-auth/react";
 import { toast } from "sonner";
 import { Loader2, Lock, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Input } from "@/components/ui/core";
 import { Label } from "@/components/ui/label";
 
 export default function LoginForm() {
