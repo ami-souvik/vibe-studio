@@ -19,6 +19,7 @@ import { Card, CardContent } from "@/components/ui/core";
 import { toast } from "sonner";
 
 import { PageHeader } from "@/components/dashboard/page-header";
+import { EmptyTable } from "@/components/layout/empty-table";
 
 export default function SiteVisitsPage() {
   const [visits, setVisits] = useState<SiteVisitDraft[]>([]);
@@ -70,14 +71,11 @@ export default function SiteVisitsPage() {
           Surveying archives...
         </div>
       ) : visits.length === 0 ? (
-        <div className="py-20 text-center text-slate-400 border-2 border-dashed rounded-xl flex flex-col items-center gap-4">
-          <MapPin className="w-12 h-12 opacity-10" />
-          <p className="font-serif italic">No survey records found in the ledger.</p>
-        </div>
+        <EmptyTable label="Surveys" onAction={() => router.push("/leads")} />
       ) : (
         <>
           {/* PC View: Table */}
-          <div className="hidden md:block border rounded-xl bg-card/50 shadow-sm overflow-hidden">
+          <div className="hidden md:block bg-card/50">
             <Table>
               <TableHeader className="bg-card border-b">
                 <TableRow>

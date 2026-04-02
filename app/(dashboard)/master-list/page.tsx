@@ -20,6 +20,7 @@ import {
 import { cn } from "@/lib/utils";
 
 import { PageHeader } from "@/components/dashboard/page-header";
+import { EmptyTable } from "@/components/layout/empty-table";
 
 interface PriceListHistory {
   SK: string;
@@ -514,9 +515,7 @@ export default function MasterListPage() {
       {activeTab === "history" && (
         <div className="space-y-4">
           {history.length === 0 && (
-            <p className="text-center py-20 text-slate-400 italic font-serif">
-              No archived versions found.
-            </p>
+            <EmptyTable label="Archived Versions" onAction={() => setActiveTab("master")} />
           )}
           {history.map((version, idx) => (
             <Card

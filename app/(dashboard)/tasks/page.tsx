@@ -21,6 +21,7 @@ import { PageHeader } from "@/components/dashboard/page-header";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { EmptyTable } from "@/components/layout/empty-table";
 
 export default function TasksPage() {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -253,6 +254,8 @@ export default function TasksPage() {
         <div className="py-20 text-center animate-pulse text-slate-400 font-serif">
           Compiling master schedule...
         </div>
+      ) : tasks.length === 0 ? (
+        <EmptyTable label="Tasks" onAction={() => router.push("/leads")} />
       ) : view === "list" ? (
         <div className="grid grid-cols-1 gap-4">
           {getFilteredTasks().map((task) => (

@@ -40,76 +40,71 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: 0;
-  --radius-md: 0;
-  --radius-lg: 0;
-  --radius-xl: 0;
-  --radius-2xl: 0;
-  --radius-3xl: 0;
-  --radius-4xl: 0;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2rem;
 }
 
 :root {
-  --background: #f8f5f2;
-  /* Creamy newspaper background */
-  --foreground: #1a1a1a;
-  /* Deep ink text */
+  --background: #f8f9fb;
+  --foreground: #111827;
   --card: #ffffff;
-  --card-foreground: #1a1a1a;
+  --card-foreground: #111827;
   --popover: #ffffff;
-  --popover-foreground: #1a1a1a;
-  --primary: #2c2c2c;
-  /* Anthracite/Ink */
-  --primary-foreground: #f8f5f2;
-  --secondary: #f0ede9;
-  --secondary-foreground: #1a1a1a;
-  --muted: #f0ede9;
-  --muted-foreground: #5a5a5a;
-  --accent: #f0ede9;
-  --accent-foreground: #1a1a1a;
+  --popover-foreground: #111827;
+  --primary: #111827;
+  --primary-foreground: #ffffff;
+  --secondary: #f3f4f6;
+  --secondary-foreground: #111827;
+  --muted: #f3f4f6;
+  --muted-foreground: #6b7280;
+  --accent: #f3f4f6;
+  --accent-foreground: #111827;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: #e2e0dd;
-  --input: #e2e0dd;
-  --ring: #1a1a1a;
-  --radius: 0px;
-  /* Sharp corners for newspaper feel */
-  --sidebar: #f0ede9;
-  --sidebar-foreground: #1a1a1a;
-  --sidebar-primary: #1a1a1a;
-  --sidebar-primary-foreground: #f8f5f2;
-  --sidebar-accent: #e2e0dd;
-  --sidebar-accent-foreground: #1a1a1a;
-  --sidebar-border: #e2e0dd;
-  --sidebar-ring: #1a1a1a;
+  --border: #e5e7eb;
+  --input: #e5e7eb;
+  --ring: #111827;
+  --radius: 0.75rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #6b7280;
+  --sidebar-primary: #111827;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f3f4f6;
+  --sidebar-accent-foreground: #111827;
+  --sidebar-border: #f3f4f6;
+  --sidebar-ring: #111827;
 }
 
 .dark {
-  --background: #121212;
-  --foreground: #f0ede9;
-  --card: #1a1a1a;
-  --card-foreground: #f0ede9;
-  --popover: #1a1a1a;
-  --popover-foreground: #f0ede9;
-  --primary: #f0ede9;
-  --primary-foreground: #121212;
-  --secondary: #2c2c2c;
-  --secondary-foreground: #f0ede9;
-  --muted: #2c2c2c;
-  --muted-foreground: #a0a0a0;
-  --accent: #2c2c2c;
-  --accent-foreground: #f0ede9;
+  --background: #0b0f19;
+  --foreground: #f9fafb;
+  --card: #111827;
+  --card-foreground: #f9fafb;
+  --popover: #111827;
+  --popover-foreground: #f9fafb;
+  --primary: #f9fafb;
+  --primary-foreground: #111827;
+  --secondary: #1f2937;
+  --secondary-foreground: #f9fafb;
+  --muted: #1f2937;
+  --muted-foreground: #9ca3af;
+  --accent: #1f2937;
+  --accent-foreground: #f9fafb;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: #2c2c2c;
-  --input: #2c2c2c;
-  --ring: #f0ede9;
-  --sidebar: #121212;
-  --sidebar-foreground: #f0ede9;
-  --sidebar-primary: #f0ede9;
-  --sidebar-primary-foreground: #121212;
-  --sidebar-accent: #2c2c2c;
-  --sidebar-accent-foreground: #f0ede9;
-  --sidebar-border: #2c2c2c;
-  --sidebar-ring: #f0ede9;
+  --border: #1f2937;
+  --input: #1f2937;
+  --ring: #f9fafb;
+  --sidebar: #0b0f19;
+  --sidebar-foreground: #9ca3af;
+  --sidebar-primary: #f9fafb;
+  --sidebar-primary-foreground: #0b0f19;
+  --sidebar-accent: #1f2937;
+  --sidebar-accent-foreground: #f9fafb;
+  --sidebar-border: #1f2937;
+  --sidebar-ring: #f9fafb;
 }
 
 @layer base {
@@ -119,28 +114,17 @@
 
   body {
     @apply bg-background text-foreground;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
   h1,
   h2,
   h3,
-  h4 {
-    font-family: var(--font-serif-normal), serif !important;
+  h4,
+  h5,
+  h6 {
     @apply font-bold tracking-tight text-foreground;
   }
-}
-
-.font-serif {
-  font-family: var(--font-serif-normal), serif !important;
-}
-
-.serif-italic {
-  font-family: var(--font-serif), serif !important;
-  font-style: italic;
-}
-
-th {
-  @apply font-medium;
 }
 
 ::selection {
@@ -149,15 +133,31 @@ th {
 }
 
 /* Hide number input spinners */
-/* Chrome, Safari, Edge, Opera */
 input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
 
-/* Firefox */
 input[type="number"] {
   -moz-appearance: textfield;
   appearance: textfield;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #e5e7eb;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #d1d5db;
 }

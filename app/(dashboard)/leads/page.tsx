@@ -12,18 +12,7 @@ import {
 } from "@/components/ui/table";
 import { Input, Select } from "@/components/ui/core";
 import { Lead } from "@/types";
-import {
-  Plus,
-  Phone,
-  MessageCircle,
-  Search,
-  Filter,
-  Check,
-  ChevronRight,
-  User,
-  Trash,
-} from "lucide-react";
-import Link from "next/link";
+import { Plus, Phone, MessageCircle, Search, Check, ChevronRight, Trash } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/core";
@@ -31,6 +20,7 @@ import { toast } from "sonner";
 import { LeadDialog } from "@/components/leads/lead-dialog";
 
 import { PageHeader } from "@/components/dashboard/page-header";
+import { EmptyTable } from "@/components/layout/empty-table";
 
 export default function LeadsPage() {
   const [leads, setLeads] = useState<Lead[]>([]);
@@ -154,13 +144,11 @@ export default function LeadsPage() {
       {loading ? (
         <div className="py-20 text-center animate-pulse text-slate-400">Loading pipeline...</div>
       ) : leads.length === 0 ? (
-        <div className="py-20 text-center text-slate-400 border-2 border-dashed rounded-xl font-medium uppercase tracking-widest text-[10px]">
-          No records found
-        </div>
+        <EmptyTable label="Leads" onAction={() => setIsCreateDialogOpen(true)} />
       ) : (
         <>
           {/* PC View: Table */}
-          <div className="hidden md:block border rounded-xl bg-card/50 shadow-sm overflow-hidden">
+          <div className="hidden md:block bg-card/50">
             <Table>
               <TableHeader className="bg-card border-b">
                 <TableRow>

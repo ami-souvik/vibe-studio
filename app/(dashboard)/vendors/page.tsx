@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { VendorDialog } from "@/components/vendors/vendor-dialog";
 import { useSession } from "next-auth/react";
+import { EmptyTable } from "@/components/layout/empty-table";
 
 export default function VendorsPage() {
   const [vendors, setVendors] = useState<Vendor[]>([]);
@@ -126,9 +127,7 @@ export default function VendorsPage() {
           Loading vendors...
         </div>
       ) : vendors.length === 0 ? (
-        <div className="py-20 text-center text-slate-400 border-2 border-dashed rounded-xl font-medium uppercase tracking-widest text-[10px]">
-          No vendors found
-        </div>
+        <EmptyTable label="Vendors" onAction={() => setIsCreateDialogOpen(true)} />
       ) : (
         <div className="border rounded-xl bg-card/50 shadow-sm overflow-hidden overflow-x-auto">
           <Table>

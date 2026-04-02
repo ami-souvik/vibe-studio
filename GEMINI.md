@@ -80,126 +80,81 @@ Follow Next.js recommended ESLint configuration:
 
 ## 🎨 UI & Design System (Based on Reference Images)
 
-The UI should follow a **minimal, soft, and modern SaaS dashboard aesthetic**.
+The UI follows a **modern, clean SaaS dashboard aesthetic** with a "card-on-canvas" layout.
 
 ### Core Design Principles
 
-- Clean, airy layout with **ample whitespace**
-- Soft shadows and subtle depth
-- Rounded corners (medium to large radius)
-- Calm, non-distracting color palette
-- Focus on usability over decoration
+- **Canvas Background**: A subtle, light gray-blue background (`#F8F9FB`) that makes the content pop.
+- **Content Card**: The main content resides in a large, white container with generous rounded corners (`rounded-[24px]`).
+- **Sidebar**: A persistent left-aligned sidebar with a clear hierarchy.
+- **Ample Whitespace**: Generous padding and margins to create an airy, premium feel.
+- **Soft Shadows**: Use subtle shadows (`shadow-sm` or custom `shadow-[0_8px_30px_rgb(0,0,0,0.04)]`) for depth.
 
 ---
 
 ### 🌈 Colors
 
-Use soft, muted tones:
-
-- Background: `#F8F9FB` or very light gray
-- Card Background: `#FFFFFF`
-- Primary Text: `#1F2937`
-- Secondary Text: `#6B7280`
-- Accent Colors:
-  - Purple (Work): soft lavender
-  - Yellow (Campaign): muted amber
-  - Blue (Research): light blue
-  - Pink (Study): soft pink
-
-Badges should be **pastel with low saturation**.
+- **Background (Canvas)**: `#F8F9FB`
+- **Surface (Card)**: `#FFFFFF`
+- **Sidebar Background**: `#FFFFFF` or very subtle ivory.
+- **Text Primary**: `#111827` (Dark Gray/Zinc-900)
+- **Text Secondary**: `#6B7280` (Medium Gray/Zinc-500)
+- **Text Muted**: `#9CA3AF` (Light Gray/Zinc-400)
+- **Primary Action**: `#111827` (Deep Indigo/Dark Zinc)
+- **Accent Colors (Status Badges)**:
+  - **Work (Purple)**: BG `#F3E8FF`, Text `#7C3AED`, Dot `#7C3AED`
+  - **Campaign (Yellow)**: BG `#FEF3C7`, Text `#D97706`, Dot `#D97706`
+  - **Research (Blue)**: BG `#E0F2FE`, Text `#0284C7`, Dot `#0284C7`
+  - **Study (Pink)**: BG `#FCE7F3`, Text `#DB2777`, Dot `#DB2777`
 
 ---
 
 ### 🧱 Layout
 
-- Sidebar navigation on the left
-- Main content area with card-based layout
-- Use consistent spacing scale (8px grid system)
-- Maintain visual hierarchy using typography and spacing
+- **Sidebar**: Fixed width (`260px`), contains logo, "New Content" button, primary nav, and footer nav.
+- **Main Content**: A flex-1 container with a large inner card.
+- **Inner Card**: `bg-white rounded-[24px] shadow-sm border border-slate-100/50 m-6 p-10 min-h-[calc(100vh-48px)]`.
 
 ---
 
 ### 🔲 Components
 
-#### Cards
+#### Navigation Items
 
-- Rounded corners (12px–16px)
-- Light shadow (not heavy)
-- Subtle hover effect
+- **Default State**: Transparent background, `text-zinc-500`, `font-medium`.
+- **Active State**: Light background (`bg-zinc-100`), `text-zinc-900`, bold/semibold weighting.
+- **Hover State**: Subtle background change (`bg-zinc-50`).
 
-#### Buttons
+#### Feature Cards
 
-- Primary: solid with soft contrast
-- Secondary: outline or ghost
-- Rounded corners
-- Smooth hover transitions
+- **Container**: `bg-white border border-slate-100 rounded-[20px] p-6 hover:shadow-md transition-all`.
+- **Icon/Image Area**: Centered artwork or icons with soft background blobs.
 
 #### Tables / Lists
 
-- Clean rows with subtle separators
-- Hover highlight on rows
-- Right-aligned actions (icons/menu)
+- **Header**: Subtle text, small font size, uppercase tracking.
+- **Rows**: Large height, minimal borders, subtle hover effects.
+- **Badges**: Rounded pill (`rounded-full`), small text, semi-bold.
 
-#### Tags / Badges
+#### Buttons
 
-- Rounded pill shape
-- Soft background colors
-- Small font size
+- **Primary**: `#111827` background, white text, `rounded-xl`, `px-6 py-3`.
+- **Ghost**: Zinc text, no border, subtle hover.
 
 ---
 
 ### 🔤 Typography
 
-- Use modern sans-serif (Inter preferred)
-- Clear hierarchy:
-  - Heading: bold, larger size
-  - Subheading: medium weight
-  - Body: regular
-
-- Avoid overly large text blocks
-
----
-
-### ✨ Interaction & UX
-
-- Smooth transitions (150–250ms ease)
-- Subtle hover states
-- No aggressive animations
-- Keep interactions predictable and fast
-
----
-
-## ⚡ Performance Guidelines
-
-- Use server-side rendering when beneficial
-- Lazy load components
-- Optimize images and assets
-- Minimize bundle size
-- Avoid unnecessary re-renders
+- **Primary Font**: Inter or Geist Sans.
+- **Headings**: `text-2xl` or `text-3xl`, `font-bold`, `tracking-tight`.
+- **Body**: `text-sm` or `text-base`, `leading-relaxed`.
 
 ---
 
 ## ✅ Code Quality Checklist
 
-Before committing:
-
-- Code passes ESLint
-- Code is formatted with Prettier
-- No unused imports or variables
-- Components are reusable and clean
-- UI matches design system
-- No console logs or debug code
-
----
-
-## 🚀 Summary
-
-Write code that is:
-
-- Clean
-- Consistent
-- Scalable
-- Performant
-- Visually minimal and elegant
-
-Follow both **engineering discipline** and **design simplicity** at all times.
+- Code passes ESLint & Prettier.
+- Components are small, reusable, and follow the design system.
+- Responsive design is implemented (sidebar collapses or goes into drawer on mobile).
+- No hardcoded colors outside the design system.
+- Smooth transitions for hover and active states.

@@ -30,6 +30,7 @@ import { Input, Card, CardContent } from "@/components/ui/core";
 import { toast } from "sonner";
 
 import { PageHeader } from "@/components/dashboard/page-header";
+import { EmptyTable } from "@/components/layout/empty-table";
 
 export default function PaymentsPage() {
   const [payments, setPayments] = useState<Payment[]>([]);
@@ -126,13 +127,11 @@ export default function PaymentsPage() {
           Auditing capital archives...
         </div>
       ) : filteredPayments.length === 0 ? (
-        <div className="py-20 text-center text-slate-400 border-2 border-dashed rounded-xl">
-          No records found
-        </div>
+        <EmptyTable label="Payments" onAction={() => router.push("/payments/new")} />
       ) : (
         <>
           {/* PC View: Table */}
-          <div className="hidden md:block border rounded-xl bg-card/50 shadow-sm overflow-hidden">
+          <div className="hidden md:block bg-card/50">
             <Table>
               <TableHeader className="bg-card border-b">
                 <TableRow>
