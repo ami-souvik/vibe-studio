@@ -12,10 +12,13 @@ import {
 } from "@/components/ui/table";
 import { Input, Select } from "@/components/ui/core";
 import { Vendor } from "@/types";
-import { Plus, Phone, Search, Trash, User, Mail, MapPin, Tag } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Plus, Phone, Search, Trash, User, Mail, MapPin, Tag, Edit2 } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/dashboard/page-header";
+import { PageContainer } from "@/components/dashboard/page-container";
+import { StatusBadge } from "@/components/dashboard/status-badge";
+import { MobileCard } from "@/components/dashboard/mobile-card";
+import { ResponsiveView } from "@/components/dashboard/responsive-view";
 import { VendorDialog } from "@/components/vendors/vendor-dialog";
 import { useSession } from "next-auth/react";
 import { EmptyTable } from "@/components/layout/empty-table";
@@ -60,7 +63,8 @@ export default function VendorsPage() {
     fetchVendors();
   }, [search, categoryFilter]);
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = async (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
     if (!confirm("Are you sure you want to delete this vendor?")) return;
     try {
       const res = await fetch(`/api/vendors/${id}`, { method: "DELETE" });
@@ -77,14 +81,14 @@ export default function VendorsPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <PageContainer>
       <PageHeader
         title="Vendor Management"
         description="Manage your suppliers and procurement contacts."
         actions={
           isAdmin && (
             <>
-              <Button onClick={() => setIsCreateDialogOpen(true)}>
+              <Button onClick={() => setIsCreateDialogOpen(true)} className="rounded-full">
                 <Plus className="w-4 h-4 mr-2" />
                 Add Vendor
               </Button>
@@ -98,12 +102,12 @@ export default function VendorsPage() {
         }
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         <div className="relative col-span-1 md:col-span-2">
-          <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search by vendor name or contact person..."
-            className="pl-10 h-10"
+            placeholder="Search vendors..."
+            className="pl-10 h-10 rounded-xl"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -111,7 +115,7 @@ export default function VendorsPage() {
         <Select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="h-10"
+          className="h-10 rounded-xl"
         >
           <option value="all">All Categories</option>
           {categories.map((cat) => (
@@ -129,99 +133,156 @@ export default function VendorsPage() {
       ) : vendors.length === 0 ? (
         <EmptyTable label="Vendors" onAction={() => setIsCreateDialogOpen(true)} />
       ) : (
-        <div className="border rounded-xl bg-card/50 shadow-sm overflow-hidden overflow-x-auto">
-          <Table>
-            <TableHeader className="bg-card border-b">
-              <TableRow>
-                <TableHead className="font-bold py-4">Vendor Details</TableHead>
-                <TableHead className="font-bold">Contact Person</TableHead>
-                <TableHead className="font-bold">Contact Info</TableHead>
-                <TableHead className="font-bold">Category</TableHead>
-                <TableHead className="font-bold">GST Number</TableHead>
-                {isAdmin && <TableHead className="text-right pr-6 font-bold">Actions</TableHead>}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {vendors.map((vendor) => (
-                <TableRow key={vendor.id} className="group hover:bg-slate-50/5 transition-colors">
-                  <TableCell>
-                    <div className="font-bold">{vendor.name}</div>
-                    <div className="flex items-center gap-1 text-[10px] text-slate-400 italic">
-                      <MapPin className="h-2.5 w-2.5" />
-                      {vendor.address || "No address provided"}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <User className="h-4 w-4 text-slate-400" />
-                      <span className="text-sm font-medium">{vendor.contactPerson}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex flex-col gap-1">
-                      <div className="flex items-center gap-2 text-sm">
-                        <Phone className="h-3 w-3 text-slate-400" />
-                        {vendor.phone}
-                      </div>
-                      {vendor.email && (
-                        <div className="flex items-center gap-2 text-xs text-slate-400">
-                          <Mail className="h-3 w-3" />
-                          {vendor.email}
-                        </div>
-                      )}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      variant="outline"
-                      className="border-slate-900 bg-white rounded-none text-[10px] uppercase font-black tracking-widest flex items-center gap-1 w-fit"
+        <ResponsiveView
+          desktop={
+            <div className="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm">
+              <Table>
+                <TableHeader className="bg-slate-50/50 border-b border-slate-100">
+                  <TableRow>
+                    <TableHead className="font-bold py-4 px-6 text-zinc-900">
+                      Vendor Details
+                    </TableHead>
+                    <TableHead className="font-bold text-zinc-900">Contact Person</TableHead>
+                    <TableHead className="font-bold text-zinc-900">Contact Info</TableHead>
+                    <TableHead className="font-bold text-zinc-900">Category</TableHead>
+                    <TableHead className="font-bold text-zinc-900">GST Number</TableHead>
+                    {isAdmin && (
+                      <TableHead className="text-right pr-6 font-bold text-zinc-900">
+                        Actions
+                      </TableHead>
+                    )}
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {vendors.map((vendor) => (
+                    <TableRow
+                      key={vendor.id}
+                      className="group hover:bg-slate-50/50 transition-colors"
                     >
-                      <Tag className="h-2.5 w-2.5" />
-                      {vendor.category}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <span className="text-xs font-mono text-slate-500">
-                      {vendor.gstNumber || "N/A"}
-                    </span>
-                  </TableCell>
-                  {isAdmin && (
-                    <TableCell className="text-right pr-6">
-                      <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <VendorDialog
-                          vendor={vendor}
-                          onSuccess={(updated) =>
-                            setVendors(vendors.map((v) => (v.id === updated.id ? updated : v)))
-                          }
-                          trigger={
+                      <TableCell className="px-6 py-5">
+                        <div className="font-bold text-zinc-900">{vendor.name}</div>
+                        <div className="flex items-center gap-1.5 text-[10px] text-slate-400 mt-1">
+                          <MapPin className="h-3 w-3" />
+                          {vendor.address || "No address provided"}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          <div className="w-7 h-7 rounded-full bg-slate-50 flex items-center justify-center text-[10px] font-bold text-slate-400 border border-slate-100">
+                            <User className="h-3.5 w-3.5" />
+                          </div>
+                          <span className="text-sm font-medium text-zinc-600">
+                            {vendor.contactPerson}
+                          </span>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex flex-col gap-1">
+                          <div className="flex items-center gap-2 text-sm text-zinc-600 font-medium">
+                            <Phone className="h-3 w-3 text-slate-300" />
+                            {vendor.phone}
+                          </div>
+                          {vendor.email && (
+                            <div className="flex items-center gap-2 text-xs text-slate-400">
+                              <Mail className="h-3 w-3" />
+                              {vendor.email}
+                            </div>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <StatusBadge
+                          label={vendor.category}
+                          variant="zinc"
+                          className="bg-slate-50 border-none"
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <span className="text-xs font-mono font-bold text-slate-400">
+                          {vendor.gstNumber || "N/A"}
+                        </span>
+                      </TableCell>
+                      {isAdmin && (
+                        <TableCell className="text-right pr-6">
+                          <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-all">
+                            <VendorDialog
+                              vendor={vendor}
+                              onSuccess={(updated) =>
+                                setVendors(vendors.map((v) => (v.id === updated.id ? updated : v)))
+                              }
+                              trigger={
+                                <Button
+                                  variant="ghost"
+                                  size="icon-sm"
+                                  className="text-slate-300 hover:text-zinc-900 rounded-full"
+                                  title="Edit Vendor"
+                                >
+                                  <Edit2 className="w-4 h-4" />
+                                </Button>
+                              }
+                            />
                             <Button
                               variant="ghost"
                               size="icon-sm"
-                              className="text-indigo-600 bg-indigo-50"
-                              title="Edit Vendor"
+                              className="text-slate-300 hover:text-red-600 hover:bg-red-50 rounded-full"
+                              onClick={(e) => handleDelete(vendor.id, e)}
+                              title="Delete Vendor"
                             >
-                              <Plus className="w-4 h-4 rotate-45" />
+                              <Trash className="w-4 h-4" />
                             </Button>
-                          }
-                        />
+                          </div>
+                        </TableCell>
+                      )}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          }
+          mobile={vendors.map((vendor) => (
+            <MobileCard
+              key={vendor.id}
+              title={vendor.name}
+              subtitle={vendor.contactPerson}
+              headerIcon={<Tag className="h-5 w-5 text-slate-400" />}
+              status={<StatusBadge label={vendor.category} variant="zinc" />}
+              details={[
+                { label: "Phone", value: vendor.phone },
+                { label: "GST", value: vendor.gstNumber || "N/A" },
+              ]}
+              actions={
+                isAdmin && (
+                  <div className="flex gap-2">
+                    <VendorDialog
+                      vendor={vendor}
+                      onSuccess={(updated) =>
+                        setVendors(vendors.map((v) => (v.id === updated.id ? updated : v)))
+                      }
+                      trigger={
                         <Button
                           variant="ghost"
                           size="icon-sm"
-                          className="text-slate-400 hover:text-red-600 hover:bg-red-50"
-                          onClick={() => handleDelete(vendor.id)}
-                          title="Delete Vendor"
+                          className="h-8 w-8 text-slate-300 rounded-full"
                         >
-                          <Trash className="w-4 h-4" />
+                          <Edit2 className="w-4 h-4" />
                         </Button>
-                      </div>
-                    </TableCell>
-                  )}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+                      }
+                    />
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      className="h-8 w-8 text-slate-300 rounded-full"
+                      onClick={(e) => handleDelete(vendor.id, e)}
+                    >
+                      <Trash className="w-4 h-4" />
+                    </Button>
+                  </div>
+                )
+              }
+            />
+          ))}
+        />
       )}
-    </div>
+    </PageContainer>
   );
 }

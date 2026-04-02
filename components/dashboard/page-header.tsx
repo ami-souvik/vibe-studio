@@ -11,14 +11,14 @@ interface PageHeaderProps {
 
 export function PageHeader({ title, description, actions, className, children }: PageHeaderProps) {
   return (
-    <div className={cn("mb-2 w-full", className)}>
+    <div className={cn("mb-10 w-full", className)}>
       <div className="md:flex justify-between items-start gap-4 space-y-4 md:space-y-0">
-        <div>
-          <h1 className="text-xl md:text-2xl font-bold tracking-tight leading-tight text-[#111827]">
+        <div className="space-y-1">
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight leading-tight text-[#111827]">
             {title}
           </h1>
           {description && (
-            <p className="font-bold text-zinc-400/80 text-sm md:text-base leading-relaxed">
+            <p className="font-medium text-slate-400 text-sm md:text-base leading-relaxed">
               {description}
             </p>
           )}

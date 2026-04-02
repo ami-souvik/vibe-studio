@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { Project, Task, TaskStatus, DocumentItem, Quotation, Payment } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/core";
-import { Badge } from "@/components/ui/badge";
 import {
   User,
   Calendar,
@@ -14,20 +13,34 @@ import {
   Plus,
   LayoutList,
   CheckSquare,
-  Square,
   DollarSign,
   FileText,
   CreditCard,
+  Target,
+  ArrowUpRight,
+  Landmark,
+  Package,
+  Activity,
+  Square,
+  ChevronRight,
+  ShieldCheck,
+  ChevronDown,
+  Loader2,
+  Eye,
 } from "lucide-react";
 import Link from "next/link";
 import { PageHeader } from "@/components/dashboard/page-header";
+import { PageContainer } from "@/components/dashboard/page-container";
+import { StatusBadge } from "@/components/dashboard/status-badge";
 import { TaskDialog } from "@/components/tasks/task-dialog";
 import { DocumentSection } from "@/components/documents/document-section";
 import { TaskDocumentsDialog } from "@/components/tasks/task-documents-dialog";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 export default function ProjectDetailPage() {
   const { id } = useParams();
+  const router = useRouter();
   const [project, setProject] = useState<Project | null>(null);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [quotations, setQuotations] = useState<Quotation[]>([]);
@@ -75,7 +88,6 @@ export default function ProjectDetailPage() {
 
     const newSubtasks = tObj.subtasks?.map((s) => (s.id === subtaskId ? { ...s, status } : s));
 
-    // Optimistic UI update
     setTasks((prev) =>
       prev.map((t) => {
         if (t.id === taskId) {
@@ -146,11 +158,16 @@ export default function ProjectDetailPage() {
   if (loading)
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <div className="animate-spin h-8 w-8 border-b-2 border-primary rounded-full"></div>
+        <Loader2 className="h-8 w-8 animate-spin text-slate-300" />
       </div>
     );
 
-  if (!project) return <div>Project not found.</div>;
+  if (!project)
+    return (
+      <div className="p-20 text-center text-slate-400 font-black uppercase tracking-widest">
+        Project Archive Vacuous.
+      </div>
+    );
 
   const totalSubtasks = tasks.reduce((acc, t) => acc + (t.subtasks?.length || 0), 0);
   const completedSubtasks = tasks.reduce(
@@ -160,141 +177,179 @@ export default function ProjectDetailPage() {
   const progressPercent =
     totalSubtasks > 0 ? Math.round((completedSubtasks / totalSubtasks) * 100) : 0;
 
-  const headerActions = (
-    <div className="flex gap-3">
-      <Button
-        variant="outline"
-        className="rounded-none border-2 border-slate-900 font-bold uppercase px-6"
-        asChild
-      >
-        <Link href={`/payments/new?projectId=${project.id}`}>
-          <CreditCard className="w-4 h-4 mr-2" /> Record Payment
-        </Link>
-      </Button>
-      <Button
-        className="rounded-none bg-slate-900 text-white font-bold uppercase px-8 hover:bg-slate-800"
-        asChild
-      >
-        <Link href={`/quotation/new?projectId=${project.id}`}>
-          <Plus className="w-4 h-4 mr-2" /> New Quotation
-        </Link>
-      </Button>
-    </div>
-  );
-
   return (
-    <div className="max-w-6xl mx-auto space-y-8 pb-20">
+    <PageContainer>
       <PageHeader
         title={project.name}
-        description="Execution oversight, milestone tracking, and task management."
-        actions={headerActions}
-      >
-        <div className="flex items-center gap-6 text-sm text-slate-500 border-t border-slate-100 pt-4">
-          <div className="flex items-center gap-2">
-            <User className="w-4 h-4" />
-            <span className="font-medium">Hitesh Gupta (Supervisor)</span>
+        description="Execution oversight, milestone tracking, and standardizing the perspective."
+        actions={
+          <div className="flex gap-3">
+            <Button variant="outline" className="rounded-full px-6 font-bold" asChild>
+              <Link href={`/payments/new?projectId=${project.id}`}>
+                <CreditCard className="w-4 h-4 mr-2" /> Capital Flow
+              </Link>
+            </Button>
+            <Button className="rounded-full bg-zinc-900 text-white font-bold px-8" asChild>
+              <Link href={`/quotation/new?projectId=${project.id}`}>
+                <Plus className="w-4 h-4 mr-2" /> Estimation Artifact
+              </Link>
+            </Button>
           </div>
-          <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4" />
-            <span className="font-medium">
-              Started {new Date(project.createdAt).toLocaleDateString()}
+        }
+      >
+        <div className="flex flex-wrap items-center gap-8 mt-6">
+          <div className="flex items-center gap-2 text-zinc-900 font-bold">
+            <User className="w-4 h-4 text-slate-300" />
+            <span className="text-[10px] uppercase tracking-widest">Hitesh Gupta (Curator)</span>
+          </div>
+          <div className="flex items-center gap-2 text-zinc-900 font-bold">
+            <Calendar className="w-4 h-4 text-slate-300" />
+            <span className="text-[10px] uppercase tracking-widest">
+              Initiated {new Date(project.createdAt).toLocaleDateString()}
             </span>
           </div>
-          <div className="flex items-center gap-2">
-            <Badge
-              variant="outline"
-              className="rounded-none border-slate-900 bg-white text-[10px] font-black uppercase tracking-widest"
-            >
-              {project.status}
-            </Badge>
-          </div>
+          <StatusBadge label={project.status} variant="zinc" className="bg-slate-50 border-none" />
         </div>
       </PageHeader>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <MetricCard
-          label="Progress"
-          value={`${progressPercent}%`}
-          icon={<LayoutList className="w-4 h-4" />}
-          color="text-primary"
-        />
-        <MetricCard
-          label="Project Value"
-          value={`Rs. ${quotations[0]?.finalPrice?.toLocaleString() || "0"}`}
-          icon={<DollarSign className="w-4 h-4" />}
-          color="text-slate-900"
-        />
-        <MetricCard
-          label="Open Tasks"
-          value={tasks.length.toString()}
-          icon={<CheckSquare className="w-4 h-4" />}
-        />
-        <MetricCard label="Days Running" value="45" icon={<Clock className="w-4 h-4" />} />
+      {/* Execution Metrics */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mt-8">
+        {[
+          {
+            label: "Completion Velocity",
+            value: `${progressPercent}%`,
+            icon: LayoutList,
+            color: "bg-blue-50 text-blue-600",
+          },
+          {
+            label: "Standard Value",
+            value: `₹${quotations[0]?.finalPrice?.toLocaleString() || "0"}`,
+            icon: Target,
+            color: "bg-purple-50 text-purple-600",
+          },
+          {
+            label: "Action Units",
+            value: tasks.length.toString(),
+            icon: CheckSquare,
+            color: "bg-zinc-50 text-zinc-900",
+          },
+          { label: "Day Sequence", value: "45", icon: Clock, color: "bg-amber-50 text-amber-600" },
+        ].map((stat, i) => (
+          <div
+            key={i}
+            className="bg-white border border-slate-100 rounded-[32px] p-6 shadow-sm hover:shadow-md transition-all group cursor-pointer relative overflow-hidden"
+          >
+            <div className="flex items-center justify-between mb-4 relative z-10">
+              <div className={cn("p-2.5 rounded-2xl", stat.color)}>
+                <stat.icon className="w-5 h-5" />
+              </div>
+              <ArrowUpRight className="w-4 h-4 text-slate-300 opacity-0 group-hover:opacity-100 transition-all" />
+            </div>
+            <div className="space-y-1 relative z-10">
+              <p className="text-[10px] font-black uppercase tracking-widest text-slate-300">
+                {stat.label}
+              </p>
+              <h4 className="text-2xl font-bold text-zinc-900 tracking-tight leading-none">
+                {stat.value}
+              </h4>
+            </div>
+            {i === 0 && (
+              <div className="absolute bottom-0 left-0 right-0 h-1 bg-slate-50">
+                <div
+                  className="h-full bg-blue-500 rounded-r-full"
+                  style={{ width: `${progressPercent}%` }}
+                />
+              </div>
+            )}
+          </div>
+        ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-12">
-        <div className="lg:col-span-2 space-y-6">
-          <div className="flex justify-between items-center">
-            <h2 className="text-2xl font-bold uppercase tracking-tighter">Execution Board</h2>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 mt-12">
+        <div className="lg:col-span-2 space-y-8">
+          <div className="flex items-center justify-between px-2">
+            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-zinc-900 flex items-center gap-2">
+              <Activity className="w-4 h-4" />
+              Execution Board
+            </h3>
             <Button
-              size="sm"
+              size="icon-sm"
+              className="rounded-full bg-zinc-900 hover:scale-110 shadow-lg"
               onClick={() => setTaskDialogOpen(true)}
-              className="rounded-none bg-slate-900"
             >
-              <Plus className="w-4 h-4 mr-2" /> New Task
+              <Plus className="w-4 h-4" />
             </Button>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-6">
             {tasks.length === 0 && (
-              <Card className="p-12 border-dashed flex flex-col items-center gap-4 bg-slate-50/50">
-                <LayoutList className="w-12 h-12 text-slate-300" />
-                <p className="text-slate-500 font-medium">
-                  Break down your project into rooms and execution tasks.
-                </p>
-                <Button variant="outline">Get Started with Task Templates</Button>
-              </Card>
+              <div className="bg-slate-50/50 border-2 border-dashed border-slate-100 rounded-[48px] p-20 text-center flex flex-col items-center gap-6">
+                <div className="w-20 h-20 rounded-[32px] bg-white shadow-xl flex items-center justify-center">
+                  <LayoutList className="w-8 h-8 text-slate-200" />
+                </div>
+                <div className="space-y-1">
+                  <p className="text-lg font-bold text-zinc-900 tracking-tight">
+                    Fragmentation of Workspace Required
+                  </p>
+                  <p className="text-xs font-medium text-slate-400">
+                    Break down your project into distinct rooms and execution trajectories.
+                  </p>
+                </div>
+                <Button
+                  variant="outline"
+                  className="rounded-full border-slate-200 text-zinc-900 font-bold uppercase text-[10px] tracking-widest h-10 px-6"
+                >
+                  Explore Frameworks
+                </Button>
+              </div>
             )}
+
             {tasks.map((task) => (
-              <Card key={task.id} className="overflow-hidden">
-                <CardHeader className="bg-slate-50/50 py-3 px-5 flex flex-row items-center justify-between border-b">
+              <Card
+                key={task.id}
+                className="rounded-[40px] border border-slate-100 bg-white shadow-sm overflow-hidden group"
+              >
+                <CardHeader className="bg-slate-50/50 p-8 flex flex-row items-center justify-between border-b border-slate-100">
                   <div className="flex flex-col">
-                    <CardTitle className="text-sm font-bold uppercase tracking-tight text-slate-700">
-                      {task.title}
-                    </CardTitle>
-                    <CardDescription className="text-xs">
-                      Due {new Date(task.dueDate).toLocaleDateString()}
+                    <div className="flex items-center gap-3">
+                      <h4 className="text-base font-bold text-zinc-900 tracking-tight">
+                        {task.title}
+                      </h4>
+                      <StatusBadge
+                        label={task.status}
+                        variant="zinc"
+                        className="bg-white border-slate-200 text-[9px] font-black"
+                      />
+                    </div>
+                    <div className="flex items-center gap-3 mt-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                      <Clock className="w-3.5 h-3.5" /> Due{" "}
+                      {new Date(task.dueDate).toLocaleDateString()}
                       {task.documents && task.documents.length > 0 && (
-                        <span className="ml-2 inline-flex items-center text-slate-400">
-                          &bull; <FileText className="w-3 h-3 ml-1 mr-0.5" />{" "}
-                          {task.documents.length}
+                        <span className="flex items-center gap-1 text-zinc-900">
+                          &bull; <FileText className="w-3.5 h-3.5 ml-1" /> {task.documents.length}{" "}
+                          Artifacts
                         </span>
                       )}
-                    </CardDescription>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Badge variant={task.status === "done" ? "default" : "secondary"}>
-                      {task.status}
-                    </Badge>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 text-slate-400 hover:text-slate-900 transition-colors"
-                      onClick={() => setActiveTaskDoc(task)}
-                    >
-                      <FileText className="w-4 h-4" />
-                    </Button>
-                  </div>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    className="rounded-full text-slate-300 hover:text-zinc-900 bg-white shadow-sm"
+                    onClick={() => setActiveTaskDoc(task)}
+                  >
+                    <FileText className="w-4 h-4" />
+                  </Button>
                 </CardHeader>
                 <CardContent className="p-0">
-                  <ul className="divide-y">
+                  <ul className="divide-y divide-slate-50">
                     {task.subtasks?.map((sub) => (
                       <li
                         key={sub.id}
-                        className="group flex items-center justify-between px-6 py-4 hover:bg-slate-50/80 transition-all"
+                        className="flex items-center justify-between p-6 hover:bg-slate-50/30 transition-all border-l-4 border-transparent hover:border-zinc-900"
                       >
                         <div className="flex items-center gap-4">
-                          <div
+                          <button
                             onClick={() =>
                               updateSubtaskStatus(
                                 task.id,
@@ -302,37 +357,42 @@ export default function ProjectDetailPage() {
                                 sub.status === "done" ? "open" : "done"
                               )
                             }
-                            className="cursor-pointer transition-transform active:scale-95"
+                            className={cn(
+                              "w-6 h-6 rounded-xl border-2 flex items-center justify-center transition-all",
+                              sub.status === "done"
+                                ? "bg-emerald-500 border-emerald-500 text-white shadow-lg"
+                                : "border-slate-100 hover:border-zinc-900"
+                            )}
                           >
                             {sub.status === "done" ? (
-                              <CheckCircle className="w-5 h-5 text-green-500 drop-shadow-sm" />
+                              <CheckCircle className="w-4 h-4" />
                             ) : (
-                              <Square className="w-5 h-5 text-slate-300 hover:text-primary transition-colors" />
+                              <div className="w-1.5 h-1.5 rounded-full bg-slate-100" />
                             )}
-                          </div>
+                          </button>
                           <span
-                            className={`text-sm font-medium ${sub.status === "done" ? "text-slate-400 line-through" : "text-slate-700"}`}
+                            className={cn(
+                              "text-sm font-bold tracking-tight",
+                              sub.status === "done"
+                                ? "text-slate-300 line-through"
+                                : "text-zinc-900"
+                            )}
                           >
                             {sub.title}
                           </span>
                         </div>
-                        <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-8 text-[10px] font-bold text-slate-400 uppercase tracking-widest px-2"
-                          >
-                            Log Note
-                          </Button>
-                          <Button variant="ghost" size="sm" className="h-8 text-slate-400">
-                            <Plus className="w-3 h-3" />
-                          </Button>
-                        </div>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          className="rounded-full opacity-0 group-hover:opacity-100 transition-all text-slate-300 hover:text-zinc-900 shrink-0"
+                        >
+                          <ChevronRight className="w-4 h-4" />
+                        </Button>
                       </li>
                     ))}
-                    <li className="px-6 py-3 bg-slate-50/30">
-                      <button className="text-xs font-bold text-primary flex items-center gap-1 hover:underline">
-                        <Plus className="w-3 h-3" /> Add Step
+                    <li className="px-8 py-4 bg-slate-50/20">
+                      <button className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-900 flex items-center gap-2 hover:translate-x-2 transition-transform">
+                        <Plus className="w-3.5 h-3.5" /> Append Action Point
                       </button>
                     </li>
                   </ul>
@@ -342,119 +402,121 @@ export default function ProjectDetailPage() {
           </div>
         </div>
 
-        <div className="space-y-4">
-          <Card className="border-primary/10 bg-gradient-to-br from-primary/5 to-white">
-            <CardHeader>
-              <CardTitle className="text-lg">Project Health</CardTitle>
+        <div className="space-y-8">
+          <Card className="rounded-[40px] p-8 border border-slate-100 bg-zinc-900 text-white shadow-xl relative overflow-hidden group">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 blur-3xl -mr-16 -mt-16 group-hover:bg-white/10 transition-all duration-700" />
+            <CardHeader className="p-0 mb-8 relative z-10">
+              <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400">
+                Atelier Flux
+              </h4>
+              <h3 className="text-xl font-bold tracking-tight mt-2">Activity Stream</h3>
             </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="space-y-2">
-                <div className="flex justify-between text-xs font-bold uppercase tracking-tight text-slate-400">
-                  <span>Total Completion</span>
-                  <span>{progressPercent}%</span>
+            <CardContent className="p-0 space-y-8 relative z-10">
+              {[
+                { title: "Material curation requested", user: "Ravi S.", time: "2h ago" },
+                { title: "Standard audit completed", user: "Priya D.", time: "5h ago" },
+                { title: "Blueprint sequence commit", user: "Hitesh G.", time: "Yesterday" },
+              ].map((update, i) => (
+                <div key={i} className="flex gap-4 group/item cursor-pointer">
+                  <div className="w-1 h-8 bg-zinc-700 rounded-full group-hover/item:bg-white transition-all duration-300 shrink-0" />
+                  <div>
+                    <p className="text-xs font-bold leading-tight group-hover/item:translate-x-1 transition-all">
+                      {update.title}
+                    </p>
+                    <p className="text-[9px] font-bold text-zinc-500 uppercase tracking-widest mt-1">
+                      {update.user} &bull; {update.time}
+                    </p>
+                  </div>
                 </div>
-                <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden border border-slate-100 shadow-inner">
-                  <div
-                    className="h-full bg-primary transition-all duration-700 ease-out shadow-lg"
-                    style={{ width: `${progressPercent}%` }}
-                  ></div>
-                </div>
-              </div>
-
-              <div className="pt-4 border-t space-y-4">
-                <ProjectUpdateItem
-                  title="Living Room Cutting Completed"
-                  user="Ravi S."
-                  time="2h ago"
-                />
-                <ProjectUpdateItem
-                  title="Kitchen Material Delivered"
-                  user="Priya D."
-                  time="5h ago"
-                />
-                <ProjectUpdateItem
-                  title="Installation for Master Bed started"
-                  user="Hitesh G."
-                  time="Yesterday"
-                />
-              </div>
+              ))}
+              <Button
+                variant="outline"
+                className="w-full rounded-2xl border-zinc-700 bg-transparent text-white text-[10px] font-bold uppercase tracking-widest h-10 hover:bg-zinc-800"
+              >
+                Full Log Sequence
+              </Button>
             </CardContent>
           </Card>
 
-          <Card className="rounded-none border-slate-200">
-            <CardHeader className="bg-slate-50 border-b">
-              <CardTitle className="text-sm font-bold flex items-center gap-2">
-                <CreditCard className="w-4 h-4" /> Recent Payments
-              </CardTitle>
+          <Card className="rounded-[40px] border border-slate-100 bg-white shadow-sm overflow-hidden">
+            <CardHeader className="border-b border-slate-50 p-8 flex items-center justify-between">
+              <div className="space-y-1">
+                <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+                  Capital Track
+                </h4>
+                <h5 className="font-bold text-zinc-900 text-base">Inbound Revenue</h5>
+              </div>
+              <div className="w-10 h-10 rounded-2xl bg-zinc-50 flex items-center justify-center text-zinc-400">
+                <DollarSign className="w-5 h-5" />
+              </div>
             </CardHeader>
             <CardContent className="p-0">
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-slate-50">
                 {payments.length === 0 && (
-                  <div className="p-8 text-center text-slate-400 italic text-xs">
-                    No payments recorded.
+                  <div className="p-12 text-center text-slate-300 text-[10px] font-bold uppercase tracking-widest italic">
+                    Inventory empty
                   </div>
                 )}
                 {payments.map((p) => (
                   <div
                     key={p.id}
-                    className="p-4 flex justify-between items-center bg-white group hover:bg-slate-50 transition-colors"
+                    className="p-6 flex items-center justify-between hover:bg-slate-50/50 transition-colors"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-none bg-green-50 border border-green-200 flex items-center justify-center text-green-600">
-                        <DollarSign className="w-4 h-4" />
+                      <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 shadow-sm">
+                        <ShieldCheck className="w-4 h-4" />
                       </div>
                       <div>
-                        <p className="text-xs font-bold">{p.milestone} Milestone</p>
-                        <p className="text-[10px] text-slate-400 uppercase font-bold tracking-tight">
-                          Amt: Rs. {p.amount?.toLocaleString()} • {p.status}
+                        <p className="text-sm font-bold text-zinc-900">{p.milestone} Unit</p>
+                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-tighter">
+                          ₹{p.amount?.toLocaleString()} &bull; {p.status}
                         </p>
                       </div>
                     </div>
-                    <Badge className="bg-slate-100 text-slate-400 text-[8px] border-none">
-                      REF-{p.id.slice(-4).toUpperCase()}
-                    </Badge>
+                    <ChevronRight className="w-4 h-4 text-slate-200" />
                   </div>
                 ))}
               </div>
             </CardContent>
           </Card>
 
-          <Card className="rounded-none border-slate-200">
-            <CardHeader className="bg-slate-50 border-b">
-              <CardTitle className="text-sm font-bold flex items-center gap-2">
-                <FileText className="w-4 h-4" /> Project Documents
-              </CardTitle>
+          <Card className="rounded-[40px] border border-slate-100 bg-white shadow-sm overflow-hidden">
+            <CardHeader className="border-b border-slate-50 p-8 flex items-center justify-between">
+              <div className="space-y-1">
+                <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+                  Perspective Archive
+                </h4>
+                <h5 className="font-bold text-zinc-900 text-base">Estimations</h5>
+              </div>
+              <div className="w-10 h-10 rounded-2xl bg-zinc-50 flex items-center justify-center text-zinc-400">
+                <FileText className="w-5 h-5" />
+              </div>
             </CardHeader>
             <CardContent className="p-0">
-              <div className="divide-y divide-slate-100">
-                {quotations.length === 0 && (
-                  <div className="p-8 text-center text-slate-400 italic text-xs">
-                    No documents available yet.
-                  </div>
-                )}
+              <div className="divide-y divide-slate-50">
                 {quotations.map((q) => (
                   <div
                     key={q.id}
-                    className="p-4 flex justify-between items-center group hover:bg-slate-50 transition-colors"
+                    className="p-6 flex items-center justify-between group hover:bg-slate-50/50 transition-colors"
                   >
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-none bg-white border flex items-center justify-center text-slate-400">
-                        <FileText className="w-4 h-4" />
-                      </div>
+                    <div className="flex items-center gap-3 text-zinc-900">
+                      <Package className="w-5 h-5 text-slate-300 group-hover:text-zinc-900 transition-colors" />
                       <div>
-                        <p className="text-xs font-bold">Estimation v{q.version}</p>
-                        <p className="text-[10px] text-slate-400 uppercase font-bold tracking-tight">
-                          Value: Rs. {q.finalPrice?.toLocaleString()}
+                        <p className="text-sm font-bold">Version {q.version}.0</p>
+                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-tighter">
+                          ₹{q.finalPrice?.toLocaleString()}
                         </p>
                       </div>
                     </div>
                     <Button
                       variant="ghost"
-                      size="sm"
-                      className="h-8 text-[10px] uppercase font-bold tracking-widest text-slate-300 group-hover:text-primary"
+                      size="icon-sm"
                       asChild
+                      className="rounded-full bg-white shadow-sm"
                     >
-                      <a href={`/quotation/${q.id}`}>View</a>
+                      <Link href={`/quotation/${q.id}`}>
+                        <Eye className="w-3.5 h-3.5" />
+                      </Link>
                     </Button>
                   </div>
                 ))}
@@ -465,11 +527,12 @@ export default function ProjectDetailPage() {
           <DocumentSection
             documents={project.documents || []}
             onUpdate={updateProjectDocs}
-            title="Uploads & Files"
+            title="Artifact Repository"
             isUpdating={isUpdating}
           />
         </div>
       </div>
+
       <TaskDialog
         open={taskDialogOpen}
         onOpenChange={setTaskDialogOpen}
@@ -483,46 +546,6 @@ export default function ProjectDetailPage() {
         onOpenChange={(open) => !open && setActiveTaskDoc(null)}
         onUpdate={updateTaskDocs}
       />
-    </div>
-  );
-}
-
-function MetricCard({
-  label,
-  value,
-  icon,
-  color,
-}: {
-  label: string;
-  value: string;
-  icon: React.ReactNode;
-  color?: string;
-}) {
-  return (
-    <Card className="py-2 shadow-sm hover:shadow-md transition-shadow">
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl border-r flex items-center justify-center text-slate-400 group-hover:text-primary transition-colors">
-          {icon}
-        </div>
-        <div>
-          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{label}</p>
-          <p className={`text-xl font-black ${color || "text-slate-900"}`}>{value}</p>
-        </div>
-      </div>
-    </Card>
-  );
-}
-
-function ProjectUpdateItem({ title, user, time }: { title: string; user: string; time: string }) {
-  return (
-    <div className="flex gap-3">
-      <div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 ring-4 ring-primary/10 shrink-0"></div>
-      <div className="space-y-0.5">
-        <p className="text-xs font-bold text-slate-800 leading-tight">{title}</p>
-        <p className="text-[10px] text-slate-400">
-          {user} • {time}
-        </p>
-      </div>
-    </div>
+    </PageContainer>
   );
 }

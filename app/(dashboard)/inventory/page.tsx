@@ -19,16 +19,19 @@ import {
   AlertTriangle,
   CheckCircle2,
   History,
-  Tag,
   Box,
   ArrowRightLeft,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { toast } from "sonner";
 import { PageHeader } from "@/components/dashboard/page-header";
+import { PageContainer } from "@/components/dashboard/page-container";
+import { StatusBadge } from "@/components/dashboard/status-badge";
+import { MobileCard } from "@/components/dashboard/mobile-card";
+import { ResponsiveView } from "@/components/dashboard/responsive-view";
 import { InventoryDialog } from "@/components/inventory/inventory-dialog";
 import { useSession } from "next-auth/react";
 import { EmptyTable } from "@/components/layout/empty-table";
+import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
 export default function InventoryPage() {
   const [inventory, setInventory] = useState<InventoryItem[]>([]);
@@ -88,15 +91,14 @@ export default function InventoryPage() {
   };
 
   const getStockStatus = (item: InventoryItem) => {
-    if (item.stockLevel <= 0)
-      return { label: "Out of Stock", variant: "destructive" as const, icon: AlertTriangle };
+    if (item.stockLevel <= 0) return { label: "Out of Stock", color: "red" as const };
     if (item.stockLevel <= item.minStockLevel)
-      return { label: "Low Stock", variant: "secondary" as const, icon: AlertTriangle };
-    return { label: "In Stock", variant: "default" as const, icon: CheckCircle2 };
+      return { label: "Low Stock", color: "yellow" as const };
+    return { label: "In Stock", color: "green" as const };
   };
 
   return (
-    <div className="space-y-6">
+    <PageContainer>
       <PageHeader
         title="Inventory Tracking"
         description="Monitor stock levels and manage procurement requirements."
@@ -117,9 +119,9 @@ export default function InventoryPage() {
         }
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
         <div className="relative col-span-1 md:col-span-2">
-          <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Search by item name..."
             className="pl-10 h-10"
@@ -148,116 +150,165 @@ export default function InventoryPage() {
       ) : inventory.length === 0 ? (
         <EmptyTable label="Inventory" onAction={() => setIsCreateDialogOpen(true)} />
       ) : (
-        <div className="border rounded-xl bg-card/50 shadow-sm overflow-hidden overflow-x-auto">
-          <Table>
-            <TableHeader className="bg-card border-b">
-              <TableRow>
-                <TableHead className="font-bold py-4">Item Details</TableHead>
-                <TableHead className="font-bold">Quantity</TableHead>
-                <TableHead className="font-bold">Status</TableHead>
-                <TableHead className="font-bold">Unit Price</TableHead>
-                <TableHead className="font-bold">Last Restock</TableHead>
-                {isAdmin && <TableHead className="text-right pr-6 font-bold">Actions</TableHead>}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {inventory.map((item) => {
-                const status = getStockStatus(item);
-                return (
-                  <TableRow key={item.id} className="group hover:bg-slate-50/5 transition-colors">
-                    <TableCell>
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-none bg-primary/10 flex items-center justify-center shrink-0 border border-primary/10 text-primary">
-                          <Box className="h-4 w-4" />
-                        </div>
-                        <div>
-                          <div className="font-bold">{item.name}</div>
-                          <Badge
-                            variant="outline"
-                            className="border-slate-200 bg-white rounded-none text-[8px] uppercase font-black tracking-[0.1em] px-1 h-4 flex items-center gap-1 w-fit mt-1"
-                          >
-                            <Tag className="h-2 w-2" />
-                            {item.category}
-                          </Badge>
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`text-sm font-bold ${item.stockLevel <= item.minStockLevel ? "text-red-500" : "text-slate-900"}`}
-                        >
-                          {item.stockLevel}
-                        </span>
-                        <span className="text-[10px] text-slate-400 uppercase font-medium">
-                          {item.unit}
-                        </span>
-                      </div>
-                      <div className="text-[9px] text-slate-400 mt-0.5">
-                        Min: {item.minStockLevel} {item.unit}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        variant={status.variant}
-                        className="capitalize flex items-center gap-1.5 w-fit rounded-none font-bold text-[9px] tracking-widest px-2 py-0.5"
-                      >
-                        <status.icon className="h-3 w-3" />
-                        {status.label}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <div className="font-mono text-xs">₹{item.unitPrice.toLocaleString()}</div>
-                      <div className="text-[9px] text-slate-400">per {item.unit}</div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex flex-col gap-1">
-                        <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600">
-                          <History className="h-3 w-3 text-slate-400" />
-                          {new Date(item.updatedAt).toLocaleDateString()}
-                        </div>
-                      </div>
-                    </TableCell>
+        <ResponsiveView
+          desktop={
+            <div className="bg-white border border-slate-100 rounded-2xl overflow-hidden">
+              <Table>
+                <TableHeader className="bg-slate-50/50 border-b">
+                  <TableRow>
+                    <TableHead className="font-bold py-4 pl-6">Item Details</TableHead>
+                    <TableHead className="font-bold">Quantity</TableHead>
+                    <TableHead className="font-bold">Status</TableHead>
+                    <TableHead className="font-bold">Unit Price</TableHead>
+                    <TableHead className="font-bold">Last Restock</TableHead>
                     {isAdmin && (
-                      <TableCell className="text-right pr-6">
-                        <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                          <InventoryDialog
-                            item={item}
-                            onSuccess={(updated) =>
-                              setInventory(
-                                inventory.map((i) => (i.id === updated.id ? updated : i))
-                              )
-                            }
-                            trigger={
+                      <TableHead className="text-right pr-6 font-bold">Actions</TableHead>
+                    )}
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {inventory.map((item) => {
+                    const status = getStockStatus(item);
+                    return (
+                      <TableRow
+                        key={item.id}
+                        className="group hover:bg-slate-50/10 transition-colors"
+                      >
+                        <TableCell className="pl-6">
+                          <div className="flex items-center gap-3">
+                            <div className="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center shrink-0 border border-slate-100 text-slate-400">
+                              <Box className="h-4 w-4" />
+                            </div>
+                            <div>
+                              <div className="font-bold text-slate-900">{item.name}</div>
+                              <div className="text-[10px] text-slate-400 font-bold uppercase tracking-tight">
+                                {item.category}
+                              </div>
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={cn(
+                                "text-sm font-bold",
+                                item.stockLevel <= item.minStockLevel
+                                  ? "text-red-500"
+                                  : "text-slate-900"
+                              )}
+                            >
+                              {item.stockLevel}
+                            </span>
+                            <span className="text-[10px] text-slate-400 font-medium uppercase">
+                              {item.unit}
+                            </span>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <StatusBadge label={status.label} variant={status.color} />
+                        </TableCell>
+                        <TableCell>
+                          <div className="font-mono text-xs font-bold text-slate-700">
+                            ₹{item.unitPrice.toLocaleString()}
+                          </div>
+                          <div className="text-[9px] text-slate-400">per {item.unit}</div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
+                            <History className="h-3 w-3" />
+                            {new Date(item.updatedAt).toLocaleDateString()}
+                          </div>
+                        </TableCell>
+                        {isAdmin && (
+                          <TableCell className="text-right pr-6">
+                            <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                              <InventoryDialog
+                                item={item}
+                                onSuccess={(updated) =>
+                                  setInventory(
+                                    inventory.map((i) => (i.id === updated.id ? updated : i))
+                                  )
+                                }
+                                trigger={
+                                  <Button
+                                    variant="ghost"
+                                    size="icon-sm"
+                                    className="text-indigo-600 bg-indigo-50 rounded-full"
+                                  >
+                                    <ArrowRightLeft className="w-4 h-4" />
+                                  </Button>
+                                }
+                              />
                               <Button
                                 variant="ghost"
                                 size="icon-sm"
-                                className="text-indigo-600 bg-indigo-50"
-                                title="Adjust Stock"
+                                className="text-slate-300 hover:text-red-600 hover:bg-red-50 rounded-full"
+                                onClick={() => handleDelete(item.id)}
                               >
-                                <ArrowRightLeft className="w-4 h-4" />
+                                <Trash className="w-4 h-4" />
                               </Button>
-                            }
-                          />
+                            </div>
+                          </TableCell>
+                        )}
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+          }
+          mobile={inventory.map((item) => {
+            const status = getStockStatus(item);
+            return (
+              <MobileCard
+                key={item.id}
+                title={item.name}
+                subtitle={item.category}
+                headerIcon={<Box className="h-5 w-5 text-slate-400" />}
+                status={<StatusBadge label={status.label} variant={status.color} />}
+                details={[
+                  {
+                    label: "In Stock",
+                    value: `${item.stockLevel} ${item.unit}`,
+                  },
+                  { label: "Price", value: `₹${item.unitPrice.toLocaleString()}` },
+                  { label: "Min Stock", value: `${item.minStockLevel} ${item.unit}` },
+                  { label: "Updated", value: new Date(item.updatedAt).toLocaleDateString() },
+                ]}
+                actions={
+                  isAdmin && (
+                    <div className="flex gap-2">
+                      <InventoryDialog
+                        item={item}
+                        onSuccess={(updated) =>
+                          setInventory(inventory.map((i) => (i.id === updated.id ? updated : i)))
+                        }
+                        trigger={
                           <Button
-                            variant="ghost"
-                            size="icon-sm"
-                            className="text-slate-400 hover:text-red-600 hover:bg-red-50"
-                            onClick={() => handleDelete(item.id)}
-                            title="Remove Item"
+                            variant="outline"
+                            size="sm"
+                            className="text-xs h-8 px-3 border-indigo-100 text-indigo-600 rounded-full"
                           >
-                            <Trash className="w-4 h-4" />
+                            Adjust Stock
                           </Button>
-                        </div>
-                      </TableCell>
-                    )}
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </div>
+                        }
+                      />
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        className="h-8 w-8 text-slate-300 rounded-full"
+                        onClick={() => handleDelete(item.id)}
+                      >
+                        <Trash className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  )
+                }
+              />
+            );
+          })}
+        />
       )}
-    </div>
+    </PageContainer>
   );
 }

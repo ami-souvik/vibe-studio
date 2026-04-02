@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { Task, Lead, Project } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/core";
-import { Badge } from "@/components/ui/badge";
 import {
   Calendar,
   CheckCircle2,
@@ -18,6 +17,10 @@ import {
   Trash,
 } from "lucide-react";
 import { PageHeader } from "@/components/dashboard/page-header";
+import { PageContainer } from "@/components/dashboard/page-container";
+import { StatusBadge } from "@/components/dashboard/status-badge";
+import { MobileCard } from "@/components/dashboard/mobile-card";
+import { ResponsiveView } from "@/components/dashboard/responsive-view";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -155,54 +158,52 @@ export default function TasksPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <PageContainer>
       <PageHeader
         title="Operation Board"
         description="Monitor critical path tasks and team deliverables."
         actions={
-          <div className="flex bg-slate-100 p-1 border border-slate-200">
+          <div className="flex bg-slate-100 p-1 rounded-full border border-slate-200">
             <button
               onClick={() => setView("kanban")}
               className={cn(
-                "p-2 transition-all",
+                "p-2 rounded-full transition-all",
                 view === "kanban"
-                  ? "bg-white text-primary shadow-sm"
-                  : "text-slate-400 hover:text-slate-600"
+                  ? "bg-white text-zinc-900 shadow-sm"
+                  : "text-zinc-400 hover:text-zinc-600"
               )}
-              title="Kanban View"
             >
               <LayoutGrid className="w-4 h-4" />
             </button>
             <button
               onClick={() => setView("list")}
               className={cn(
-                "p-2 transition-all",
+                "p-2 rounded-full transition-all",
                 view === "list"
-                  ? "bg-white text-primary shadow-sm"
-                  : "text-slate-400 hover:text-slate-600"
+                  ? "bg-white text-zinc-900 shadow-sm"
+                  : "text-zinc-400 hover:text-zinc-600"
               )}
-              title="List View"
             >
               <List className="w-4 h-4" />
             </button>
           </div>
         }
       >
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mt-6">
-          <div className="flex items-center gap-4 bg-white border-2 border-slate-900 p-2 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.05)]">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mt-8 pb-4 border-b border-slate-100">
+          <div className="flex items-center gap-4 bg-white border border-slate-200 p-2 rounded-2xl shadow-sm">
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 text-slate-400"
+              className="h-8 w-8 text-slate-400 rounded-xl"
               onClick={() => changeWeek(-1)}
             >
               <ChevronLeft className="w-4 h-4" />
             </Button>
-            <div className="text-center min-w-[200px]">
-              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+            <div className="text-center min-w-[180px]">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
                 Schedule Scope
               </p>
-              <p className="text-sm font-bold text-slate-900">
+              <p className="text-sm font-bold text-zinc-900">
                 {weekRange.start.toLocaleDateString("en-US", { month: "short", day: "numeric" })} -{" "}
                 {weekRange.end.toLocaleDateString("en-US", {
                   month: "short",
@@ -214,36 +215,30 @@ export default function TasksPage() {
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 text-slate-400"
+              className="h-8 w-8 text-slate-400 rounded-xl"
               onClick={() => changeWeek(1)}
             >
               <ChevronRight className="w-4 h-4" />
             </Button>
           </div>
 
-          <div className="flex gap-6">
+          <div className="flex gap-8">
             <div className="flex flex-col items-end">
-              <span className="text-[9px] font-bold uppercase tracking-widest text-slate-400">
-                Weekly Throughput
+              <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">
+                Throughput
               </span>
               <div className="flex items-center gap-2">
-                <span className="text-2xl font-black text-slate-900">
-                  {currentWeekTasks.length}
-                </span>
-                <Badge variant="outline" className="border-slate-900/10 text-[8px] px-1 py-0">
-                  Items
-                </Badge>
+                <span className="text-2xl font-bold text-zinc-900">{currentWeekTasks.length}</span>
+                <span className="text-[10px] font-bold text-slate-400 uppercase">Items</span>
               </div>
             </div>
             <div className="flex flex-col items-end">
-              <span className="text-[9px] font-bold uppercase tracking-widest text-slate-400">
-                Pipeline Total
+              <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">
+                Global
               </span>
               <div className="flex items-center gap-2">
-                <span className="text-2xl font-black text-slate-400">{tasks.length}</span>
-                <Badge variant="outline" className="border-slate-900/10 text-[8px] px-1 py-0">
-                  Global
-                </Badge>
+                <span className="text-2xl font-bold text-slate-400">{tasks.length}</span>
+                <span className="text-[10px] font-bold text-slate-400 uppercase">Total</span>
               </div>
             </div>
           </div>
@@ -251,56 +246,111 @@ export default function TasksPage() {
       </PageHeader>
 
       {loading ? (
-        <div className="py-20 text-center animate-pulse text-slate-400 font-serif">
+        <div className="py-20 text-center animate-pulse text-slate-400 font-medium tracking-widest uppercase text-xs">
           Compiling master schedule...
         </div>
       ) : tasks.length === 0 ? (
         <EmptyTable label="Tasks" onAction={() => router.push("/leads")} />
-      ) : view === "list" ? (
-        <div className="grid grid-cols-1 gap-4">
-          {getFilteredTasks().map((task) => (
-            <TaskCard
+      ) : (
+        <ResponsiveView
+          desktop={
+            view === "list" ? (
+              <div className="grid grid-cols-1 gap-4">
+                {getFilteredTasks().map((task) => (
+                  <TaskCard
+                    key={task.id}
+                    task={task}
+                    entityName={getEntityName(task)}
+                    onStatusUpdate={updateTaskStatus}
+                    onDelete={handleDelete}
+                    onNavigate={() => router.push(`/${task.entityType}s/${task.entityId}`)}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start h-[calc(100vh-320px)]">
+                <KanbanColumn
+                  title="Backlog"
+                  status="open"
+                  tasks={getFilteredTasks("open")}
+                  onStatusUpdate={updateTaskStatus}
+                  onDelete={handleDelete}
+                  onNavigate={(t: Task) => router.push(`/${t.entityType}s/${t.entityId}`)}
+                  entityDetails={(t: Task) => getEntityName(t)}
+                />
+                <KanbanColumn
+                  title="In Focus"
+                  status="in_progress"
+                  tasks={getFilteredTasks("in_progress")}
+                  onStatusUpdate={updateTaskStatus}
+                  onDelete={handleDelete}
+                  onNavigate={(t: Task) => router.push(`/${t.entityType}s/${t.entityId}`)}
+                  entityDetails={(t: Task) => getEntityName(t)}
+                />
+                <KanbanColumn
+                  title="Resolved"
+                  status="done"
+                  tasks={getFilteredTasks("done")}
+                  onStatusUpdate={updateTaskStatus}
+                  onDelete={handleDelete}
+                  onNavigate={(t: Task) => router.push(`/${t.entityType}s/${t.entityId}`)}
+                  entityDetails={(t: Task) => getEntityName(t)}
+                />
+              </div>
+            )
+          }
+          mobile={getFilteredTasks().map((task) => (
+            <MobileCard
               key={task.id}
-              task={task}
-              entityName={getEntityName(task)}
-              onStatusUpdate={updateTaskStatus}
-              onDelete={handleDelete}
-              onNavigate={() => router.push(`/${task.entityType}s/${task.entityId}`)}
+              title={task.title}
+              subtitle={getEntityName(task)}
+              status={
+                <StatusBadge
+                  label={task.status.replace("_", " ")}
+                  variant={
+                    task.status === "done"
+                      ? "green"
+                      : task.status === "in_progress"
+                        ? "blue"
+                        : "zinc"
+                  }
+                />
+              }
+              details={[
+                { label: "Due Date", value: new Date(task.dueDate).toLocaleDateString() },
+                { label: "Type", value: task.taskType || "General" },
+              ]}
+              actions={
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-8 px-3 text-xs rounded-full border-slate-100 text-slate-600"
+                    onClick={() => {
+                      const sequence: Task["status"][] = ["open", "in_progress", "done"];
+                      const currentIndex = sequence.indexOf(task.status);
+                      const next = sequence[(currentIndex + 1) % 3];
+                      updateTaskStatus(task, next);
+                    }}
+                  >
+                    Update Progress
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    className="h-8 w-8 text-slate-300 rounded-full"
+                    onClick={() => handleDelete(task)}
+                  >
+                    <Trash className="w-4 h-4" />
+                  </Button>
+                </div>
+              }
+              onClick={() => router.push(`/${task.entityType}s/${task.entityId}`)}
             />
           ))}
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start h-[calc(100vh-280px)] overflow-hidden">
-          <KanbanColumn
-            title="Backlog"
-            status="open"
-            tasks={getFilteredTasks("open")}
-            onStatusUpdate={updateTaskStatus}
-            onDelete={handleDelete}
-            onNavigate={(t: Task) => router.push(`/${t.entityType}s/${t.entityId}`)}
-            entityDetails={(t: Task) => getEntityName(t)}
-          />
-          <KanbanColumn
-            title="In Focus"
-            status="in_progress"
-            tasks={getFilteredTasks("in_progress")}
-            onStatusUpdate={updateTaskStatus}
-            onDelete={handleDelete}
-            onNavigate={(t: Task) => router.push(`/${t.entityType}s/${t.entityId}`)}
-            entityDetails={(t: Task) => getEntityName(t)}
-          />
-          <KanbanColumn
-            title="Resolved"
-            status="done"
-            tasks={getFilteredTasks("done")}
-            onStatusUpdate={updateTaskStatus}
-            onDelete={handleDelete}
-            onNavigate={(t: Task) => router.push(`/${t.entityType}s/${t.entityId}`)}
-            entityDetails={(t: Task) => getEntityName(t)}
-          />
-        </div>
+        />
       )}
-    </div>
+    </PageContainer>
   );
 }
 
@@ -314,20 +364,20 @@ interface TaskCardProps {
 
 function TaskCard({ task, entityName, onStatusUpdate, onDelete, onNavigate }: TaskCardProps) {
   return (
-    <Card className="group hover:border-primary transition-all cursor-pointer overflow-hidden border-2 rounded-none shadow-none">
+    <Card className="group hover:ring-2 hover:ring-zinc-900/5 transition-all cursor-pointer overflow-hidden border border-slate-100 rounded-2xl shadow-sm bg-white">
       <CardContent className="p-0">
         <div
           className={cn(
             "flex flex-col md:flex-row md:items-center",
-            task.status === "done" && "opacity-60 bg-slate-50/50"
+            task.status === "done" && "opacity-60 bg-slate-50/30"
           )}
         >
-          {/* Status Toggle Bar */}
+          {/* Status Sidebar */}
           <div
             className={cn(
-              "w-full md:w-2 h-2 md:h-24 transition-colors shrink-0",
+              "w-full md:w-1.5 h-1 md:h-24 transition-colors shrink-0",
               task.status === "done"
-                ? "bg-green-500"
+                ? "bg-emerald-500"
                 : task.status === "in_progress"
                   ? "bg-blue-500"
                   : "bg-slate-200"
@@ -342,19 +392,22 @@ function TaskCard({ task, entityName, onStatusUpdate, onDelete, onNavigate }: Ta
           />
 
           <div
-            className="flex-1 p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-6"
+            className="flex-1 p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-6"
             onClick={onNavigate}
           >
             <div className="space-y-1.5 min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <Badge className="text-[8px] tracking-[0.2em] px-2 py-0.5 rounded-none uppercase font-bold bg-slate-100 text-slate-600 border-none">
-                  {task.taskType || "TASK"}
-                </Badge>
-                {task.status === "done" && <CheckCircle2 className="w-4 h-4 text-green-500" />}
+                <StatusBadge
+                  label={task.taskType || "TASK"}
+                  variant="zinc"
+                  dot={false}
+                  className="bg-slate-50 border-none text-[8px]"
+                />
+                {task.status === "done" && <CheckCircle2 className="w-4 h-4 text-emerald-500" />}
               </div>
               <h3
                 className={cn(
-                  "text-lg font-bold text-slate-900 truncate",
+                  "text-lg font-bold text-zinc-900 truncate",
                   task.status === "done" && "line-through text-slate-400"
                 )}
               >
@@ -367,15 +420,15 @@ function TaskCard({ task, entityName, onStatusUpdate, onDelete, onNavigate }: Ta
                   ) : (
                     <Briefcase className="w-3.5 h-3.5" />
                   )}
-                  <span className="text-slate-900 border-b-2 border-primary/20">{entityName}</span>
+                  <span className="text-zinc-600">{entityName}</span>
                 </div>
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 border-l border-slate-100 pl-4">
                   <Calendar className="w-3.5 h-3.5" />
                   <span
                     className={cn(
                       new Date(task.dueDate) < new Date() && task.status !== "done"
                         ? "text-red-500"
-                        : "text-slate-600"
+                        : "text-slate-500"
                     )}
                   >
                     {new Date(task.dueDate).toLocaleDateString()}
@@ -388,7 +441,7 @@ function TaskCard({ task, entityName, onStatusUpdate, onDelete, onNavigate }: Ta
               <Button
                 variant="ghost"
                 size="icon-sm"
-                className="opacity-0 group-hover:opacity-100 transition-all text-slate-300 hover:text-red-600 hover:bg-red-50"
+                className="opacity-0 group-hover:opacity-100 transition-all text-slate-300 hover:text-red-600 hover:bg-red-50 rounded-full"
                 onClick={(e) => {
                   e.stopPropagation();
                   onDelete(task);
@@ -396,7 +449,7 @@ function TaskCard({ task, entityName, onStatusUpdate, onDelete, onNavigate }: Ta
               >
                 <Trash className="w-4 h-4" />
               </Button>
-              <ChevronRight className="w-5 h-5 text-slate-200 group-hover:text-primary transition-all" />
+              <ChevronRight className="w-5 h-5 text-slate-200 group-hover:text-zinc-900 transition-all" />
             </div>
           </div>
         </div>
@@ -425,48 +478,53 @@ function KanbanColumn({
   entityDetails,
 }: KanbanColumnProps) {
   return (
-    <div className="flex flex-col h-full bg-slate-50/50 border-2 border-slate-900 shadow-[8px_8px_0px_0px_rgba(0,0,0,0.05)] rounded-none overflow-hidden">
+    <div className="flex flex-col h-full bg-white border border-slate-100 rounded-[24px] shadow-sm overflow-hidden">
       <div
         className={cn(
-          "p-4 border-b-2 border-slate-900 flex items-center justify-between",
+          "p-4 border-b border-slate-50 flex items-center justify-between",
           status === "open"
-            ? "bg-slate-100"
+            ? "bg-slate-50/30"
             : status === "in_progress"
-              ? "bg-blue-50"
-              : "bg-green-50"
+              ? "bg-blue-50/20"
+              : "bg-emerald-50/20"
         )}
       >
-        <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-900">
-          {title} <span className="ml-2 text-slate-400 font-normal">({tasks.length})</span>
-        </h3>
-        <div
-          className={cn(
-            "w-2 h-2 rounded-full",
-            status === "open"
-              ? "bg-slate-300"
-              : status === "in_progress"
-                ? "bg-blue-500"
-                : "bg-green-500"
-          )}
-        />
+        <div className="flex items-center gap-2">
+          <div
+            className={cn(
+              "w-2 h-2 rounded-full",
+              status === "open"
+                ? "bg-slate-300"
+                : status === "in_progress"
+                  ? "bg-blue-500"
+                  : "bg-emerald-500"
+            )}
+          />
+          <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-900">
+            {title} <span className="ml-1 text-slate-400 font-bold">({tasks.length})</span>
+          </h3>
+        </div>
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {tasks.map((task: Task) => (
           <Card
             key={task.id}
-            className="group hover:border-slate-900 transition-all cursor-pointer rounded-none border-2 shadow-none overflow-hidden"
+            className="group hover:shadow-md transition-all cursor-pointer rounded-2xl border border-slate-100 shadow-sm overflow-hidden bg-white"
             onClick={() => onNavigate(task)}
           >
             <CardContent className="p-4 space-y-3">
               <div className="flex items-start justify-between gap-2">
-                <Badge className="text-[8px] px-1.5 py-0 rounded-none bg-slate-100 text-slate-500 font-black border-none">
-                  {task.taskType || "TASK"}
-                </Badge>
+                <StatusBadge
+                  label={task.taskType || "TASK"}
+                  variant="zinc"
+                  dot={false}
+                  className="bg-slate-50 border-none text-[7px]"
+                />
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-all hover:bg-red-50 hover:text-red-500"
+                  className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-all hover:bg-red-50 hover:text-red-500 rounded-lg"
                   onClick={(e) => {
                     e.stopPropagation();
                     onDelete(task);
@@ -478,7 +536,7 @@ function KanbanColumn({
 
               <h4
                 className={cn(
-                  "text-sm font-bold text-slate-900 leading-snug",
+                  "text-sm font-bold text-zinc-900 leading-snug",
                   task.status === "done" && "line-through text-slate-400"
                 )}
               >
@@ -486,11 +544,11 @@ function KanbanColumn({
               </h4>
 
               <div className="space-y-2">
-                <div className="flex items-center gap-1.5 text-[9px] font-bold text-primary uppercase tracking-widest border-b border-primary/10 pb-1">
+                <div className="flex items-center gap-1.5 text-[9px] font-bold text-zinc-500 uppercase tracking-widest bg-slate-50/50 p-1.5 rounded-lg border border-slate-50">
                   {task.entityType === "lead" ? (
-                    <User className="w-3 h-3" />
+                    <User className="w-3 h-3 text-slate-400" />
                   ) : (
-                    <Briefcase className="w-3 h-3" />
+                    <Briefcase className="w-3 h-3 text-slate-400" />
                   )}
                   <span className="truncate">{entityDetails(task)}</span>
                 </div>
@@ -512,20 +570,20 @@ function KanbanColumn({
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-6 w-6 bg-slate-50 text-slate-400 hover:text-slate-900"
+                        className="h-6 w-6 bg-slate-50 text-slate-400 hover:text-zinc-900 rounded-lg"
                         onClick={(e) => {
                           e.stopPropagation();
                           onStatusUpdate(task, status === "done" ? "in_progress" : "open");
                         }}
                       >
-                        <ChevronRight className="h-3 w-3 rotate-180" />
+                        <ChevronLeft className="h-3 w-3" />
                       </Button>
                     )}
                     {status !== "done" && (
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-6 w-6 bg-slate-50 text-slate-400 hover:text-primary"
+                        className="h-6 w-6 bg-slate-50 text-slate-400 hover:text-zinc-900 rounded-lg"
                         onClick={(e) => {
                           e.stopPropagation();
                           onStatusUpdate(task, status === "open" ? "in_progress" : "done");
@@ -541,7 +599,7 @@ function KanbanColumn({
           </Card>
         ))}
         {tasks.length === 0 && (
-          <div className="py-8 text-center text-slate-300 italic text-[10px] font-bold uppercase tracking-widest">
+          <div className="py-12 text-center text-slate-300 italic text-[10px] font-bold uppercase tracking-widest">
             Queue Empty
           </div>
         )}

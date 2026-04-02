@@ -20,18 +20,12 @@ import {
   CreditCard,
   MapPin,
   ClipboardList,
-  Plus,
   HelpCircle,
-  LayoutDashboard,
-  FileCode,
-  PieChart,
-  Bookmark,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Plus,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { SettingsDialog } from "@/components/settings-dialog";
 import { AgenticChatPanel } from "@/components/agentic-chat";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
@@ -70,6 +64,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const isAdmin = session?.user?.role?.toLowerCase() === "admin";
 
   const allNavItems = [
+    { label: "Overview", title: "Overview", icon: LayoutGrid, href: "/" },
     { label: "Tasks", title: "Tasks", icon: ClipboardList, href: "/tasks" },
     { label: "Leads", title: "Leads", icon: User, href: "/leads" },
     { label: "Site Visits", title: "Site Visits", icon: MapPin, href: "/site-visit" },
@@ -83,7 +78,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
   const filteredNavItems = allNavItems.filter((item) => {
     if (isAdmin) return true;
-    return ["Dashboard", "Tasks", "Leads", "Site Visits", "Projects"].includes(item.label);
+    return ["Overview", "Tasks", "Leads", "Site Visits", "Projects"].includes(item.label);
   });
 
   const footerNavItems = [
@@ -100,24 +95,22 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         key={item.label}
         href={item.href}
         className={cn(
-          "flex items-center group p-2 text-sm font-medium transition-all rounded-sm",
+          "flex items-center group p-2 text-[13px] font-bold transition-all rounded-sm",
           isActive
             ? "bg-zinc-100 text-zinc-900 border-none shadow-none"
-            : "text-zinc-500 hover:bg-zinc-50 hover:text-zinc-900",
-          isCollapsed ? "justify-center" : "justify-between"
+            : "text-slate-400 hover:bg-slate-50 hover:text-zinc-900",
+          isCollapsed ? "justify-center mx-1" : "justify-start px-2"
         )}
       >
-        <div className="flex items-center gap-2">
-          <Icon
-            className={cn(
-              "h-4 w-4 shrink-0 transition-colors",
-              isActive ? "text-zinc-900" : "text-zinc-400 group-hover:text-zinc-900"
-            )}
-          />
-          {!isCollapsed && <span>{item.label}</span>}
-        </div>
-        {!isCollapsed && item.label === "Templates" && (
-          <ChevronDown className="h-3.5 w-3.5 text-zinc-400 group-hover:text-zinc-900" />
+        <Icon
+          className={cn(
+            "h-4 w-4 shrink-0 transition-colors mr-3",
+            isActive ? "text-zinc-900" : "text-slate-400 group-hover:text-zinc-900",
+            isCollapsed && "mr-0"
+          )}
+        />
+        {!isCollapsed && (
+          <span className="uppercase tracking-widest text-[10px]">{item.label}</span>
         )}
       </Link>
     );
@@ -127,7 +120,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <TooltipProvider key={item.label} delayDuration={0}>
           <Tooltip>
             <TooltipTrigger asChild>{content}</TooltipTrigger>
-            <TooltipContent side="right" className="font-medium bg-slate-900 text-white border-0">
+            <TooltipContent
+              side="right"
+              className="font-bold text-[10px] uppercase tracking-widest bg-zinc-900 text-white border-0 py-2 px-3 rounded-lg shadow-xl"
+            >
               {item.label}
             </TooltipContent>
           </Tooltip>
@@ -139,117 +135,99 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="flex h-screen bg-[#F8F9FB] overflow-hidden font-sans">
-      {/* Sidebar */}
+    <div className="flex h-screen bg-white overflow-hidden font-sans">
+      {/* Desktop Sidebar */}
       <aside
         className={cn(
-          "hidden md:flex flex-col bg-white border-r border-slate-100/50 shrink-0 sticky top-0 h-full transition-all duration-300 ease-in-out relative group/sidebar",
-          isCollapsed ? "w-16" : "w-52"
+          "hidden md:flex flex-col shrink-0 sticky top-0 h-full transition-all duration-500 ease-in-out relative group/sidebar",
+          isCollapsed ? "w-20" : "w-48"
         )}
       >
-        {/* Full-height Collapse Toggle Handle */}
+        {/* Full-height Collapse Toggle Handle on the border */}
         <div
-          className="absolute right-0 top-0 w-2 h-full cursor-pointer z-50 flex items-center justify-center py-4"
+          className="absolute right-0 h-full cursor-pointer z-[100] flex items-center justify-center group/handle"
           onClick={() => setIsCollapsed(!isCollapsed)}
         >
-          <div className="w-1 h-[90%] bg-zinc-200/50 rounded-full opacity-0 group-hover/sidebar:opacity-100 transition-opacity flex items-center justify-center">
-            {/* Small Indicator Icon */}
-            <div className="absolute right-[-6px] bg-white border border-zinc-200 rounded-full p-0.5 shadow-sm">
+          <div className="w-1.5 h-[40%] mx-1 bg-zinc-100 group-hover/sidebar:h-full group-hover/sidebar:bg-zinc-200 transition-all duration-500 rounded-full flex items-center justify-center relative">
+            <div className="absolute opacity-0 group-hover/handle:opacity-100 transition-all duration-300 transform scale-75 group-hover/handle:scale-100 bg-white border border-zinc-100 rounded-full p-1.5 shadow-xl -right-2">
               {isCollapsed ? (
-                <ChevronRight className="w-3 h-3 text-zinc-400" />
+                <ChevronRight className="w-3 h-3 text-zinc-900" />
               ) : (
-                <ChevronLeft className="w-3 h-3 text-zinc-400" />
+                <ChevronLeft className="w-3 h-3 text-zinc-900" />
               )}
             </div>
           </div>
         </div>
 
-        <div className={cn("p-4 flex flex-col h-full", isCollapsed && "px-2")}>
+        <div className={cn("p-4 flex flex-col h-full overflow-hidden")}>
           {/* Logo */}
           <div
             className={cn(
-              "flex items-center justify-between border-b pb-3 mb-2",
-              isCollapsed && "justify-center px-0 border-0"
+              "flex items-center pb-2 border-b mb-2",
+              isCollapsed ? "justify-center" : ""
             )}
           >
-            <Link href="/" className="flex items-center gap-2 font-bold text-xl">
-              <Package className="h-6 w-6 text-primary" />
-              {!isCollapsed && <span>Atelier</span>}
+            <Link href="/" className="flex items-center gap-3">
+              <div className="bg-zinc-900 p-1.5 rounded shadow-lg ring-4 ring-zinc-50">
+                <Package className="h-5 w-5 text-white" />
+              </div>
+              {!isCollapsed && (
+                <span className="font-black text-xl tracking-tighter text-zinc-900">
+                  Vibe Studio
+                </span>
+              )}
             </Link>
           </div>
 
           {/* Main Nav */}
-          <nav className="flex-1 space-y-1">
+          <nav className="flex-1 space-y-1 overflow-y-auto no-scrollbar">
             {filteredNavItems.map((item) => renderNavItem(item))}
           </nav>
 
-          {/* Footer Nav */}
-          <div className="mt-auto pt-6 space-y-1 border-t border-slate-100/50">
-            {footerNavItems.map((item) => {
-              const content = (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  className={cn(
-                    "flex items-center gap-3 p-2 text-sm font-medium text-zinc-500 hover:text-zinc-900 transition-colors rounded-sm hover:bg-zinc-50",
-                    isCollapsed && "justify-center"
-                  )}
-                >
-                  <item.icon className="h-4 w-4 shrink-0" />
-                  {!isCollapsed && <span>{item.label}</span>}
-                </Link>
-              );
+          {/* Footer & Profile */}
+          <div className="mt-auto space-y-6 pt-6 px-2">
+            {!isCollapsed && (
+              <div className="bg-slate-50 p-4 rounded-3xl space-y-4">
+                <p className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-400 text-center">
+                  Atelier Support
+                </p>
+                <Button className="w-full bg-white text-zinc-900 border border-slate-100 rounded-2xl h-10 text-[10px] font-bold uppercase tracking-widest shadow-sm hover:shadow-md transition-all">
+                  Help Center
+                </Button>
+              </div>
+            )}
 
-              if (isCollapsed) {
-                return (
-                  <TooltipProvider key={item.label} delayDuration={0}>
-                    <Tooltip>
-                      <TooltipTrigger asChild>{content}</TooltipTrigger>
-                      <TooltipContent
-                        side="right"
-                        className="font-medium bg-slate-900 text-white border-0"
-                      >
-                        {item.label}
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                );
-              }
-
-              return content;
-            })}
-          </div>
-
-          {/* User Profile */}
-          <div className="mt-4 pt-4 border-t border-slate-100/50">
             <div
               className={cn(
-                "flex items-center justify-between group p-2 rounded-sm hover:bg-zinc-50 transition-all",
-                isCollapsed && "justify-center px-0"
+                "flex items-center gap-3 p-3 rounded-[24px] border border-slate-50 bg-white shadow-sm hover:shadow-md transition-all cursor-pointer group",
+                isCollapsed && "justify-center px-0 bg-transparent border-none shadow-none"
               )}
             >
-              <div className="flex items-center gap-3 min-w-0">
-                <Avatar className="h-9 w-9 rounded-full ring-2 ring-zinc-50 shrink-0">
-                  <AvatarImage
-                    src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${session?.user?.email}`}
-                  />
-                  <AvatarFallback className="bg-zinc-100 text-zinc-900 text-xs font-bold">
-                    {session?.user?.name?.[0] || "U"}
-                  </AvatarFallback>
-                </Avatar>
-                {!isCollapsed && (
-                  <div className="flex flex-col min-w-0">
-                    <span className="text-sm font-semibold text-zinc-900 truncate">
-                      {session?.user?.name || "User"}
-                    </span>
-                  </div>
-                )}
-              </div>
+              <Avatar className="h-10 w-10 rounded-2xl ring-4 ring-slate-50 shrink-0">
+                <AvatarImage
+                  src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${session?.user?.email}`}
+                />
+                <AvatarFallback className="bg-zinc-100 text-zinc-900 text-xs font-bold">
+                  {session?.user?.name?.[0] || "U"}
+                </AvatarFallback>
+              </Avatar>
               {!isCollapsed && (
-                <div className="flex flex-col gap-0.5 shrink-0">
-                  <div className="w-1.5 h-1.5 bg-zinc-200 rounded-full group-hover:bg-zinc-400" />
-                  <div className="w-1.5 h-1.5 bg-zinc-200 rounded-full group-hover:bg-zinc-400" />
+                <div className="flex flex-col min-w-0 flex-1">
+                  <span className="text-[12px] font-black text-zinc-900 truncate uppercase tracking-tight">
+                    {session?.user?.name || "User"}
+                  </span>
+                  <span className="text-[10px] font-bold text-slate-400 capitalize">
+                    {session?.user?.role || "Resident"}
+                  </span>
                 </div>
+              )}
+              {!isCollapsed && (
+                <button
+                  onClick={() => signOut()}
+                  className="text-slate-300 hover:text-red-500 transition-colors p-1"
+                >
+                  <LogOut className="h-4 w-4" />
+                </button>
               )}
             </div>
           </div>
@@ -257,80 +235,66 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Mobile Header */}
-      <div className="md:hidden flex items-center justify-between px-4 py-3 bg-white border-b sticky top-0 z-40 w-full">
-        <div className="flex items-center gap-2">
+      <div className="md:hidden flex items-center justify-between px-6 py-4 bg-white border-b border-slate-100/50 sticky top-0 z-40 w-full shadow-sm">
+        <div className="flex items-center gap-3">
           <Button
             variant="ghost"
             size="icon"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="text-zinc-900"
+            className="text-zinc-900 rounded-xl hover:bg-slate-50"
           >
             {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </Button>
-          <Link
-            href="/"
-            className="flex items-center gap-2 font-bold text-lg text-zinc-900 text-foreground"
-          >
-            <div className="bg-zinc-900 p-1.5 rounded-lg text-white">
+          <Link href="/" className="flex items-center gap-2">
+            <div className="bg-zinc-900 p-1.5 rounded-xl text-white">
               <Package className="h-4 w-4" />
             </div>
-            <span>Vibe Studio</span>
+            <span className="font-black text-lg tracking-tighter text-zinc-900">Vibe Studio</span>
           </Link>
         </div>
       </div>
 
-      {/* Mobile Drawer Overlay */}
-      {isMobileMenuOpen && (
-        <div
-          className="md:hidden fixed inset-0 bg-black/20 z-40 backdrop-blur-sm transition-all"
-          onClick={() => setIsMobileMenuOpen(false)}
-        />
-      )}
-
       {/* Mobile Drawer Content */}
       <aside
         className={cn(
-          "md:hidden fixed inset-y-0 left-0 w-[280px] bg-white z-50 transform transition-transform duration-300 ease-in-out shadow-2xl flex flex-col p-6",
+          "md:hidden fixed inset-y-0 left-0 w-[300px] bg-white z-[200] transform transition-transform duration-500 ease-in-out shadow-2xl flex flex-col p-8 border-r border-slate-100",
           isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >
-        <div className="flex items-center gap-2 font-bold text-xl text-zinc-900 mb-8">
-          <div className="bg-zinc-900 p-2 rounded-lg text-white">
-            <Package className="h-5 w-5" />
+        <div className="flex items-center justify-between mb-12">
+          <div className="flex items-center gap-3">
+            <div className="bg-zinc-900 p-2.5 rounded-2xl text-white shadow-lg">
+              <Package className="h-6 w-6" />
+            </div>
+            <span className="font-black text-xl tracking-tighter text-zinc-900">Vibe Studio</span>
           </div>
-          <span>Vibe Studio</span>
+          <Button variant="ghost" size="icon-sm" onClick={() => setIsMobileMenuOpen(false)}>
+            <X className="w-5 h-5 text-slate-400" />
+          </Button>
         </div>
-        <nav className="space-y-1 flex-1">
+
+        <nav className="space-y-2 flex-1 overflow-y-auto no-scrollbar">
           {filteredNavItems.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               className={cn(
-                "flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium transition-colors",
+                "flex items-center gap-4 px-5 py-4 rounded-[20px] text-sm font-bold uppercase tracking-widest transition-all",
                 (item.href === "/" ? pathname === "/" : pathname.startsWith(item.href))
-                  ? "bg-zinc-100 text-zinc-900"
-                  : "text-zinc-500 hover:bg-zinc-50"
+                  ? "bg-zinc-100 text-zinc-900 shadow-sm"
+                  : "text-slate-400 hover:bg-slate-50"
               )}
             >
               <item.icon className="h-5 w-5" />
-              {item.label}
+              <span className="text-[11px]">{item.label}</span>
             </Link>
           ))}
         </nav>
-        <div className="mt-auto border-t border-slate-100 pt-4 flex flex-col gap-4">
-          {footerNavItems.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              className="flex items-center gap-3 px-4 py-2 text-sm font-medium text-zinc-500"
-            >
-              <item.icon className="h-5 w-5" />
-              <span>{item.label}</span>
-            </Link>
-          ))}
-          <div className="flex items-center justify-between p-2">
+
+        <div className="mt-auto pt-8 flex flex-col gap-6">
+          <div className="flex items-center justify-between bg-slate-50 p-4 rounded-[28px] border border-slate-100 shadow-sm">
             <div className="flex items-center gap-3">
-              <Avatar className="h-10 w-10">
+              <Avatar className="h-10 w-10 rounded-2xl ring-4 ring-white shadow-sm">
                 <AvatarImage
                   src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${session?.user?.email}`}
                 />
@@ -338,12 +302,20 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   {session?.user?.name?.[0] || "U"}
                 </AvatarFallback>
               </Avatar>
-              <span className="text-sm font-semibold text-zinc-900 truncate">
-                {session?.user?.name || "User"}
-              </span>
+              <div className="flex flex-col">
+                <span className="text-[12px] font-black text-zinc-900 uppercase tracking-tight">
+                  {session?.user?.name || "User"}
+                </span>
+                <span className="text-[10px] font-bold text-slate-400">Account Settings</span>
+              </div>
             </div>
-            <Button variant="ghost" size="icon" onClick={() => signOut()}>
-              <LogOut className="h-5 w-5 text-zinc-400 hover:text-red-500" />
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => signOut()}
+              className="rounded-full hover:text-red-500"
+            >
+              <LogOut className="h-5 w-5 text-slate-300" />
             </Button>
           </div>
         </div>
@@ -351,13 +323,23 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
       {/* Main Content */}
       <main className="flex-1 relative overflow-y-auto overflow-x-hidden h-full">
-        <div className="p-4 h-full flex flex-col">
-          <div className="bg-white rounded-[24px] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-100/50 flex-1 flex flex-col overflow-hidden">
-            <div className="p-4 md:p-6 flex-1 overflow-y-auto">{children}</div>
+        <div className="p-2 md:p-4 h-full flex flex-col">
+          <div className="bg-white rounded-sm md:rounded-lg border-4 border-slate-100 flex-1 flex flex-col overflow-hidden">
+            <div className="p-4 md:p-6 flex-1 overflow-y-auto overflow-x-hidden no-scrollbar">
+              {children}
+            </div>
           </div>
         </div>
       </main>
       <AgenticChatPanel />
+
+      {/* Mobile Menu Backdrop */}
+      {isMobileMenuOpen && (
+        <div
+          className="md:hidden fixed inset-0 bg-zinc-900/10 backdrop-blur-md z-[190] animate-in fade-in"
+          onClick={() => setIsMobileMenuOpen(false)}
+        />
+      )}
     </div>
   );
 }

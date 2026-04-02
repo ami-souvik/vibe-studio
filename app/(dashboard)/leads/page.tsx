@@ -14,13 +14,15 @@ import { Input, Select } from "@/components/ui/core";
 import { Lead } from "@/types";
 import { Plus, Phone, MessageCircle, Search, Check, ChevronRight, Trash } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/core";
 import { toast } from "sonner";
 import { LeadDialog } from "@/components/leads/lead-dialog";
-
 import { PageHeader } from "@/components/dashboard/page-header";
+import { PageContainer } from "@/components/dashboard/page-container";
+import { StatusBadge } from "@/components/dashboard/status-badge";
+import { MobileCard } from "@/components/dashboard/mobile-card";
+import { ResponsiveView } from "@/components/dashboard/responsive-view";
 import { EmptyTable } from "@/components/layout/empty-table";
+import { cn } from "@/lib/utils";
 
 export default function LeadsPage() {
   const [leads, setLeads] = useState<Lead[]>([]);
@@ -86,7 +88,7 @@ export default function LeadsPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <PageContainer>
       <PageHeader
         title="Leads Pipeline"
         description="Manage and track your customer conversions."
@@ -146,254 +148,200 @@ export default function LeadsPage() {
       ) : leads.length === 0 ? (
         <EmptyTable label="Leads" onAction={() => setIsCreateDialogOpen(true)} />
       ) : (
-        <>
-          {/* PC View: Table */}
-          <div className="hidden md:block bg-card/50">
-            <Table>
-              <TableHeader className="bg-card border-b">
-                <TableRow>
-                  <TableHead className="font-bold py-4">Lead Name</TableHead>
-                  <TableHead className="font-bold">Contact Info</TableHead>
-                  <TableHead className="font-bold">Source</TableHead>
-                  <TableHead className="font-bold">Status</TableHead>
-                  <TableHead className="font-bold">Follow-up</TableHead>
-                  <TableHead className="text-right pr-6 font-bold">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {leads.map((lead) => (
-                  <TableRow
-                    key={lead.id}
-                    className="group hover:bg-slate-50/5 transition-colors cursor-pointer"
-                    onClick={() => router.push(`/leads/${lead.id}`)}
-                  >
-                    <TableCell>
-                      <div className="font-bold">{lead.name}</div>
-                      <div className="text-[10px] text-slate-400 font-mono">
-                        {lead.id.slice(0, 8)}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="text-sm font-medium">{lead.phone}</div>
-                      {lead.email && (
-                        <div className="text-xs text-slate-400 italic">{lead.email}</div>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        variant="outline"
-                        className="capitalize border-slate-900 bg-white rounded-none text-[10px] uppercase font-black tracking-widest"
-                      >
-                        {lead.source?.replace("_", " ") || "Referral"}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        variant={
-                          lead.status === "converted"
-                            ? "default"
-                            : lead.status === "lost"
-                              ? "destructive"
-                              : "secondary"
-                        }
-                        className="capitalize"
-                      >
-                        {lead.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      {lead.next_follow_up ? (
-                        <div className="flex flex-col">
-                          <span
-                            className={`text-xs font-bold ${isOverdue(lead.next_follow_up) ? "text-red-500" : "text-slate-500"}`}
-                          >
-                            {new Date(lead.next_follow_up).toLocaleDateString()}
-                          </span>
-                          <span className="text-[10px] text-slate-400 capitalize">Assigned</span>
+        <ResponsiveView
+          desktop={
+            <div className="bg-white border border-slate-100 rounded-none overflow-hidden">
+              <Table>
+                <TableHeader className="bg-slate-50/50 border-b">
+                  <TableRow>
+                    <TableHead className="font-bold py-4">Lead Name</TableHead>
+                    <TableHead className="font-bold">Contact Info</TableHead>
+                    <TableHead className="font-bold">Source</TableHead>
+                    <TableHead className="font-bold">Status</TableHead>
+                    <TableHead className="font-bold">Follow-up</TableHead>
+                    <TableHead className="text-right pr-6 font-bold">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {leads.map((lead) => (
+                    <TableRow
+                      key={lead.id}
+                      className="group hover:bg-slate-50/10 transition-colors cursor-pointer"
+                      onClick={() => router.push(`/leads/${lead.id}`)}
+                    >
+                      <TableCell>
+                        <div className="font-bold text-slate-900">{lead.name}</div>
+                        <div className="text-[10px] text-slate-300 font-mono">
+                          {lead.id.slice(0, 8)}
                         </div>
-                      ) : (
-                        <span className="text-xs text-slate-300 italic">None set</span>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-right pr-6">
-                      <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          className="text-blue-600 bg-blue-50"
-                          asChild
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <a href={`tel:${lead.phone}`}>
-                            <Phone className="w-4 h-4" />
-                          </a>
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          className="text-green-600 bg-green-50"
-                          asChild
-                          title="WhatsApp"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <a
-                            href={`https://wa.me/${(lead.phone || "").replace(/\D/g, "")}`}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            <MessageCircle className="w-4 h-4" />
-                          </a>
-                        </Button>
-                        {lead.status === "new" && (
+                      </TableCell>
+                      <TableCell>
+                        <div className="text-sm font-semibold text-slate-700">{lead.phone}</div>
+                        {lead.email && (
+                          <div className="text-[10px] text-slate-400 font-medium">{lead.email}</div>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <StatusBadge
+                          label={lead.source?.replace("_", " ") || "Referral"}
+                          variant="zinc"
+                          dot={false}
+                          className="bg-transparent border-slate-100"
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <StatusBadge
+                          label={lead.status}
+                          variant={
+                            lead.status === "converted"
+                              ? "green"
+                              : lead.status === "lost"
+                                ? "red"
+                                : lead.status === "new"
+                                  ? "yellow"
+                                  : lead.status === "contacted"
+                                    ? "blue"
+                                    : "purple"
+                          }
+                        />
+                      </TableCell>
+                      <TableCell>
+                        {lead.next_follow_up ? (
+                          <div className="flex flex-col">
+                            <span
+                              className={`text-xs font-bold ${isOverdue(lead.next_follow_up) ? "text-red-500" : "text-slate-500"}`}
+                            >
+                              {new Date(lead.next_follow_up).toLocaleDateString()}
+                            </span>
+                            <span className="text-[10px] text-slate-300 font-bold uppercase tracking-tighter">
+                              Next
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="text-xs text-slate-300 italic">No task</span>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-right pr-6">
+                        <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                           <Button
                             variant="ghost"
                             size="icon-sm"
-                            className="text-indigo-600 bg-indigo-50"
+                            className="text-blue-600 bg-blue-50"
+                            asChild
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <a href={`tel:${lead.phone}`}>
+                              <Phone className="w-4 h-4" />
+                            </a>
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            className="text-green-600 bg-green-50"
+                            asChild
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <a
+                              href={`https://wa.me/${(lead.phone || "").replace(/\D/g, "")}`}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              <MessageCircle className="w-4 h-4" />
+                            </a>
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            className="text-slate-300 hover:text-red-600 hover:bg-red-50"
                             onClick={(e) => {
                               e.stopPropagation();
-                              handleStatusUpdate(lead.id, "contacted");
+                              handleDelete(lead.id);
                             }}
-                            title="Mark as Contacted"
                           >
-                            <Check className="w-4 h-4" />
+                            <Trash className="w-4 h-4" />
                           </Button>
-                        )}
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          className="text-slate-400 hover:text-red-600 hover:bg-red-50"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDelete(lead.id);
-                          }}
-                          title="Delete Lead"
-                        >
-                          <Trash className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-
-          {/* Mobile View: Cards */}
-          <div className="grid grid-cols-1 gap-4 md:hidden">
-            {leads.map((lead) => (
-              <Card
-                key={lead.id}
-                className="rounded-xl border border-slate-200 overflow-hidden"
-                onClick={() => router.push(`/leads/${lead.id}`)}
-              >
-                <CardContent className="p-4 space-y-4">
-                  <div className="flex justify-between items-start">
-                    <div className="space-y-1">
-                      <h3 className="font-bold text-lg leading-tight">{lead.name}</h3>
-                      <div className="flex items-center gap-2">
-                        <Badge
-                          variant="outline"
-                          className="capitalize border-slate-900 bg-white rounded-none text-[9px] uppercase font-black tracking-widest"
-                        >
-                          {lead.source?.replace("_", " ") || "Source"}
-                        </Badge>
-                        <span className="text-[10px] text-slate-300 font-mono">
-                          {lead.id.slice(0, 8)}
-                        </span>
-                      </div>
-                    </div>
-                    <Badge
-                      variant={
-                        lead.status === "converted"
-                          ? "default"
-                          : lead.status === "lost"
-                            ? "destructive"
-                            : "secondary"
-                      }
-                      className="capitalize"
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          }
+          mobile={leads.map((lead) => (
+            <MobileCard
+              key={lead.id}
+              title={lead.name}
+              subtitle={lead.id.slice(0, 8).toUpperCase()}
+              status={
+                <StatusBadge
+                  label={lead.status}
+                  variant={
+                    lead.status === "converted"
+                      ? "green"
+                      : lead.status === "lost"
+                        ? "red"
+                        : lead.status === "new"
+                          ? "yellow"
+                          : lead.status === "contacted"
+                            ? "blue"
+                            : "purple"
+                  }
+                />
+              }
+              details={[
+                { label: "Contact", value: lead.phone },
+                {
+                  label: "Follow Up",
+                  value: (
+                    <span
+                      className={cn(
+                        isOverdue(lead.next_follow_up) ? "text-red-500" : "text-slate-900"
+                      )}
                     >
-                      {lead.status}
-                    </Badge>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4 py-2 border-y border-slate-50">
-                    <div className="space-y-1 text-slate-500">
-                      <p className="text-[9px] font-bold uppercase tracking-widest text-slate-300">
-                        Contact
-                      </p>
-                      <p className="text-sm font-medium">{lead.phone}</p>
-                    </div>
-                    <div className="space-y-1 text-slate-500">
-                      <p className="text-[9px] font-bold uppercase tracking-widest text-slate-300">
-                        Follow Up
-                      </p>
-                      <p
-                        className={`text-sm font-bold ${isOverdue(lead.next_follow_up) ? "text-red-500" : "text-slate-900"}`}
-                      >
-                        {lead.next_follow_up
-                          ? new Date(lead.next_follow_up).toLocaleDateString()
-                          : "None"}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex justify-between items-center pt-2">
-                    <div className="flex gap-3">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-10 w-10 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-full"
-                        asChild
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <a href={`tel:${lead.phone}`}>
-                          <Phone className="w-5 h-5" />
-                        </a>
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-10 w-10 text-green-600 bg-green-50 hover:bg-green-100 rounded-full"
-                        asChild
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <a
-                          href={`https://wa.me/${(lead.phone || "").replace(/\D/g, "")}`}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          <MessageCircle className="w-5 h-5" />
-                        </a>
-                      </Button>
-                    </div>
-                    <div className="flex gap-2">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-10 w-10 text-slate-300 hover:text-red-600"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleDelete(lead.id);
-                        }}
-                      >
-                        <Trash className="w-5 h-5" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        className="text-xs font-bold group"
-                        onClick={() => router.push(`/leads/${lead.id}`)}
-                      >
-                        Details{" "}
-                        <ChevronRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </>
+                      {lead.next_follow_up
+                        ? new Date(lead.next_follow_up).toLocaleDateString()
+                        : "-"}
+                    </span>
+                  ),
+                },
+                { label: "Source", value: lead.source?.replace("_", " ") || "Referral" },
+              ]}
+              actions={
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    size="icon-sm"
+                    className="rounded-full h-8 w-8 text-blue-600 border-blue-100"
+                    asChild
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <a href={`tel:${lead.phone}`}>
+                      <Phone className="w-4 h-4" />
+                    </a>
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="icon-sm"
+                    className="rounded-full h-8 w-8 text-green-600 border-green-100"
+                    asChild
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <a
+                      href={`https://wa.me/${(lead.phone || "").replace(/\D/g, "")}`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <MessageCircle className="w-4 h-4" />
+                    </a>
+                  </Button>
+                </div>
+              }
+              onClick={() => router.push(`/leads/${lead.id}`)}
+            />
+          ))}
+        />
       )}
-    </div>
+    </PageContainer>
   );
 }
