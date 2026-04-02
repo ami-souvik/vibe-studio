@@ -3,6 +3,14 @@ export type ProjectStatus = "planning" | "in_progress" | "completed";
 export type TaskStatus = "open" | "in_progress" | "done";
 export type PaymentMilestone = "10%" | "30%" | "20%" | "20%" | "20%";
 
+export interface DocumentItem {
+  id: string;
+  name: string;
+  s3Key: string;
+  url?: string;
+  uploadedAt: string;
+}
+
 export interface CallLog {
   id: string; // generated at creation
   leadId: string;
@@ -28,6 +36,7 @@ export interface Lead {
   next_follow_up?: string;
   createdAt: string;
   updatedAt?: string;
+  documents?: DocumentItem[];
 }
 
 export interface Task {
@@ -45,6 +54,7 @@ export interface Task {
     status: TaskStatus;
   }[];
   createdAt: string;
+  documents?: DocumentItem[];
 }
 
 export interface SiteVisitDraft {
@@ -73,6 +83,7 @@ export interface SiteVisitDraft {
   timeline: string;
   notes: string;
   createdAt: string;
+  documents?: DocumentItem[];
 }
 
 export interface Project {
@@ -82,6 +93,7 @@ export interface Project {
   status: ProjectStatus;
   supervisorId: string;
   createdAt: string;
+  documents?: DocumentItem[];
 }
 
 export interface CatalogItem {
@@ -98,7 +110,7 @@ export interface QuotationLineItem {
   roomName: string; // e.g. "Kitchen", "Bedroom 1"
   item: string;
   size: string;
-  material?: string; // e.g. "MDF", "MR", "BWP_ROYAL"
+  material?: string; // e.g. "MDF", "MR", "BWP_710"
   details?: string;
   quantity: number;
   amount: number;

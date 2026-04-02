@@ -137,9 +137,6 @@ export function QuotationPreviewDialog({
                         Qty
                       </th>
                       <th className="py-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 text-right">
-                        Rate (INR)
-                      </th>
-                      <th className="py-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 text-right">
                         Total
                       </th>
                     </tr>
@@ -155,9 +152,6 @@ export function QuotationPreviewDialog({
                         </td>
                         <td className="py-4 text-xs font-mono">{item.size || "-"}</td>
                         <td className="py-4 text-center font-bold">x{item.quantity}</td>
-                        <td className="py-4 text-right font-mono text-slate-500 whitespace-nowrap">
-                          {Number(item.amount).toLocaleString()}
-                        </td>
                         <td className="py-4 text-right font-mono font-bold text-slate-900 whitespace-nowrap">
                           Rs. {getItemComputedTotal(item).toLocaleString()}
                         </td>

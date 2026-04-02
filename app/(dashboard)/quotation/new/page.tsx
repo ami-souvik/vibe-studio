@@ -134,11 +134,8 @@ export default function NewQuotationPage() {
       if (updates.material || (updates.item && priceList.find((p) => p.item === updates.item))) {
         const masterItem = priceList.find((p) => p.item === updated.item);
         if (masterItem) {
-          const material = (updated.material || "MR") as MaterialType;
-          const newRate =
-            masterItem.rates[material as keyof typeof masterItem.rates] ||
-            masterItem.rates.FIXED ||
-            0;
+          const material = (updated.material || "MR") as keyof typeof masterItem.rates;
+          const newRate = masterItem.rates[material] || masterItem.rates.FIXED || 0;
           updated.amount = newRate;
         }
       }
@@ -512,8 +509,8 @@ export default function NewQuotationPage() {
                               >
                                 <option value="MDF">MDF</option>
                                 <option value="MR">MR</option>
-                                <option value="BWR">BWR</option>
-                                <option value="BWP_ROYAL">BWP Royal</option>
+                                <option value="BWR_303">BWR 303</option>
+                                <option value="BWP_710">BWP 710</option>
                                 <option value="BWP_CENTURY">BWP Century</option>
                               </Select>
                             </td>

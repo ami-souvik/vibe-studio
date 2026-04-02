@@ -21,12 +21,15 @@ import {
 import Link from "next/link";
 
 import { PageHeader } from "@/components/dashboard/page-header";
+import { DocumentSection } from "@/components/documents/document-section";
+import { toast } from "sonner";
 
 export default function SiteVisitDetailPage() {
   const { id } = useParams();
   const router = useRouter();
   const [visit, setVisit] = useState<SiteVisitDraft | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isUpdating, setIsUpdating] = useState(false);
 
   useEffect(() => {
     fetch(`/api/site-visit/${id}`)
@@ -76,6 +79,28 @@ export default function SiteVisitDetailPage() {
       )}
     </div>
   );
+
+  const updateSiteVisitDocs = async (documents: any[]) => {
+    setIsUpdating(true);
+    try {
+      const res = await fetch(`/api/site-visit/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ documents }),
+      });
+      if (res.ok) {
+        const updated = await res.json();
+        setVisit(updated);
+      } else {
+        throw new Error("Failed to update");
+      }
+    } catch (e) {
+      console.error(e);
+      toast.error("Failed to update site visit documents");
+    } finally {
+      setIsUpdating(false);
+    }
+  };
 
   return (
     <div className="space-y-10 max-w-5xl mx-auto pb-32">
@@ -268,7 +293,7 @@ export default function SiteVisitDetailPage() {
       {visit.notes && (
         <div className="space-y-4">
           <div className="flex items-center gap-4">
-            <div className="h-[px] w-10 bg-slate-900"></div>
+            <div className="h-[2px] w-10 bg-slate-900"></div>
             <h3 className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-900">
               Internal Narrative
             </h3>
@@ -282,6 +307,22 @@ export default function SiteVisitDetailPage() {
           </Card>
         </div>
       )}
+
+      {/* Documents Section */}
+      <div className="space-y-4">
+        <div className="flex items-center gap-4 mb-2">
+          <div className="h-[2px] w-10 bg-slate-900"></div>
+          <h3 className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-900">
+            04. Site Survey Media & Docs
+          </h3>
+        </div>
+        <DocumentSection
+          documents={visit.documents || []}
+          onUpdate={updateSiteVisitDocs}
+          title="Field Uploads"
+          isUpdating={isUpdating}
+        />
+      </div>
     </div>
   );
 }

@@ -150,9 +150,6 @@ export default function QuotationDetailPage() {
                         Qty
                       </th>
                       <th className="py-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 text-right">
-                        Rate
-                      </th>
-                      <th className="py-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 text-right">
                         Total
                       </th>
                     </tr>
@@ -169,9 +166,6 @@ export default function QuotationDetailPage() {
                         <td className="py-4 text-xs font-mono">{item.size || "-"}</td>
                         <td className="py-4 text-sm font-bold text-center w-24">
                           x{item.quantity}
-                        </td>
-                        <td className="py-4 text-sm font-bold text-right font-mono text-slate-500 whitespace-nowrap">
-                          {Number(item.amount).toLocaleString()}
                         </td>
                         <td className="py-4 text-sm font-bold text-right font-mono text-slate-900 whitespace-nowrap">
                           Rs. {getItemComputedTotal(item).toLocaleString()}

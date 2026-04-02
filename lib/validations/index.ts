@@ -1,5 +1,13 @@
 import { z } from "zod";
 
+export const documentSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  s3Key: z.string(),
+  url: z.string().optional(),
+  uploadedAt: z.string(),
+});
+
 export const leadSchema = z.object({
   name: z.string().min(1, "Name is required"),
   phone: z.string().min(10, "Valid phone number is required"),
@@ -13,6 +21,7 @@ export const leadSchema = z.object({
   notes: z.string().optional(),
   last_contacted_at: z.string().optional(),
   next_follow_up: z.string().optional(),
+  documents: z.array(documentSchema).optional().default([]),
 });
 
 export const callLogSchema = z.object({
@@ -29,11 +38,17 @@ export const taskSchema = z.object({
   dueDate: z.string().min(1, "Due date is required"),
   assigned_to: z.string().optional().default("current-user"),
   status: z.enum(["open", "done"]).default("open"),
-  subtasks: z.array(z.object({
-    title: z.string().min(1),
-    status: z.enum(["open", "done"]).default("open")
-  })).optional().default([]),
+  subtasks: z
+    .array(
+      z.object({
+        title: z.string().min(1),
+        status: z.enum(["open", "done"]).default("open"),
+      })
+    )
+    .optional()
+    .default([]),
   notes: z.string().optional(),
+  documents: z.array(documentSchema).optional().default([]),
 });
 
 export const projectSchema = z.object({
@@ -42,6 +57,7 @@ export const projectSchema = z.object({
   siteVisitId: z.string().optional(),
   status: z.enum(["planning", "in_progress", "completed"]).default("planning"),
   supervisorId: z.string().optional(),
+  documents: z.array(documentSchema).optional().default([]),
 });
 
 export const siteVisitSchema = z.object({
@@ -72,6 +88,7 @@ export const siteVisitSchema = z.object({
   }),
   timeline: z.string(),
   notes: z.string().optional().default(""),
+  documents: z.array(documentSchema).optional().default([]),
 });
 
 export const quotationSchema = z.object({

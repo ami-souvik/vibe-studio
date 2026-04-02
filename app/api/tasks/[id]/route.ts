@@ -11,11 +11,28 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     const resolvedParams = await params;
     const id = resolvedParams.id;
     const body = await req.json();
-    const { status, parentPK, entityId, entityType, title, dueDate, taskType, subtasks } = body;
+    const {
+      status,
+      parentPK,
+      entityId,
+      entityType,
+      title,
+      dueDate,
+      taskType,
+      subtasks,
+      documents,
+    } = body;
 
-    const PK = parentPK || (entityId && entityType ? (entityType === 'project' ? `PROJECT#${entityId}` : `LEAD#${entityId}`) : null);
+    const PK =
+      parentPK ||
+      (entityId && entityType
+        ? entityType === "project"
+          ? `PROJECT#${entityId}`
+          : `LEAD#${entityId}`
+        : null);
 
-    if (!PK) return Response.json({ error: "entity context required for task update" }, { status: 400 });
+    if (!PK)
+      return Response.json({ error: "entity context required for task update" }, { status: 400 });
 
     const updateParts = ["updatedAt = :now"];
     const attrValues: any = { ":now": new Date().toISOString() };
@@ -27,20 +44,24 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       attrNames["#s"] = "status";
     }
     if (title) {
-        updateParts.push("title = :title");
-        attrValues[":title"] = title;
+      updateParts.push("title = :title");
+      attrValues[":title"] = title;
     }
     if (dueDate) {
-        updateParts.push("dueDate = :dueDate");
-        attrValues[":dueDate"] = dueDate;
+      updateParts.push("dueDate = :dueDate");
+      attrValues[":dueDate"] = dueDate;
     }
     if (taskType) {
-        updateParts.push("taskType = :taskType");
-        attrValues[":taskType"] = taskType;
+      updateParts.push("taskType = :taskType");
+      attrValues[":taskType"] = taskType;
     }
     if (subtasks) {
-        updateParts.push("subtasks = :subtasks");
-        attrValues[":subtasks"] = subtasks;
+      updateParts.push("subtasks = :subtasks");
+      attrValues[":subtasks"] = subtasks;
+    }
+    if (documents) {
+      updateParts.push("documents = :documents");
+      attrValues[":documents"] = documents;
     }
 
     const command = new UpdateCommand({
@@ -68,9 +89,10 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
     const resolvedParams = await params;
     const id = resolvedParams.id;
     const { searchParams } = new URL(req.url);
-    const parentPK = searchParams.get('parentPK');
+    const parentPK = searchParams.get("parentPK");
 
-    if (!parentPK) return Response.json({ error: "parentPK is required for task delete" }, { status: 400 });
+    if (!parentPK)
+      return Response.json({ error: "parentPK is required for task delete" }, { status: 400 });
 
     const command = new DeleteCommand({
       TableName: DYNAMO_TABLE_NAME,
