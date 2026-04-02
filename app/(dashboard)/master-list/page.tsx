@@ -2,8 +2,24 @@
 
 import { useEffect, useState } from "react";
 import { PriceListItem } from "@/lib/prices";
-import { Card, CardHeader, CardTitle, CardDescription, Input, Select } from "@/components/ui/core";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  Input,
+  Select,
+  Label,
+} from "@/components/ui/core";
 import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import {
   Search,
   Plus,
@@ -346,53 +362,34 @@ export default function MasterListPage() {
             />
           </div>
 
-          <div className="bg-white border border-slate-100 shadow-sm overflow-hidden overflow-x-auto">
-            <table className="w-full text-left border-collapse min-w-[1200px]">
-              <thead>
-                <tr className="bg-slate-50/50 border-b border-slate-100">
-                  <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-zinc-900 text-center w-20">
-                    SL
-                  </th>
-                  <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-zinc-900">
-                    Item Name / Particulars
-                  </th>
-                  <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-zinc-900 w-32">
-                    Type
-                  </th>
-                  <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-zinc-900 text-center">
-                    MDF
-                  </th>
-                  <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-zinc-900 text-center">
-                    MR
-                  </th>
-                  <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-zinc-900 text-center">
-                    BWR 303
-                  </th>
-                  <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-zinc-900 text-center">
-                    BWP 710
-                  </th>
-                  <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-zinc-900 text-center">
-                    Century
-                  </th>
-                  <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-zinc-900 text-center">
-                    Fixed
-                  </th>
-                  <th className="px-6 py-5 w-20"></th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-50">
+          <div className="bg-white border border-slate-100 shadow-sm overflow-hidden overflow-x-auto rounded-[24px]">
+            <Table className="min-w-[1200px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="text-center w-20">SL</TableHead>
+                  <TableHead>Item Name / Particulars</TableHead>
+                  <TableHead className="w-32">Type</TableHead>
+                  <TableHead className="text-center">MDF</TableHead>
+                  <TableHead className="text-center">MR</TableHead>
+                  <TableHead className="text-center">BWR 303</TableHead>
+                  <TableHead className="text-center">BWP 710</TableHead>
+                  <TableHead className="text-center">Century</TableHead>
+                  <TableHead className="text-center">Fixed</TableHead>
+                  <TableHead className="w-20"></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {filteredList.map((item) => (
-                  <tr
+                  <TableRow
                     key={item.id}
                     className={cn(
-                      "group relative hover:bg-slate-50/50 transition-colors",
                       addedRows.has(item.id) && "bg-emerald-50/30 hover:bg-emerald-50/50",
                       !addedRows.has(item.id) &&
                         changedRows.has(item.id) &&
                         "bg-yellow-50/30 hover:bg-yellow-50/50"
                     )}
                   >
-                    <td className="px-6 py-5 relative">
+                    <TableCell className="relative">
                       {changedRows.has(item.id) && (
                         <div
                           className={cn(
@@ -405,30 +402,30 @@ export default function MasterListPage() {
                         value={item.slNo}
                         onChange={(e) => updateItem(item.id, { slNo: e.target.value })}
                         className={cn(
-                          "w-full h-8 text-[11px] font-mono border-none p-0 focus-visible:ring-0 bg-transparent text-center",
+                          "w-full border-none p-0 focus-visible:ring-0 bg-transparent text-center font-mono text-xs",
                           changedCells.has(`${item.id}-slNo`) && "text-yellow-600 font-bold"
                         )}
                       />
-                    </td>
-                    <td className="px-6 py-5">
+                    </TableCell>
+                    <TableCell>
                       <Input
                         value={item.item}
                         onChange={(e) => updateItem(item.id, { item: e.target.value })}
                         className={cn(
-                          "h-8 font-bold text-sm border-none p-0 focus-visible:ring-0 bg-transparent",
+                          "font-bold border-none p-0 focus-visible:ring-0 bg-transparent",
                           changedCells.has(`${item.id}-item`) &&
                             "text-yellow-600 bg-yellow-50/50 px-2 -ml-2 rounded-lg"
                         )}
                       />
-                    </td>
-                    <td className="px-6 py-5">
+                    </TableCell>
+                    <TableCell>
                       <Select
                         value={item.type}
                         onChange={(e) =>
                           updateItem(item.id, { type: e.target.value as PriceListItem["type"] })
                         }
                         className={cn(
-                          "h-8 py-0 px-2 rounded-lg border-slate-100 bg-white text-[10px] font-bold uppercase",
+                          "h-8 py-0 px-2 rounded-lg text-[10px] font-black uppercase",
                           changedCells.has(`${item.id}-type`) && "border-yellow-400 bg-yellow-50/50"
                         )}
                       >
@@ -436,55 +433,55 @@ export default function MasterListPage() {
                         <option value="PER_PC">PER PC</option>
                         <option value="FIXED">FIXED</option>
                       </Select>
-                    </td>
-                    <td className="px-6 py-5">
+                    </TableCell>
+                    <TableCell>
                       <Input
                         type="number"
                         value={item.rates.MDF || 0}
                         onChange={(e) => updateRate(item.id, "MDF", parseFloat(e.target.value))}
                         className={cn(
-                          "w-20 mx-auto h-8 text-xs font-mono border-slate-100 rounded-lg bg-white text-center",
+                          "w-20 mx-auto text-center font-mono text-xs",
                           changedCells.has(`${item.id}-rate-MDF`) &&
                             "border-yellow-300 bg-yellow-50"
                         )}
                       />
-                    </td>
-                    <td className="px-6 py-5">
+                    </TableCell>
+                    <TableCell>
                       <Input
                         type="number"
                         value={item.rates.MR || 0}
                         onChange={(e) => updateRate(item.id, "MR", parseFloat(e.target.value))}
                         className={cn(
-                          "w-20 mx-auto h-8 text-xs font-mono border-slate-100 rounded-lg bg-white font-bold text-center",
+                          "w-20 mx-auto text-center font-mono text-xs font-bold",
                           changedCells.has(`${item.id}-rate-MR`) && "border-yellow-300 bg-yellow-50"
                         )}
                       />
-                    </td>
-                    <td className="px-6 py-5">
+                    </TableCell>
+                    <TableCell>
                       <Input
                         type="number"
                         value={item.rates.BWR_303 || 0}
                         onChange={(e) => updateRate(item.id, "BWR_303", parseFloat(e.target.value))}
                         className={cn(
-                          "w-20 mx-auto h-8 text-xs font-mono border-slate-100 rounded-lg bg-white text-center",
+                          "w-20 mx-auto text-center font-mono text-xs",
                           changedCells.has(`${item.id}-rate-BWR_303`) &&
                             "border-yellow-300 bg-yellow-50"
                         )}
                       />
-                    </td>
-                    <td className="px-6 py-5">
+                    </TableCell>
+                    <TableCell>
                       <Input
                         type="number"
                         value={item.rates.BWP_710 || 0}
                         onChange={(e) => updateRate(item.id, "BWP_710", parseFloat(e.target.value))}
                         className={cn(
-                          "w-20 mx-auto h-8 text-xs font-mono border-slate-100 rounded-lg bg-white text-center",
+                          "w-20 mx-auto text-center font-mono text-xs",
                           changedCells.has(`${item.id}-rate-BWP_710`) &&
                             "border-yellow-300 bg-yellow-50"
                         )}
                       />
-                    </td>
-                    <td className="px-6 py-5">
+                    </TableCell>
+                    <TableCell>
                       <Input
                         type="number"
                         value={item.rates.BWP_CENTURY || 0}
@@ -492,47 +489,47 @@ export default function MasterListPage() {
                           updateRate(item.id, "BWP_CENTURY", parseFloat(e.target.value))
                         }
                         className={cn(
-                          "w-20 mx-auto h-8 text-xs font-mono border-slate-100 rounded-lg bg-white text-center",
+                          "w-20 mx-auto text-center font-mono text-xs",
                           changedCells.has(`${item.id}-rate-BWP_CENTURY`) &&
                             "border-yellow-300 bg-yellow-50"
                         )}
                       />
-                    </td>
-                    <td className="px-6 py-5">
+                    </TableCell>
+                    <TableCell>
                       <Input
                         type="number"
                         value={item.rates.FIXED || 0}
                         onChange={(e) => updateRate(item.id, "FIXED", parseFloat(e.target.value))}
                         className={cn(
-                          "w-20 mx-auto h-8 text-xs font-mono border-slate-100 rounded-lg bg-white italic text-center",
+                          "w-20 mx-auto text-center font-mono text-xs italic",
                           changedCells.has(`${item.id}-rate-FIXED`) &&
                             "border-yellow-300 bg-yellow-50 font-bold"
                         )}
                       />
-                    </td>
-                    <td className="px-6 py-5 text-right">
+                    </TableCell>
+                    <TableCell className="text-right">
                       <Button
                         variant="ghost"
                         size="icon-sm"
                         onClick={() => deleteItem(item.id)}
-                        className="text-slate-300 hover:text-red-500 rounded-full opacity-0 group-hover:opacity-100 transition-all"
+                        className="text-slate-200 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all"
                       >
                         <Trash className="w-4 h-4" />
                       </Button>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
                 {filteredList.length === 0 && (
-                  <tr>
-                    <td colSpan={10} className="p-24 text-center">
-                      <p className="text-slate-400 font-medium tracking-wide uppercase text-[10px]">
+                  <TableRow>
+                    <TableCell colSpan={10} className="p-24 text-center">
+                      <p className="text-slate-400 font-bold uppercase text-[10px] tracking-widest">
                         No artifacts found matching your query
                       </p>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 )}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </div>
       )}

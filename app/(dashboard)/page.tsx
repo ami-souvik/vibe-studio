@@ -72,7 +72,7 @@ export default function DashboardPage() {
         title={`Bonjour, ${firstName}!`}
         description="Your atelier's master command for the day."
         actions={
-          <Button onClick={() => router.push("/leads")} className="rounded-full">
+          <Button onClick={() => router.push("/leads")}>
             <Plus className="w-4 h-4 mr-2" />
             New Perspective
           </Button>

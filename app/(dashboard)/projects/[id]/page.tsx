@@ -184,12 +184,12 @@ export default function ProjectDetailPage() {
         description="Execution oversight, milestone tracking, and standardizing the perspective."
         actions={
           <div className="flex gap-3">
-            <Button variant="outline" className="rounded-full px-6 font-bold" asChild>
+            <Button variant="outline" asChild>
               <Link href={`/payments/new?projectId=${project.id}`}>
                 <CreditCard className="w-4 h-4 mr-2" /> Capital Flow
               </Link>
             </Button>
-            <Button className="rounded-full bg-zinc-900 text-white font-bold px-8" asChild>
+            <Button asChild>
               <Link href={`/quotation/new?projectId=${project.id}`}>
                 <Plus className="w-4 h-4 mr-2" /> Estimation Artifact
               </Link>
@@ -272,11 +272,7 @@ export default function ProjectDetailPage() {
               <Activity className="w-4 h-4" />
               Execution Board
             </h3>
-            <Button
-              size="icon-sm"
-              className="rounded-full bg-zinc-900 hover:scale-110 shadow-lg"
-              onClick={() => setTaskDialogOpen(true)}
-            >
+            <Button size="icon-sm" onClick={() => setTaskDialogOpen(true)}>
               <Plus className="w-4 h-4" />
             </Button>
           </div>
@@ -295,10 +291,7 @@ export default function ProjectDetailPage() {
                     Break down your project into distinct rooms and execution trajectories.
                   </p>
                 </div>
-                <Button
-                  variant="outline"
-                  className="rounded-full border-slate-200 text-zinc-900 font-bold uppercase text-[10px] tracking-widest h-10 px-6"
-                >
+                <Button variant="outline" className="px-6">
                   Explore Frameworks
                 </Button>
               </div>
@@ -319,7 +312,7 @@ export default function ProjectDetailPage() {
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    className="rounded-full text-slate-300 hover:text-zinc-900 bg-white shadow-sm"
+                    className="bg-white shadow-sm"
                     onClick={() => setActiveTaskDoc(task)}
                   >
                     <FileText className="w-4 h-4" />

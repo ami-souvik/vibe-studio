@@ -5,23 +5,24 @@ import { Slot } from "radix-ui";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "cursor-pointer focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 rounded-none border border-transparent bg-clip-padding font-bold uppercase tracking-widest text-[10px] inline-flex items-center justify-center whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none shrink-0 [&_svg]:shrink-0 outline-none select-none",
+  "inline-flex items-center justify-center whitespace-nowrap rounded-xl text-[13px] font-bold uppercase tracking-widest transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-950 disabled:pointer-events-none disabled:opacity-50 select-none cursor-pointer active:scale-95",
   {
     variants: {
       variant: {
-        default: "bg-primary/10 text-primary hover:bg-primary/20 shadow-none border-none",
-        solid: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-none",
-        outline: "border-2 border-primary/10 bg-transparent hover:bg-primary/5 text-primary",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-primary/10 text-primary/70 hover:text-primary",
-        destructive: "bg-destructive/10 hover:bg-destructive/20 text-destructive",
-        link: "text-primary underline-offset-4 hover:underline",
+        default: "bg-zinc-900 text-white shadow hover:bg-zinc-800",
+        solid: "bg-zinc-900 text-white hover:bg-zinc-800",
+        outline: "border border-slate-200 bg-white hover:bg-slate-50 text-zinc-900",
+        secondary: "bg-slate-100 text-zinc-900 hover:bg-slate-200",
+        ghost: "hover:bg-slate-50 text-slate-500 hover:text-zinc-900",
+        destructive: "bg-red-50 text-red-600 hover:bg-red-100",
+        link: "text-zinc-900 underline-offset-4 hover:underline",
+        "zinc-ghost": "bg-slate-50/50 text-zinc-600 hover:bg-slate-100 hover:text-zinc-900",
       },
       size: {
-        default: "h-11 px-8 gap-2",
-        xs: "h-7 px-3 text-[8px] tracking-normal",
-        sm: "h-9 px-4 text-[9px]",
-        lg: "h-14 px-12 text-[12px] tracking-[0.2em]",
+        default: "h-11 px-8",
+        xs: "h-7 px-3 text-[10px] tracking-tight",
+        sm: "h-9 px-4 text-[11px]",
+        lg: "h-14 px-12 text-[14px] tracking-[0.15em]",
         icon: "size-10",
         "icon-sm": "size-8",
         "icon-lg": "size-12",

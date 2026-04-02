@@ -64,6 +64,19 @@ export function CardDescription({
   );
 }
 
+// Label
+export function Label({ className, ...props }: React.LabelHTMLAttributes<HTMLLabelElement>) {
+  return (
+    <label
+      className={cn(
+        "text-[10px] font-black uppercase tracking-[0.05em] text-slate-400 select-none",
+        className
+      )}
+      {...props}
+    />
+  );
+}
+
 // Input
 export const Input = React.forwardRef<
   HTMLInputElement,
@@ -73,7 +86,7 @@ export const Input = React.forwardRef<
     <input
       type={type}
       className={cn(
-        "flex h-11 w-full rounded-none border border-slate-200 bg-white px-4 py-2 text-sm transition-all focus-visible:outline-none focus:border-primary focus:ring-1 focus:ring-primary/10 placeholder:text-slate-400 disabled:cursor-not-allowed disabled:opacity-50",
+        "flex h-12 w-full rounded-sm border border-slate-200 bg-white px-5 py-3 text-[13px] font-medium transition-all focus:outline-none focus:border-zinc-900 focus:ring-4 focus:ring-zinc-900/[0.03] placeholder:text-slate-300 disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
       ref={ref}
@@ -91,7 +104,7 @@ export const Select = React.forwardRef<
   return (
     <select
       className={cn(
-        "flex h-11 w-full items-center justify-between rounded-none border border-slate-200 bg-white px-4 py-2 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-50",
+        "flex h-12 w-full items-center justify-between rounded-sm border border-slate-200 bg-white px-5 py-3 text-[13px] font-medium transition-all focus:outline-none focus:border-zinc-900 focus:ring-4 focus:ring-zinc-900/[0.03] disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
       ref={ref}
@@ -102,6 +115,7 @@ export const Select = React.forwardRef<
   );
 });
 Select.displayName = "Select";
+
 // Checkbox
 export const Checkbox = React.forwardRef<
   HTMLInputElement,
@@ -111,7 +125,7 @@ export const Checkbox = React.forwardRef<
     <input
       type="checkbox"
       className={cn(
-        "h-4 w-4 rounded-none border-slate-300 text-primary focus:ring-primary",
+        "h-5 w-5 rounded-md border-2 border-slate-200 text-zinc-900 focus:ring-zinc-900 focus:ring-offset-2 transition-all cursor-pointer",
         className
       )}
       ref={ref}
@@ -129,7 +143,7 @@ export const Textarea = React.forwardRef<
   return (
     <textarea
       className={cn(
-        "flex min-h-[100px] w-full rounded-none border border-slate-200 bg-white px-4 py-3 text-sm transition-all focus-visible:outline-none focus:border-primary focus:ring-1 focus:ring-primary/10 placeholder:text-slate-400 disabled:cursor-not-allowed disabled:opacity-50",
+        "flex min-h-[120px] w-full rounded-xl border border-slate-200 bg-white px-5 py-4 text-[13px] font-medium transition-all focus:outline-none focus:border-zinc-900 focus:ring-4 focus:ring-zinc-900/[0.03] placeholder:text-slate-300 disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
       ref={ref}

@@ -11,8 +11,9 @@ import {
   CardDescription,
   Input,
   Textarea,
+  Label,
+  Select,
 } from "@/components/ui/core";
-import { Label } from "@/components/ui/label";
 import {
   Phone,
   Mail,
@@ -345,22 +346,16 @@ export default function LeadDetailPage() {
                 <div>
                   <div className="grid grid-cols-2 gap-6">
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">
-                        Summary
-                      </Label>
+                      <Label>Summary</Label>
                       <Input
-                        className="rounded-2xl border-slate-100 bg-white h-12"
                         placeholder="Discussion essence..."
                         value={newLog.summary}
                         onChange={(e) => setNewLog({ ...newLog, summary: e.target.value })}
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">
-                        Next Vector
-                      </Label>
+                      <Label>Next Vector</Label>
                       <Input
-                        className="rounded-2xl border-slate-100 bg-white h-12"
                         placeholder="Agreed next action..."
                         value={newLog.next_step}
                         onChange={(e) => setNewLog({ ...newLog, next_step: e.target.value })}
@@ -369,21 +364,14 @@ export default function LeadDetailPage() {
                   </div>
                   <div className="flex gap-4 items-end">
                     <div className="flex-1 space-y-2">
-                      <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">
-                        Follow-up Coordinate
-                      </Label>
+                      <Label>Follow-up Coordinate</Label>
                       <Input
                         type="date"
-                        className="rounded-2xl border-slate-100 bg-white h-12"
                         value={newLog.follow_up_date}
                         onChange={(e) => setNewLog({ ...newLog, follow_up_date: e.target.value })}
                       />
                     </div>
-                    <Button
-                      className="h-12 px-8 rounded-2xl bg-zinc-900 text-white font-bold uppercase text-[10px] tracking-widest"
-                      onClick={addCallLog}
-                      disabled={isUpdating}
-                    >
+                    <Button onClick={addCallLog} disabled={isUpdating}>
                       Commit Log
                     </Button>
                   </div>
@@ -532,10 +520,8 @@ export default function LeadDetailPage() {
                 <div className="p-6 border-b border-slate-50 space-y-6 bg-slate-50/20 animate-in fade-in duration-500">
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label className="text-[9px] font-black uppercase tracking-widest text-slate-400 ml-1">
-                        Type
-                      </Label>
-                      <select
+                      <Label>Type</Label>
+                      <Select
                         value={newTask.taskType}
                         onChange={(e) =>
                           setNewTask({
@@ -548,22 +534,18 @@ export default function LeadDetailPage() {
                               | "Design",
                           })
                         }
-                        className="w-full h-10 rounded-xl border-slate-100 bg-white text-[11px] font-bold uppercase px-3"
                       >
                         <option value="Follow-up">Follow-up</option>
                         <option value="Negotiation">Negotiation</option>
                         <option value="Quotation">Quotation</option>
                         <option value="Site Visit">Site Visit</option>
                         <option value="Design">Design</option>
-                      </select>
+                      </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-[9px] font-black uppercase tracking-widest text-slate-400 ml-1">
-                        Deadline
-                      </Label>
+                      <Label>Deadline</Label>
                       <Input
                         type="date"
-                        className="rounded-xl border-slate-100 h-10 text-[11px] font-bold"
                         value={newTask.dueDate}
                         onChange={(e) => setNewTask({ ...newTask, dueDate: e.target.value })}
                       />
@@ -571,15 +553,10 @@ export default function LeadDetailPage() {
                   </div>
                   <Input
                     placeholder="Objective..."
-                    className="rounded-xl border-slate-100 h-12 text-sm font-bold"
                     value={newTask.title}
                     onChange={(e) => setNewTask({ ...newTask, title: e.target.value })}
                   />
-                  <Button
-                    className="w-full h-12 rounded-xl bg-zinc-900 text-white font-bold uppercase text-[10px] tracking-widest"
-                    onClick={addTask}
-                    disabled={isUpdating}
-                  >
+                  <Button className="w-full" onClick={addTask} disabled={isUpdating}>
                     Commit Action
                   </Button>
                 </div>
