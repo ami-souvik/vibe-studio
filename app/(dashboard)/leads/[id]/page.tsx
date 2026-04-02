@@ -10,9 +10,12 @@ import {
   CardTitle,
   CardDescription,
   Input,
-  Textarea,
   Label,
   Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
 } from "@/components/ui/core";
 import {
   Phone,
@@ -20,7 +23,6 @@ import {
   Calendar,
   MapPin,
   Plus,
-  XCircle,
   ArrowRightCircle,
   Clock,
   Trash,
@@ -90,8 +92,7 @@ export default function LeadDetailPage() {
     fetchData();
   }, [id]);
 
-  const [isProjectDialogOpen] = useState(false); // Wait, I should keep the dialog logic
-  const [isProjectDialogInternalOpen, setIsProjectDialogInternalOpen] = useState(false);
+  const [isProjectDialogOpen, setIsProjectDialogOpen] = useState(false);
 
   const deleteLead = async () => {
     if (!confirm("Are you sure you want to delete this lead? This action cannot be undone."))
@@ -250,8 +251,8 @@ export default function LeadDetailPage() {
         onDelete={deleteLead}
       />
       <ProjectDialog
-        open={isProjectDialogInternalOpen}
-        onOpenChange={setIsProjectDialogInternalOpen}
+        open={isProjectDialogOpen}
+        onOpenChange={setIsProjectDialogOpen}
         lead={lead}
         siteVisitId={siteVisits.length > 0 ? siteVisits[0].id : null}
       />
@@ -276,7 +277,7 @@ export default function LeadDetailPage() {
             </Button>
             {lead.status !== "converted" && (
               <Button
-                onClick={() => setIsProjectDialogInternalOpen(true)}
+                onClick={() => setIsProjectDialogOpen(true)}
                 disabled={isUpdating}
                 className="rounded-full px-8 bg-zinc-900 text-white"
               >
@@ -523,23 +524,23 @@ export default function LeadDetailPage() {
                       <Label>Type</Label>
                       <Select
                         value={newTask.taskType}
-                        onChange={(e) =>
+                        onValueChange={(val) =>
                           setNewTask({
                             ...newTask,
-                            taskType: e.target.value as
-                              | "Follow-up"
-                              | "Negotiation"
-                              | "Quotation"
-                              | "Site Visit"
-                              | "Design",
+                            taskType: val as typeof newTask.taskType,
                           })
                         }
                       >
-                        <option value="Follow-up">Follow-up</option>
-                        <option value="Negotiation">Negotiation</option>
-                        <option value="Quotation">Quotation</option>
-                        <option value="Site Visit">Site Visit</option>
-                        <option value="Design">Design</option>
+                        <SelectTrigger className="h-10 text-xs">
+                          <SelectValue placeholder="Select type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Follow-up">Follow-up</SelectItem>
+                          <SelectItem value="Negotiation">Negotiation</SelectItem>
+                          <SelectItem value="Quotation">Quotation</SelectItem>
+                          <SelectItem value="Site Visit">Site Visit</SelectItem>
+                          <SelectItem value="Design">Design</SelectItem>
+                        </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-2">

@@ -1,4 +1,4 @@
-import clsx, { ClassValue } from "clsx";
+import clsx from "clsx";
 import { twMerge } from "tailwind-merge";
 import React from "react";
 
@@ -97,24 +97,7 @@ export const Input = React.forwardRef<
 Input.displayName = "Input";
 
 // Select (Basic)
-export const Select = React.forwardRef<
-  HTMLSelectElement,
-  React.SelectHTMLAttributes<HTMLSelectElement>
->(({ className, children, ...props }, ref) => {
-  return (
-    <select
-      className={cn(
-        "flex h-12 w-full items-center justify-between rounded-sm border border-slate-200 bg-white px-5 py-3 text-[13px] font-medium transition-all focus:outline-none focus:border-zinc-900 focus:ring-4 focus:ring-zinc-900/[0.03] disabled:cursor-not-allowed disabled:opacity-50",
-        className
-      )}
-      ref={ref}
-      {...props}
-    >
-      {children}
-    </select>
-  );
-});
-Select.displayName = "Select";
+export * from "./select";
 
 // Checkbox
 export const Checkbox = React.forwardRef<

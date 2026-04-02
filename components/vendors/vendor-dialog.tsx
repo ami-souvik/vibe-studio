@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { vendorSchema } from "@/lib/validations";
 import { Button } from "@/components/ui/button";
-import { Input, Select } from "@/components/ui/core";
+import { Input, Select, SelectItem } from "@/components/ui/core";
 import { Label } from "@/components/ui/label";
 import {
   Dialog,
@@ -194,18 +194,15 @@ export function VendorDialog({
               </Label>
               <div className="relative">
                 <Tag className="absolute left-3 top-3.5 h-4 w-4 text-slate-400 z-10" />
-                <Select
-                  {...register("category")}
-                  className="pl-10 h-12 rounded-none border-slate-200 uppercase text-[11px] font-bold tracking-widest bg-slate-50/10"
-                >
-                  <option value="Plywood">Plywood</option>
-                  <option value="Hardware">Hardware</option>
-                  <option value="Laminates">Laminates</option>
-                  <option value="Electrical">Electrical</option>
-                  <option value="Plumbing">Plumbing</option>
-                  <option value="Paint">Paint</option>
-                  <option value="Glass">Glass</option>
-                  <option value="Other">Other</option>
+                <Select {...register("category")}>
+                  <SelectItem value="Plywood">Plywood</SelectItem>
+                  <SelectItem value="Hardware">Hardware</SelectItem>
+                  <SelectItem value="Laminates">Laminates</SelectItem>
+                  <SelectItem value="Electrical">Electrical</SelectItem>
+                  <SelectItem value="Plumbing">Plumbing</SelectItem>
+                  <SelectItem value="Paint">Paint</SelectItem>
+                  <SelectItem value="Glass">Glass</SelectItem>
+                  <SelectItem value="Other">Other</SelectItem>
                 </Select>
               </div>
             </div>

@@ -10,18 +10,16 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Input, Select } from "@/components/ui/core";
-import { InventoryItem } from "@/types";
 import {
-  Plus,
-  Search,
-  Trash,
-  AlertTriangle,
-  CheckCircle2,
-  History,
-  Box,
-  ArrowRightLeft,
-} from "lucide-react";
+  Input,
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "@/components/ui/core";
+import { InventoryItem } from "@/types";
+import { Plus, Search, Trash, History, Box, ArrowRightLeft } from "lucide-react";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { PageContainer } from "@/components/dashboard/page-container";
 import { StatusBadge } from "@/components/dashboard/status-badge";
@@ -129,17 +127,18 @@ export default function InventoryPage() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <Select
-          value={categoryFilter}
-          onChange={(e) => setCategoryFilter(e.target.value)}
-          className="h-10"
-        >
-          <option value="all">All Categories</option>
-          {categories.map((cat) => (
-            <option key={cat} value={cat}>
-              {cat}
-            </option>
-          ))}
+        <Select value={categoryFilter} onValueChange={(val) => setCategoryFilter(val)}>
+          <SelectTrigger className="h-10">
+            <SelectValue placeholder="All Categories" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Categories</SelectItem>
+            {categories.map((cat) => (
+              <SelectItem key={cat} value={cat}>
+                {cat}
+              </SelectItem>
+            ))}
+          </SelectContent>
         </Select>
       </div>
 
@@ -156,7 +155,7 @@ export default function InventoryPage() {
               <Table>
                 <TableHeader className="bg-slate-50/50 border-b">
                   <TableRow>
-                    <TableHead className="font-bold py-4 pl-6">Item Details</TableHead>
+                    <TableHead className="font-bold pl-6">Item Details</TableHead>
                     <TableHead className="font-bold">Quantity</TableHead>
                     <TableHead className="font-bold">Status</TableHead>
                     <TableHead className="font-bold">Unit Price</TableHead>

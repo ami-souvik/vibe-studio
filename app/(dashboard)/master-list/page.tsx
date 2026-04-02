@@ -9,7 +9,10 @@ import {
   CardDescription,
   Input,
   Select,
-  Label,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
 } from "@/components/ui/core";
 import { Button } from "@/components/ui/button";
 import {
@@ -37,7 +40,6 @@ import { cn } from "@/lib/utils";
 
 import { PageHeader } from "@/components/dashboard/page-header";
 import { PageContainer } from "@/components/dashboard/page-container";
-import { StatusBadge } from "@/components/dashboard/status-badge";
 import { EmptyTable } from "@/components/layout/empty-table";
 
 interface PriceListHistory {
@@ -421,17 +423,24 @@ export default function MasterListPage() {
                     <TableCell>
                       <Select
                         value={item.type}
-                        onChange={(e) =>
-                          updateItem(item.id, { type: e.target.value as PriceListItem["type"] })
+                        onValueChange={(val) =>
+                          updateItem(item.id, { type: val as PriceListItem["type"] })
                         }
-                        className={cn(
-                          "h-8 py-0 px-2 rounded-lg text-[10px] font-black uppercase",
-                          changedCells.has(`${item.id}-type`) && "border-yellow-400 bg-yellow-50/50"
-                        )}
                       >
-                        <option value="PER_SQFT">PER SQFT</option>
-                        <option value="PER_PC">PER PC</option>
-                        <option value="FIXED">FIXED</option>
+                        <SelectTrigger
+                          className={cn(
+                            "h-8 py-0 px-2 rounded-lg text-[10px] font-black uppercase",
+                            changedCells.has(`${item.id}-type`) &&
+                              "border-yellow-400 bg-yellow-50/50"
+                          )}
+                        >
+                          <SelectValue placeholder="Type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="PER_SQFT">PER SQFT</SelectItem>
+                          <SelectItem value="PER_PC">PER PC</SelectItem>
+                          <SelectItem value="FIXED">FIXED</SelectItem>
+                        </SelectContent>
                       </Select>
                     </TableCell>
                     <TableCell>

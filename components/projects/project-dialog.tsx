@@ -1,10 +1,17 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { Button } from "@/components/ui/button";
-import { Input, Select } from "@/components/ui/core";
-import { Label } from "@/components/ui/label";
+import {
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Label,
+} from "@/components/ui/core";
 import {
   Dialog,
   DialogContent,
@@ -31,7 +38,7 @@ export function ProjectDialog({ open, onOpenChange, lead, siteVisitId }: Project
   const [fetchingVisit, setFetchingVisit] = useState(!!siteVisitId);
   const [siteVisit, setSiteVisit] = useState<SiteVisitDraft | null>(null);
 
-  const { register, handleSubmit, setValue, reset } = useForm({
+  const { register, handleSubmit, setValue, reset, control } = useForm({
     defaultValues: {
       name: lead?.name ? `${lead.name}'s Project` : "",
       supervisorId: "current-user",
@@ -131,12 +138,20 @@ export function ProjectDialog({ open, onOpenChange, lead, siteVisitId }: Project
                   <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
                     Operations Supervisor
                   </Label>
-                  <Select
-                    {...register("supervisorId")}
-                    className="h-12 rounded-none border-slate-200 uppercase text-[11px] font-bold tracking-widest"
-                  >
-                    <option value="current-user">Self (Current User)</option>
-                  </Select>
+                  <Controller
+                    name="supervisorId"
+                    control={control}
+                    render={({ field }) => (
+                      <Select value={field.value} onValueChange={field.onChange}>
+                        <SelectTrigger className="h-12 rounded-sm border-slate-200 uppercase text-[11px] font-bold tracking-widest">
+                          <SelectValue placeholder="Select Supervisor" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="current-user">Self (Current User)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
                 </div>
               </div>
 

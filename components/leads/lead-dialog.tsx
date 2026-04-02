@@ -1,13 +1,20 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useForm, Resolver } from "react-hook-form";
+import { useForm, Resolver, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { leadSchema } from "@/lib/validations";
 import { Button } from "@/components/ui/button";
-import { Input, Select } from "@/components/ui/core";
-import { Label } from "@/components/ui/label";
+import {
+  Input,
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "@/components/ui/core";
+import { Label } from "@/components/ui/core";
 import {
   Dialog,
   DialogContent,
@@ -45,6 +52,7 @@ export function LeadDialog({ open, onOpenChange, lead, onSuccess, onDelete }: Le
   const {
     register,
     handleSubmit,
+    control,
     reset,
     formState: { errors },
   } = useForm<LeadFormData>({
@@ -183,30 +191,46 @@ export function LeadDialog({ open, onOpenChange, lead, onSuccess, onDelete }: Le
               <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
                 Acquisition Source
               </Label>
-              <Select
-                {...register("source")}
-                className="h-12 rounded-none border-slate-200 uppercase text-[11px] font-bold tracking-widest bg-slate-50/10"
-              >
-                <option value="facebook_ads">Facebook Ads</option>
-                <option value="whatsapp">WhatsApp</option>
-                <option value="referral">Referral</option>
-                <option value="other">Other</option>
-              </Select>
+              <Controller
+                name="source"
+                control={control}
+                render={({ field }) => (
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger className="h-12 rounded-sm border-slate-200 uppercase text-[11px] font-bold tracking-widest bg-slate-50/10">
+                      <SelectValue placeholder="Social Ads" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="facebook_ads">Facebook Ads</SelectItem>
+                      <SelectItem value="whatsapp">WhatsApp</SelectItem>
+                      <SelectItem value="referral">Referral</SelectItem>
+                      <SelectItem value="other">Other</SelectItem>
+                    </SelectContent>
+                  </Select>
+                )}
+              />
             </div>
             <div className="space-y-2">
               <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
                 Current Pipeline Status
               </Label>
-              <Select
-                {...register("status")}
-                className="h-12 rounded-none border-slate-200 uppercase text-[11px] font-bold tracking-widest bg-slate-50/10"
-              >
-                <option value="new">New</option>
-                <option value="contacted">Contacted</option>
-                <option value="qualified">Qualified</option>
-                <option value="converted">Converted</option>
-                <option value="lost">Lost</option>
-              </Select>
+              <Controller
+                name="status"
+                control={control}
+                render={({ field }) => (
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger className="h-12 rounded-sm border-slate-200 uppercase text-[11px] font-bold tracking-widest bg-slate-50/10">
+                      <SelectValue placeholder="Pipeline Phase" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="new">New</SelectItem>
+                      <SelectItem value="contacted">Contacted</SelectItem>
+                      <SelectItem value="qualified">Qualified</SelectItem>
+                      <SelectItem value="converted">Converted</SelectItem>
+                      <SelectItem value="lost">Lost</SelectItem>
+                    </SelectContent>
+                  </Select>
+                )}
+              />
             </div>
           </div>
 

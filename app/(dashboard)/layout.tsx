@@ -8,7 +8,6 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { cn } from "@/lib/utils";
 import {
   FileText,
-  Settings,
   LogOut,
   Menu,
   X,
@@ -20,10 +19,8 @@ import {
   CreditCard,
   MapPin,
   ClipboardList,
-  HelpCircle,
   ChevronLeft,
   ChevronRight,
-  Plus,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AgenticChatPanel } from "@/components/agentic-chat";
@@ -77,11 +74,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     if (isAdmin) return true;
     return ["Overview", "Tasks", "Leads", "Site Visits", "Projects"].includes(item.label);
   });
-
-  const footerNavItems = [
-    { label: "Help Center", icon: HelpCircle, href: "#" },
-    { label: "Account Settings", icon: Settings, href: "#" },
-  ];
 
   const renderNavItem = (item: { href: string; icon: LucideIcon; label: string }) => {
     const Icon = item.icon;
@@ -181,17 +173,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
           {/* Footer & Profile */}
           <div className="mt-auto space-y-6 pt-6 px-2">
-            {!isCollapsed && (
-              <div className="bg-slate-50 p-4 rounded-3xl space-y-4">
-                <p className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-400 text-center">
-                  Atelier Support
-                </p>
-                <Button className="w-full bg-white text-zinc-900 border border-slate-100 rounded-2xl h-10 text-[10px] font-bold uppercase tracking-widest shadow-sm hover:shadow-md transition-all">
-                  Help Center
-                </Button>
-              </div>
-            )}
-
             <div
               className={cn(
                 "flex items-center gap-3 p-3 rounded-[24px] border border-slate-50 bg-white shadow-sm hover:shadow-md transition-all cursor-pointer group",

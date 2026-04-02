@@ -13,6 +13,7 @@ import {
   CardHeader,
   CardTitle,
   CardContent,
+  SelectItem,
 } from "@/components/ui/core";
 import { Label } from "@/components/ui/label";
 import { Plus, Trash, Loader2, Ruler, ClipboardList, Info } from "lucide-react";
@@ -208,12 +209,9 @@ export function SiteVisitForm({ leadId, initialData }: SiteVisitFormProps) {
             <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
               Type
             </Label>
-            <Select
-              {...register("propertyInfo.type")}
-              className="h-10 rounded-none border-slate-200"
-            >
-              <option value="flat">Flat</option>
-              <option value="house">House</option>
+            <Select {...register("propertyInfo.type")}>
+              <SelectItem value="flat">Flat</SelectItem>
+              <SelectItem value="house">House</SelectItem>
             </Select>
           </div>
           <div className="space-y-2">
@@ -376,14 +374,11 @@ export function SiteVisitForm({ leadId, initialData }: SiteVisitFormProps) {
                       <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
                         Category Context
                       </Label>
-                      <Select
-                        {...register(`requirements.${index}.category` as const)}
-                        className="h-10 rounded-none border-slate-200"
-                      >
+                      <Select {...register(`requirements.${index}.category` as const)}>
                         {CATEGORIES.map((c) => (
-                          <option key={c} value={c}>
+                          <SelectItem key={c} value={c}>
                             {c}
-                          </option>
+                          </SelectItem>
                         ))}
                       </Select>
                     </div>

@@ -10,9 +10,16 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Input, Select } from "@/components/ui/core";
+import {
+  Input,
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "@/components/ui/core";
 import { Lead } from "@/types";
-import { Plus, Phone, MessageCircle, Search, Check, ChevronRight, Trash } from "lucide-react";
+import { Plus, Phone, MessageCircle, Search, Trash } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { LeadDialog } from "@/components/leads/lead-dialog";
@@ -47,24 +54,6 @@ export default function LeadsPage() {
         setLoading(false);
       });
   }, [search, statusFilter, sourceFilter]);
-
-  const handleStatusUpdate = async (id: string, newStatus: string) => {
-    try {
-      const res = await fetch(`/api/leads/${id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: newStatus }),
-      });
-      if (res.ok) {
-        setLeads(
-          leads.map((l) => (l.id === id ? { ...l, status: newStatus as Lead["status"] } : l))
-        );
-        toast.success("Status updated");
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  };
 
   const handleDelete = async (id: string) => {
     if (!confirm("Are you sure you want to permanently delete this lead?")) return;
@@ -118,28 +107,30 @@ export default function LeadsPage() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <Select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="h-12 md:h-10"
-        >
-          <option value="all">All Statuses</option>
-          <option value="new">New</option>
-          <option value="contacted">Contacted</option>
-          <option value="qualified">Qualified</option>
-          <option value="converted">Converted</option>
-          <option value="lost">Lost</option>
+        <Select value={statusFilter} onValueChange={(val) => setStatusFilter(val)}>
+          <SelectTrigger className="h-12 md:h-10">
+            <SelectValue placeholder="All Statuses" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Statuses</SelectItem>
+            <SelectItem value="new">New</SelectItem>
+            <SelectItem value="contacted">Contacted</SelectItem>
+            <SelectItem value="qualified">Qualified</SelectItem>
+            <SelectItem value="converted">Converted</SelectItem>
+            <SelectItem value="lost">Lost</SelectItem>
+          </SelectContent>
         </Select>
-        <Select
-          value={sourceFilter}
-          onChange={(e) => setSourceFilter(e.target.value)}
-          className="h-12 md:h-10"
-        >
-          <option value="all">All Sources</option>
-          <option value="facebook_ads">Facebook Ads</option>
-          <option value="whatsapp">WhatsApp</option>
-          <option value="referral">Referral</option>
-          <option value="other">Other</option>
+        <Select value={sourceFilter} onValueChange={(val) => setSourceFilter(val)}>
+          <SelectTrigger className="h-12 md:h-10">
+            <SelectValue placeholder="All Sources" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Sources</SelectItem>
+            <SelectItem value="facebook_ads">Facebook Ads</SelectItem>
+            <SelectItem value="whatsapp">WhatsApp</SelectItem>
+            <SelectItem value="referral">Referral</SelectItem>
+            <SelectItem value="other">Other</SelectItem>
+          </SelectContent>
         </Select>
       </div>
 
@@ -154,12 +145,12 @@ export default function LeadsPage() {
               <Table>
                 <TableHeader className="bg-slate-50/50 border-b">
                   <TableRow>
-                    <TableHead className="font-bold py-4">Lead Name</TableHead>
-                    <TableHead className="font-bold">Contact Info</TableHead>
-                    <TableHead className="font-bold">Source</TableHead>
-                    <TableHead className="font-bold">Status</TableHead>
-                    <TableHead className="font-bold">Follow-up</TableHead>
-                    <TableHead className="text-right pr-6 font-bold">Actions</TableHead>
+                    <TableHead>Lead Name</TableHead>
+                    <TableHead>Contact Info</TableHead>
+                    <TableHead>Source</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Follow-up</TableHead>
+                    <TableHead className="text-right pr-6">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

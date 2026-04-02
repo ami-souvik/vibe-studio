@@ -12,23 +12,23 @@ import {
   CardDescription,
   Input,
   Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+  Label,
 } from "@/components/ui/core";
-import { Label } from "@/components/ui/label";
 import {
   Plus,
   Trash,
   Calculator,
   ChevronDown,
   Search,
-  CheckCircle2,
   Calendar,
   Database,
   Eye,
-  Loader2,
   Package,
   Layers,
-  MapPin,
-  Target,
   ArrowRightCircle,
   ChevronRight,
 } from "lucide-react";
@@ -36,7 +36,6 @@ import { INITIAL_PRICE_LIST, PriceListItem } from "@/lib/prices";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { PageContainer } from "@/components/dashboard/page-container";
-import { StatusBadge } from "@/components/dashboard/status-badge";
 import { getItemComputedTotal } from "@/lib/quotation-utils";
 import { QuotationPreviewDialog } from "@/components/quotations/quotation-preview-dialog";
 import { toast } from "sonner";
@@ -575,21 +574,25 @@ export default function NewQuotationPage() {
                             />
                           </td>
                           <td className="px-8 py-6">
-                            <select
+                            <Select
                               value={item.material}
-                              onChange={(e) =>
+                              onValueChange={(val) =>
                                 updateItem(item.id, {
-                                  material: e.target.value as QuotationLineItem["material"],
+                                  material: val as QuotationLineItem["material"],
                                 })
                               }
-                              className="h-8 rounded-lg border-slate-100 text-[10px] font-black uppercase px-2 bg-slate-50/50"
                             >
-                              <option value="MDF">MDF</option>
-                              <option value="MR">MR</option>
-                              <option value="BWR_303">BWR 303</option>
-                              <option value="BWP_710">BWP 710</option>
-                              <option value="BWP_CENTURY">BWP Century</option>
-                            </select>
+                              <SelectTrigger className="h-8 rounded-lg border-slate-100 text-[10px] font-black uppercase px-2 bg-slate-50/50">
+                                <SelectValue placeholder="Material" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="MDF">MDF</SelectItem>
+                                <SelectItem value="MR">MR</SelectItem>
+                                <SelectItem value="BWR_303">BWR 303</SelectItem>
+                                <SelectItem value="BWP_710">BWP 710</SelectItem>
+                                <SelectItem value="BWP_CENTURY">BWP Century</SelectItem>
+                              </SelectContent>
+                            </Select>
                           </td>
                           <td className="px-8 py-6">
                             <Input

@@ -10,7 +10,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Input, Select } from "@/components/ui/core";
+import {
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/core";
 import { Vendor } from "@/types";
 import { Plus, Phone, Search, Trash, User, Mail, MapPin, Tag, Edit2 } from "lucide-react";
 import { toast } from "sonner";
@@ -112,17 +119,18 @@ export default function VendorsPage() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <Select
-          value={categoryFilter}
-          onChange={(e) => setCategoryFilter(e.target.value)}
-          className="h-10 rounded-xl"
-        >
-          <option value="all">All Categories</option>
-          {categories.map((cat) => (
-            <option key={cat} value={cat}>
-              {cat}
-            </option>
-          ))}
+        <Select value={categoryFilter} onValueChange={(val) => setCategoryFilter(val)}>
+          <SelectTrigger className="h-10 rounded-xl">
+            <SelectValue placeholder="All Categories" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Categories</SelectItem>
+            {categories.map((cat) => (
+              <SelectItem key={cat} value={cat}>
+                {cat}
+              </SelectItem>
+            ))}
+          </SelectContent>
         </Select>
       </div>
 

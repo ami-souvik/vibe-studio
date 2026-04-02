@@ -3,10 +3,21 @@
 import { useSearchParams, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, Input, Select } from "@/components/ui/core";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Input,
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+  Label,
+} from "@/components/ui/core";
 import { Project } from "@/types";
-import { Label } from "@/components/ui/label";
-import { CreditCard, DollarSign, Calendar, FileCheck, CheckCircle2, Loader2 } from "lucide-react";
+import { CreditCard, DollarSign, Calendar, FileCheck, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -114,17 +125,18 @@ export default function NewPaymentPage() {
             <span className="font-bold text-slate-900 uppercase text-[10px] tracking-widest leading-none">
               Associate Project:
             </span>
-            <Select
-              value={selectedProjectId}
-              onChange={(e) => setSelectedProjectId(e.target.value)}
-              className="h-8 py-0 px-2 rounded-none border-slate-200 w-64 bg-white"
-            >
-              <option value="">Select Target Project...</option>
-              {projects.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
+            <Select value={selectedProjectId} onValueChange={(val) => setSelectedProjectId(val)}>
+              <SelectTrigger className="h-8 py-0 px-2 rounded-none border-slate-200 w-64 bg-white">
+                <SelectValue placeholder="Select Target Project..." />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">Select Target Project...</SelectItem>
+                {projects.map((p) => (
+                  <SelectItem key={p.id} value={p.id}>
+                    {p.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
             </Select>
           </div>
         </div>
@@ -140,19 +152,29 @@ export default function NewPaymentPage() {
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>Payment Milestone</Label>
-                <Select value={milestone} onChange={(e) => setMilestone(e.target.value)}>
-                  <option value="10%">10% - Booking</option>
-                  <option value="30%">30% - Project Start</option>
-                  <option value="20%">20% - Material Procured</option>
-                  <option value="20%">20% - Woodwork Complete</option>
-                  <option value="20%">20% - Final Handover</option>
+                <Select value={milestone} onValueChange={(val) => setMilestone(val)}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Milestone" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="10%">10% - Booking</SelectItem>
+                    <SelectItem value="30%">30% - Project Start</SelectItem>
+                    <SelectItem value="20%">20% - Material Procured</SelectItem>
+                    <SelectItem value="20%">20% - Woodwork Complete</SelectItem>
+                    <SelectItem value="20%">20% - Final Handover</SelectItem>
+                  </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
                 <Label>Payment Status</Label>
-                <Select value={status} onChange={(e) => setStatus(e.target.value)}>
-                  <option value="pending">Pending</option>
-                  <option value="paid">Paid</option>
+                <Select value={status} onValueChange={(val) => setStatus(val)}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="pending">Pending</SelectItem>
+                    <SelectItem value="paid">Paid</SelectItem>
+                  </SelectContent>
                 </Select>
               </div>
             </div>

@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { inventorySchema } from "@/lib/validations";
 import { Button } from "@/components/ui/button";
-import { Input, Select } from "@/components/ui/core";
+import { Input, Select, SelectItem } from "@/components/ui/core";
 import { Label } from "@/components/ui/label";
 import {
   Dialog,
@@ -183,19 +183,16 @@ export function InventoryDialog({
               </Label>
               <div className="relative">
                 <Tag className="absolute left-3 top-3.5 h-4 w-4 text-slate-400 z-10" />
-                <Select
-                  {...register("category")}
-                  className="pl-10 h-12 rounded-none border-slate-200 uppercase text-[11px] font-bold tracking-widest bg-slate-50/10"
-                >
-                  <option value="Plywood">Plywood</option>
-                  <option value="Hardware">Hardware</option>
-                  <option value="Laminates">Laminates</option>
-                  <option value="Adhesives">Adhesives</option>
-                  <option value="Electrical">Electrical</option>
-                  <option value="Plumbing">Plumbing</option>
-                  <option value="Paint">Paint</option>
-                  <option value="Glass">Glass</option>
-                  <option value="Other">Other</option>
+                <Select {...register("category")}>
+                  <SelectItem value="Plywood">Plywood</SelectItem>
+                  <SelectItem value="Hardware">Hardware</SelectItem>
+                  <SelectItem value="Laminates">Laminates</SelectItem>
+                  <SelectItem value="Adhesives">Adhesives</SelectItem>
+                  <SelectItem value="Electrical">Electrical</SelectItem>
+                  <SelectItem value="Plumbing">Plumbing</SelectItem>
+                  <SelectItem value="Paint">Paint</SelectItem>
+                  <SelectItem value="Glass">Glass</SelectItem>
+                  <SelectItem value="Other">Other</SelectItem>
                 </Select>
               </div>
             </div>
@@ -206,15 +203,12 @@ export function InventoryDialog({
               </Label>
               <div className="relative">
                 <Users className="absolute left-3 top-3.5 h-4 w-4 text-slate-400 z-10" />
-                <Select
-                  {...register("vendorId")}
-                  className="pl-10 h-12 rounded-none border-slate-200 uppercase text-[11px] font-bold tracking-widest bg-slate-50/10"
-                >
-                  <option value="">No vendor assigned</option>
+                <Select {...register("vendorId")}>
+                  <SelectItem value="">No vendor assigned</SelectItem>
                   {vendors.map((v) => (
-                    <option key={v.id} value={v.id}>
+                    <SelectItem key={v.id} value={v.id}>
                       {v.name}
-                    </option>
+                    </SelectItem>
                   ))}
                 </Select>
               </div>
@@ -262,16 +256,13 @@ export function InventoryDialog({
               </Label>
               <div className="relative">
                 <Ruler className="absolute left-3 top-3.5 h-4 w-4 text-slate-400 z-10" />
-                <Select
-                  {...register("unit")}
-                  className="pl-10 h-12 rounded-none border-slate-200 uppercase text-[11px] font-bold tracking-widest bg-slate-50/10"
-                >
-                  <option value="Pcs">Pieces</option>
-                  <option value="Sqft">Square Feet</option>
-                  <option value="Nos">Numbers</option>
-                  <option value="Roll">Rolls</option>
-                  <option value="Kg">Kilograms</option>
-                  <option value="Ltr">Liters</option>
+                <Select {...register("unit")}>
+                  <SelectItem value="Pcs">Pieces</SelectItem>
+                  <SelectItem value="Sqft">Square Feet</SelectItem>
+                  <SelectItem value="Nos">Numbers</SelectItem>
+                  <SelectItem value="Roll">Rolls</SelectItem>
+                  <SelectItem value="Kg">Kilograms</SelectItem>
+                  <SelectItem value="Ltr">Liters</SelectItem>
                 </Select>
               </div>
             </div>
