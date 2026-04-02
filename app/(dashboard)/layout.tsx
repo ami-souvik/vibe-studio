@@ -43,13 +43,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     }
   }, [status, router]);
 
-  // Close mobile menu on route change
-  useEffect(() => {
-    if (isMobileMenuOpen) {
-      const timer = setTimeout(() => setIsMobileMenuOpen(false), 0);
-      return () => clearTimeout(timer);
-    }
-  }, [pathname, isMobileMenuOpen]);
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
+    setIsMobileMenuOpen(false);
+  }
 
   if (status === "loading") {
     return (
@@ -135,7 +133,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="flex h-screen bg-white overflow-hidden font-sans">
+    <div className="flex flex-col md:flex-row h-screen bg-white overflow-hidden font-sans">
       {/* Desktop Sidebar */}
       <aside
         className={cn(
@@ -172,9 +170,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 <Package className="h-5 w-5 text-white" />
               </div>
               {!isCollapsed && (
-                <span className="font-black text-xl tracking-tighter text-zinc-900">
-                  Vibe Studio
-                </span>
+                <span className="font-black text-xl tracking-tighter text-zinc-900">Atelier</span>
               )}
             </Link>
           </div>
@@ -235,38 +231,51 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Mobile Header */}
-      <div className="md:hidden flex items-center justify-between px-6 py-4 bg-white border-b border-slate-100/50 sticky top-0 z-40 w-full shadow-sm">
-        <div className="flex items-center gap-3">
+      <div className="md:hidden flex items-center justify-between p-2 bg-white border-b border-slate-100/50 sticky top-0 z-40 w-full shrink-0 shadow-sm">
+        <div className="flex items-center">
           <Button
             variant="ghost"
             size="icon"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="text-zinc-900 rounded-xl hover:bg-slate-50"
+            className="text-zinc-900 rounded-xl hover:bg-slate-50 h-10 w-10 flex items-center justify-center p-0"
           >
             {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </Button>
-          <Link href="/" className="flex items-center gap-2">
-            <div className="bg-zinc-900 p-1.5 rounded-xl text-white">
-              <Package className="h-4 w-4" />
+          <Link href="/" className="flex items-center gap-2.5">
+            <div className="bg-zinc-900 p-1.5 rounded text-white shadow-sm">
+              <Package className="h-4.5 w-4.5" />
             </div>
-            <span className="font-black text-lg tracking-tighter text-zinc-900">Vibe Studio</span>
+            <span className="font-black text-lg tracking-tighter text-zinc-900 leading-none">
+              Atelier
+            </span>
           </Link>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Avatar className="h-10 w-10 rounded-2xl ring-4 ring-slate-50 shrink-0">
+            <AvatarImage
+              src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${session?.user?.email}`}
+            />
+            <AvatarFallback className="bg-zinc-100 text-zinc-900 text-xs font-bold font-black">
+              {session?.user?.name?.[0] || "U"}
+            </AvatarFallback>
+          </Avatar>
         </div>
       </div>
 
       {/* Mobile Drawer Content */}
       <aside
         className={cn(
-          "md:hidden fixed inset-y-0 left-0 w-[300px] bg-white z-[200] transform transition-transform duration-500 ease-in-out shadow-2xl flex flex-col p-8 border-r border-slate-100",
+          "md:hidden fixed inset-y-0 left-0 w-[300px] bg-white z-[200] transform transition-transform duration-500 ease-in-out shadow-2xl flex flex-col p-4 border-r border-slate-100",
           isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >
-        <div className="flex items-center justify-between mb-12">
+        <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <div className="bg-zinc-900 p-2.5 rounded-2xl text-white shadow-lg">
+            <div className="bg-zinc-900 p-2.5 rounded text-white shadow-lg">
               <Package className="h-6 w-6" />
             </div>
-            <span className="font-black text-xl tracking-tighter text-zinc-900">Vibe Studio</span>
+            <span className="font-black text-xl tracking-tighter text-zinc-900">Atelier</span>
           </div>
           <Button variant="ghost" size="icon-sm" onClick={() => setIsMobileMenuOpen(false)}>
             <X className="w-5 h-5 text-slate-400" />
@@ -279,7 +288,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               key={item.href}
               href={item.href}
               className={cn(
-                "flex items-center gap-4 px-5 py-4 rounded-[20px] text-sm font-bold uppercase tracking-widest transition-all",
+                "flex items-center gap-4 p-3 rounded-sm text-sm font-bold uppercase tracking-widest transition-all",
                 (item.href === "/" ? pathname === "/" : pathname.startsWith(item.href))
                   ? "bg-zinc-100 text-zinc-900 shadow-sm"
                   : "text-slate-400 hover:bg-slate-50"
@@ -322,9 +331,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 relative overflow-y-auto overflow-x-hidden h-full">
-        <div className="p-2 md:p-4 h-full flex flex-col">
-          <div className="bg-white rounded-sm md:rounded-lg border-4 border-slate-100 flex-1 flex flex-col overflow-hidden">
+      <main className="flex-1 relative overflow-y-auto overflow-x-hidden w-full h-full">
+        <div className="p-0 md:p-4 h-full flex flex-col">
+          <div className="bg-white rounded-none md:rounded-lg border-0 md:border-4 border-slate-100 flex-1 flex flex-col overflow-hidden">
             <div className="p-4 md:p-6 flex-1 overflow-y-auto overflow-x-hidden no-scrollbar">
               {children}
             </div>

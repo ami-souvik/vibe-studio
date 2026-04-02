@@ -190,7 +190,7 @@ export default function TasksPage() {
         }
       >
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mt-8 pb-4 border-b border-slate-100">
-          <div className="flex items-center gap-4 bg-white border border-slate-200 p-2 rounded-2xl shadow-sm">
+          <div className="flex justify-between items-center gap-4 bg-white border border-slate-200 p-2 rounded-2xl shadow-sm">
             <Button
               variant="ghost"
               size="icon"
