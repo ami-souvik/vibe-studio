@@ -21,7 +21,7 @@ export async function POST(req: Request) {
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
 
-    const PK = data.entityType === 'project' ? `PROJECT#${data.entityId}` : `LEAD#${data.entityId}`;
+    const PK = data.entityType === "project" ? `PROJECT#${data.entityId}` : `LEAD#${data.entityId}`;
 
     const newTask = {
       PK,
@@ -54,9 +54,9 @@ export async function GET(req: Request) {
     if (!session) return new Response("Unauthorized", { status: 401 });
 
     const { searchParams } = new URL(req.url);
-    const entityId = searchParams.get('entityId');
-    const entityType = searchParams.get('entityType');
-    const assignedTo = searchParams.get('assignedTo');
+    const entityId = searchParams.get("entityId");
+    const entityType = searchParams.get("entityType");
+    const assignedTo = searchParams.get("assignedTo");
 
     if (assignedTo) {
       const command = new QueryCommand({
@@ -68,7 +68,7 @@ export async function GET(req: Request) {
           ":sk": "TASK#",
         },
       });
-      const response: any = await db.send(command);
+      const response = await db.send(command);
       return Response.json(response.Items || []);
     }
 
@@ -80,11 +80,11 @@ export async function GET(req: Request) {
           ":sk": "TASK#",
         },
       });
-      const response: any = await db.send(command);
+      const response = await db.send(command);
       return Response.json(response.Items || []);
     }
 
-    const PK = entityType === 'project' ? `PROJECT#${entityId}` : `LEAD#${entityId}`;
+    const PK = entityType === "project" ? `PROJECT#${entityId}` : `LEAD#${entityId}`;
 
     const command = new QueryCommand({
       TableName: DYNAMO_TABLE_NAME,
@@ -95,8 +95,12 @@ export async function GET(req: Request) {
       },
     });
 
-    const response: any = await db.send(command);
-    return Response.json(response.Items || []);
+    const response = await db.send(command);
+    const items = (response.Items || []).map((item) => ({
+      ...item,
+      id: item.id || (item.SK as string).split("#")[1],
+    }));
+    return Response.json(items);
   } catch (error) {
     console.error("GET Tasks error:", error);
     return new Response("Internal Server Error", { status: 500 });

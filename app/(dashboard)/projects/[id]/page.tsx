@@ -1,18 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
-import { Project, Task, TaskStatus } from "@/types";
+import { useParams } from "next/navigation";
+import { Project, Task, TaskStatus, DocumentItem, Quotation, Payment } from "@/types";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  Input,
-  Select,
-} from "@/components/ui/core";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/core";
 import { Badge } from "@/components/ui/badge";
 import {
   User,
@@ -21,12 +13,8 @@ import {
   Clock,
   Plus,
   LayoutList,
-  ChevronDown,
-  ChevronRight,
   CheckSquare,
   Square,
-  MoreVertical,
-  MessageSquare,
   DollarSign,
   FileText,
   CreditCard,
@@ -40,11 +28,10 @@ import { toast } from "sonner";
 
 export default function ProjectDetailPage() {
   const { id } = useParams();
-  const router = useRouter();
   const [project, setProject] = useState<Project | null>(null);
   const [tasks, setTasks] = useState<Task[]>([]);
-  const [quotations, setQuotations] = useState<any[]>([]);
-  const [payments, setPayments] = useState<any[]>([]);
+  const [quotations, setQuotations] = useState<Quotation[]>([]);
+  const [payments, setPayments] = useState<Payment[]>([]);
   const [loading, setLoading] = useState(true);
   const [taskDialogOpen, setTaskDialogOpen] = useState(false);
   const [activeTaskDoc, setActiveTaskDoc] = useState<Task | null>(null);
@@ -71,15 +58,15 @@ export default function ProjectDetailPage() {
         const payData = await payRes.json();
         setProject(projectData);
         setTasks(Array.isArray(tasksData) ? tasksData : []);
-        setQuotations(quoteData);
-        setPayments(payData);
+        setQuotations(Array.isArray(quoteData) ? quoteData : []);
+        setPayments(Array.isArray(payData) ? payData : []);
       } catch (e) {
         console.error(e);
       } finally {
         setLoading(false);
       }
     };
-    fetchProjectData();
+    if (id) fetchProjectData();
   }, [id]);
 
   const updateSubtaskStatus = async (taskId: string, subtaskId: string, status: TaskStatus) => {
@@ -113,7 +100,7 @@ export default function ProjectDetailPage() {
     }
   };
 
-  const updateProjectDocs = async (documents: any[]) => {
+  const updateProjectDocs = async (documents: DocumentItem[]) => {
     setIsUpdating(true);
     try {
       const res = await fetch(`/api/projects/${id}`, {
@@ -133,7 +120,7 @@ export default function ProjectDetailPage() {
     }
   };
 
-  const updateTaskDocs = async (taskId: string, documents: any[]) => {
+  const updateTaskDocs = async (taskId: string, documents: DocumentItem[]) => {
     try {
       const res = await fetch(`/api/tasks/${taskId}`, {
         method: "PUT",
@@ -245,9 +232,9 @@ export default function ProjectDetailPage() {
         <MetricCard label="Days Running" value="45" icon={<Clock className="w-4 h-4" />} />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2 mt-12">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-12">
         <div className="lg:col-span-2 space-y-6">
-          <div className="flex justify-between items-center mb-4">
+          <div className="flex justify-between items-center">
             <h2 className="text-2xl font-bold uppercase tracking-tighter">Execution Board</h2>
             <Button
               size="sm"
@@ -268,7 +255,7 @@ export default function ProjectDetailPage() {
                 <Button variant="outline">Get Started with Task Templates</Button>
               </Card>
             )}
-            {tasks.map((task, i) => (
+            {tasks.map((task) => (
               <Card key={task.id} className="overflow-hidden">
                 <CardHeader className="bg-slate-50/50 py-3 px-5 flex flex-row items-center justify-between border-b">
                   <div className="flex flex-col">
@@ -301,7 +288,7 @@ export default function ProjectDetailPage() {
                 </CardHeader>
                 <CardContent className="p-0">
                   <ul className="divide-y">
-                    {task.subtasks?.map((sub, j) => (
+                    {task.subtasks?.map((sub) => (
                       <li
                         key={sub.id}
                         className="group flex items-center justify-between px-6 py-4 hover:bg-slate-50/80 transition-all"
@@ -508,7 +495,7 @@ function MetricCard({
 }: {
   label: string;
   value: string;
-  icon: any;
+  icon: React.ReactNode;
   color?: string;
 }) {
   return (

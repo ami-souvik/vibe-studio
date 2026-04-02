@@ -1,8 +1,8 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 const { DynamoDBClient, UpdateTableCommand } = require("@aws-sdk/client-dynamodb");
-const fs = require('fs');
-const dotenv = require('dotenv');
+const dotenv = require("dotenv");
 
-dotenv.config({ path: '.env.local' });
+dotenv.config({ path: ".env.local" });
 
 const client = new DynamoDBClient({
   region: process.env.AWS_REGION || "ap-south-1",
@@ -35,8 +35,8 @@ async function run() {
             Projection: { ProjectionType: "ALL" },
             ProvisionedThroughput: {
               ReadCapacityUnits: 1,
-              WriteCapacityUnits: 1
-            }
+              WriteCapacityUnits: 1,
+            },
           },
         },
         {
@@ -49,13 +49,13 @@ async function run() {
             Projection: { ProjectionType: "ALL" },
             ProvisionedThroughput: {
               ReadCapacityUnits: 1,
-              WriteCapacityUnits: 1
-            }
+              WriteCapacityUnits: 1,
+            },
           },
         },
       ],
     };
-    
+
     console.log("Adding GSIs to table:", TableName);
     const command = new UpdateTableCommand(params);
     const response = await client.send(command);

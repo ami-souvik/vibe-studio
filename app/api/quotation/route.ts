@@ -1,5 +1,5 @@
 import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
-import { PutCommand, QueryCommand, GetCommand } from "@aws-sdk/lib-dynamodb";
+import { PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth/auth-options";
 import crypto from "crypto";
@@ -47,7 +47,7 @@ export async function GET(req: Request) {
     if (!session) return new Response("Unauthorized", { status: 401 });
 
     const { searchParams } = new URL(req.url);
-    const projectId = searchParams.get('projectId');
+    const projectId = searchParams.get("projectId");
 
     let command;
 

@@ -13,8 +13,8 @@ export async function GET() {
       TableName: DYNAMO_TABLE_NAME,
       Key: {
         PK: "PRESETS",
-        SK: "LATEST"
-      }
+        SK: "LATEST",
+      },
     });
 
     const response = await db.send(command);
@@ -22,7 +22,7 @@ export async function GET() {
     if (!response.Item) {
       return Response.json(PRODUCT_CATALOG);
     }
-    
+
     return Response.json(response.Item.data || PRODUCT_CATALOG);
   } catch (error) {
     console.error("GET Presets error:", error);
@@ -44,8 +44,8 @@ export async function POST(req: Request) {
         SK: "LATEST",
         data,
         updatedAt: new Date().toISOString(),
-        updatedBy: session.user.email
-      }
+        updatedBy: session.user.email,
+      },
     });
 
     await db.send(command);

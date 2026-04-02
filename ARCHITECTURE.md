@@ -3,6 +3,7 @@
 ## Phase 1: High-Level Architecture & Folder Structure
 
 ### Technology Stack
+
 - **Framework**: Next.js 15+ (App Router)
 - **Language**: TypeScript
 - **Styling**: TailwindCSS
@@ -12,6 +13,7 @@
 - **Icons**: Lucide React
 
 ### Folder Structure
+
 We will use a feature-based structure for better scalability.
 
 ```
@@ -54,21 +56,23 @@ We will use a feature-based structure for better scalability.
 ## Phase 2: DynamoDB Single-Table Design
 
 ### Table Configuration
+
 - **Partition Key (PK)**: `PK` (String)
 - **Sort Key (SK)**: `SK` (String)
 - **GSI1**: `GSI1PK` (PK), `GSI1SK` (SK) - For flexible querying (e.g., status, type)
 - **GSI2**: `GSI2PK` (PK), `GSI2SK` (SK) - For temporal queries (e.g., standard listing by date)
 
 ### Entity Patterns
-| Entity | PK | SK | GSI1PK | GSI1SK | Notes |
-|---|---|---|---|---|---|
-| **User** | `USER#{email}` | `PROFILE` | `ROLE#{role}` | `USER#{email}` | Admin/Ops roles |
-| **Lead** | `LEAD#{id}` | `META` | `STATUS#{status}` | `CREATED#{timestamp}` | Leads by status |
-| **Project** | `PROJECT#{id}` | `META` | `STATUS#{status}` | `CREATED#{timestamp}` | Primary project record |
-| **Project** | `LEAD#{leadId}`| `PROJECT_REF`| - | - | Link back to Lead |
-| **Quotation** | `PROJECT#{projectId}` | `QUOTE#{id}` | `STATUS#{status}` | `CREATED#{timestamp}` | Quotes under a project |
-| **Vendor** | `VENDOR#{id}` | `PROFILE` | `TYPE#{type}` | `CITY#{city}` | Find vendors by type/city |
-| **ProjectVendor**| `PROJECT#{projectId}` | `VENDOR#{vendorId}`| `VENDOR#{vendorId}` | `PROJECT#{projectId}` | Many-to-many relation |
+
+| Entity            | PK                    | SK                  | GSI1PK              | GSI1SK                | Notes                     |
+| ----------------- | --------------------- | ------------------- | ------------------- | --------------------- | ------------------------- |
+| **User**          | `USER#{email}`        | `PROFILE`           | `ROLE#{role}`       | `USER#{email}`        | Admin/Ops roles           |
+| **Lead**          | `LEAD#{id}`           | `META`              | `STATUS#{status}`   | `CREATED#{timestamp}` | Leads by status           |
+| **Project**       | `PROJECT#{id}`        | `META`              | `STATUS#{status}`   | `CREATED#{timestamp}` | Primary project record    |
+| **Project**       | `LEAD#{leadId}`       | `PROJECT_REF`       | -                   | -                     | Link back to Lead         |
+| **Quotation**     | `PROJECT#{projectId}` | `QUOTE#{id}`        | `STATUS#{status}`   | `CREATED#{timestamp}` | Quotes under a project    |
+| **Vendor**        | `VENDOR#{id}`         | `PROFILE`           | `TYPE#{type}`       | `CITY#{city}`         | Find vendors by type/city |
+| **ProjectVendor** | `PROJECT#{projectId}` | `VENDOR#{vendorId}` | `VENDOR#{vendorId}` | `PROJECT#{projectId}` | Many-to-many relation     |
 
 ---
 
@@ -77,7 +81,7 @@ We will use a feature-based structure for better scalability.
 ### Types (Simplified)
 
 ```typescript
-type Role = 'ADMIN' | 'OPERATIONS';
+type Role = "ADMIN" | "OPERATIONS";
 
 interface User {
   id: string;
@@ -86,7 +90,7 @@ interface User {
   name: string;
 }
 
-type LeadStatus = 'NEW' | 'CONTACTED' | 'QUALIFIED' | 'CONVERTED' | 'LOST';
+type LeadStatus = "NEW" | "CONTACTED" | "QUALIFIED" | "CONVERTED" | "LOST";
 
 interface Lead {
   id: string;
@@ -95,12 +99,12 @@ interface Lead {
   city: string;
   budgetRange: string;
   propertyType: string;
-  source: 'WEBSITE' | 'WHATSAPP' | 'PHONE';
+  source: "WEBSITE" | "WHATSAPP" | "PHONE";
   status: LeadStatus;
   createdAt: string;
 }
 
-type ProjectStatus = 'LEAD' | 'QUOTATION' | 'CONFIRMED' | 'EXECUTION' | 'COMPLETED' | 'DROPPED';
+type ProjectStatus = "LEAD" | "QUOTATION" | "CONFIRMED" | "EXECUTION" | "COMPLETED" | "DROPPED";
 
 interface Project {
   id: string;
@@ -116,17 +120,17 @@ interface Quotation {
   id: string;
   projectId: string;
   version: number;
-  type: 'CUSTOMER' | 'VENDOR';
+  type: "CUSTOMER" | "VENDOR";
   lineItems: LineItem[];
   totalAmount: number;
-  status: 'DRAFT' | 'SENT' | 'APPROVED' | 'REJECTED';
+  status: "DRAFT" | "SENT" | "APPROVED" | "REJECTED";
   createdAt: string;
 }
 
 interface Vendor {
   id: string;
   name: string;
-  type: 'CONTRACTOR' | 'DESIGNER' | 'CARPENTER' | 'ELECTRICIAN';
+  type: "CONTRACTOR" | "DESIGNER" | "CARPENTER" | "ELECTRICIAN";
   city: string;
   services: string[];
 }
@@ -139,9 +143,11 @@ interface Vendor {
 We use **Server Actions** for all mutations and **Server Components** for data fetching.
 
 ### naming_convention
+
 `[entity]-[action]`
 
 ### Core Actions
+
 - `createLead(data: CreateLeadSchema): Promise<Result<Lead>>`
 - `updateLeadStatus(id: string, status: LeadStatus): Promise<Result<void>>`
 - `convertLeadToProject(leadId: string): Promise<Result<Project>>`
@@ -150,6 +156,7 @@ We use **Server Actions** for all mutations and **Server Components** for data f
 - `assignVendorToProject(projectId: string, vendorId: string): Promise<Result<void>>`
 
 ### Validation
+
 All inputs validated using **Zod** schemas in `/lib/validations`.
 
 ---
@@ -183,6 +190,7 @@ All inputs validated using **Zod** schemas in `/lib/validations`.
 ## Phase 6: Example Code Snippets
 
 ### 1. DynamoDB Client (`lib/db/client.ts`)
+
 ```typescript
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
@@ -199,6 +207,7 @@ export const db = DynamoDBDocumentClient.from(client);
 ```
 
 ### 2. Zod Schema (`lib/validations/lead.ts`)
+
 ```typescript
 import { z } from "zod";
 
@@ -213,14 +222,15 @@ export const CreateLeadSchema = z.object({
 ```
 
 ### 3. Server Action (`lib/actions/lead-actions.ts`)
+
 ```typescript
-'use server'
+"use server";
 
 import { CreateLeadSchema } from "@/lib/validations/lead";
 import { db } from "@/lib/db/client";
 import { PutCommand } from "@aws-sdk/lib-dynamodb";
 import { revalidatePath } from "next/cache";
-import { v4 as uuidv4 } from 'uuid';
+import { v4 as uuidv4 } from "uuid";
 
 export async function createLead(formData: FormData) {
   const rawData = Object.fromEntries(formData.entries());
@@ -233,22 +243,24 @@ export async function createLead(formData: FormData) {
   const id = uuidv4();
   const timestamp = new Date().toISOString();
 
-  await db.send(new PutCommand({
-    TableName: process.env.DYNAMODB_TABLE_NAME,
-    Item: {
-      PK: `LEAD#${id}`,
-      SK: 'META',
-      GSI1PK: `STATUS#NEW`,
-      GSI1SK: `CREATED#${timestamp}`,
-      id,
-      ...validated.data,
-      status: 'NEW',
-      createdAt: timestamp,
-      updatedAt: timestamp,
-    }
-  }));
+  await db.send(
+    new PutCommand({
+      TableName: process.env.DYNAMODB_TABLE_NAME,
+      Item: {
+        PK: `LEAD#${id}`,
+        SK: "META",
+        GSI1PK: `STATUS#NEW`,
+        GSI1SK: `CREATED#${timestamp}`,
+        id,
+        ...validated.data,
+        status: "NEW",
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      },
+    })
+  );
 
-  revalidatePath('/leads');
+  revalidatePath("/leads");
   return { success: true };
 }
 ```

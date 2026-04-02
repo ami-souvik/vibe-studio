@@ -53,7 +53,7 @@ export async function GET(req: Request) {
     if (!session) return new Response("Unauthorized", { status: 401 });
 
     const { searchParams } = new URL(req.url);
-    const projectId = searchParams.get('projectId');
+    const projectId = searchParams.get("projectId");
 
     let command;
 

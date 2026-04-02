@@ -1,19 +1,19 @@
-'use client';
+"use client";
 
-import React, { useEffect } from 'react';
-import Link from 'next/link';
-import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
-import { Package, Loader2 } from 'lucide-react';
-import LoginForm from '@/components/login/LoginForm';
+import React, { useEffect } from "react";
+import Link from "next/link";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import { Package, Loader2 } from "lucide-react";
+import LoginForm from "@/components/login/LoginForm";
 
 const LoginPage: React.FC = () => {
   const { data: session, status } = useSession();
   const router = useRouter();
 
   useEffect(() => {
-    if (status === 'authenticated') {
-      router.push('/');
+    if (status === "authenticated") {
+      router.push("/");
     }
   }, [status, router]);
 
@@ -32,7 +32,10 @@ const LoginPage: React.FC = () => {
 
       <div className="w-full max-w-md space-y-8">
         <div className="flex flex-col items-center text-center">
-          <Link href="/" className="mb-8 flex items-center space-x-2 transition-transform hover:scale-105">
+          <Link
+            href="/"
+            className="mb-8 flex items-center space-x-2 transition-transform hover:scale-105"
+          >
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-lg shadow-primary/20">
               <Package className="h-6 w-6" />
             </div>
@@ -54,14 +57,20 @@ const LoginPage: React.FC = () => {
                   <span className="w-full border-t border-muted" />
                 </div>
                 <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-card px-2 text-muted-foreground">
-                    Secure Authentication
-                  </span>
+                  <span className="bg-card px-2 text-muted-foreground">Secure Authentication</span>
                 </div>
               </div>
 
               <p className="px-8 text-center text-xs text-muted-foreground">
-                By clicking login, you agree to our <a href="#" className="underline hover:text-primary">Terms of Service</a> and <a href="#" className="underline hover:text-primary">Privacy Policy</a>.
+                By clicking login, you agree to our{" "}
+                <a href="#" className="underline hover:text-primary">
+                  Terms of Service
+                </a>{" "}
+                and{" "}
+                <a href="#" className="underline hover:text-primary">
+                  Privacy Policy
+                </a>
+                .
               </p>
             </div>
           </div>

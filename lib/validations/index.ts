@@ -111,3 +111,25 @@ export const paymentSchema = z.object({
   amount: z.number(),
   status: z.enum(["pending", "paid"]),
 });
+
+export const vendorSchema = z.object({
+  name: z.string().min(1, "Vendor name is required"),
+  contactPerson: z.string().min(1, "Contact person is required"),
+  phone: z.string().min(10, "Valid phone number is required"),
+  email: z.string().email().optional().or(z.literal("")),
+  category: z.string().min(1, "Category is required"),
+  address: z.string().optional(),
+  gstNumber: z.string().optional(),
+  notes: z.string().optional(),
+});
+
+export const inventorySchema = z.object({
+  name: z.string().min(1, "Item name is required"),
+  category: z.string().min(1, "Category is required"),
+  unit: z.string().min(1, "Unit is required"),
+  stockLevel: z.number().min(0, "Stock level cannot be negative"),
+  minStockLevel: z.number().min(0, "Minimum stock level cannot be negative"),
+  unitPrice: z.number().min(0, "Unit price cannot be negative"),
+  vendorId: z.string().optional(),
+  notes: z.string().optional(),
+});

@@ -11,7 +11,6 @@ import {
   ArrowLeft,
   Home,
   MapPin,
-  Ruler,
   CheckCircle,
   Clock,
   PlusCircle,
@@ -80,7 +79,7 @@ export default function SiteVisitDetailPage() {
     </div>
   );
 
-  const updateSiteVisitDocs = async (documents: any[]) => {
+  const updateSiteVisitDocs = async (documents: import("@/types").DocumentItem[]) => {
     setIsUpdating(true);
     try {
       const res = await fetch(`/api/site-visit/${id}`, {
@@ -235,7 +234,7 @@ export default function SiteVisitDetailPage() {
               Design Aesthetic Baseline
             </Label>
             <p className="text-2xl font-black text-slate-900 uppercase tracking-tighter leading-tight italic">
-              "{visit.preferences.style}"
+              &quot;{visit.preferences.style}&quot;
             </p>
           </div>
         </div>
@@ -249,43 +248,48 @@ export default function SiteVisitDetailPage() {
             </h3>
           </div>
           <div className="space-y-6">
-            {visit.requirements?.map((req: any, i: number) => (
-              <Card
-                key={i}
-                className="rounded-none border-2 border-slate-900 shadow-none overflow-hidden"
-              >
-                <CardHeader className="flex flex-row items-center justify-between border-b-2 border-slate-900/10 p-4 bg-white">
-                  <div className="font-black text-slate-900 uppercase text-sm tracking-tight">
-                    {req.room}
-                  </div>
-                  <div className="px-2 py-1 bg-slate-100 text-[9px] font-black uppercase tracking-widest text-slate-500 border border-slate-200">
-                    {req.category}
-                  </div>
-                </CardHeader>
-                <CardContent className="p-6 space-y-6">
-                  <div className="flex flex-wrap gap-2">
-                    {req.options?.map((opt: string) => (
-                      <RequirementTag key={opt} active={true} label={opt} />
-                    ))}
-                    {(!req.options || req.options.length === 0) && (
-                      <span className="text-[10px] font-bold uppercase text-slate-300 italic">
-                        No specific options mapped
-                      </span>
-                    )}
-                  </div>
-                  {req.notes && (
-                    <div className="relative p-4 bg-slate-50 border-l-[4px] border-slate-900">
-                      <div className="absolute top-2 right-4 text-[8px] font-black uppercase text-slate-300 tracking-[0.3em]">
-                        Technical Note
-                      </div>
-                      <p className="text-xs text-slate-700 leading-relaxed font-medium">
-                        "{req.notes}"
-                      </p>
+            {visit.requirements?.map(
+              (
+                req: { room: string; category: string; options: string[]; notes?: string },
+                i: number
+              ) => (
+                <Card
+                  key={i}
+                  className="rounded-none border-2 border-slate-900 shadow-none overflow-hidden"
+                >
+                  <CardHeader className="flex flex-row items-center justify-between border-b-2 border-slate-900/10 p-4 bg-white">
+                    <div className="font-black text-slate-900 uppercase text-sm tracking-tight">
+                      {req.room}
                     </div>
-                  )}
-                </CardContent>
-              </Card>
-            ))}
+                    <div className="px-2 py-1 bg-slate-100 text-[9px] font-black uppercase tracking-widest text-slate-500 border border-slate-200">
+                      {req.category}
+                    </div>
+                  </CardHeader>
+                  <CardContent className="p-6 space-y-6">
+                    <div className="flex flex-wrap gap-2">
+                      {req.options?.map((opt: string) => (
+                        <RequirementTag key={opt} label={opt} />
+                      ))}
+                      {(!req.options || req.options.length === 0) && (
+                        <span className="text-[10px] font-bold uppercase text-slate-300 italic">
+                          No specific options mapped
+                        </span>
+                      )}
+                    </div>
+                    {req.notes && (
+                      <div className="relative p-4 bg-slate-50 border-l-[4px] border-slate-900">
+                        <div className="absolute top-2 right-4 text-[8px] font-black uppercase text-slate-300 tracking-[0.3em]">
+                          Technical Note
+                        </div>
+                        <p className="text-xs text-slate-700 leading-relaxed font-medium">
+                          &quot;{req.notes}&quot;
+                        </p>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              )
+            )}
           </div>
         </div>
       </div>
@@ -327,7 +331,7 @@ export default function SiteVisitDetailPage() {
   );
 }
 
-function RequirementTag({ label }: { active: boolean; label: string }) {
+function RequirementTag({ label }: { label: string }) {
   return (
     <div className="flex items-center gap-2 px-3 py-1.5 bg-white border-2 border-slate-900 text-slate-900 text-[10px] font-black uppercase tracking-tighter">
       <CheckCircle className="w-3 h-3" />

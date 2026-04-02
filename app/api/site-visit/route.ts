@@ -1,5 +1,5 @@
 import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
-import { PutCommand, QueryCommand, GetCommand } from "@aws-sdk/lib-dynamodb";
+import { PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
 import { siteVisitSchema } from "@/lib/validations";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth/auth-options";
@@ -55,8 +55,8 @@ export async function GET(req: Request) {
     if (!session) return new Response("Unauthorized", { status: 401 });
 
     const { searchParams } = new URL(req.url);
-    const projectId = searchParams.get('projectId');
-    const leadId = searchParams.get('leadId');
+    const projectId = searchParams.get("projectId");
+    const leadId = searchParams.get("leadId");
 
     let command;
 
@@ -83,7 +83,11 @@ export async function GET(req: Request) {
     }
 
     const response = await db.send(command);
-    return Response.json(response.Items || []);
+    const items = (response.Items || []).map((item: Record<string, unknown>) => ({
+      ...item,
+      id: item.id || (item.SK as string)?.split("#")[1],
+    }));
+    return Response.json(items);
   } catch (error) {
     console.error("GET Site Visit error:", error);
     return new Response("Internal Server Error", { status: 500 });

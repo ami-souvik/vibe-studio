@@ -56,9 +56,10 @@ import { TaskDocumentsDialog } from "@/components/tasks/task-documents-dialog";
 import { LeadDialog } from "@/components/leads/lead-dialog";
 import { ProjectDialog } from "@/components/projects/project-dialog";
 import { toast } from "sonner";
+import { DocumentItem } from "@/types";
 
 export default function LeadDetailPage() {
-  const { id } = useParams();
+  const { id } = useParams() as { id: string };
   const router = useRouter();
   const [lead, setLead] = useState<Lead | null>(null);
   const [callLogs, setCallLogs] = useState<CallLog[]>([]);
@@ -68,11 +69,9 @@ export default function LeadDetailPage() {
   const [isUpdating, setIsUpdating] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
-  // Call log form
   const [showLogForm, setShowLogForm] = useState(false);
   const [newLog, setNewLog] = useState({ summary: "", next_step: "", follow_up_date: "" });
 
-  // Task form
   const [showTaskForm, setShowTaskForm] = useState(false);
   const [newTask, setNewTask] = useState({
     title: "",
@@ -105,38 +104,6 @@ export default function LeadDetailPage() {
   }, [id]);
 
   const [isProjectDialogOpen, setIsProjectDialogOpen] = useState(false);
-  const [isConverting, setIsConverting] = useState(false);
-
-  const convertToProject = async () => {
-    if (!lead || !confirm(`Are you sure you want to convert ${lead.name} to a project?`)) return;
-    setIsConverting(true);
-    try {
-      const projectRes = await fetch("/api/projects", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: `${lead.name}'s Interior Project`,
-          leadId: id,
-          status: "planning",
-        }),
-      });
-
-      if (projectRes.ok) {
-        const newProject = await projectRes.json();
-        // Update lead status to converted
-        await fetch(`/api/leads/${id}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ status: "converted" }),
-        });
-        router.push(`/projects/${newProject.id}`);
-      }
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setIsConverting(false);
-    }
-  };
 
   const deleteLead = async () => {
     if (!confirm("Are you sure you want to delete this lead? This action cannot be undone."))
@@ -192,7 +159,6 @@ export default function LeadDetailPage() {
         setCallLogs([saved, ...callLogs]);
         setShowLogForm(false);
         setNewLog({ summary: "", next_step: "", follow_up_date: "" });
-        // Refresh lead for follow-up data
         const leadRes = await fetch(`/api/leads/${id}`);
         setLead(await leadRes.json());
       }
@@ -235,9 +201,11 @@ export default function LeadDetailPage() {
       });
       if (res.ok) {
         setTasks(tasks.map((t) => (t.id === task.id ? { ...t, status: nextStatus } : t)));
+        toast.success("Task status updated");
       }
     } catch (e) {
       console.error(e);
+      toast.error("Failed to update status");
     }
   };
   const deleteTask = async (taskId: string) => {
@@ -256,26 +224,20 @@ export default function LeadDetailPage() {
     }
   };
 
-  const updateTaskDocs = async (taskId: string, documents: any[]) => {
+  const updateTaskDocs = async (taskId: string, documents: DocumentItem[]) => {
     try {
       const res = await fetch(`/api/tasks/${taskId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          entityId: id,
-          entityType: "lead",
-          documents,
-        }),
+        body: JSON.stringify({ documents }),
       });
       if (res.ok) {
         setTasks(tasks.map((t) => (t.id === taskId ? { ...t, documents } : t)));
-        if (activeTaskDoc?.id === taskId) {
-          setActiveTaskDoc({ ...activeTaskDoc, documents });
-        }
+        toast.success("Task documentation updated");
       }
     } catch (e) {
       console.error(e);
-      toast.error("Failed to update task documents");
+      toast.error("Failed to sync documents");
     }
   };
 
@@ -357,7 +319,6 @@ export default function LeadDetailPage() {
           </div>
         </PageHeader>
 
-        {/* Status Workflow */}
         <div className="bg-white p-6 rounded-none border border-slate-200">
           <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-4">
             Lead Status Workflow
@@ -405,7 +366,6 @@ export default function LeadDetailPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
           <div className="lg:col-span-2 space-y-4">
-            {/* Interaction Timeline */}
             <Card className="rounded-none border-slate-200 bg-white shadow-none">
               <CardHeader className="flex flex-row items-center justify-between border-b px-8 py-6">
                 <div className="flex items-center gap-4">
@@ -524,7 +484,6 @@ export default function LeadDetailPage() {
               </CardContent>
             </Card>
 
-            {/* Site Visits Section */}
             <Card className="rounded-none border-slate-200 bg-white shadow-none">
               <CardHeader className="flex flex-row items-center justify-between border-b px-8 py-6">
                 <div className="flex items-center gap-4">
@@ -584,7 +543,7 @@ export default function LeadDetailPage() {
                       </div>
                       {visit.notes && (
                         <p className="text-sm text-slate-600 leading-relaxed italic border-l-2 border-slate-100 pl-4 py-1">
-                          "{visit.notes}"
+                          &quot;{visit.notes}&quot;
                         </p>
                       )}
                     </div>
@@ -594,9 +553,7 @@ export default function LeadDetailPage() {
             </Card>
           </div>
 
-          {/* Sidebar */}
           <div className="space-y-8">
-            {/* Actionable Tasks */}
             <Card className="rounded-none border-slate-200 bg-white shadow-none">
               <CardHeader className="flex flex-row items-center justify-between border-b px-6 py-4 bg-slate-50/50">
                 <div className="flex items-center gap-2">
@@ -612,7 +569,7 @@ export default function LeadDetailPage() {
                 </div>
                 <Button
                   variant="ghost"
-                  size="icon-sm"
+                  size="icon"
                   className="hover:bg-slate-900 hover:text-white transition-all"
                   onClick={() => setShowTaskForm(!showTaskForm)}
                 >
@@ -629,12 +586,12 @@ export default function LeadDetailPage() {
                         <Label className="text-[9px] uppercase font-black tracking-widest text-slate-400">
                           Task Type
                         </Label>
-                        <Select
+                        <select
                           value={newTask.taskType}
-                          onChange={(e: any) =>
-                            setNewTask({ ...newTask, taskType: e.target.value })
+                          onChange={(e) =>
+                            setNewTask({ ...newTask, taskType: e.target.value as Task["taskType"] })
                           }
-                          className="rounded-none border-slate-200 text-xs h-9 font-bold bg-white"
+                          className="rounded-none border-slate-200 text-xs h-9 font-bold bg-white w-full"
                         >
                           <option value="Follow-up">Customer Follow-up</option>
                           <option value="Negotiation">Negotiation</option>
@@ -642,7 +599,7 @@ export default function LeadDetailPage() {
                           <option value="Site Visit">Site Visit</option>
                           <option value="Design">Design Review</option>
                           <option value="Other">Other</option>
-                        </Select>
+                        </select>
                       </div>
                       <div className="space-y-1.5">
                         <Label className="text-[9px] uppercase font-black tracking-widest text-slate-400">
@@ -752,7 +709,7 @@ export default function LeadDetailPage() {
                       <div className="flex items-center gap-1 opacity-100 lg:opacity-0 group-hover:opacity-100 transition-opacity">
                         <Button
                           variant="ghost"
-                          size="icon-sm"
+                          size="icon"
                           className="text-slate-300 hover:text-slate-900 bg-white"
                           onClick={() => setActiveTaskDoc(task)}
                         >
@@ -760,7 +717,7 @@ export default function LeadDetailPage() {
                         </Button>
                         <Button
                           variant="ghost"
-                          size="icon-sm"
+                          size="icon"
                           className="text-slate-300 hover:text-red-600 hover:bg-red-50"
                           onClick={() => deleteTask(task.id)}
                         >
@@ -781,7 +738,6 @@ export default function LeadDetailPage() {
               </CardContent>
             </Card>
 
-            {/* Contact Card */}
             <Card className="rounded-none border-slate-200 bg-white shadow-none">
               <CardHeader className="border-b px-6 py-4">
                 <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
@@ -821,7 +777,6 @@ export default function LeadDetailPage() {
               </CardContent>
             </Card>
 
-            {/* Documents Section */}
             <DocumentSection
               documents={lead.documents || []}
               onUpdate={async (docs) => await updateLead({ documents: docs })}
@@ -843,7 +798,7 @@ function LeadStat({
 }: {
   label: string;
   value: string;
-  icon: any;
+  icon: React.ReactNode;
   isMiddle?: boolean;
 }) {
   return (

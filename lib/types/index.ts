@@ -1,4 +1,4 @@
-export type Role = 'ADMIN' | 'OPERATIONS';
+export type Role = "ADMIN" | "OPERATIONS";
 
 export interface User {
   id: string;
@@ -8,7 +8,7 @@ export interface User {
   createdAt: string;
 }
 
-export type LeadStatus = 'NEW' | 'CONTACTED' | 'QUALIFIED' | 'CONVERTED' | 'LOST';
+export type LeadStatus = "NEW" | "CONTACTED" | "QUALIFIED" | "CONVERTED" | "LOST";
 
 export interface Lead {
   id: string;
@@ -17,14 +17,20 @@ export interface Lead {
   city: string;
   budgetRange?: string;
   propertyType?: string;
-  source: 'WEBSITE' | 'WHATSAPP' | 'PHONE';
+  source: "WEBSITE" | "WHATSAPP" | "PHONE";
   status: LeadStatus;
   projectId?: string;
   createdAt: string;
   updatedAt: string;
 }
 
-export type ProjectStatus = 'LEAD' | 'QUOTATION' | 'CONFIRMED' | 'EXECUTION' | 'COMPLETED' | 'DROPPED';
+export type ProjectStatus =
+  | "LEAD"
+  | "QUOTATION"
+  | "CONFIRMED"
+  | "EXECUTION"
+  | "COMPLETED"
+  | "DROPPED";
 
 export interface Project {
   id: string;
@@ -37,9 +43,8 @@ export interface Project {
   updatedAt: string;
 }
 
-export type QuoteType = 'CUSTOMER' | 'VENDOR';
-export type QuoteStatus = 'DRAFT' | 'SENT' | 'APPROVED' | 'REJECTED';
-
+export type QuoteType = "CUSTOMER" | "VENDOR";
+export type QuoteStatus = "DRAFT" | "SENT" | "APPROVED" | "REJECTED";
 
 // Quotation Extended Types
 export interface QuoteItem {
@@ -74,7 +79,7 @@ export interface Quotation {
   updatedAt: string;
 }
 
-export type InvoiceStatus = 'DRAFT' | 'SENT' | 'PAID' | 'PARTIAL' | 'CANCELLED';
+export type InvoiceStatus = "DRAFT" | "SENT" | "PAID" | "PARTIAL" | "CANCELLED";
 
 export interface Invoice {
   id: string;
@@ -121,7 +126,14 @@ export interface MasterAppSection {
   name: string;
 }
 
-export type VendorType = 'CONTRACTOR' | 'DESIGNER' | 'CARPENTER' | 'ELECTRICIAN' | 'PAINTER' | 'PLUMBER' | 'OTHER';
+export type VendorType =
+  | "CONTRACTOR"
+  | "DESIGNER"
+  | "CARPENTER"
+  | "ELECTRICIAN"
+  | "PAINTER"
+  | "PLUMBER"
+  | "OTHER";
 
 export interface Vendor {
   id: string;
@@ -145,7 +157,7 @@ export interface RoomData {
 
 export interface ComponentData {
   id: string;
-  type: 'DOOR' | 'WINDOW';
+  type: "DOOR" | "WINDOW";
   x: number;
   y: number;
   width: number;

@@ -1,5 +1,5 @@
 import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
-import { UpdateCommand, QueryCommand, DeleteCommand } from "@aws-sdk/lib-dynamodb";
+import { UpdateCommand, DeleteCommand } from "@aws-sdk/lib-dynamodb";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth/auth-options";
 
@@ -35,8 +35,8 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       return Response.json({ error: "entity context required for task update" }, { status: 400 });
 
     const updateParts = ["updatedAt = :now"];
-    const attrValues: any = { ":now": new Date().toISOString() };
-    const attrNames: any = {};
+    const attrValues: Record<string, unknown> = { ":now": new Date().toISOString() };
+    const attrNames: Record<string, string> = {};
 
     if (status) {
       updateParts.push("#s = :status");

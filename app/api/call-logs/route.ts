@@ -11,7 +11,7 @@ export async function GET(req: Request) {
     if (!session) return new Response("Unauthorized", { status: 401 });
 
     const { searchParams } = new URL(req.url);
-    const leadId = searchParams.get('leadId');
+    const leadId = searchParams.get("leadId");
 
     if (!leadId) return Response.json({ error: "leadId is required" }, { status: 400 });
 
@@ -78,7 +78,7 @@ export async function POST(req: Request) {
         ":followup": data.follow_up_date || "",
       },
     });
-    
+
     await db.send(updateCommand);
 
     return Response.json(callLogItem);

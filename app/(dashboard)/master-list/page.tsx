@@ -21,9 +21,17 @@ import { cn } from "@/lib/utils";
 
 import { PageHeader } from "@/components/dashboard/page-header";
 
+interface PriceListHistory {
+  SK: string;
+  versionName?: string;
+  updatedBy?: string;
+  updatedAt: string;
+  data: PriceListItem[];
+}
+
 export default function MasterListPage() {
   const [priceList, setPriceList] = useState<PriceListItem[]>([]);
-  const [history, setHistory] = useState<any[]>([]);
+  const [history, setHistory] = useState<PriceListHistory[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -127,7 +135,7 @@ export default function MasterListPage() {
   };
 
   // History Operations
-  const renameVersion = async (sk: string, currentName: string) => {
+  const renameVersion = async (sk: string, currentName?: string) => {
     const newName = prompt("Enter version name:", currentName || "");
     if (newName === null) return;
     try {
@@ -394,7 +402,9 @@ export default function MasterListPage() {
                     <td className="px-4 py-4">
                       <Select
                         value={item.type}
-                        onChange={(e) => updateItem(item.id, { type: e.target.value as any })}
+                        onChange={(e) =>
+                          updateItem(item.id, { type: e.target.value as PriceListItem["type"] })
+                        }
                         className={cn(
                           "h-8 py-0 px-2 rounded-none border-slate-200 text-[10px] font-bold uppercase",
                           changedCells.has(`${item.id}-type`) && "border-yellow-400 bg-yellow-50/50"
@@ -491,7 +501,7 @@ export default function MasterListPage() {
                 {filteredList.length === 0 && (
                   <tr>
                     <td colSpan={10} className="p-20 text-center text-slate-400 italic">
-                      No items found matching "{searchQuery}".
+                      No items found matching &quot;{searchQuery}&quot;.
                     </td>
                   </tr>
                 )}

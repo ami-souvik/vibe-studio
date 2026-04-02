@@ -139,6 +139,32 @@ export interface Payment {
   recordedAt?: string;
 }
 
+export interface Vendor {
+  id: string;
+  name: string;
+  contactPerson: string;
+  phone: string;
+  email?: string;
+  category: string;
+  address?: string;
+  gstNumber?: string;
+  notes?: string;
+  createdAt: string;
+}
+
+export interface InventoryItem {
+  id: string;
+  name: string;
+  category: string;
+  unit: string;
+  stockLevel: number;
+  minStockLevel: number;
+  unitPrice: number;
+  vendorId?: string;
+  notes?: string;
+  updatedAt: string;
+}
+
 export interface ChatMessage {
   id: string;
   userId: string;

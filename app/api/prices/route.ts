@@ -21,7 +21,7 @@ export async function GET(req: Request) {
           ":sk": "VERSION#",
         },
         ScanIndexForward: false, // newest first
-        Limit: 10
+        Limit: 10,
       });
       const response = await db.send(command);
       return Response.json(response.Items || []);
@@ -31,15 +31,15 @@ export async function GET(req: Request) {
       TableName: DYNAMO_TABLE_NAME,
       Key: {
         PK: "PRICEMASTER",
-        SK: "LATEST"
-      }
+        SK: "LATEST",
+      },
     });
 
     const response = await db.send(command);
     if (!response.Item) {
       return Response.json(INITIAL_PRICE_LIST);
     }
-    
+
     return Response.json(response.Item.data || INITIAL_PRICE_LIST);
   } catch (error) {
     console.error("GET Prices error:", error);
@@ -58,10 +58,10 @@ export async function POST(req: Request) {
     // 1. Get current LATEST to archive it
     const getCommand = new GetCommand({
       TableName: DYNAMO_TABLE_NAME,
-      Key: { PK: "PRICEMASTER", SK: "LATEST" }
+      Key: { PK: "PRICEMASTER", SK: "LATEST" },
     });
     const current = await db.send(getCommand);
-    
+
     if (current.Item) {
       // Archive current version
       const archiveCommand = new PutCommand({
@@ -71,8 +71,8 @@ export async function POST(req: Request) {
           SK: `VERSION#${current.Item.updatedAt || now}`,
           data: current.Item.data,
           updatedBy: session.user.email,
-          updatedAt: current.Item.updatedAt || now
-        }
+          updatedAt: current.Item.updatedAt || now,
+        },
       });
       await db.send(archiveCommand);
     }
@@ -85,8 +85,8 @@ export async function POST(req: Request) {
         SK: "LATEST",
         data,
         updatedBy: session.user.email,
-        updatedAt: now
-      }
+        updatedAt: now,
+      },
     });
 
     await db.send(command);
@@ -114,8 +114,8 @@ export async function DELETE(req: Request) {
       TableName: DYNAMO_TABLE_NAME,
       Key: {
         PK: "PRICEMASTER",
-        SK: sk
-      }
+        SK: sk,
+      },
     });
 
     await db.send(command);
@@ -142,7 +142,7 @@ export async function PUT(req: Request) {
       TableName: DYNAMO_TABLE_NAME,
       Key: { PK: "PRICEMASTER", SK: sk },
       UpdateExpression: "SET versionName = :name",
-      ExpressionAttributeValues: { ":name": name }
+      ExpressionAttributeValues: { ":name": name },
     });
 
     await db.send(command);
@@ -152,5 +152,3 @@ export async function PUT(req: Request) {
     return new Response("Internal Server Error", { status: 500 });
   }
 }
-
-

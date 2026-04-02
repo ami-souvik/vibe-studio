@@ -1,13 +1,13 @@
 "use client";
 
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm, useFieldArray, Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { siteVisitSchema } from "@/lib/validations";
 import { Button } from "@/components/ui/button";
 import {
   Input,
   Select,
-  Checkbox,
   Textarea,
   Card,
   CardHeader,
@@ -20,6 +20,7 @@ import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { parseAreaFromSpecs } from "@/lib/quotation-utils";
 import { toast } from "sonner";
+import { SiteVisitDraft } from "@/types";
 
 const PRESET_OPTIONS: Record<string, string[]> = {
   Room: ["Wardrobe", "False Ceiling", "Lighting", "Custom"],
@@ -31,20 +32,20 @@ const PRESET_OPTIONS: Record<string, string[]> = {
 
 const CATEGORIES = ["Room", "Kitchen", "Bathroom", "Other", "Custom"];
 
-export function SiteVisitForm({ leadId, initialData }: { leadId: string; initialData?: any }) {
+interface SiteVisitFormProps {
+  leadId: string;
+  initialData?: Partial<SiteVisitDraft>;
+}
+
+type SiteVisitFormData = z.infer<typeof siteVisitSchema>;
+
+export function SiteVisitForm({ leadId, initialData }: SiteVisitFormProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
-  const {
-    register,
-    control,
-    handleSubmit,
-    watch,
-    setValue,
-    formState: { errors },
-  } = useForm({
-    resolver: zodResolver(siteVisitSchema),
-    defaultValues: initialData || {
+  const { register, control, handleSubmit, watch, setValue } = useForm<SiteVisitFormData>({
+    resolver: zodResolver(siteVisitSchema) as unknown as Resolver<SiteVisitFormData>,
+    defaultValues: {
       leadId,
       propertyInfo: { type: "flat", bhk: 2, area: 1000, location: "" },
       measurements: [
@@ -53,13 +54,14 @@ export function SiteVisitForm({ leadId, initialData }: { leadId: string; initial
         { room: "Master Bedroom", dimensions: "", sqft: 0 },
       ],
       requirements: [
-        { room: "Living Room", category: "Room", options: [], notes: "" },
-        { room: "Kitchen", category: "Kitchen", options: [], notes: "" },
-        { room: "Master Bedroom", category: "Room", options: [], notes: "" },
+        { room: "Living Room", category: "Room" as const, options: [], notes: "" },
+        { room: "Kitchen", category: "Kitchen" as const, options: [], notes: "" },
+        { room: "Master Bedroom", category: "Room" as const, options: [], notes: "" },
       ],
       preferences: { style: "Modern", colors: [], materials: [] },
       timeline: "3 months",
       notes: "",
+      ...initialData,
     },
   });
 
@@ -82,7 +84,7 @@ export function SiteVisitForm({ leadId, initialData }: { leadId: string; initial
   });
 
   const watchMeasurements = watch("measurements");
-  const prevMeasurementsRef = useRef<any[]>(
+  const prevMeasurementsRef = useRef<Array<{ room: string; dimensions: string; sqft?: number }>>(
     initialData?.measurements || [
       { room: "Living Room", dimensions: "", sqft: 0 },
       { room: "Kitchen", dimensions: "", sqft: 0 },
@@ -91,14 +93,16 @@ export function SiteVisitForm({ leadId, initialData }: { leadId: string; initial
   );
 
   useEffect(() => {
-    (watchMeasurements || []).forEach((m: any, index: number) => {
-      if (m?.dimensions) {
-        const calculatedSqft = parseAreaFromSpecs(m.dimensions);
-        if (calculatedSqft > 0 && calculatedSqft !== m.sqft) {
-          setValue(`measurements.${index}.sqft`, calculatedSqft);
+    (watchMeasurements || []).forEach(
+      (m: { dimensions?: string; sqft?: number }, index: number) => {
+        if (m?.dimensions) {
+          const calculatedSqft = parseAreaFromSpecs(m.dimensions);
+          if (calculatedSqft > 0 && calculatedSqft !== m.sqft) {
+            setValue(`measurements.${index}.sqft`, calculatedSqft);
+          }
         }
       }
-    });
+    );
   }, [watchMeasurements, setValue]);
 
   // Room Sync Logic: Measurements -> Requirements
@@ -107,27 +111,27 @@ export function SiteVisitForm({ leadId, initialData }: { leadId: string; initial
     const prevMList = prevMeasurementsRef.current;
     const currentR = watch("requirements") || [];
 
-    currentM.forEach((cm: any, i: number) => {
+    currentM.forEach((cm: { room: string }, i: number) => {
       const pm = prevMList[i];
 
       // If room name changed or is a new entry with a name
       if (cm.room && (!pm || pm.room !== cm.room)) {
         if (pm && pm.room) {
           // Rename existing linked requirement
-          const rIndex = currentR.findIndex((r: any) => r.room === pm.room);
+          const rIndex = currentR.findIndex((r: { room: string }) => r.room === pm.room);
           if (rIndex > -1) {
             setValue(`requirements.${rIndex}.room`, cm.room);
             // Auto-adjust category context
             const lowerRoom = cm.room.toLowerCase();
             if (lowerRoom.includes("kitchen")) {
-              setValue(`requirements.${rIndex}.category`, "Kitchen");
+              setValue(`requirements.${rIndex}.category`, "Kitchen" as const);
             } else if (lowerRoom.includes("bathroom") || lowerRoom.includes("toilet")) {
-              setValue(`requirements.${rIndex}.category`, "Bathroom");
+              setValue(`requirements.${rIndex}.category`, "Bathroom" as const);
             }
           }
         } else {
           // New measured room added - inject requirement if missing
-          if (!currentR.some((r: any) => r.room === cm.room)) {
+          if (!currentR.some((r: { room: string }) => r.room === cm.room)) {
             appendRequirement({
               room: cm.room,
               category: cm.room.toLowerCase().includes("kitchen") ? "Kitchen" : "Room",
@@ -139,7 +143,7 @@ export function SiteVisitForm({ leadId, initialData }: { leadId: string; initial
       }
     });
     prevMeasurementsRef.current = JSON.parse(JSON.stringify(currentM));
-  }, [watchMeasurements, setValue, appendRequirement]);
+  }, [watchMeasurements, setValue, appendRequirement, watch]);
 
   const handleRemoveMeasurement = (index: number) => {
     const roomName = (watchMeasurements || [])[index]?.room;
@@ -149,7 +153,9 @@ export function SiteVisitForm({ leadId, initialData }: { leadId: string; initial
 
     if (roomName) {
       const currentR = watch("requirements") || [];
-      const rIndex = currentR.findIndex((r: any) => r.room === roomName);
+      const rIndex = currentR.findIndex(
+        (r: { room: string; options?: string[]; notes?: string }) => r.room === roomName
+      );
 
       if (rIndex > -1) {
         const req = currentR[rIndex];
@@ -167,7 +173,7 @@ export function SiteVisitForm({ leadId, initialData }: { leadId: string; initial
     }
   };
 
-  const onSubmit = async (data: any) => {
+  const onSubmit = async (data: Record<string, unknown>) => {
     setLoading(true);
     try {
       const res = await fetch("/api/site-visit", {

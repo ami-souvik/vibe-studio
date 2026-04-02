@@ -5,7 +5,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth/auth-options";
 import crypto from "crypto";
 
-export async function GET(req: Request) {
+export async function GET() {
   try {
     const session = await getServerSession(authOptions);
     if (!session) return new Response("Unauthorized", { status: 401 });
@@ -47,7 +47,7 @@ export async function POST(req: Request) {
     const data = result.data;
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
-    const supervisor = data.supervisorId === "current-user" ? userId : (data.supervisorId || userId);
+    const supervisor = data.supervisorId === "current-user" ? userId : data.supervisorId || userId;
 
     const newProject = {
       PK: `PROJECT#${id}`,
@@ -107,7 +107,7 @@ export async function POST(req: Request) {
             subtasks: req.options.map((opt: string) => ({
               id: crypto.randomUUID(),
               title: opt,
-              status: "open"
+              status: "open",
             })),
             notes: req.notes,
             createdAt: now,
@@ -118,12 +118,14 @@ export async function POST(req: Request) {
         }
 
         // Link project to site visit
-        await db.send(new UpdateCommand({
-          TableName: DYNAMO_TABLE_NAME,
-          Key: { PK: siteVisit.PK, SK: siteVisit.SK },
-          UpdateExpression: "SET projectId = :pid, updatedAt = :now",
-          ExpressionAttributeValues: { ":pid": id, ":now": now }
-        }));
+        await db.send(
+          new UpdateCommand({
+            TableName: DYNAMO_TABLE_NAME,
+            Key: { PK: siteVisit.PK, SK: siteVisit.SK },
+            UpdateExpression: "SET projectId = :pid, updatedAt = :now",
+            ExpressionAttributeValues: { ":pid": id, ":now": now },
+          })
+        );
       }
     }
 
@@ -134,7 +136,7 @@ export async function POST(req: Request) {
         Key: { PK: `LEAD#${data.leadId}`, SK: `METADATA#${data.leadId}` },
         UpdateExpression: "SET #s = :status, updatedAt = :now",
         ExpressionAttributeNames: { "#s": "status" },
-        ExpressionAttributeValues: { ":status": "converted", ":now": now }
+        ExpressionAttributeValues: { ":status": "converted", ":now": now },
       });
       await db.send(updateLeadCmd);
     }

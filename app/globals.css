@@ -50,66 +50,66 @@
 }
 
 :root {
-  --background: #F8F5F2;
+  --background: #f8f5f2;
   /* Creamy newspaper background */
-  --foreground: #1A1A1A;
+  --foreground: #1a1a1a;
   /* Deep ink text */
-  --card: #FFFFFF;
-  --card-foreground: #1A1A1A;
-  --popover: #FFFFFF;
-  --popover-foreground: #1A1A1A;
-  --primary: #2C2C2C;
+  --card: #ffffff;
+  --card-foreground: #1a1a1a;
+  --popover: #ffffff;
+  --popover-foreground: #1a1a1a;
+  --primary: #2c2c2c;
   /* Anthracite/Ink */
-  --primary-foreground: #F8F5F2;
-  --secondary: #F0EDE9;
-  --secondary-foreground: #1A1A1A;
-  --muted: #F0EDE9;
-  --muted-foreground: #5A5A5A;
-  --accent: #F0EDE9;
-  --accent-foreground: #1A1A1A;
+  --primary-foreground: #f8f5f2;
+  --secondary: #f0ede9;
+  --secondary-foreground: #1a1a1a;
+  --muted: #f0ede9;
+  --muted-foreground: #5a5a5a;
+  --accent: #f0ede9;
+  --accent-foreground: #1a1a1a;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: #E2E0DD;
-  --input: #E2E0DD;
-  --ring: #1A1A1A;
+  --border: #e2e0dd;
+  --input: #e2e0dd;
+  --ring: #1a1a1a;
   --radius: 0px;
   /* Sharp corners for newspaper feel */
-  --sidebar: #F0EDE9;
-  --sidebar-foreground: #1A1A1A;
-  --sidebar-primary: #1A1A1A;
-  --sidebar-primary-foreground: #F8F5F2;
-  --sidebar-accent: #E2E0DD;
-  --sidebar-accent-foreground: #1A1A1A;
-  --sidebar-border: #E2E0DD;
-  --sidebar-ring: #1A1A1A;
+  --sidebar: #f0ede9;
+  --sidebar-foreground: #1a1a1a;
+  --sidebar-primary: #1a1a1a;
+  --sidebar-primary-foreground: #f8f5f2;
+  --sidebar-accent: #e2e0dd;
+  --sidebar-accent-foreground: #1a1a1a;
+  --sidebar-border: #e2e0dd;
+  --sidebar-ring: #1a1a1a;
 }
 
 .dark {
   --background: #121212;
-  --foreground: #F0EDE9;
-  --card: #1A1A1A;
-  --card-foreground: #F0EDE9;
-  --popover: #1A1A1A;
-  --popover-foreground: #F0EDE9;
-  --primary: #F0EDE9;
+  --foreground: #f0ede9;
+  --card: #1a1a1a;
+  --card-foreground: #f0ede9;
+  --popover: #1a1a1a;
+  --popover-foreground: #f0ede9;
+  --primary: #f0ede9;
   --primary-foreground: #121212;
-  --secondary: #2C2C2C;
-  --secondary-foreground: #F0EDE9;
-  --muted: #2C2C2C;
-  --muted-foreground: #A0A0A0;
-  --accent: #2C2C2C;
-  --accent-foreground: #F0EDE9;
+  --secondary: #2c2c2c;
+  --secondary-foreground: #f0ede9;
+  --muted: #2c2c2c;
+  --muted-foreground: #a0a0a0;
+  --accent: #2c2c2c;
+  --accent-foreground: #f0ede9;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: #2C2C2C;
-  --input: #2C2C2C;
-  --ring: #F0EDE9;
+  --border: #2c2c2c;
+  --input: #2c2c2c;
+  --ring: #f0ede9;
   --sidebar: #121212;
-  --sidebar-foreground: #F0EDE9;
-  --sidebar-primary: #F0EDE9;
+  --sidebar-foreground: #f0ede9;
+  --sidebar-primary: #f0ede9;
   --sidebar-primary-foreground: #121212;
-  --sidebar-accent: #2C2C2C;
-  --sidebar-accent-foreground: #F0EDE9;
-  --sidebar-border: #2C2C2C;
-  --sidebar-ring: #F0EDE9;
+  --sidebar-accent: #2c2c2c;
+  --sidebar-accent-foreground: #f0ede9;
+  --sidebar-border: #2c2c2c;
+  --sidebar-ring: #f0ede9;
 }
 
 @layer base {
@@ -145,7 +145,7 @@ th {
 
 ::selection {
   background-color: var(--primary);
-  color: #FFFFFF;
+  color: #ffffff;
 }
 
 /* Hide number input spinners */
@@ -157,7 +157,7 @@ input::-webkit-inner-spin-button {
 }
 
 /* Firefox */
-input[type=number] {
+input[type="number"] {
   -moz-appearance: textfield;
   appearance: textfield;
 }
