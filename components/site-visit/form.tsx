@@ -14,6 +14,9 @@ import {
   CardTitle,
   CardContent,
   SelectItem,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
 } from "@/components/ui/core";
 import { Label } from "@/components/ui/label";
 import { Plus, Trash, Loader2, Ruler, ClipboardList, Info } from "lucide-react";
@@ -210,8 +213,13 @@ export function SiteVisitForm({ leadId, initialData }: SiteVisitFormProps) {
               Type
             </Label>
             <Select {...register("propertyInfo.type")}>
-              <SelectItem value="flat">Flat</SelectItem>
-              <SelectItem value="house">House</SelectItem>
+              <SelectTrigger className="pl-10 h-12 rounded-none border-slate-200 focus:border-slate-900 transition-colors bg-slate-50/10">
+                <SelectValue placeholder="Select type" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="flat">Flat</SelectItem>
+                <SelectItem value="house">House</SelectItem>
+              </SelectContent>
             </Select>
           </div>
           <div className="space-y-2">

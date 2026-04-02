@@ -13,7 +13,15 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Input, Select, SelectItem, Textarea } from "@/components/ui/core";
+import {
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Textarea,
+} from "@/components/ui/core";
 import { Label } from "@/components/ui/label";
 import { Plus, Trash, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -131,7 +139,12 @@ export function TaskDialog({
                   Strategic Monitor
                 </Label>
                 <Select {...register("assigned_to")}>
-                  <SelectItem value="current-user">Self (Current Supervisor)</SelectItem>
+                  <SelectTrigger className="pl-10 h-12 rounded-none border-slate-200 focus:border-slate-900 transition-colors bg-slate-50/10">
+                    <SelectValue placeholder="Select monitor" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="current-user">Self (Current Supervisor)</SelectItem>
+                  </SelectContent>
                 </Select>
               </div>
             </div>

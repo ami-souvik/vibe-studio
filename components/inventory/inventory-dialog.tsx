@@ -5,7 +5,14 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { inventorySchema } from "@/lib/validations";
 import { Button } from "@/components/ui/button";
-import { Input, Select, SelectItem } from "@/components/ui/core";
+import {
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/core";
 import { Label } from "@/components/ui/label";
 import {
   Dialog,
@@ -81,7 +88,10 @@ export function InventoryDialog({
       fetch("/api/vendors")
         .then((res) => res.json())
         .then((data) => setVendors(data))
-        .catch((err) => console.error("Failed to load vendors", err));
+        .catch((err) => {
+          console.error("Failed to load vendors", err);
+          toast.error("Failed to load vendors");
+        });
 
       if (item) {
         reset({
@@ -184,15 +194,20 @@ export function InventoryDialog({
               <div className="relative">
                 <Tag className="absolute left-3 top-3.5 h-4 w-4 text-slate-400 z-10" />
                 <Select {...register("category")}>
-                  <SelectItem value="Plywood">Plywood</SelectItem>
-                  <SelectItem value="Hardware">Hardware</SelectItem>
-                  <SelectItem value="Laminates">Laminates</SelectItem>
-                  <SelectItem value="Adhesives">Adhesives</SelectItem>
-                  <SelectItem value="Electrical">Electrical</SelectItem>
-                  <SelectItem value="Plumbing">Plumbing</SelectItem>
-                  <SelectItem value="Paint">Paint</SelectItem>
-                  <SelectItem value="Glass">Glass</SelectItem>
-                  <SelectItem value="Other">Other</SelectItem>
+                  <SelectTrigger className="pl-10 h-12 rounded-none border-slate-200 focus:border-slate-900 transition-colors bg-slate-50/10">
+                    <SelectValue placeholder="Select category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Plywood">Plywood</SelectItem>
+                    <SelectItem value="Hardware">Hardware</SelectItem>
+                    <SelectItem value="Laminates">Laminates</SelectItem>
+                    <SelectItem value="Adhesives">Adhesives</SelectItem>
+                    <SelectItem value="Electrical">Electrical</SelectItem>
+                    <SelectItem value="Plumbing">Plumbing</SelectItem>
+                    <SelectItem value="Paint">Paint</SelectItem>
+                    <SelectItem value="Glass">Glass</SelectItem>
+                    <SelectItem value="Other">Other</SelectItem>
+                  </SelectContent>
                 </Select>
               </div>
             </div>
@@ -204,12 +219,17 @@ export function InventoryDialog({
               <div className="relative">
                 <Users className="absolute left-3 top-3.5 h-4 w-4 text-slate-400 z-10" />
                 <Select {...register("vendorId")}>
-                  <SelectItem value="">No vendor assigned</SelectItem>
-                  {vendors.map((v) => (
-                    <SelectItem key={v.id} value={v.id}>
-                      {v.name}
-                    </SelectItem>
-                  ))}
+                  <SelectTrigger className="pl-10 h-12 rounded-none border-slate-200 focus:border-slate-900 transition-colors bg-slate-50/10">
+                    <SelectValue placeholder="Select vendor" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="null">No vendor assigned</SelectItem>
+                    {vendors.map((v) => (
+                      <SelectItem key={v.id} value={v.id}>
+                        {v.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
                 </Select>
               </div>
             </div>
@@ -257,12 +277,17 @@ export function InventoryDialog({
               <div className="relative">
                 <Ruler className="absolute left-3 top-3.5 h-4 w-4 text-slate-400 z-10" />
                 <Select {...register("unit")}>
-                  <SelectItem value="Pcs">Pieces</SelectItem>
-                  <SelectItem value="Sqft">Square Feet</SelectItem>
-                  <SelectItem value="Nos">Numbers</SelectItem>
-                  <SelectItem value="Roll">Rolls</SelectItem>
-                  <SelectItem value="Kg">Kilograms</SelectItem>
-                  <SelectItem value="Ltr">Liters</SelectItem>
+                  <SelectTrigger className="pl-10 h-12 rounded-none border-slate-200 focus:border-slate-900 transition-colors bg-slate-50/10">
+                    <SelectValue placeholder="Select unit" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Pcs">Pieces</SelectItem>
+                    <SelectItem value="Sqft">Square Feet</SelectItem>
+                    <SelectItem value="Nos">Numbers</SelectItem>
+                    <SelectItem value="Roll">Rolls</SelectItem>
+                    <SelectItem value="Kg">Kilograms</SelectItem>
+                    <SelectItem value="Ltr">Liters</SelectItem>
+                  </SelectContent>
                 </Select>
               </div>
             </div>
