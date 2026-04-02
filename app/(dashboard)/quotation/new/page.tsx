@@ -4,7 +4,15 @@ import { useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { QuotationLineItem, Project, Quotation } from "@/types";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, Input, Select } from "@/components/ui/core";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  Input,
+  Select,
+} from "@/components/ui/core";
 import { Label } from "@/components/ui/label";
 import {
   Plus,
@@ -337,13 +345,13 @@ export default function NewQuotationPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-10 mt-12">
         <div className="lg:col-span-1 space-y-8">
-          <Card className="rounded-[32px] border border-slate-100 bg-zinc-900 text-white shadow-xl overflow-hidden group">
+          <Card className="bg-zinc-900 text-white shadow-xl overflow-hidden group">
             <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 blur-3xl -mr-16 -mt-16" />
-            <CardHeader className="p-8 border-b border-white/5 relative z-10">
+            <CardHeader className="border-b border-white/5 relative z-10">
               <div className="flex items-center justify-between">
-                <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-zinc-400">
-                  Inventory Unit Matrix
-                </h3>
+                <div>
+                  <CardDescription className="text-zinc-400">Inventory Unit Matrix</CardDescription>
+                </div>
                 <Database className="w-4 h-4 opacity-50" />
               </div>
             </CardHeader>
@@ -392,20 +400,22 @@ export default function NewQuotationPage() {
             </CardContent>
           </Card>
 
-          <Card className="rounded-[32px] border border-slate-100 bg-white shadow-sm overflow-hidden p-4">
-            <div className="flex items-center justify-between mb-4 px-4 pt-4">
-              <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
-                Unit Persistence
-              </h4>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                onClick={addRoom}
-                className="rounded-full hover:bg-zinc-900 hover:text-white transition-all shadow-sm border border-slate-50"
-              >
-                <Plus className="w-4 h-4" />
-              </Button>
-            </div>
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between w-full">
+                <div>
+                  <CardTitle>Unit Persistence</CardTitle>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={addRoom}
+                  className="rounded-full hover:bg-zinc-900 hover:text-white transition-all shadow-sm border border-slate-50"
+                >
+                  <Plus className="w-4 h-4" />
+                </Button>
+              </div>
+            </CardHeader>
             <div className="space-y-1.5">
               {rooms.map((room) => (
                 <div
@@ -440,7 +450,7 @@ export default function NewQuotationPage() {
             </div>
           </Card>
 
-          <Card className="rounded-[32px] border border-slate-100 bg-white shadow-sm overflow-hidden p-8 space-y-6">
+          <Card className="space-y-6">
             <div className="space-y-4">
               <div className="flex justify-between items-center text-zinc-900">
                 <span className="text-[10px] font-black uppercase tracking-widest opacity-40">
@@ -522,7 +532,7 @@ export default function NewQuotationPage() {
                   </div>
                 </div>
 
-                <div className="bg-white border border-slate-100 rounded-[40px] shadow-sm overflow-hidden">
+                <Card>
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="bg-slate-50/50 border-b border-slate-100">
@@ -643,14 +653,14 @@ export default function NewQuotationPage() {
                       )}
                     </tbody>
                   </table>
-                </div>
+                </Card>
               </div>
             );
           })}
 
           {lineItems.length === 0 && (
             <div className="h-[600px] border-2 border-dashed border-slate-100 rounded-[64px] flex flex-col items-center justify-center bg-white/50 backdrop-blur-sm px-20 text-center space-y-8">
-              <div className="w-24 h-24 rounded-[40px] bg-white shadow-2xl flex items-center justify-center animate-bounce duration-[3000ms]">
+              <div className="w-24 h-24 bg-white shadow-2xl flex items-center justify-center animate-bounce duration-[3000ms]">
                 <Calculator className="w-10 h-10 text-slate-200" />
               </div>
               <div className="space-y-2">

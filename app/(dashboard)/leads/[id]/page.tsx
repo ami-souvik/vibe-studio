@@ -301,14 +301,14 @@ export default function LeadDetailPage() {
         </div>
       </PageHeader>
 
-      <div className="bg-white p-2 rounded-[32px] border border-slate-100 shadow-sm mt-8 flex flex-wrap gap-2">
+      <div className="bg-white p-2 rounded-xl border border-slate-100 shadow-sm mt-8 flex flex-wrap gap-2">
         {(["new", "contacted", "qualified", "converted", "lost"] as Lead["status"][]).map((s) => (
           <button
             key={s}
             onClick={() => lead.status !== s && updateLead({ status: s })}
             disabled={lead.status === "converted" || lead.status === "lost"}
             className={cn(
-              "flex-1 py-3 px-4 rounded-[24px] text-[10px] font-black uppercase tracking-[0.2em] transition-all",
+              "flex-1 py-3 px-4 rounded-lg text-[10px] font-black uppercase tracking-[0.2em] transition-all",
               lead.status === s
                 ? "bg-zinc-900 text-white shadow-xl scale-[1.02]"
                 : "text-slate-400 hover:bg-slate-50"
@@ -321,19 +321,15 @@ export default function LeadDetailPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-12">
         <div className="lg:col-span-2 space-y-8">
-          <Card className="rounded-[40px] border border-slate-100 bg-white shadow-sm overflow-hidden">
-            <CardHeader className="flex flex-row items-center justify-between border-b border-slate-50 px-10 py-8">
+          <Card>
+            <CardHeader>
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-zinc-50 border border-zinc-100 flex items-center justify-center text-zinc-400">
-                  <MessageCircle className="w-6 h-6" />
+                <div className="w-8 h-8 rounded-sm bg-zinc-50 border border-zinc-100 flex items-center justify-center text-zinc-400">
+                  <MessageCircle className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-bold text-zinc-900 tracking-tight">
-                    Interaction Archive
-                  </h3>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
-                    Chronology of client touchpoints
-                  </p>
+                  <CardTitle>Interaction Archive</CardTitle>
+                  <CardDescription>Chronology of client touchpoints</CardDescription>
                 </div>
               </div>
               <Button
@@ -344,9 +340,9 @@ export default function LeadDetailPage() {
                 {showLogForm ? "Cancel" : "Record Follow-up"}
               </Button>
             </CardHeader>
-            <CardContent className="p-0">
+            <CardContent>
               {showLogForm && (
-                <div className="p-10 border-b border-slate-50 space-y-6 bg-slate-50/30 animate-in fade-in duration-500">
+                <div>
                   <div className="grid grid-cols-2 gap-6">
                     <div className="space-y-2">
                       <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">
@@ -449,19 +445,15 @@ export default function LeadDetailPage() {
             </CardContent>
           </Card>
 
-          <Card className="rounded-[40px] border border-slate-100 bg-white shadow-sm overflow-hidden">
-            <CardHeader className="flex flex-row items-center justify-between border-b border-slate-50 px-10 py-8">
+          <Card>
+            <CardHeader>
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-zinc-50 border border-zinc-100 flex items-center justify-center text-zinc-400">
-                  <MapPin className="w-6 h-6" />
+                <div className="w-8 h-8 rounded-sm bg-zinc-50 border border-zinc-100 flex items-center justify-center text-zinc-400">
+                  <MapPin className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-bold text-zinc-900 tracking-tight">
-                    Spatial Inquiries
-                  </h3>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
-                    Physical inspections & measurements
-                  </p>
+                  <CardTitle>Spatial Inquiries</CardTitle>
+                  <CardDescription>Physical inspections & measurements</CardDescription>
                 </div>
               </div>
               <Button
@@ -518,12 +510,10 @@ export default function LeadDetailPage() {
         </div>
 
         <div className="space-y-8">
-          <Card className="rounded-[32px] border border-slate-100 bg-white shadow-sm overflow-hidden">
-            <CardHeader className="flex flex-row items-center justify-between border-b border-slate-50 p-6 bg-slate-50/30">
+          <Card>
+            <CardHeader>
               <div className="flex items-center gap-3">
-                <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-900">
-                  Next Actions
-                </h4>
+                <CardTitle>Next Actions</CardTitle>
                 <div className="px-2 py-0.5 rounded-full bg-zinc-900 text-white text-[9px] font-black uppercase tracking-wider">
                   {tasks.filter((t) => t.status !== "done").length} Pending
                 </div>
@@ -674,32 +664,34 @@ export default function LeadDetailPage() {
             </CardContent>
           </Card>
 
-          <Card className="rounded-[32px] border border-slate-100 bg-white shadow-sm overflow-hidden p-8">
-            <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-8">
-              Lead Dossier
-            </h4>
-            <div className="space-y-8">
-              <div className="space-y-2">
-                <Label className="text-[9px] font-black uppercase tracking-widest text-slate-300 ml-1">
-                  Context Artifact
-                </Label>
-                <p className="text-sm font-bold text-zinc-900 italic font-serif leading-relaxed px-4 py-3 bg-slate-50 rounded-2xl border border-slate-100">
-                  &quot;{lead.notes || "No specific instructions curated for this perspective."}
-                  &quot;
-                </p>
-              </div>
-              <div className="space-y-2">
-                <Label className="text-[9px] font-black uppercase tracking-widest text-slate-300 ml-1">
-                  Identity Vector
-                </Label>
-                <div className="flex items-center gap-3 px-4 py-3 bg-white border border-slate-50 rounded-2xl shadow-sm">
-                  <User className="w-4 h-4 text-slate-300" />
-                  <p className="text-[11px] font-bold text-zinc-900 uppercase tracking-widest truncate">
-                    {lead.name}
+          <Card>
+            <CardHeader>
+              <CardTitle>Lead Dossier</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-8">
+                <div className="space-y-2">
+                  <Label className="text-[9px] font-black uppercase tracking-widest text-slate-300 ml-1">
+                    Context Artifact
+                  </Label>
+                  <p className="text-sm font-bold text-zinc-900 italic font-serif leading-relaxed px-4 py-3 bg-slate-50 rounded-2xl border border-slate-100">
+                    &quot;{lead.notes || "No specific instructions curated for this perspective."}
+                    &quot;
                   </p>
                 </div>
+                <div className="space-y-2">
+                  <Label className="text-[9px] font-black uppercase tracking-widest text-slate-300 ml-1">
+                    Identity Vector
+                  </Label>
+                  <div className="flex items-center gap-3 px-4 py-3 bg-white border border-slate-50 rounded-2xl shadow-sm">
+                    <User className="w-4 h-4 text-slate-300" />
+                    <p className="text-[11px] font-bold text-zinc-900 uppercase tracking-widest truncate">
+                      {lead.name}
+                    </p>
+                  </div>
+                </div>
               </div>
-            </div>
+            </CardContent>
           </Card>
 
           <DocumentSection

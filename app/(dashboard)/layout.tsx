@@ -62,7 +62,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const isAdmin = session?.user?.role?.toLowerCase() === "admin";
 
   const allNavItems = [
-    { label: "Overview", title: "Overview", icon: LayoutGrid, href: "/" },
     { label: "Tasks", title: "Tasks", icon: ClipboardList, href: "/tasks" },
     { label: "Leads", title: "Leads", icon: User, href: "/leads" },
     { label: "Site Visits", title: "Site Visits", icon: MapPin, href: "/site-visit" },

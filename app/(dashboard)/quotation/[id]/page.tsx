@@ -96,7 +96,7 @@ export default function QuotationDetailPage() {
       </div>
 
       {/* QUOTATION DOCUMENT - PREMIUM EDITORIAL STYLE */}
-      <Card className="rounded-[40px] border border-slate-100 shadow-2xl bg-white overflow-hidden print:border-none print:shadow-none">
+      <Card className="border border-slate-100 shadow-2xl bg-white overflow-hidden print:border-none print:shadow-none">
         <CardContent className="p-16 space-y-16">
           <div className="flex justify-between items-start border-b border-slate-50 pb-12">
             <div className="space-y-6">
@@ -241,7 +241,7 @@ export default function QuotationDetailPage() {
                 </div>
               </div>
 
-              <div className="flex justify-between py-10 bg-zinc-900 px-10 rounded-[32px] text-white items-center shadow-2xl relative overflow-hidden group">
+              <div className="flex justify-between py-10 bg-zinc-900 px-10 text-white items-center shadow-2xl relative overflow-hidden group">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 blur-3xl -mr-16 -mt-16 group-hover:bg-white/10 transition-all duration-700" />
                 <div className="relative z-10">
                   <span className="text-[10px] font-black uppercase tracking-[0.4em] opacity-40">

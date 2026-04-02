@@ -20,6 +20,7 @@ import { PageContainer } from "@/components/dashboard/page-container";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/core";
 
 const ATELIER_ACTIVITY = [
   {
@@ -110,10 +111,7 @@ export default function DashboardPage() {
             trend: "Paid this week",
           },
         ].map((stat, i) => (
-          <div
-            key={i}
-            className="bg-white border border-slate-100 rounded-[24px] p-6 shadow-sm hover:shadow-md transition-all group cursor-pointer"
-          >
+          <Card key={i} className="group cursor-pointer">
             <div className="flex items-center justify-between mb-4">
               <div className={cn("p-2.5 rounded-xl", stat.color)}>
                 <stat.icon className="w-5 h-5" />
@@ -127,7 +125,7 @@ export default function DashboardPage() {
               <h3 className="text-2xl font-bold text-zinc-900 leading-none">{stat.value}</h3>
               <p className="text-[10px] font-bold text-slate-400 mt-2">{stat.trend}</p>
             </div>
-          </div>
+          </Card>
         ))}
       </div>
 
@@ -149,72 +147,74 @@ export default function DashboardPage() {
             </Button>
           </div>
 
-          <div className="bg-white border border-slate-100 rounded-[32px] p-4 shadow-sm space-y-1">
-            {ATELIER_ACTIVITY.map((item, i) => (
-              <div
-                key={i}
-                className="group flex items-center justify-between p-4 rounded-2xl hover:bg-slate-50/50 transition-all cursor-pointer"
-                onClick={() => router.push("/projects")}
-              >
-                <div className="flex items-center gap-4 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center shrink-0 border border-slate-100">
-                    <Layout className="w-5 h-5 text-slate-400" />
+          <Card className="p-4 space-y-1">
+            <CardContent>
+              {ATELIER_ACTIVITY.map((item, i) => (
+                <div
+                  key={i}
+                  className="group flex items-center justify-between p-4 rounded-2xl hover:bg-slate-50/50 transition-all cursor-pointer"
+                  onClick={() => router.push("/projects")}
+                >
+                  <div className="flex items-center gap-4 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center shrink-0 border border-slate-100">
+                      <Layout className="w-5 h-5 text-slate-400" />
+                    </div>
+                    <div className="flex flex-col min-w-0">
+                      <span className="text-sm font-bold text-zinc-900 truncate">{item.name}</span>
+                      <span className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
+                        {item.lastEdited}
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex flex-col min-w-0">
-                    <span className="text-sm font-bold text-zinc-900 truncate">{item.name}</span>
-                    <span className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
-                      {item.lastEdited}
-                    </span>
-                  </div>
-                </div>
 
-                <div className="flex items-center gap-6">
-                  <StatusBadge
-                    label={item.category}
-                    variant={
-                      item.color === "amber"
-                        ? "yellow"
-                        : item.color === "rose"
-                          ? "red"
-                          : item.color === "emerald"
-                            ? "green"
-                            : item.color === "blue" ||
-                                item.color === "purple" ||
-                                item.color === "pink" ||
-                                item.color === "green" ||
-                                item.color === "zinc" ||
-                                item.color === "red" ||
-                                item.color === "yellow"
-                              ? item.color
-                              : "zinc"
-                    }
-                    dot={item.dot}
-                  />
-                  <div className="hidden md:flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      className="h-8 w-8 rounded-full text-slate-300 hover:text-zinc-900"
-                    >
-                      <Bookmark
-                        className={cn(
-                          "h-4 w-4",
-                          item.bookmarked ? "fill-blue-500 text-blue-500" : ""
-                        )}
-                      />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      className="h-8 w-8 rounded-full text-slate-300"
-                    >
-                      <MoreHorizontal className="h-4 w-4" />
-                    </Button>
+                  <div className="flex items-center gap-6">
+                    <StatusBadge
+                      label={item.category}
+                      variant={
+                        item.color === "amber"
+                          ? "yellow"
+                          : item.color === "rose"
+                            ? "red"
+                            : item.color === "emerald"
+                              ? "green"
+                              : item.color === "blue" ||
+                                  item.color === "purple" ||
+                                  item.color === "pink" ||
+                                  item.color === "green" ||
+                                  item.color === "zinc" ||
+                                  item.color === "red" ||
+                                  item.color === "yellow"
+                                ? item.color
+                                : "zinc"
+                      }
+                      dot={item.dot}
+                    />
+                    <div className="hidden md:flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        className="h-8 w-8 rounded-full text-slate-300 hover:text-zinc-900"
+                      >
+                        <Bookmark
+                          className={cn(
+                            "h-4 w-4",
+                            item.bookmarked ? "fill-blue-500 text-blue-500" : ""
+                          )}
+                        />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        className="h-8 w-8 rounded-full text-slate-300"
+                      >
+                        <MoreHorizontal className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </CardContent>
+          </Card>
         </div>
 
         {/* Quick Actions / Shortcuts */}
@@ -249,9 +249,9 @@ export default function DashboardPage() {
                 color: "bg-yellow-50/50 text-yellow-600",
               },
             ].map((action, i) => (
-              <div
+              <Card
                 key={i}
-                className="bg-white border border-slate-100 rounded-[28px] p-6 shadow-sm hover:ring-2 hover:ring-zinc-900/5 transition-all text-center cursor-pointer group"
+                className="hover:ring-2 hover:ring-zinc-900/5 transition-all text-center cursor-pointer group"
                 onClick={() => router.push(action.route)}
               >
                 <div
@@ -265,11 +265,11 @@ export default function DashboardPage() {
                 <p className="text-xs font-bold text-zinc-900 uppercase tracking-widest">
                   {action.label}
                 </p>
-              </div>
+              </Card>
             ))}
           </div>
 
-          <div className="bg-zinc-900 text-white rounded-[32px] p-8 mt-12 relative overflow-hidden group cursor-pointer shadow-xl">
+          <Card className="bg-zinc-900 text-white relative overflow-hidden group cursor-pointer shadow-xl">
             <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 blur-3xl -mr-16 -mt-16 group-hover:bg-white/10 transition-all duration-700" />
             <div className="relative z-10 space-y-4">
               <h4 className="text-xl font-bold tracking-tight">Standardize Your Atelier</h4>
@@ -284,7 +284,7 @@ export default function DashboardPage() {
                 Open Price Master
               </Button>
             </div>
-          </div>
+          </Card>
         </div>
       </div>
     </PageContainer>

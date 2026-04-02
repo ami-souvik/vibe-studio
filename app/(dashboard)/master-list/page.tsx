@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { PriceListItem } from "@/lib/prices";
-import { Card, Input, Select } from "@/components/ui/core";
+import { Card, CardHeader, CardTitle, CardDescription, Input, Select } from "@/components/ui/core";
 import { Button } from "@/components/ui/button";
 import {
   Search,
@@ -201,13 +201,11 @@ export default function MasterListPage() {
       {/* Preview Overlay */}
       {previewVersion && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[100] flex items-center justify-center p-8">
-          <Card className="max-w-5xl w-full bg-white rounded-[32px] border border-slate-100 max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
-            <div className="border-b border-slate-100 px-8 py-6 flex justify-between items-center bg-slate-50/50">
+          <Card>
+            <CardHeader className="bg-slate-50/50">
               <div>
-                <h2 className="text-xl font-bold text-zinc-900">Version Preview</h2>
-                <p className="text-xs font-medium text-slate-400 mt-1">
-                  ReadOnly snapshot. Restore to edit.
-                </p>
+                <CardTitle>Version Preview</CardTitle>
+                <CardDescription>ReadOnly snapshot. Restore to edit.</CardDescription>
               </div>
               <Button
                 variant="ghost"
@@ -217,7 +215,7 @@ export default function MasterListPage() {
               >
                 <X className="w-5 h-5 text-slate-400" />
               </Button>
-            </div>
+            </CardHeader>
             <div className="flex-1 overflow-auto p-0">
               <table className="w-full text-left border-collapse">
                 <thead className="sticky top-0 bg-white z-10 border-b border-slate-100">
@@ -348,7 +346,7 @@ export default function MasterListPage() {
             />
           </div>
 
-          <div className="bg-white border border-slate-100 rounded-[32px] shadow-sm overflow-hidden overflow-x-auto">
+          <div className="bg-white border border-slate-100 shadow-sm overflow-hidden overflow-x-auto">
             <table className="w-full text-left border-collapse min-w-[1200px]">
               <thead>
                 <tr className="bg-slate-50/50 border-b border-slate-100">
@@ -547,10 +545,7 @@ export default function MasterListPage() {
             </div>
           )}
           {history.map((version, idx) => (
-            <Card
-              key={version.SK}
-              className="rounded-[28px] border border-slate-100 shadow-sm p-8 group hover:shadow-md transition-all bg-white"
-            >
+            <Card key={version.SK} className="group">
               <div className="flex flex-col h-full space-y-6">
                 <div className="flex justify-between items-start">
                   <div className="space-y-1">
@@ -577,6 +572,10 @@ export default function MasterListPage() {
                 </div>
 
                 <div className="flex flex-wrap gap-4 border-y border-slate-50 py-4">
+                  <CardHeader className="p-0 mb-8">
+                    <CardDescription>Atelier Flux</CardDescription>
+                    <CardTitle className="mt-2 text-white">Activity Stream</CardTitle>
+                  </CardHeader>
                   <div className="space-y-1">
                     <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest text-left">
                       Curator

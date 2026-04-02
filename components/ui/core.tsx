@@ -16,7 +16,7 @@ export function Card({
   return (
     <Comp
       className={cn(
-        "rounded-none border bg-card text-card-foreground shadow-none overflow-hidden",
+        "rounded-[24px] border-4 border-slate-100 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden",
         className
       )}
       {...props}
@@ -26,21 +26,27 @@ export function Card({
 
 export function CardHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn("flex flex-col space-y-1.5 px-6 py-5 border-b", className)} {...props} />
+    <div
+      className={cn(
+        "flex flex-row items-center justify-between px-6 py-2 border-b border-slate-50",
+        className
+      )}
+      {...props}
+    />
   );
 }
 
 export function CardTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h3
-      className={cn("text-xs font-bold uppercase tracking-[0.2em] leading-none", className)}
+      className={cn("text-lg font-bold text-zinc-900 tracking-tight leading-none", className)}
       {...props}
     />
   );
 }
 
 export function CardContent({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("px-6 py-6", className)} {...props} />;
+  return <div className={cn("px-6 py-4", className)} {...props} />;
 }
 
 export function CardDescription({

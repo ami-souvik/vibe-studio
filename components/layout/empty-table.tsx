@@ -14,8 +14,8 @@ export function EmptyTable({ label, onAction }: EmptyTableProps) {
       {/* Concentric Circles Icon */}
       <div className="relative mb-10 w-40 h-40 flex items-center justify-center shrink-0">
         <div className="absolute inset-0 rounded-[48px] border border-slate-100 scale-100 opacity-20" />
-        <div className="absolute inset-4 rounded-[40px] border border-slate-100 scale-100 opacity-40" />
-        <div className="absolute inset-8 rounded-[32px] border border-slate-200/50 scale-100 opacity-60" />
+        <div className="absolute inset-4 border border-slate-100 scale-100 opacity-40" />
+        <div className="absolute inset-8 border border-slate-200/50 scale-100 opacity-60" />
         <div className="relative w-16 h-16 bg-white border border-slate-200 rounded-[24px] shadow-sm flex items-center justify-center overflow-hidden group">
           <Plus className="relative w-8 h-8 text-zinc-900" strokeWidth={1.5} />
         </div>
