@@ -1,0 +1,13 @@
+[
+  {
+    "type": "expense",
+    "category": "OPERATIONAL",
+    "subCategory": "Official Documentation",
+    "amount": 13000,
+    "date": "2026-04-03",
+    "description": "",
+    "projectId": "",
+    "id": "rlent",
+    "createdAt": "2026-04-02T23:38:46.645Z"
+  }
+]

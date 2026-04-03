@@ -64,7 +64,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     { label: "Site Visits", title: "Site Visits", icon: MapPin, href: "/site-visit" },
     { label: "Projects", title: "Projects", icon: FileText, href: "/projects" },
     { label: "Quotations", title: "Quotations", icon: FileText, href: "/quotation" },
-    { label: "Payments", title: "Payments", icon: CreditCard, href: "/payments" },
+    { label: "Finance", title: "Finance", icon: CreditCard, href: "/finance" },
+
     { label: "Vendors", title: "Vendors", icon: Package, href: "/vendors" },
     { label: "Inventory", title: "Inventory", icon: LayoutGrid, href: "/inventory" },
     { label: "Master List", title: "Master List", icon: Package, href: "/master-list" },

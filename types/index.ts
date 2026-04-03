@@ -178,3 +178,40 @@ export interface ChatMessage {
   };
   toolResult?: unknown;
 }
+
+export type TransactionType = "income" | "expense";
+
+export const FINANCE_CATEGORIES = {
+  OPERATIONAL: [
+    "Official Documentation",
+    "Buying Asset",
+    "Employee Salary",
+    "Transport Allowance",
+    "Maintenance",
+    "Misc.",
+  ],
+  MARKETING: ["Facebook Boost", "Digital Marketing", "Transport Allowance", "Printing"],
+  PROJECT: [
+    "Design Charges",
+    "Client Payment",
+    "Material Expense",
+    "Vendor Payment",
+    "Labour Contractor Payment",
+    "Transport Allowance",
+    "Refreshment",
+    "Misc.",
+  ],
+} as const;
+
+export interface Transaction {
+  id: string;
+  date: string;
+  type: TransactionType;
+  category: keyof typeof FINANCE_CATEGORIES;
+  subCategory: string;
+  amount: number;
+  description?: string;
+  projectId?: string;
+  recordedBy: string;
+  createdAt: string;
+}
