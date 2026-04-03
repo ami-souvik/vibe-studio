@@ -11,7 +11,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Payment, Project } from "@/types";
-import { Plus, Search, Landmark, Trash, Edit2, ChevronRight } from "lucide-react";
+import { Plus, Search, Landmark, Trash, Edit2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/core";

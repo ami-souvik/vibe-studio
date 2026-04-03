@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { Project, Task, TaskStatus, DocumentItem, Quotation, Payment } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/core";
@@ -18,13 +18,10 @@ import {
   CreditCard,
   Target,
   ArrowUpRight,
-  Landmark,
   Package,
   Activity,
-  Square,
   ChevronRight,
   ShieldCheck,
-  ChevronDown,
   Loader2,
   Eye,
 } from "lucide-react";
@@ -40,7 +37,6 @@ import { cn } from "@/lib/utils";
 
 export default function ProjectDetailPage() {
   const { id } = useParams();
-  const router = useRouter();
   const [project, setProject] = useState<Project | null>(null);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [quotations, setQuotations] = useState<Quotation[]>([]);

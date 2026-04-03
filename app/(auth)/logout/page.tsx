@@ -10,7 +10,7 @@ const LogoutPage: React.FC = () => {
     signOut().then(() => {
       router.push("/login");
     });
-  }, []);
+  }, [router]);
 
   return null;
 };

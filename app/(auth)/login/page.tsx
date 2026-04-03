@@ -8,7 +8,7 @@ import { Package, Loader2 } from "lucide-react";
 import LoginForm from "@/components/login/LoginForm";
 
 const LoginPage: React.FC = () => {
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const router = useRouter();
 
   useEffect(() => {

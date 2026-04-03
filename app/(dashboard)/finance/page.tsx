@@ -25,10 +25,8 @@ import {
 import { PageHeader } from "@/components/dashboard/page-header";
 import { PageContainer } from "@/components/dashboard/page-container";
 import { StatusBadge } from "@/components/dashboard/status-badge";
-import { MobileCard } from "@/components/dashboard/mobile-card";
-import { ResponsiveView } from "@/components/dashboard/responsive-view";
 import { TransactionDialog } from "@/components/finance/transaction-dialog";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/core";
+import { Card, CardContent, CardHeader } from "@/components/ui/core";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -111,7 +109,7 @@ export default function FinancePage() {
     const data: Record<string, Record<number, number>> = {};
 
     // Initialize structure
-    Object.entries(FINANCE_CATEGORIES).forEach(([cat, subs]) => {
+    Object.entries(FINANCE_CATEGORIES).forEach(([_, subs]) => {
       subs.forEach((sub) => {
         data[sub] = {};
         days.forEach((d) => (data[sub][d] = 0));

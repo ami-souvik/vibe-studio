@@ -5,10 +5,7 @@ import { authOptions } from "@/lib/auth/auth-options";
 import crypto from "crypto";
 import OpenAI from "openai";
 import { tools, toolDefinitions } from "@/lib/agent/tools";
-import type {
-  ChatCompletionMessageParam,
-  ChatCompletionTool,
-} from "openai/resources/chat/completions";
+import type { ChatCompletionMessageParam } from "openai/resources/chat/completions";
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
@@ -172,7 +169,7 @@ export async function POST(req: Request) {
   }
 }
 
-export async function GET(req: Request) {
+export async function GET() {
   try {
     const session = await getServerSession(authOptions);
     if (!session || !session.user?.email) {

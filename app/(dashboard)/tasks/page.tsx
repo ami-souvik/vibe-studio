@@ -4,18 +4,7 @@ import { useEffect, useState } from "react";
 import { Task, Lead, Project } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/core";
-import {
-  Calendar,
-  CheckCircle2,
-  Clock,
-  ChevronLeft,
-  ChevronRight,
-  User,
-  Briefcase,
-  LayoutGrid,
-  List,
-  Trash,
-} from "lucide-react";
+import { Clock, ChevronLeft, ChevronRight, User, Briefcase, Trash } from "lucide-react";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { PageContainer } from "@/components/dashboard/page-container";
 import { StatusBadge } from "@/components/dashboard/status-badge";
@@ -31,7 +20,6 @@ export default function TasksPage() {
   const [leads, setLeads] = useState<Record<string, Lead>>({});
   const [projects, setProjects] = useState<Record<string, Project>>({});
   const [loading, setLoading] = useState(true);
-  const [view, setView] = useState<"list" | "kanban">("kanban");
   const [currentDate, setCurrentDate] = useState(new Date());
   const router = useRouter();
 
@@ -311,14 +299,6 @@ export default function TasksPage() {
       )}
     </PageContainer>
   );
-}
-
-interface TaskCardProps {
-  task: Task;
-  entityName: string;
-  onStatusUpdate: (task: Task, status: Task["status"]) => void;
-  onDelete: (task: Task) => void;
-  onNavigate: () => void;
 }
 
 interface KanbanColumnProps {

@@ -20,7 +20,7 @@ import { PageContainer } from "@/components/dashboard/page-container";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/core";
+import { Card, CardContent } from "@/components/ui/core";
 
 const ATELIER_ACTIVITY = [
   {
