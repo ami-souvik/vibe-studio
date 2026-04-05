@@ -321,8 +321,8 @@ export default function LeadDetailPage() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-12">
-        <div className="lg:col-span-2 space-y-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-12">
+        <div className="lg:col-span-2 space-y-4">
           <Card>
             <CardHeader>
               <div className="flex items-center gap-4">
@@ -441,7 +441,7 @@ export default function LeadDetailPage() {
                   <MapPin className="w-4 h-4" />
                 </div>
                 <div>
-                  <CardTitle>Spatial Inquiries</CardTitle>
+                  <CardTitle>Property Surveys</CardTitle>
                   <CardDescription>Physical inspections & measurements</CardDescription>
                 </div>
               </div>
@@ -638,36 +638,6 @@ export default function LeadDetailPage() {
                     </p>
                   </div>
                 )}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Lead Dossier</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-8">
-                <div className="space-y-2">
-                  <Label className="text-[9px] font-black uppercase tracking-widest text-slate-300 ml-1">
-                    Context Artifact
-                  </Label>
-                  <p className="text-sm font-bold text-zinc-900 italic font-serif leading-relaxed px-4 py-3 bg-slate-50 rounded-2xl border border-slate-100">
-                    &quot;{lead.notes || "No specific instructions curated for this perspective."}
-                    &quot;
-                  </p>
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-[9px] font-black uppercase tracking-widest text-slate-300 ml-1">
-                    Identity Vector
-                  </Label>
-                  <div className="flex items-center gap-3 px-4 py-3 bg-white border border-slate-50 rounded-2xl shadow-sm">
-                    <User className="w-4 h-4 text-slate-300" />
-                    <p className="text-[11px] font-bold text-zinc-900 uppercase tracking-widest truncate">
-                      {lead.name}
-                    </p>
-                  </div>
-                </div>
               </div>
             </CardContent>
           </Card>

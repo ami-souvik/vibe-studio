@@ -125,12 +125,15 @@ export default function NewPaymentPage() {
             <span className="font-bold text-slate-900 uppercase text-[10px] tracking-widest leading-none">
               Associate Project:
             </span>
-            <Select value={selectedProjectId} onValueChange={(val) => setSelectedProjectId(val)}>
+            <Select
+              value={selectedProjectId === "" ? undefined : selectedProjectId}
+              onValueChange={(val) => setSelectedProjectId(val === "_none" ? "" : val)}
+            >
               <SelectTrigger className="h-8 py-0 px-2 rounded-none border-slate-200 w-64 bg-white">
                 <SelectValue placeholder="Select Target Project..." />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Select Target Project...</SelectItem>
+                <SelectItem value="_none">None</SelectItem>
                 {projects.map((p) => (
                   <SelectItem key={p.id} value={p.id}>
                     {p.name}

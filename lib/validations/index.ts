@@ -133,3 +133,13 @@ export const inventorySchema = z.object({
   vendorId: z.string().optional(),
   notes: z.string().optional(),
 });
+
+export const transactionSchema = z.object({
+  type: z.enum(["income", "expense"]),
+  category: z.enum(["OPERATIONAL", "MARKETING", "PROJECT"]),
+  subCategory: z.string().min(1, "Sub category is required"),
+  amount: z.number(),
+  date: z.string().min(1, "Date is required"),
+  description: z.string().optional().or(z.literal("")),
+  projectId: z.string().optional().or(z.literal("")),
+});

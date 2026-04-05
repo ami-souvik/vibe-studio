@@ -1,48 +1,80 @@
 import { NextResponse } from "next/server";
-import { Transaction } from "@/types";
-import { writeFile, readFile, mkdir } from "fs/promises";
-import { existsSync } from "fs";
-import path from "path";
-
-// In-memory or file-based mock storage for transactions since we don't have a DB yet
-// Usually this would be Prisma or similar
-const TRANSACTIONS_PATH = path.join(process.cwd(), "public/data/transactions.json");
-
-async function getTransactions(): Promise<Transaction[]> {
-  try {
-    const data = await readFile(TRANSACTIONS_PATH, "utf-8");
-    return JSON.parse(data);
-  } catch {
-    return [];
-  }
-}
-
-async function saveTransactions(transactions: Transaction[]) {
-  // Ensure the directory exists
-  const dir = path.dirname(TRANSACTIONS_PATH);
-  if (!existsSync(dir)) {
-    await mkdir(dir, { recursive: true });
-  }
-  await writeFile(TRANSACTIONS_PATH, JSON.stringify(transactions, null, 2));
-}
+import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
+import { PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { transactionSchema } from "@/lib/validations";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth/auth-options";
+import crypto from "crypto";
 
 export async function GET() {
-  const transactions = await getTransactions();
-  return NextResponse.json(transactions);
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) return new Response("Unauthorized", { status: 401 });
+
+    const command = new QueryCommand({
+      TableName: DYNAMO_TABLE_NAME,
+      IndexName: "GSI1",
+      KeyConditionExpression: "GSI1PK = :pk",
+      ExpressionAttributeValues: {
+        ":pk": "TRANSACTIONS",
+      },
+      ScanIndexForward: false, // newest first
+    });
+
+    const response = await db.send(command);
+    const items = (response.Items || []).map((item) => ({
+      ...item,
+      id: item.id || (item.PK as string)?.split("#")[1],
+    }));
+
+    return NextResponse.json(items);
+  } catch (error) {
+    console.error("GET Transactions error:", error);
+    return new Response("Internal Server Error", { status: 500 });
+  }
 }
 
 export async function POST(req: Request) {
-  const data = await req.json();
-  const transactions = await getTransactions();
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) return new Response("Unauthorized", { status: 401 });
 
-  const newTransaction: Transaction = {
-    ...data,
-    id: Math.random().toString(36).substring(7),
-    createdAt: new Date().toISOString(),
-  };
+    const userId = session.user.id;
+    const body = await req.json();
+    const result = transactionSchema.safeParse(body);
 
-  transactions.push(newTransaction);
-  await saveTransactions(transactions);
+    if (!result.success) {
+      return NextResponse.json({ error: result.error.issues }, { status: 400 });
+    }
 
-  return NextResponse.json(newTransaction);
+    const data = result.data;
+    const id = crypto.randomUUID();
+    const now = new Date().toISOString();
+
+    const transactionItem = {
+      PK: `TRANSACTION#${id}`,
+      SK: `METADATA#${id}`,
+      GSI1PK: `TRANSACTIONS`,
+      GSI1SK: `${data.date}#${id}`,
+      GSI2PK: `USER#${userId}`,
+      GSI2SK: `TRANSACTION#${data.date}#${id}`,
+      id,
+      ...data,
+      recordedBy: userId,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    await db.send(
+      new PutCommand({
+        TableName: DYNAMO_TABLE_NAME,
+        Item: transactionItem,
+      })
+    );
+
+    return NextResponse.json(transactionItem);
+  } catch (error) {
+    console.error("POST Transaction error:", error);
+    return new Response("Internal Server Error", { status: 500 });
+  }
 }

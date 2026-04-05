@@ -9,5 +9,27 @@
     "projectId": "",
     "id": "rlent",
     "createdAt": "2026-04-02T23:38:46.645Z"
+  },
+  {
+    "type": "expense",
+    "category": "OPERATIONAL",
+    "subCategory": "Official Documentation",
+    "amount": 10,
+    "date": "2026-04-04",
+    "description": "",
+    "projectId": "",
+    "id": "snaue",
+    "createdAt": "2026-04-04T20:28:04.673Z"
+  },
+  {
+    "type": "expense",
+    "category": "OPERATIONAL",
+    "subCategory": "Official Documentation",
+    "amount": 15000,
+    "date": "2026-04-04",
+    "description": "",
+    "projectId": "e81c9643-1001-4791-a6c2-dc0cb2f3b87e",
+    "id": "v1ze4",
+    "createdAt": "2026-04-04T20:28:35.559Z"
   }
 ]

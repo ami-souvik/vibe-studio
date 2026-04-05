@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm, useFieldArray, Resolver } from "react-hook-form";
+import { useForm, useFieldArray, Resolver, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { siteVisitSchema } from "@/lib/validations";
@@ -212,15 +212,21 @@ export function SiteVisitForm({ leadId, initialData }: SiteVisitFormProps) {
             <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
               Type
             </Label>
-            <Select {...register("propertyInfo.type")}>
-              <SelectTrigger className="pl-10 h-12 rounded-none border-slate-200 focus:border-slate-900 transition-colors bg-slate-50/10">
-                <SelectValue placeholder="Select type" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="flat">Flat</SelectItem>
-                <SelectItem value="house">House</SelectItem>
-              </SelectContent>
-            </Select>
+            <Controller
+              name="propertyInfo.type"
+              control={control}
+              render={({ field }) => (
+                <Select value={field.value} onValueChange={field.onChange}>
+                  <SelectTrigger className="h-10 rounded-none border-slate-200 focus:border-slate-900 transition-colors bg-slate-50/10">
+                    <SelectValue placeholder="Select type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="flat">Flat</SelectItem>
+                    <SelectItem value="house">House</SelectItem>
+                  </SelectContent>
+                </Select>
+              )}
+            />
           </div>
           <div className="space-y-2">
             <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
@@ -382,13 +388,24 @@ export function SiteVisitForm({ leadId, initialData }: SiteVisitFormProps) {
                       <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
                         Category Context
                       </Label>
-                      <Select {...register(`requirements.${index}.category` as const)}>
-                        {CATEGORIES.map((c) => (
-                          <SelectItem key={c} value={c}>
-                            {c}
-                          </SelectItem>
-                        ))}
-                      </Select>
+                      <Controller
+                        name={`requirements.${index}.category` as const}
+                        control={control}
+                        render={({ field }) => (
+                          <Select value={field.value} onValueChange={field.onChange}>
+                            <SelectTrigger className="h-10 rounded-none border-slate-900 font-black uppercase tracking-tight">
+                              <SelectValue placeholder="Category" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {CATEGORIES.map((c) => (
+                                <SelectItem key={c} value={c}>
+                                  {c}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        )}
+                      />
                     </div>
                   </div>
 

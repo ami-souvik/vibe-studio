@@ -76,6 +76,10 @@ export function ProjectDialog({ open, onOpenChange, lead, siteVisitId }: Project
   const onSubmit = async (data: { name: string; supervisorId: string }) => {
     setLoading(true);
     try {
+      if (!siteVisitId) {
+        toast.error("Site visit is required");
+        return;
+      }
       const res = await fetch("/api/projects", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -94,7 +98,10 @@ export function ProjectDialog({ open, onOpenChange, lead, siteVisitId }: Project
         onOpenChange(false);
         router.push(`/projects/${result.id}`);
       } else {
-        toast.error("Initialization failed");
+        const {
+          error: [error],
+        } = await res.json();
+        toast.error(error.message || "Initialization failed");
       }
     } catch (e) {
       console.error(e);

@@ -73,7 +73,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
   const filteredNavItems = allNavItems.filter((item) => {
     if (isAdmin) return true;
-    return ["Overview", "Tasks", "Leads", "Site Visits", "Projects"].includes(item.label);
+    return ["Tasks", "Leads", "Site Visits", "Projects", "Quotations"].includes(item.label);
   });
 
   const renderNavItem = (item: { href: string; icon: LucideIcon; label: string }) => {
@@ -173,40 +173,38 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </nav>
 
           {/* Footer & Profile */}
-          <div className="mt-auto space-y-6 pt-6 px-2">
-            <div
-              className={cn(
-                "flex items-center gap-3 p-3 rounded-[24px] border border-slate-50 bg-white shadow-sm hover:shadow-md transition-all cursor-pointer group",
-                isCollapsed && "justify-center px-0 bg-transparent border-none shadow-none"
-              )}
-            >
-              <Avatar className="h-10 w-10 rounded-2xl ring-4 ring-slate-50 shrink-0">
-                <AvatarImage
-                  src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${session?.user?.email}`}
-                />
-                <AvatarFallback className="bg-zinc-100 text-zinc-900 text-xs font-bold">
-                  {session?.user?.name?.[0] || "U"}
-                </AvatarFallback>
-              </Avatar>
-              {!isCollapsed && (
-                <div className="flex flex-col min-w-0 flex-1">
-                  <span className="text-[12px] font-black text-zinc-900 truncate uppercase tracking-tight">
-                    {session?.user?.name || "User"}
-                  </span>
-                  <span className="text-[10px] font-bold text-slate-400 capitalize">
-                    {session?.user?.role || "Resident"}
-                  </span>
-                </div>
-              )}
-              {!isCollapsed && (
-                <button
-                  onClick={() => signOut()}
-                  className="text-slate-300 hover:text-red-500 transition-colors p-1"
-                >
-                  <LogOut className="h-4 w-4" />
-                </button>
-              )}
-            </div>
+          <div
+            className={cn(
+              "flex items-center gap-2 pt-2 border-t mb-2",
+              isCollapsed && "justify-center px-0 bg-transparent border-none shadow-none"
+            )}
+          >
+            <Avatar className="h-10 w-10 rounded-2xl ring-4 ring-slate-50 shrink-0">
+              <AvatarImage
+                src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${session?.user?.email}`}
+              />
+              <AvatarFallback className="bg-zinc-100 text-zinc-900 text-xs font-bold">
+                {session?.user?.name?.[0] || "U"}
+              </AvatarFallback>
+            </Avatar>
+            {!isCollapsed && (
+              <div className="flex flex-col min-w-0 flex-1">
+                <span className="text-[12px] font-black text-zinc-900 truncate uppercase tracking-tight">
+                  {session?.user?.name || "User"}
+                </span>
+                <span className="text-[10px] font-bold text-slate-400 capitalize">
+                  {session?.user?.role || "Resident"}
+                </span>
+              </div>
+            )}
+            {!isCollapsed && (
+              <button
+                onClick={() => signOut()}
+                className="text-slate-300 hover:text-red-500 transition-colors p-1"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
+            )}
           </div>
         </div>
       </aside>

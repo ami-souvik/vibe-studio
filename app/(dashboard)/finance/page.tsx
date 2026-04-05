@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, Fragment } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -299,7 +299,7 @@ export default function FinancePage() {
           </TableHeader>
           <TableBody>
             {Object.entries(FINANCE_CATEGORIES).map(([category, subCats]) => (
-              <>
+              <Fragment key={category}>
                 <TableRow
                   key={category}
                   className="bg-zinc-900/5 hover:bg-zinc-900/5 border-b border-slate-200"
@@ -349,7 +349,7 @@ export default function FinancePage() {
                     </TableRow>
                   );
                 })}
-              </>
+              </Fragment>
             ))}
             {/* Daily Summary Row */}
             <TableRow className="bg-zinc-800 text-white hover:bg-zinc-900">
