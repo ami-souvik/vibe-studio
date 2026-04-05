@@ -13,6 +13,7 @@ import {
   Play,
   Check,
   User,
+  LogOut,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -24,6 +25,7 @@ import {
 } from "@/components/ui/dialog";
 import { useTheme } from "next-themes";
 import { ACCENT_COLORS } from "@/components/accent-provider";
+import { signOut } from "next-auth/react";
 
 const APPEARANCES = ["System", "Light", "Dark"];
 
@@ -33,8 +35,6 @@ export function SettingsDialog({ trigger }: { trigger: React.ReactNode }) {
   const [accentColor, setAccentColor] = React.useState(
     localStorage.getItem("ryv-accent-color") || "Ocean"
   );
-  const [isAccentMenuOpen, setIsAccentMenuOpen] = React.useState(false);
-  const [isThemeMenuOpen, setIsThemeMenuOpen] = React.useState(false);
 
   React.useEffect(() => {
     const root = document.documentElement;
@@ -50,13 +50,13 @@ export function SettingsDialog({ trigger }: { trigger: React.ReactNode }) {
 
   const tabs = [
     { id: "General", label: "General", icon: Settings },
-    { id: "Notifications", label: "Notifications", icon: Bell },
-    { id: "Personalization", label: "Personalization", icon: Palette },
-    { id: "Apps", label: "Apps", icon: AppWindow },
-    { id: "Data", label: "Data controls", icon: Database },
-    { id: "Security", label: "Security", icon: Shield },
-    { id: "Parental", label: "Parental controls", icon: Users },
-    { id: "Account", label: "Account", icon: User },
+    // { id: "Notifications", label: "Notifications", icon: Bell },
+    // { id: "Personalization", label: "Personalization", icon: Palette },
+    // { id: "Apps", label: "Apps", icon: AppWindow },
+    // { id: "Data", label: "Data controls", icon: Database },
+    // { id: "Security", label: "Security", icon: Shield },
+    // { id: "Parental", label: "Parental controls", icon: Users },
+    // { id: "Account", label: "Account", icon: User },
   ];
 
   return (
@@ -104,119 +104,36 @@ export function SettingsDialog({ trigger }: { trigger: React.ReactNode }) {
                 <div className="space-y-6">
                   {/* Settings List */}
                   <div className="space-y-1">
-                    <div className="flex items-center justify-between py-4 border-b border-border/50 group px-2 rounded-lg relative">
+                    <div className="flex items-center justify-between py-4 border-b border-border/50 group px-2">
                       <span className="text-sm font-medium text-foreground/80">Appearance</span>
-                      <div className="relative">
-                        <button
-                          onClick={() => setIsThemeMenuOpen(!isThemeMenuOpen)}
-                          className="flex items-center gap-2 text-muted-foreground text-sm font-medium transition-colors hover:text-foreground capitalize"
-                        >
-                          {theme || "System"}{" "}
-                          <ChevronDown className="w-4 h-4 text-muted-foreground/30" />
-                        </button>
-
-                        {isThemeMenuOpen && (
-                          <div className="absolute right-0 top-full mt-2 w-48 bg-popover border border-border rounded-xl shadow-2xl z-50 py-1 animate-in fade-in duration-200">
-                            {APPEARANCES.map((a) => (
-                              <button
-                                key={a}
-                                onClick={() => {
-                                  setTheme(a.toLowerCase());
-                                  setIsThemeMenuOpen(false);
-                                }}
-                                className="w-full flex items-center justify-between px-4 py-2 text-sm hover:bg-muted text-muted-foreground hover:text-foreground"
-                              >
-                                {a}
-                                {theme === a.toLowerCase() && (
-                                  <Check className="w-4 h-4 text-primary" />
-                                )}
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between py-4 border-b border-border/50 group px-2 rounded-lg relative">
-                      <span className="text-sm font-medium text-foreground/80">Accent color</span>
-                      <div className="relative">
-                        <button
-                          onClick={() => setIsAccentMenuOpen(!isAccentMenuOpen)}
-                          className="flex items-center gap-2 text-muted-foreground text-sm font-medium transition-colors hover:text-foreground"
-                        >
-                          <div
-                            className={cn("w-3 h-3 rounded-full")}
-                            style={{
-                              backgroundColor: ACCENT_COLORS.find((c) => c.label === accentColor)
-                                ?.color,
-                            }}
-                          />
-                          {accentColor} <ChevronDown className="w-4 h-4 text-muted-foreground/30" />
-                        </button>
-
-                        {isAccentMenuOpen && (
-                          <div className="absolute right-0 top-full mt-2 w-48 bg-popover border border-border rounded-xl shadow-2xl z-50 py-1 animate-in fade-in duration-200 lg:w-[200px]">
-                            {ACCENT_COLORS.map((c) => (
-                              <button
-                                key={c.label}
-                                onClick={() => {
-                                  setAccentColor(c.label);
-                                  setIsAccentMenuOpen(false);
-                                }}
-                                className="w-full flex items-center justify-between px-4 py-2 text-sm hover:bg-muted text-muted-foreground hover:text-foreground"
-                              >
-                                <div className="flex items-center gap-3">
-                                  <div
-                                    className="w-4 h-4 rounded-full border border-border/10"
-                                    style={{ backgroundColor: c.color }}
-                                  />
-                                  {c.label}
-                                </div>
-                                {accentColor === c.label && (
-                                  <Check className="w-4 h-4 text-primary" />
-                                )}
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between py-4 border-b border-border/50 group px-2 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer">
-                      <span className="text-sm font-medium text-foreground/80">Language</span>
-                      <div className="flex items-center gap-2 text-muted-foreground text-sm font-medium transition-colors group-hover:text-foreground">
-                        Auto-detect <ChevronDown className="w-4 h-4 text-muted-foreground/30" />
-                      </div>
-                    </div>
-
-                    <div className="space-y-1 py-4 border-b border-border/50 px-2 rounded-lg group hover:bg-muted/50 transition-colors cursor-pointer">
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-medium text-foreground/80">
-                          Spoken language
-                        </span>
-                        <div className="flex items-center gap-2 text-muted-foreground text-sm font-medium transition-colors group-hover:text-foreground">
-                          Auto-detect <ChevronDown className="w-4 h-4 text-muted-foreground/30" />
-                        </div>
-                      </div>
-                      <p className="text-[11px] text-muted-foreground/40 leading-relaxed max-w-[300px]">
-                        For best results, select the language you mainly speak. If it&apos;s not
-                        listed, it may still be supported via auto-detection.
+                      <p className="text-muted-foreground text-sm font-medium transition-colors hover:text-foreground capitalize">
+                        Light
                       </p>
                     </div>
 
-                    <div className="flex items-center justify-between py-6 group px-2 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer">
-                      <span className="text-sm font-medium text-foreground/80">Voice</span>
-                      <div className="flex items-center gap-3">
-                        <button className="flex items-center gap-2 bg-muted px-3 py-1.5 rounded-full hover:bg-accent hover:text-accent-foreground transition-all border border-border">
-                          <Play className="w-3 h-3 fill-current" />
-                          <span className="text-[11px] font-black uppercase tracking-widest">
-                            Play
-                          </span>
-                        </button>
-                        <div className="flex items-center gap-2 text-muted-foreground text-sm font-medium transition-colors group-hover:text-foreground">
-                          Maple <ChevronDown className="w-4 h-4 text-muted-foreground/30" />
-                        </div>
+                    <div className="flex items-center justify-between py-4 border-b border-border/50 group px-2">
+                      <span className="text-sm font-medium text-foreground/80">Accent color</span>
+                      <div className="flex items-center gap-2">
+                        <div className="w-4 h-4 rounded-full bg-primary" />
+                        <p className="text-muted-foreground text-sm font-medium transition-colors hover:text-foreground capitalize">
+                          Ocean
+                        </p>
                       </div>
+                    </div>
+
+                    <div
+                      onClick={() => signOut()}
+                      className="flex items-center justify-between py-4 px-2 group transition-all cursor-pointer"
+                    >
+                      <div className="flex flex-col">
+                        <span className="text-sm font-bold text-red-400 group-hover:text-red-600 transition-colors">
+                          Sign out
+                        </span>
+                        <p className="text-[11px] text-red-400/60 leading-relaxed font-medium group-hover:text-red-600/60 transition-colors">
+                          Securely terminate your current session on this device.
+                        </p>
+                      </div>
+                      <LogOut className="w-4 h-4 text-red-400 group-hover:text-red-600 transition-colors" />
                     </div>
                   </div>
                 </div>

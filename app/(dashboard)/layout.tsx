@@ -8,7 +8,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { cn } from "@/lib/utils";
 import {
   FileText,
-  LogOut,
+  Settings,
   Menu,
   X,
   Package,
@@ -25,6 +25,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { AgenticChatPanel } from "@/components/agentic-chat";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { SettingsDialog } from "@/components/settings-dialog";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -198,12 +199,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               </div>
             )}
             {!isCollapsed && (
-              <button
-                onClick={() => signOut()}
-                className="text-slate-300 hover:text-red-500 transition-colors p-1"
-              >
-                <LogOut className="h-4 w-4" />
-              </button>
+              <SettingsDialog
+                trigger={
+                  <button className="text-slate-300 hover:text-zinc-900 transition-colors p-1">
+                    <Settings className="h-4 w-4 shrink-0 transition-colors text-slate-400 hover:text-zinc-900" />
+                  </button>
+                }
+              />
             )}
           </div>
         </div>
@@ -297,14 +299,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 <span className="text-[10px] font-bold text-slate-400">Account Settings</span>
               </div>
             </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => signOut()}
-              className="rounded-full hover:text-red-500"
-            >
-              <LogOut className="h-5 w-5 text-slate-300" />
-            </Button>
+            <SettingsDialog
+              trigger={
+                <Button variant="ghost" size="icon" className="rounded-full hover:text-zinc-900">
+                  <Settings className="h-5 w-5 text-slate-300" />
+                </Button>
+              }
+            />
           </div>
         </div>
       </aside>

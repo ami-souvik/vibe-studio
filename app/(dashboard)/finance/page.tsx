@@ -203,62 +203,60 @@ export default function FinancePage() {
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8 mt-4">
         <Card>
+          <CardHeader className="p-4 pb-0 border-none">
+            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+              Opening Pool
+            </span>
+          </CardHeader>
           <CardContent>
-            <div className="flex flex-col gap-1">
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                Opening Pool
-              </span>
-              <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-bold font-serif italic">
-                  ₹{stats.startBalance.toLocaleString()}
-                </span>
-              </div>
-            </div>
+            <span className="text-2xl font-bold font-serif italic">
+              ₹{stats.startBalance.toLocaleString()}
+            </span>
           </CardContent>
         </Card>
-        <Card className="rounded-none border-2 border-slate-900 shadow-[8px_8px_0px_0px_rgba(34,197,94,0.1)] bg-white">
+        <Card>
           <CardHeader className="p-4 pb-0 border-none">
-            <TrendingUp className="w-4 h-4 text-green-500" />
-          </CardHeader>
-          <CardContent className="p-6 pt-2">
-            <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-2">
               <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
                 Infusion
               </span>
-              <span className="text-2xl font-bold font-serif italic text-green-600">
-                ₹{stats.income.toLocaleString()}
-              </span>
+              <TrendingUp className="w-4 h-4 text-green-500" />
             </div>
-          </CardContent>
-        </Card>
-        <Card className="rounded-none border-2 border-slate-900 shadow-[8px_8px_0px_0px_rgba(239,68,68,0.1)] bg-white">
-          <CardHeader className="p-4 pb-0 border-none">
-            <TrendingDown className="w-4 h-4 text-red-500" />
           </CardHeader>
           <CardContent className="p-6 pt-2">
-            <div className="flex flex-col gap-1">
+            <span className="text-2xl font-bold font-serif italic text-green-600">
+              ₹{stats.income.toLocaleString()}
+            </span>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="p-4 pb-0 border-none">
+            <div className="flex items-center gap-2">
               <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
                 Outflow
               </span>
-              <span className="text-2xl font-bold font-serif italic text-red-600">
-                ₹{stats.expense.toLocaleString()}
-              </span>
+              <TrendingDown className="w-4 h-4 text-red-500" />
             </div>
-          </CardContent>
-        </Card>
-        <Card className="rounded-none border-2 border-slate-900 bg-zinc-900 text-white shadow-[12px_12px_0px_0px_rgba(0,0,0,0.1)]">
-          <CardHeader className="p-4 pb-0 border-none">
-            <Wallet className="w-4 h-4 text-white/50" />
           </CardHeader>
           <CardContent className="p-6 pt-2">
-            <div className="flex flex-col gap-1">
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-100/50">
+            <span className="text-2xl font-bold font-serif italic text-red-600">
+              ₹{stats.expense.toLocaleString()}
+            </span>
+          </CardContent>
+        </Card>
+        <Card className="bg-zinc-900 text-white">
+          <CardHeader className="p-4 pb-0 border-none">
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
                 Current Liquidity
               </span>
-              <span className="text-2xl font-bold font-serif italic">
-                ₹{stats.balance.toLocaleString()}
-              </span>
+              <Wallet className="w-4 h-4 text-white/50" />
             </div>
+          </CardHeader>
+          <CardContent className="p-6 pt-2">
+            <span className="text-2xl font-bold font-serif italic">
+              ₹{stats.balance.toLocaleString()}
+            </span>
           </CardContent>
         </Card>
       </div>
