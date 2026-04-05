@@ -24,6 +24,7 @@ import {
   ShieldCheck,
   Loader2,
   Eye,
+  Copy,
 } from "lucide-react";
 import Link from "next/link";
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -148,6 +149,42 @@ export default function ProjectDetailPage() {
     } catch (e) {
       console.error(e);
       toast.error("Failed to update task documents");
+    }
+  };
+
+  const handleClone = async (original: Quotation, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!confirm("Clone this estimation artifact?")) return;
+
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const cloneData = { ...original } as any;
+      delete cloneData.id;
+      delete cloneData.PK;
+      delete cloneData.SK;
+      delete cloneData.createdAt;
+      delete cloneData.updatedAt;
+      delete cloneData.GSI1PK;
+      delete cloneData.GSI1SK;
+      const res = await fetch("/api/quotation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...cloneData,
+          status: "draft",
+        }),
+      });
+
+      if (res.ok) {
+        const cloned = await res.json();
+        setQuotations([cloned, ...quotations]);
+        toast.success("Artifact cloned successfully");
+      } else {
+        toast.error("Clone operation failed");
+      }
+    } catch (e) {
+      console.error(e);
+      toast.error("Internal cloning error");
     }
   };
 
@@ -477,16 +514,26 @@ export default function ProjectDetailPage() {
                         </p>
                       </div>
                     </div>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      asChild
-                      className="rounded-full bg-white shadow-sm"
-                    >
-                      <Link href={`/quotation/${q.id}`}>
-                        <Eye className="w-3.5 h-3.5" />
-                      </Link>
-                    </Button>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        className="rounded-full bg-white shadow-sm opacity-0 group-hover:opacity-100 transition-all"
+                        onClick={(e) => handleClone(q, e)}
+                      >
+                        <Copy className="w-3.5 h-3.5 text-slate-400 hover:text-zinc-900" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        asChild
+                        className="rounded-full bg-white shadow-sm"
+                      >
+                        <Link href={`/quotation/${q.id}`}>
+                          <Eye className="w-3.5 h-3.5" />
+                        </Link>
+                      </Button>
+                    </div>
                   </div>
                 ))}
               </div>

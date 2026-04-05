@@ -235,65 +235,48 @@ export default function MasterListPage() {
               </Button>
             </CardHeader>
             <div className="flex-1 overflow-auto p-0">
-              <table className="w-full text-left border-collapse">
-                <thead className="sticky top-0 bg-white z-10 border-b border-slate-100">
-                  <tr>
-                    <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">
-                      SL
-                    </th>
-                    <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">
-                      Item
-                    </th>
-                    <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 text-center">
-                      MDF
-                    </th>
-                    <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 text-center">
-                      MR
-                    </th>
-                    <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 text-center">
-                      BWR 303
-                    </th>
-                    <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 text-center">
-                      BWP 710
-                    </th>
-                    <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 text-center">
-                      Century
-                    </th>
-                    <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 text-center">
-                      Fixed
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-50">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-20">SL</TableHead>
+                    <TableHead>Item</TableHead>
+                    <TableHead className="text-center">MDF</TableHead>
+                    <TableHead className="text-center">MR</TableHead>
+                    <TableHead className="text-center">BWR 303</TableHead>
+                    <TableHead className="text-center">BWP 710</TableHead>
+                    <TableHead className="text-center">Century</TableHead>
+                    <TableHead className="text-center">Fixed</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {previewVersion.map((item) => (
-                    <tr
-                      key={item.id}
-                      className="text-sm group hover:bg-slate-50/30 transition-colors"
-                    >
-                      <td className="px-6 py-4 font-mono text-xs text-slate-400">{item.slNo}</td>
-                      <td className="px-6 py-4 font-bold text-zinc-900">{item.item}</td>
-                      <td className="px-6 py-4 text-center font-mono text-zinc-600">
+                    <TableRow key={item.id}>
+                      <TableCell className="font-mono text-xs text-slate-400">
+                        {item.slNo}
+                      </TableCell>
+                      <TableCell className="font-bold text-zinc-900">{item.item}</TableCell>
+                      <TableCell className="text-center font-mono text-zinc-600">
                         {item.rates.MDF}
-                      </td>
-                      <td className="px-6 py-4 text-center font-mono text-zinc-600 font-bold">
+                      </TableCell>
+                      <TableCell className="text-center font-mono text-zinc-600 font-bold">
                         {item.rates.MR}
-                      </td>
-                      <td className="px-6 py-4 text-center font-mono text-zinc-600">
+                      </TableCell>
+                      <TableCell className="text-center font-mono text-zinc-600">
                         {item.rates.BWR_303}
-                      </td>
-                      <td className="px-6 py-4 text-center font-mono text-zinc-600">
+                      </TableCell>
+                      <TableCell className="text-center font-mono text-zinc-600">
                         {item.rates.BWP_710}
-                      </td>
-                      <td className="px-6 py-4 text-center font-mono text-zinc-900 font-bold">
+                      </TableCell>
+                      <TableCell className="text-center font-mono text-zinc-900 font-bold">
                         {item.rates.BWP_CENTURY}
-                      </td>
-                      <td className="px-6 py-4 text-center font-mono italic text-slate-400">
+                      </TableCell>
+                      <TableCell className="text-center font-mono italic text-slate-400">
                         {item.rates.FIXED || "-"}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
             <div className="p-6 border-t border-slate-100 bg-slate-50/80 backdrop-blur-sm flex justify-end gap-3">
               <Button
@@ -364,182 +347,178 @@ export default function MasterListPage() {
             />
           </div>
 
-          <div className="bg-white border border-slate-100 shadow-sm overflow-hidden overflow-x-auto rounded-[24px]">
-            <Table className="min-w-[1200px]">
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="text-center w-20">SL</TableHead>
-                  <TableHead>Item Name / Particulars</TableHead>
-                  <TableHead className="w-32">Type</TableHead>
-                  <TableHead className="text-center">MDF</TableHead>
-                  <TableHead className="text-center">MR</TableHead>
-                  <TableHead className="text-center">BWR 303</TableHead>
-                  <TableHead className="text-center">BWP 710</TableHead>
-                  <TableHead className="text-center">Century</TableHead>
-                  <TableHead className="text-center">Fixed</TableHead>
-                  <TableHead className="w-20"></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredList.map((item) => (
-                  <TableRow
-                    key={item.id}
-                    className={cn(
-                      addedRows.has(item.id) && "bg-emerald-50/30 hover:bg-emerald-50/50",
-                      !addedRows.has(item.id) &&
-                        changedRows.has(item.id) &&
-                        "bg-yellow-50/30 hover:bg-yellow-50/50"
+          <Table className="min-w-[1200px]">
+            <TableHeader>
+              <TableRow>
+                <TableHead className="text-center w-20">SL</TableHead>
+                <TableHead>Item Name / Particulars</TableHead>
+                <TableHead className="w-32">Type</TableHead>
+                <TableHead className="text-center">MDF</TableHead>
+                <TableHead className="text-center">MR</TableHead>
+                <TableHead className="text-center">BWR 303</TableHead>
+                <TableHead className="text-center">BWP 710</TableHead>
+                <TableHead className="text-center">Century</TableHead>
+                <TableHead className="text-center">Fixed</TableHead>
+                <TableHead className="w-20"></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredList.map((item) => (
+                <TableRow
+                  key={item.id}
+                  className={cn(
+                    addedRows.has(item.id) && "bg-emerald-50/30 hover:bg-emerald-50/50",
+                    !addedRows.has(item.id) &&
+                      changedRows.has(item.id) &&
+                      "bg-yellow-50/30 hover:bg-yellow-50/50"
+                  )}
+                >
+                  <TableCell className="relative">
+                    {changedRows.has(item.id) && (
+                      <div
+                        className={cn(
+                          "absolute left-0 top-3 bottom-3 w-1 rounded-r-full",
+                          addedRows.has(item.id) ? "bg-emerald-500" : "bg-yellow-500"
+                        )}
+                      />
                     )}
-                  >
-                    <TableCell className="relative">
-                      {changedRows.has(item.id) && (
-                        <div
-                          className={cn(
-                            "absolute left-0 top-3 bottom-3 w-1 rounded-r-full",
-                            addedRows.has(item.id) ? "bg-emerald-500" : "bg-yellow-500"
-                          )}
-                        />
+                    <Input
+                      value={item.slNo}
+                      onChange={(e) => updateItem(item.id, { slNo: e.target.value })}
+                      className={cn(
+                        "w-full border-none p-0 focus-visible:ring-0 bg-transparent text-center font-mono text-xs",
+                        changedCells.has(`${item.id}-slNo`) && "text-yellow-600 font-bold"
                       )}
-                      <Input
-                        value={item.slNo}
-                        onChange={(e) => updateItem(item.id, { slNo: e.target.value })}
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <Input
+                      value={item.item}
+                      onChange={(e) => updateItem(item.id, { item: e.target.value })}
+                      className={cn(
+                        "font-bold border-none p-0 focus-visible:ring-0 bg-transparent",
+                        changedCells.has(`${item.id}-item`) &&
+                          "text-yellow-600 bg-yellow-50/50 px-2 -ml-2 rounded-lg"
+                      )}
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <Select
+                      value={item.type}
+                      onValueChange={(val) =>
+                        updateItem(item.id, { type: val as PriceListItem["type"] })
+                      }
+                    >
+                      <SelectTrigger
                         className={cn(
-                          "w-full border-none p-0 focus-visible:ring-0 bg-transparent text-center font-mono text-xs",
-                          changedCells.has(`${item.id}-slNo`) && "text-yellow-600 font-bold"
+                          "h-8 py-0 px-2 rounded-lg text-[10px] font-black uppercase",
+                          changedCells.has(`${item.id}-type`) && "border-yellow-400 bg-yellow-50/50"
                         )}
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Input
-                        value={item.item}
-                        onChange={(e) => updateItem(item.id, { item: e.target.value })}
-                        className={cn(
-                          "font-bold border-none p-0 focus-visible:ring-0 bg-transparent",
-                          changedCells.has(`${item.id}-item`) &&
-                            "text-yellow-600 bg-yellow-50/50 px-2 -ml-2 rounded-lg"
-                        )}
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Select
-                        value={item.type}
-                        onValueChange={(val) =>
-                          updateItem(item.id, { type: val as PriceListItem["type"] })
-                        }
                       >
-                        <SelectTrigger
-                          className={cn(
-                            "h-8 py-0 px-2 rounded-lg text-[10px] font-black uppercase",
-                            changedCells.has(`${item.id}-type`) &&
-                              "border-yellow-400 bg-yellow-50/50"
-                          )}
-                        >
-                          <SelectValue placeholder="Type" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="PER_SQFT">PER SQFT</SelectItem>
-                          <SelectItem value="PER_PC">PER PC</SelectItem>
-                          <SelectItem value="FIXED">FIXED</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </TableCell>
-                    <TableCell>
-                      <Input
-                        type="number"
-                        value={item.rates.MDF || 0}
-                        onChange={(e) => updateRate(item.id, "MDF", parseFloat(e.target.value))}
-                        className={cn(
-                          "w-20 mx-auto text-center font-mono text-xs",
-                          changedCells.has(`${item.id}-rate-MDF`) &&
-                            "border-yellow-300 bg-yellow-50"
-                        )}
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Input
-                        type="number"
-                        value={item.rates.MR || 0}
-                        onChange={(e) => updateRate(item.id, "MR", parseFloat(e.target.value))}
-                        className={cn(
-                          "w-20 mx-auto text-center font-mono text-xs font-bold",
-                          changedCells.has(`${item.id}-rate-MR`) && "border-yellow-300 bg-yellow-50"
-                        )}
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Input
-                        type="number"
-                        value={item.rates.BWR_303 || 0}
-                        onChange={(e) => updateRate(item.id, "BWR_303", parseFloat(e.target.value))}
-                        className={cn(
-                          "w-20 mx-auto text-center font-mono text-xs",
-                          changedCells.has(`${item.id}-rate-BWR_303`) &&
-                            "border-yellow-300 bg-yellow-50"
-                        )}
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Input
-                        type="number"
-                        value={item.rates.BWP_710 || 0}
-                        onChange={(e) => updateRate(item.id, "BWP_710", parseFloat(e.target.value))}
-                        className={cn(
-                          "w-20 mx-auto text-center font-mono text-xs",
-                          changedCells.has(`${item.id}-rate-BWP_710`) &&
-                            "border-yellow-300 bg-yellow-50"
-                        )}
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Input
-                        type="number"
-                        value={item.rates.BWP_CENTURY || 0}
-                        onChange={(e) =>
-                          updateRate(item.id, "BWP_CENTURY", parseFloat(e.target.value))
-                        }
-                        className={cn(
-                          "w-20 mx-auto text-center font-mono text-xs",
-                          changedCells.has(`${item.id}-rate-BWP_CENTURY`) &&
-                            "border-yellow-300 bg-yellow-50"
-                        )}
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Input
-                        type="number"
-                        value={item.rates.FIXED || 0}
-                        onChange={(e) => updateRate(item.id, "FIXED", parseFloat(e.target.value))}
-                        className={cn(
-                          "w-20 mx-auto text-center font-mono text-xs italic",
-                          changedCells.has(`${item.id}-rate-FIXED`) &&
-                            "border-yellow-300 bg-yellow-50 font-bold"
-                        )}
-                      />
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        onClick={() => deleteItem(item.id)}
-                        className="text-slate-200 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all"
-                      >
-                        <Trash className="w-4 h-4" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-                {filteredList.length === 0 && (
-                  <TableRow>
-                    <TableCell colSpan={10} className="p-24 text-center">
-                      <p className="text-slate-400 font-bold uppercase text-[10px] tracking-widest">
-                        No artifacts found matching your query
-                      </p>
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </div>
+                        <SelectValue placeholder="Type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="PER_SQFT">PER SQFT</SelectItem>
+                        <SelectItem value="PER_PC">PER PC</SelectItem>
+                        <SelectItem value="FIXED">FIXED</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </TableCell>
+                  <TableCell>
+                    <Input
+                      type="number"
+                      value={item.rates.MDF || 0}
+                      onChange={(e) => updateRate(item.id, "MDF", parseFloat(e.target.value))}
+                      className={cn(
+                        "w-20 mx-auto text-center font-mono text-xs",
+                        changedCells.has(`${item.id}-rate-MDF`) && "border-yellow-300 bg-yellow-50"
+                      )}
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <Input
+                      type="number"
+                      value={item.rates.MR || 0}
+                      onChange={(e) => updateRate(item.id, "MR", parseFloat(e.target.value))}
+                      className={cn(
+                        "w-20 mx-auto text-center font-mono text-xs font-bold",
+                        changedCells.has(`${item.id}-rate-MR`) && "border-yellow-300 bg-yellow-50"
+                      )}
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <Input
+                      type="number"
+                      value={item.rates.BWR_303 || 0}
+                      onChange={(e) => updateRate(item.id, "BWR_303", parseFloat(e.target.value))}
+                      className={cn(
+                        "w-20 mx-auto text-center font-mono text-xs",
+                        changedCells.has(`${item.id}-rate-BWR_303`) &&
+                          "border-yellow-300 bg-yellow-50"
+                      )}
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <Input
+                      type="number"
+                      value={item.rates.BWP_710 || 0}
+                      onChange={(e) => updateRate(item.id, "BWP_710", parseFloat(e.target.value))}
+                      className={cn(
+                        "w-20 mx-auto text-center font-mono text-xs",
+                        changedCells.has(`${item.id}-rate-BWP_710`) &&
+                          "border-yellow-300 bg-yellow-50"
+                      )}
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <Input
+                      type="number"
+                      value={item.rates.BWP_CENTURY || 0}
+                      onChange={(e) =>
+                        updateRate(item.id, "BWP_CENTURY", parseFloat(e.target.value))
+                      }
+                      className={cn(
+                        "w-20 mx-auto text-center font-mono text-xs",
+                        changedCells.has(`${item.id}-rate-BWP_CENTURY`) &&
+                          "border-yellow-300 bg-yellow-50"
+                      )}
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <Input
+                      type="number"
+                      value={item.rates.FIXED || 0}
+                      onChange={(e) => updateRate(item.id, "FIXED", parseFloat(e.target.value))}
+                      className={cn(
+                        "w-20 mx-auto text-center font-mono text-xs italic",
+                        changedCells.has(`${item.id}-rate-FIXED`) &&
+                          "border-yellow-300 bg-yellow-50 font-bold"
+                      )}
+                    />
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={() => deleteItem(item.id)}
+                      className="text-slate-200 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all"
+                    >
+                      <Trash className="w-4 h-4" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+              {filteredList.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={10} className="p-24 text-center">
+                    <p className="text-slate-400 font-bold uppercase text-[10px] tracking-widest">
+                      No artifacts found matching your query
+                    </p>
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
         </div>
       )}
 

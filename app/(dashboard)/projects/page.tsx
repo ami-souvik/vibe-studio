@@ -102,81 +102,75 @@ export default function ProjectsPage() {
       ) : (
         <ResponsiveView
           desktop={
-            <div className="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm">
-              <Table>
-                <TableHeader className="bg-slate-50/50 border-b border-slate-100">
-                  <TableRow>
-                    <TableHead className="font-bold py-4 px-6 text-zinc-900">
-                      Project Name
-                    </TableHead>
-                    <TableHead className="font-bold text-center text-zinc-900">Status</TableHead>
-                    <TableHead className="font-bold px-6 text-zinc-900">Supervisor</TableHead>
-                    <TableHead className="font-bold px-6 text-zinc-900">Created</TableHead>
-                    <TableHead className="text-right pr-6 font-bold text-zinc-900">
-                      Actions
-                    </TableHead>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Project Name</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Supervisor</TableHead>
+                  <TableHead>Created</TableHead>
+                  <TableHead className="text-right pr-6">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredProjects.map((project) => (
+                  <TableRow
+                    key={project.id}
+                    className="group hover:bg-slate-50/50 transition-colors cursor-pointer"
+                    onClick={() => router.push(`/projects/${project.id}`)}
+                  >
+                    <TableCell className="px-6 py-5">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center shrink-0 border border-slate-100 text-slate-400">
+                          <Layout className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <div className="font-bold text-zinc-900 leading-tight">
+                            {project.name}
+                          </div>
+                          <div className="text-[10px] text-slate-400 font-mono mt-0.5">
+                            {project.id.slice(0, 12).toUpperCase()}
+                          </div>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <StatusBadge
+                        label={project.status.replace("_", " ")}
+                        variant={project.status === "completed" ? "green" : "blue"}
+                      />
+                    </TableCell>
+                    <TableCell className="px-6">
+                      <div className="flex items-center gap-2">
+                        <div className="w-6 h-6 rounded-full bg-slate-50 flex items-center justify-center text-[10px] font-bold text-slate-400 border border-slate-100 uppercase">
+                          {project.supervisorId?.slice(0, 1)}
+                        </div>
+                        <span className="text-sm font-medium text-zinc-600">
+                          {project.supervisorId}
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="px-6 text-[10px] text-slate-400 font-bold uppercase tracking-widest">
+                      {new Date(project.createdAt).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "2-digit",
+                        year: "numeric",
+                      })}
+                    </TableCell>
+                    <TableCell className="text-right pr-6">
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        className="text-slate-300 hover:text-red-600 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-all rounded-full"
+                        onClick={(e) => handleDelete(project.id, e)}
+                      >
+                        <Trash className="w-4 h-4" />
+                      </Button>
+                    </TableCell>
                   </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredProjects.map((project) => (
-                    <TableRow
-                      key={project.id}
-                      className="group hover:bg-slate-50/50 transition-colors cursor-pointer"
-                      onClick={() => router.push(`/projects/${project.id}`)}
-                    >
-                      <TableCell className="px-6 py-5">
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center shrink-0 border border-slate-100 text-slate-400">
-                            <Layout className="w-4 h-4" />
-                          </div>
-                          <div>
-                            <div className="font-bold text-zinc-900 leading-tight">
-                              {project.name}
-                            </div>
-                            <div className="text-[10px] text-slate-400 font-mono mt-0.5">
-                              {project.id.slice(0, 12).toUpperCase()}
-                            </div>
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-center">
-                        <StatusBadge
-                          label={project.status.replace("_", " ")}
-                          variant={project.status === "completed" ? "green" : "blue"}
-                        />
-                      </TableCell>
-                      <TableCell className="px-6">
-                        <div className="flex items-center gap-2">
-                          <div className="w-6 h-6 rounded-full bg-slate-50 flex items-center justify-center text-[10px] font-bold text-slate-400 border border-slate-100 uppercase">
-                            {project.supervisorId?.slice(0, 1)}
-                          </div>
-                          <span className="text-sm font-medium text-zinc-600">
-                            {project.supervisorId}
-                          </span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="px-6 text-[10px] text-slate-400 font-bold uppercase tracking-widest">
-                        {new Date(project.createdAt).toLocaleDateString("en-US", {
-                          month: "short",
-                          day: "2-digit",
-                          year: "numeric",
-                        })}
-                      </TableCell>
-                      <TableCell className="text-right pr-6">
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          className="text-slate-300 hover:text-red-600 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-all rounded-full"
-                          onClick={(e) => handleDelete(project.id, e)}
-                        >
-                          <Trash className="w-4 h-4" />
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+                ))}
+              </TableBody>
+            </Table>
           }
           mobile={filteredProjects.map((project) => (
             <MobileCard

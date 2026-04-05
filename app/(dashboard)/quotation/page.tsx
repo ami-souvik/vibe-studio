@@ -11,7 +11,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Quotation, Project } from "@/types";
-import { Plus, Search, FileText, Trash, Edit2 } from "lucide-react";
+import { Plus, Search, FileText, Trash, Edit2, Copy } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/core";
@@ -79,6 +79,43 @@ export default function QuotationPage() {
     }
   };
 
+  const handleClone = async (original: Quotation, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!confirm("Clone this estimation artifact?")) return;
+
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const cloneData = { ...original } as any;
+      delete cloneData.id;
+      delete cloneData.PK;
+      delete cloneData.SK;
+      delete cloneData.createdAt;
+      delete cloneData.updatedAt;
+      delete cloneData.GSI1PK;
+      delete cloneData.GSI1SK;
+
+      const res = await fetch("/api/quotation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...cloneData,
+          status: "draft", // Always clone as draft
+        }),
+      });
+
+      if (res.ok) {
+        const cloned = await res.json();
+        setQuotations([cloned, ...quotations]);
+        toast.success("Artifact cloned successfully");
+      } else {
+        toast.error("Clone operation failed");
+      }
+    } catch (e) {
+      console.error(e);
+      toast.error("Internal cloning error");
+    }
+  };
+
   const filteredQuotations = quotations.filter((q) => {
     const projectName = projects[q.projectId]?.toLowerCase() || "";
     return (
@@ -123,105 +160,103 @@ export default function QuotationPage() {
       ) : (
         <ResponsiveView
           desktop={
-            <div className="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm">
-              <Table>
-                <TableHeader className="bg-slate-50/50 border-b border-slate-100">
-                  <TableRow>
-                    <TableHead className="font-bold py-4 px-6 text-zinc-900">
-                      Project Archive
-                    </TableHead>
-                    <TableHead className="font-bold text-center text-zinc-900">Version</TableHead>
-                    <TableHead className="font-bold text-center text-zinc-900">Status</TableHead>
-                    <TableHead className="font-bold text-right px-6 text-zinc-900">
-                      Valuation (INR)
-                    </TableHead>
-                    <TableHead className="font-bold px-6 text-zinc-900">Expiry</TableHead>
-                    <TableHead className="text-right pr-6 font-bold text-zinc-900">
-                      Actions
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredQuotations
-                    .sort(
-                      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-                    )
-                    .map((quote) => (
-                      <TableRow
-                        key={quote.id}
-                        className="group hover:bg-slate-50/50 transition-colors cursor-pointer"
-                        onClick={() => router.push(`/quotation/${quote.id}`)}
-                      >
-                        <TableCell className="px-6 py-5">
-                          <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center shrink-0 border border-slate-100 text-slate-400">
-                              <FileText className="w-4 h-4" />
+            <Table>
+              <TableHeader className="bg-slate-50/50 border-b border-slate-100">
+                <TableRow>
+                  <TableHead>Project Archive</TableHead>
+                  <TableHead>Version</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right pr-6">Valuation (INR)</TableHead>
+                  <TableHead>Expiry</TableHead>
+                  <TableHead className="text-right pr-6">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredQuotations
+                  .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+                  .map((quote) => (
+                    <TableRow
+                      key={quote.id}
+                      className="group hover:bg-slate-50/50 transition-colors cursor-pointer"
+                      onClick={() => router.push(`/quotation/${quote.id}`)}
+                    >
+                      <TableCell className="px-6 py-5">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center shrink-0 border border-slate-100 text-slate-400">
+                            <FileText className="w-4 h-4" />
+                          </div>
+                          <div>
+                            <div className="font-bold text-zinc-900 leading-tight">
+                              {projects[quote.projectId] || "Unknown Client"}
                             </div>
-                            <div>
-                              <div className="font-bold text-zinc-900 leading-tight">
-                                {projects[quote.projectId] || "Unknown Client"}
-                              </div>
-                              <div className="text-[10px] text-slate-400 font-mono mt-0.5">
-                                {quote.id.slice(0, 12).toUpperCase()}
-                              </div>
+                            <div className="text-[10px] text-slate-400 font-mono mt-0.5">
+                              {quote.id.slice(0, 12).toUpperCase()}
                             </div>
                           </div>
-                        </TableCell>
-                        <TableCell className="text-center font-mono text-xs text-zinc-600">
-                          v{quote.version}
-                        </TableCell>
-                        <TableCell className="text-center">
-                          <StatusBadge
-                            label={quote.status}
-                            variant={
-                              quote.status === "approved"
-                                ? "green"
-                                : quote.status === "rejected"
-                                  ? "red"
-                                  : "zinc"
-                            }
-                          />
-                        </TableCell>
-                        <TableCell className="font-bold text-zinc-900 tabular-nums text-right px-6">
-                          ₹{(quote.finalPrice || quote.total || 0).toLocaleString()}
-                        </TableCell>
-                        <TableCell className="px-6 text-[10px] text-slate-400 font-bold uppercase tracking-widest">
-                          {quote.validUntil
-                            ? new Date(quote.validUntil).toLocaleDateString("en-US", {
-                                month: "short",
-                                day: "2-digit",
-                                year: "numeric",
-                              })
-                            : "--"}
-                        </TableCell>
-                        <TableCell className="text-right pr-6">
-                          <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-all">
-                            <Button
-                              variant="ghost"
-                              size="icon-sm"
-                              className="text-slate-300 hover:text-zinc-900 rounded-full"
-                              asChild
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <Link href={`/quotation/new?id=${quote.id}`}>
-                                <Edit2 className="w-4 h-4" />
-                              </Link>
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon-sm"
-                              className="text-slate-300 hover:text-red-600 hover:bg-red-50 rounded-full"
-                              onClick={(e) => handleDelete(quote.id, e)}
-                            >
-                              <Trash className="w-4 h-4" />
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                </TableBody>
-              </Table>
-            </div>
+                        </div>
+                      </TableCell>
+                      <TableCell className="font-mono text-xs text-zinc-600">
+                        v{quote.version}
+                      </TableCell>
+                      <TableCell>
+                        <StatusBadge
+                          label={quote.status}
+                          variant={
+                            quote.status === "approved"
+                              ? "green"
+                              : quote.status === "rejected"
+                                ? "red"
+                                : "zinc"
+                          }
+                        />
+                      </TableCell>
+                      <TableCell className="font-bold text-zinc-900 tabular-nums text-right px-6">
+                        ₹{(quote.finalPrice || quote.total || 0).toLocaleString()}
+                      </TableCell>
+                      <TableCell className="px-6 text-[10px] text-slate-400 font-bold uppercase tracking-widest">
+                        {quote.validUntil
+                          ? new Date(quote.validUntil).toLocaleDateString("en-US", {
+                              month: "short",
+                              day: "2-digit",
+                              year: "numeric",
+                            })
+                          : "--"}
+                      </TableCell>
+                      <TableCell className="text-right pr-6">
+                        <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-all">
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            className="text-slate-300 hover:text-zinc-900 rounded-full"
+                            onClick={(e) => handleClone(quote, e)}
+                          >
+                            <Copy className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            className="text-slate-300 hover:text-zinc-900 rounded-full"
+                            asChild
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <Link href={`/quotation/new?id=${quote.id}`}>
+                              <Edit2 className="w-4 h-4" />
+                            </Link>
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            className="text-slate-300 hover:text-red-600 hover:bg-red-50 rounded-full"
+                            onClick={(e) => handleDelete(quote.id, e)}
+                          >
+                            <Trash className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+              </TableBody>
+            </Table>
           }
           mobile={filteredQuotations.map((quote) => (
             <MobileCard
@@ -253,6 +288,14 @@ export default function QuotationPage() {
               ]}
               actions={
                 <div className="flex gap-2">
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    className="h-8 w-8 text-slate-300 rounded-full"
+                    onClick={(e) => handleClone(quote, e)}
+                  >
+                    <Copy className="w-4 h-4" />
+                  </Button>
                   <Button
                     variant="ghost"
                     size="icon-sm"
