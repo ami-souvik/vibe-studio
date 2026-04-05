@@ -20,6 +20,7 @@ import {
   ChevronRight,
   LayoutGrid,
   List,
+  Trash,
 } from "lucide-react";
 
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -132,6 +133,30 @@ export default function FinancePage() {
     const next = new Date(selectedMonth);
     next.setMonth(next.getMonth() + offset);
     setSelectedMonth(next);
+  };
+
+  const handleDelete = async (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!confirm("Are you sure you want to delete this fiscal record?")) return;
+
+    try {
+      const res = await fetch(`/api/transactions/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        toast.success("Fiscal record purged");
+        fetchTransactions();
+      } else {
+        toast.error("Failed to purge record");
+      }
+    } catch (e) {
+      console.error(e);
+      toast.error("Network error during purge");
+    }
+  };
+
+  const handleEdit = (t: Transaction, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setEditingTransaction(t);
+    setIsDialogOpen(true);
   };
 
   return (
@@ -399,8 +424,11 @@ export default function FinancePage() {
                 <TableHead className="font-black text-[10px] uppercase tracking-widest text-right px-6">
                   Magnitude (INR)
                 </TableHead>
+                <TableHead className="font-black text-[10px] uppercase tracking-widest text-center">
+                  Temporal Trace
+                </TableHead>
                 <TableHead className="font-black text-[10px] uppercase tracking-widest text-right pr-6">
-                  Status
+                  Actions
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -408,7 +436,7 @@ export default function FinancePage() {
               {filteredTransactions.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={4}
+                    colSpan={5}
                     className="py-20 text-center text-slate-300 italic font-serif"
                   >
                     No fiscal records captured for this month.
@@ -418,7 +446,11 @@ export default function FinancePage() {
                 filteredTransactions
                   .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
                   .map((t) => (
-                    <TableRow key={t.id} className="group hover:bg-slate-50/50 transition-colors">
+                    <TableRow
+                      key={t.id}
+                      className="group hover:bg-slate-50/50 transition-colors cursor-pointer"
+                      onClick={(e) => handleEdit(t, e)}
+                    >
                       <TableCell className="px-6 py-5">
                         <div className="flex flex-col">
                           <span className="font-bold text-zinc-900 text-sm">{t.subCategory}</span>
@@ -454,12 +486,24 @@ export default function FinancePage() {
                       >
                         {t.type === "income" ? "+" : "-"}₹{t.amount.toLocaleString()}
                       </TableCell>
-                      <TableCell className="text-right pr-6">
+                      <TableCell className="text-center">
                         <StatusBadge
                           label={new Date(t.date).toLocaleDateString()}
                           variant="zinc"
                           className="bg-slate-50 border-none"
                         />
+                      </TableCell>
+                      <TableCell className="text-right pr-6">
+                        <div className="flex justify-end gap-2">
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            className="text-slate-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all rounded-full"
+                            onClick={(e) => handleDelete(t.id, e)}
+                          >
+                            <Trash className="w-4 h-4" />
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))
