@@ -84,40 +84,45 @@ export async function POST(req: Request) {
       const siteVisitRes = await db.send(siteVisitQuery);
       const siteVisit = siteVisitRes.Items?.[0];
 
-      if (siteVisit && siteVisit.requirements) {
-        // Create tasks for each requirement
-        for (const req of siteVisit.requirements) {
-          const taskId = crypto.randomUUID();
-          const taskDueDate = new Date();
-          taskDueDate.setDate(taskDueDate.getDate() + 14);
+      if (siteVisit) {
+        // Automated Task Generation from each measurement's requirements
+        if (siteVisit.measurements && Array.isArray(siteVisit.measurements)) {
+          for (const m of siteVisit.measurements) {
+            const req = m.requirements;
+            if (!req || (!req.options?.length && !req.notes)) continue;
 
-          const newTask = {
-            PK: `PROJECT#${id}`,
-            SK: `TASK#${taskId}`,
-            GSI1PK: `USER#${supervisor}`,
-            GSI1SK: `TASK#open#${taskDueDate.toISOString()}`,
-            id: taskId,
-            entityType: "project",
-            entityId: id,
-            title: `Execution: ${req.room} (${req.category})`,
-            status: "open",
-            dueDate: taskDueDate.toISOString(),
-            assigned_to: supervisor,
-            taskType: "Design",
-            subtasks: req.options.map((opt: string) => ({
-              id: crypto.randomUUID(),
-              title: opt,
+            const taskId = crypto.randomUUID();
+            const taskDueDate = new Date();
+            taskDueDate.setDate(taskDueDate.getDate() + 14);
+
+            const newTask = {
+              PK: `PROJECT#${id}`,
+              SK: `TASK#${taskId}`,
+              GSI1PK: `USER#${supervisor}`,
+              GSI1SK: `TASK#open#${taskDueDate.toISOString()}`,
+              id: taskId,
+              entityType: "project",
+              entityId: id,
+              title: `Execution: ${m.room} (${m.category})`,
               status: "open",
-            })),
-            notes: req.notes,
-            createdAt: now,
-            updatedAt: now,
-          };
+              dueDate: taskDueDate.toISOString(),
+              assigned_to: supervisor,
+              taskType: "Design",
+              subtasks: (req.options || []).map((opt: string) => ({
+                id: crypto.randomUUID(),
+                title: opt,
+                status: "open",
+              })),
+              notes: req.notes,
+              createdAt: now,
+              updatedAt: now,
+            };
 
-          await db.send(new PutCommand({ TableName: DYNAMO_TABLE_NAME, Item: newTask }));
+            await db.send(new PutCommand({ TableName: DYNAMO_TABLE_NAME, Item: newTask }));
+          }
         }
 
-        // Link project to site visit
+        // Link project to site visit (Essential for hiding the 'Convert' CTA)
         await db.send(
           new UpdateCommand({
             TableName: DYNAMO_TABLE_NAME,
