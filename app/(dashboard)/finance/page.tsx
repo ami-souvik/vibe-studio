@@ -202,8 +202,8 @@ export default function FinancePage() {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8 mt-4">
-        <Card className="rounded-none border-2 border-slate-900/5 bg-slate-50/50 shadow-none">
-          <CardContent className="p-6">
+        <Card>
+          <CardContent>
             <div className="flex flex-col gap-1">
               <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
                 Opening Pool

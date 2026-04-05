@@ -13,6 +13,7 @@ import {
   SelectValue,
   SelectContent,
   SelectItem,
+  CardContent,
 } from "@/components/ui/core";
 import { Button } from "@/components/ui/button";
 import {
@@ -36,6 +37,14 @@ import {
   Edit2,
   X,
 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogFooter,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -217,85 +226,80 @@ export default function MasterListPage() {
       />
 
       {/* Preview Overlay */}
-      {previewVersion && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[100] flex items-center justify-center p-8">
-          <Card>
-            <CardHeader className="bg-slate-50/50">
-              <div>
-                <CardTitle>Version Preview</CardTitle>
-                <CardDescription>ReadOnly snapshot. Restore to edit.</CardDescription>
-              </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="rounded-full"
-                onClick={() => setPreviewVersion(null)}
-              >
-                <X className="w-5 h-5 text-slate-400" />
-              </Button>
-            </CardHeader>
-            <div className="flex-1 overflow-auto p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-20">SL</TableHead>
-                    <TableHead>Item</TableHead>
-                    <TableHead className="text-center">MDF</TableHead>
-                    <TableHead className="text-center">MR</TableHead>
-                    <TableHead className="text-center">BWR 303</TableHead>
-                    <TableHead className="text-center">BWP 710</TableHead>
-                    <TableHead className="text-center">Century</TableHead>
-                    <TableHead className="text-center">Fixed</TableHead>
+      <Dialog open={!!previewVersion} onOpenChange={(open) => !open && setPreviewVersion(null)}>
+        <DialogContent className="max-w-5xl h-[85vh] p-0 flex flex-col border-none shadow-2xl bg-white overflow-hidden rounded-[32px]">
+          <DialogHeader className="p-8 border-b border-slate-50 flex flex-row items-center justify-between shrink-0">
+            <div className="space-y-1">
+              <DialogTitle className="text-2xl font-black text-zinc-900 leading-none">
+                Artifact Inspection
+              </DialogTitle>
+              <DialogDescription className="text-slate-400 font-bold uppercase text-[10px] tracking-widest mt-1">
+                Reviewing Point-in-time Snapshot
+              </DialogDescription>
+            </div>
+          </DialogHeader>
+          <div className="flex-1 overflow-auto p-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-20">SL</TableHead>
+                  <TableHead>Item</TableHead>
+                  <TableHead className="text-center">MDF</TableHead>
+                  <TableHead className="text-center">MR</TableHead>
+                  <TableHead className="text-center">BWR 303</TableHead>
+                  <TableHead className="text-center">BWP 710</TableHead>
+                  <TableHead className="text-center">Century</TableHead>
+                  <TableHead className="text-center">Fixed</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {previewVersion?.map((item) => (
+                  <TableRow key={item.id}>
+                    <TableCell className="font-mono text-xs text-slate-400">{item.slNo}</TableCell>
+                    <TableCell className="font-bold text-zinc-900">{item.item}</TableCell>
+                    <TableCell className="text-center font-mono text-zinc-600">
+                      {item.rates.MDF}
+                    </TableCell>
+                    <TableCell className="text-center font-mono text-zinc-600 font-bold">
+                      {item.rates.MR}
+                    </TableCell>
+                    <TableCell className="text-center font-mono text-zinc-600">
+                      {item.rates.BWR_303}
+                    </TableCell>
+                    <TableCell className="text-center font-mono text-zinc-600">
+                      {item.rates.BWP_710}
+                    </TableCell>
+                    <TableCell className="text-center font-mono text-zinc-900 font-bold">
+                      {item.rates.BWP_CENTURY}
+                    </TableCell>
+                    <TableCell className="text-center font-mono italic text-slate-400">
+                      {item.rates.FIXED || "-"}
+                    </TableCell>
                   </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {previewVersion.map((item) => (
-                    <TableRow key={item.id}>
-                      <TableCell className="font-mono text-xs text-slate-400">
-                        {item.slNo}
-                      </TableCell>
-                      <TableCell className="font-bold text-zinc-900">{item.item}</TableCell>
-                      <TableCell className="text-center font-mono text-zinc-600">
-                        {item.rates.MDF}
-                      </TableCell>
-                      <TableCell className="text-center font-mono text-zinc-600 font-bold">
-                        {item.rates.MR}
-                      </TableCell>
-                      <TableCell className="text-center font-mono text-zinc-600">
-                        {item.rates.BWR_303}
-                      </TableCell>
-                      <TableCell className="text-center font-mono text-zinc-600">
-                        {item.rates.BWP_710}
-                      </TableCell>
-                      <TableCell className="text-center font-mono text-zinc-900 font-bold">
-                        {item.rates.BWP_CENTURY}
-                      </TableCell>
-                      <TableCell className="text-center font-mono italic text-slate-400">
-                        {item.rates.FIXED || "-"}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-            <div className="p-6 border-t border-slate-100 bg-slate-50/80 backdrop-blur-sm flex justify-end gap-3">
-              <Button
-                variant="ghost"
-                className="rounded-full px-6 font-bold text-slate-500"
-                onClick={() => setPreviewVersion(null)}
-              >
-                Close
-              </Button>
-              <Button
-                className="rounded-full bg-zinc-900 text-white px-8 font-bold"
-                onClick={() => restoreVersion(previewVersion)}
-              >
-                Restore This Version
-              </Button>
-            </div>
-          </Card>
-        </div>
-      )}
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+          <DialogFooter className="p-6 border-t border-slate-100 bg-slate-50/80 backdrop-blur-sm flex justify-end gap-3 shrink-0">
+            <Button
+              variant="ghost"
+              onClick={() => setPreviewVersion(null)}
+              className="rounded-full font-bold text-xs uppercase"
+            >
+              Dismiss
+            </Button>
+            <Button
+              onClick={() => {
+                if (previewVersion) restoreVersion(previewVersion);
+                setPreviewVersion(null);
+              }}
+              className="rounded-full bg-zinc-900 text-white px-8 font-bold text-xs uppercase"
+            >
+              Restore Snapshot
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Tabs */}
       <div className="flex gap-8 border-b border-slate-100 mt-8 mb-8">
@@ -531,87 +535,89 @@ export default function MasterListPage() {
           )}
           {history.map((version, idx) => (
             <Card key={version.SK} className="group">
-              <div className="flex flex-col h-full space-y-6">
-                <div className="flex justify-between items-start">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-3">
-                      <h4 className="text-lg font-bold text-zinc-900 leading-tight">
-                        {version.versionName || `Snapshot ${history.length - idx}`}
-                      </h4>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        onClick={() => renameVersion(version.SK, version.versionName)}
-                        className="text-slate-300 hover:text-zinc-900 rounded-full h-7 w-7"
-                      >
-                        <Edit2 className="w-3.5 h-3.5" />
-                      </Button>
+              <CardContent>
+                <div className="flex flex-col h-full space-y-6">
+                  <div className="flex justify-between items-start">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-3">
+                        <h4 className="text-lg font-bold text-zinc-900 leading-tight">
+                          {version.versionName || `Snapshot ${history.length - idx}`}
+                        </h4>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          onClick={() => renameVersion(version.SK, version.versionName)}
+                          className="text-slate-300 hover:text-zinc-900 rounded-full h-7 w-7"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" />
+                        </Button>
+                      </div>
+                      <p className="text-[10px] font-mono text-slate-300 uppercase tracking-tighter">
+                        HASH: {version.SK.split("#")[1].slice(0, 12)}
+                      </p>
                     </div>
-                    <p className="text-[10px] font-mono text-slate-300 uppercase tracking-tighter">
-                      HASH: {version.SK.split("#")[1].slice(0, 12)}
-                    </p>
+                    <div className="p-2.5 rounded-xl bg-slate-50 text-slate-400 border border-slate-100">
+                      <History className="w-5 h-5" />
+                    </div>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-slate-50 text-slate-400 border border-slate-100">
-                    <History className="w-5 h-5" />
-                  </div>
-                </div>
 
-                <div className="flex flex-wrap gap-4 border-y border-slate-50 py-4">
-                  <CardHeader className="p-0 mb-8">
-                    <CardDescription>Atelier Flux</CardDescription>
-                    <CardTitle className="mt-2 text-white">Activity Stream</CardTitle>
-                  </CardHeader>
-                  <div className="space-y-1">
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest text-left">
-                      Curator
-                    </p>
-                    <p className="text-xs font-bold text-zinc-600">
-                      {version.updatedBy || "Architect Admin"}
-                    </p>
+                  <div className="flex flex-wrap gap-4 border-y border-slate-50 py-4">
+                    <CardHeader className="p-0 mb-8">
+                      <CardDescription>Atelier Flux</CardDescription>
+                      <CardTitle className="mt-2 text-white">Activity Stream</CardTitle>
+                    </CardHeader>
+                    <div className="space-y-1">
+                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest text-left">
+                        Curator
+                      </p>
+                      <p className="text-xs font-bold text-zinc-600">
+                        {version.updatedBy || "Architect Admin"}
+                      </p>
+                    </div>
+                    <div className="space-y-1 border-l border-slate-100 pl-4">
+                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest text-left">
+                        Committed
+                      </p>
+                      <p className="text-xs font-bold text-zinc-600">
+                        {new Date(version.updatedAt).toLocaleDateString()}
+                      </p>
+                    </div>
+                    <div className="space-y-1 border-l border-slate-100 pl-4">
+                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest text-left">
+                        Scale
+                      </p>
+                      <p className="text-xs font-bold text-zinc-600">
+                        {version.data?.length || 0} Data Points
+                      </p>
+                    </div>
                   </div>
-                  <div className="space-y-1 border-l border-slate-100 pl-4">
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest text-left">
-                      Committed
-                    </p>
-                    <p className="text-xs font-bold text-zinc-600">
-                      {new Date(version.updatedAt).toLocaleDateString()}
-                    </p>
-                  </div>
-                  <div className="space-y-1 border-l border-slate-100 pl-4">
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest text-left">
-                      Scale
-                    </p>
-                    <p className="text-xs font-bold text-zinc-600">
-                      {version.data?.length || 0} Data Points
-                    </p>
-                  </div>
-                </div>
 
-                <div className="flex gap-2 pt-4">
-                  <Button
-                    variant="ghost"
-                    className="flex-1 rounded-full font-bold text-xs uppercase tracking-widest text-slate-400 hover:text-zinc-900 hover:bg-slate-50"
-                    onClick={() => setPreviewVersion(version.data)}
-                  >
-                    <Eye className="w-4 h-4 mr-2" /> Inspect
-                  </Button>
-                  <Button
-                    variant="outline"
-                    className="flex-1 rounded-full border-slate-200 font-bold text-xs uppercase tracking-widest text-zinc-600"
-                    onClick={() => restoreVersion(version.data)}
-                  >
-                    <RotateCcw className="w-3.5 h-3.5 mr-2" /> Rollback
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => deleteVersion(version.SK)}
-                    className="h-10 w-10 text-slate-200 hover:text-red-500 rounded-full"
-                  >
-                    <Trash className="w-4 h-4" />
-                  </Button>
+                  <div className="flex gap-2 pt-4">
+                    <Button
+                      variant="ghost"
+                      className="flex-1 rounded-full font-bold text-xs uppercase tracking-widest text-slate-400 hover:text-zinc-900 hover:bg-slate-50"
+                      onClick={() => setPreviewVersion(version.data)}
+                    >
+                      <Eye className="w-4 h-4 mr-2" /> Inspect
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="flex-1 rounded-full border-slate-200 font-bold text-xs uppercase tracking-widest text-zinc-600"
+                      onClick={() => restoreVersion(version.data)}
+                    >
+                      <RotateCcw className="w-3.5 h-3.5 mr-2" /> Rollback
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => deleteVersion(version.SK)}
+                      className="h-10 w-10 text-slate-200 hover:text-red-500 rounded-full"
+                    >
+                      <Trash className="w-4 h-4" />
+                    </Button>
+                  </div>
                 </div>
-              </div>
+              </CardContent>
             </Card>
           ))}
         </div>
