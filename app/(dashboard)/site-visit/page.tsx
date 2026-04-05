@@ -78,75 +78,71 @@ export default function SiteVisitsPage() {
       ) : (
         <ResponsiveView
           desktop={
-            <div className="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm">
-              <Table>
-                <TableHeader className="bg-slate-50/50 border-b border-slate-100">
-                  <TableRow>
-                    <TableHead className="font-bold py-4 pl-6 text-zinc-900">Location</TableHead>
-                    <TableHead className="font-bold text-zinc-900">Property</TableHead>
-                    <TableHead className="font-bold text-center text-zinc-900">Reference</TableHead>
-                    <TableHead className="text-right pr-6 font-bold text-zinc-900">
-                      Actions
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {visits.map((visit) => (
-                    <TableRow
-                      key={visit.id}
-                      className="hover:bg-slate-50/50 transition-colors group cursor-pointer"
-                      onClick={() => router.push(`/site-visit/${visit.id}`)}
-                    >
-                      <TableCell className="py-6 font-bold text-zinc-900 pl-6">
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center shrink-0 border border-slate-100 text-slate-400">
-                            <MapPin className="w-4 h-4" />
-                          </div>
-                          <div>
-                            <div className="text-sm">{visit.propertyInfo.location}</div>
-                            <div className="text-[10px] text-slate-400 font-mono mt-0.5">
-                              {visit.id.slice(0, 12).toUpperCase()}
-                            </div>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Location</TableHead>
+                  <TableHead>Property</TableHead>
+                  <TableHead>Reference</TableHead>
+                  <TableHead className="text-right pr-6">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {visits.map((visit) => (
+                  <TableRow
+                    key={visit.id}
+                    className="hover:bg-slate-50/50 transition-colors group cursor-pointer"
+                    onClick={() => router.push(`/site-visit/${visit.id}`)}
+                  >
+                    <TableCell className="py-6 font-bold text-zinc-900 pl-6">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center shrink-0 border border-slate-100 text-slate-400">
+                          <MapPin className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <div className="text-sm">{visit.propertyInfo.location}</div>
+                          <div className="text-[10px] text-slate-400 font-mono mt-0.5">
+                            {visit.id.slice(0, 12).toUpperCase()}
                           </div>
                         </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          <StatusBadge
-                            label={`${visit.propertyInfo.bhk} BHK`}
-                            variant="zinc"
-                            dot={false}
-                            className="bg-slate-50 text-[10px]"
-                          />
-                          <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">
-                            {visit.propertyInfo.type}
-                          </span>
-                        </div>
-                        <div className="text-xs text-slate-400 mt-1 font-bold">
-                          {visit.propertyInfo.area} sqft
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-center">
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
                         <StatusBadge
-                          label={visit.projectId ? "Project" : "Lead"}
-                          variant={visit.projectId ? "blue" : "purple"}
+                          label={`${visit.propertyInfo.bhk} BHK`}
+                          variant="zinc"
+                          dot={false}
+                          className="bg-slate-50 text-[10px]"
                         />
-                      </TableCell>
-                      <TableCell className="text-right pr-6">
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          className="text-slate-300 hover:text-red-600 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-all rounded-full"
-                          onClick={(e) => handleDelete(visit.id, e)}
-                        >
-                          <Trash className="w-4 h-4" />
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+                        <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">
+                          {visit.propertyInfo.type}
+                        </span>
+                      </div>
+                      <div className="text-xs text-slate-400 mt-1 font-bold">
+                        {visit.propertyInfo.area} sqft
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <StatusBadge
+                        label={visit.projectId ? "Project" : "Lead"}
+                        variant={visit.projectId ? "blue" : "purple"}
+                      />
+                    </TableCell>
+                    <TableCell className="text-right pr-6">
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        className="text-slate-300 hover:text-red-600 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-all rounded-full"
+                        onClick={(e) => handleDelete(visit.id, e)}
+                      >
+                        <Trash className="w-4 h-4" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           }
           mobile={visits.map((visit) => (
             <MobileCard
