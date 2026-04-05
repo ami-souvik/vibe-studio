@@ -4,7 +4,7 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 function getS3Client() {
   return new S3Client({
-    region: process.env.AWS_REGION || "us-east-1",
+    region: process.env.AWS_REGION || "ap-south-1",
     credentials: {
       accessKeyId: process.env.AWS_ACCESS_KEY_ID || "",
       secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || "",
@@ -13,7 +13,7 @@ function getS3Client() {
 }
 
 function getBucketName() {
-  return process.env.AWS_S3_BUCKET_NAME || "vibe-studio-bucket";
+  return process.env.AWS_S3_BUCKET_NAME || "atelier-ryv-bucket";
 }
 
 export async function POST(req: NextRequest) {
@@ -33,7 +33,12 @@ export async function POST(req: NextRequest) {
       ContentType: contentType,
     });
 
-    const url = await getSignedUrl(s3, command, { expiresIn: 3600 });
+    const url = await getSignedUrl(s3, command, {
+      expiresIn: 3600,
+      // Explicitly sign ONLY these headers to prevent signature mismatch
+      // when the browser or SDK adds extra headers (like x-amz-checksum)
+      signableHeaders: new Set(["host", "content-type"]),
+    });
 
     return NextResponse.json({ url, key });
   } catch (error) {

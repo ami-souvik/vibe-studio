@@ -136,17 +136,15 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       >
         {/* Full-height Collapse Toggle Handle on the border */}
         <div
-          className="absolute right-0 h-full cursor-pointer flex items-center justify-center group/handle"
+          className="absolute top-[32px] right-0 cursor-pointer flex items-center justify-center group/handle"
           onClick={() => setIsCollapsed(!isCollapsed)}
         >
-          <div className="w-1.5 h-[40%] mx-1 bg-zinc-100 group-hover/sidebar:h-full group-hover/sidebar:bg-zinc-200 transition-all duration-500 rounded-full flex items-center justify-center relative">
-            <div className="absolute opacity-0 group-hover/handle:opacity-100 transition-all duration-300 transform scale-75 group-hover/handle:scale-100 bg-white border border-zinc-100 rounded-full p-1.5 shadow-xl -right-2">
-              {isCollapsed ? (
-                <ChevronRight className="w-3 h-3 text-zinc-900" />
-              ) : (
-                <ChevronLeft className="w-3 h-3 text-zinc-900" />
-              )}
-            </div>
+          <div className="absolute transition-all duration-300 transform bg-white border border-zinc-100 rounded-full p-1.5 shadow-xl -right-2">
+            {isCollapsed ? (
+              <ChevronRight className="w-4 h-4 text-zinc-900" />
+            ) : (
+              <ChevronLeft className="w-4 h-4 text-zinc-900" />
+            )}
           </div>
         </div>
 
