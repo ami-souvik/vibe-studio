@@ -21,6 +21,7 @@ import {
   ClipboardList,
   ChevronLeft,
   ChevronRight,
+  Building2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AgenticChatPanel } from "@/components/agentic-chat";
@@ -70,6 +71,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     { label: "Vendors", title: "Vendors", icon: Package, href: "/vendors" },
     { label: "Inventory", title: "Inventory", icon: LayoutGrid, href: "/inventory" },
     { label: "Master List", title: "Master List", icon: Package, href: "/master-list" },
+    { label: "Organization", title: "Organization", icon: Building2, href: "/organization" },
   ];
 
   const filteredNavItems = allNavItems.filter((item) => {
