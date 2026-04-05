@@ -57,6 +57,8 @@ export interface Task {
   documents?: DocumentItem[];
 }
 
+export type MeasurementUnit = "ft-in" | "m" | "mm";
+
 export interface SiteVisitDraft {
   id: string;
   leadId: string;
@@ -67,14 +69,19 @@ export interface SiteVisitDraft {
     area: number;
     location: string;
   };
-  measurements: { room: string; dimensions: string; sqft?: number }[];
-  media: string[]; // S3 URLs
-  requirements: {
+  measurements: {
     room: string;
+    dimensions: string;
+    unit: MeasurementUnit;
     category: "Room" | "Kitchen" | "Bathroom" | "Other" | "Custom";
-    options: string[];
-    notes?: string;
+    dimFtIn?: string;
+    sqft?: number;
+    requirements: {
+      options: string[];
+      notes: string;
+    };
   }[];
+  media: string[]; // S3 URLs
   preferences: {
     style: string;
     colors: string[];

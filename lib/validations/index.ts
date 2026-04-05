@@ -70,17 +70,20 @@ export const siteVisitSchema = z.object({
     location: z.string(),
   }),
   measurements: z.array(
-    z.object({ room: z.string(), dimensions: z.string(), sqft: z.number().optional() })
-  ),
-  media: z.array(z.string()).optional().default([]),
-  requirements: z.array(
     z.object({
       room: z.string(),
+      dimensions: z.string(),
+      unit: z.enum(["ft-in", "m", "mm"]),
       category: z.enum(["Room", "Kitchen", "Bathroom", "Other", "Custom"]),
-      options: z.array(z.string()),
-      notes: z.string().optional(),
+      dimFtIn: z.string().optional(),
+      sqft: z.number().optional(),
+      requirements: z.object({
+        options: z.array(z.string()),
+        notes: z.string().optional(),
+      }),
     })
   ),
+  media: z.array(z.string()).optional().default([]),
   preferences: z.object({
     style: z.string(),
     colors: z.array(z.string()),

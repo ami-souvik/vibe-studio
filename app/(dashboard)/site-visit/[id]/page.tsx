@@ -22,6 +22,7 @@ import Link from "next/link";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { DocumentSection } from "@/components/documents/document-section";
 import { toast } from "sonner";
+import { Edit } from "lucide-react";
 
 export default function SiteVisitDetailPage() {
   const { id } = useParams();
@@ -64,6 +65,15 @@ export default function SiteVisitDetailPage() {
         onClick={() => router.back()}
       >
         <ArrowLeft className="h-4 w-4 mr-2" /> Back
+      </Button>
+      <Button
+        variant="outline"
+        className="rounded-none border-2 border-slate-900 font-bold uppercase px-6 hover:bg-slate-50 transition-all"
+        asChild
+      >
+        <Link href={`/site-visit/new?id=${visit.id}`}>
+          <Edit className="h-4 w-4 mr-2" /> Edit Survey
+        </Link>
       </Button>
       {!visit.projectId && (
         <Button
@@ -207,19 +217,26 @@ export default function SiteVisitDetailPage() {
                         </span>
                       </td>
                       <td className="px-6 py-4 text-right">
-                        <div className="flex flex-col items-end">
-                          <Badge
-                            variant="outline"
-                            className="rounded-none border-slate-900 font-mono text-[11px] font-bold h-6 mb-1"
-                          >
-                            {m.dimensions}
-                          </Badge>
-                          {m.sqft && (
-                            <span className="text-[9px] font-black uppercase text-slate-400 tracking-widest">
-                              {m.sqft} SQFT
-                            </span>
-                          )}
-                        </div>
+                        {m.category !== "Other" && (
+                          <div className="flex flex-col items-end">
+                            <Badge
+                              variant="outline"
+                              className="rounded-none border-slate-900 font-mono text-[11px] font-bold h-6 mb-1"
+                            >
+                              {m.dimensions}
+                            </Badge>
+                            {m.dimFtIn && (
+                              <span className="text-[10px] font-bold text-slate-500 italic mb-1">
+                                {m.dimFtIn}
+                              </span>
+                            )}
+                            {m.sqft && (
+                              <span className="text-[9px] font-black uppercase text-slate-400 tracking-widest">
+                                {m.sqft} SQFT
+                              </span>
+                            )}
+                          </div>
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -248,48 +265,43 @@ export default function SiteVisitDetailPage() {
             </h3>
           </div>
           <div className="space-y-6">
-            {visit.requirements?.map(
-              (
-                req: { room: string; category: string; options: string[]; notes?: string },
-                i: number
-              ) => (
-                <Card
-                  key={i}
-                  className="rounded-none border-2 border-slate-900 shadow-none overflow-hidden"
-                >
-                  <CardHeader className="flex flex-row items-center justify-between border-b-2 border-slate-900/10 p-4 bg-white">
-                    <div className="font-black text-slate-900 uppercase text-sm tracking-tight">
-                      {req.room}
-                    </div>
-                    <div className="px-2 py-1 bg-slate-100 text-[9px] font-black uppercase tracking-widest text-slate-500 border border-slate-200">
-                      {req.category}
-                    </div>
-                  </CardHeader>
-                  <CardContent className="p-6 space-y-6">
-                    <div className="flex flex-wrap gap-2">
-                      {req.options?.map((opt: string) => (
-                        <RequirementTag key={opt} label={opt} />
-                      ))}
-                      {(!req.options || req.options.length === 0) && (
-                        <span className="text-[10px] font-bold uppercase text-slate-300 italic">
-                          No specific options mapped
-                        </span>
-                      )}
-                    </div>
-                    {req.notes && (
-                      <div className="relative p-4 bg-slate-50 border-l-[4px] border-slate-900">
-                        <div className="absolute top-2 right-4 text-[8px] font-black uppercase text-slate-300 tracking-[0.3em]">
-                          Technical Note
-                        </div>
-                        <p className="text-xs text-slate-700 leading-relaxed font-medium">
-                          &quot;{req.notes}&quot;
-                        </p>
-                      </div>
+            {visit.measurements?.map((m, i: number) => (
+              <Card
+                key={i}
+                className="rounded-none border-2 border-slate-900 shadow-none overflow-hidden"
+              >
+                <CardHeader className="flex flex-row items-center justify-between border-b-2 border-slate-900/10 p-4 bg-white">
+                  <div className="font-black text-slate-900 uppercase text-sm tracking-tight">
+                    {m.room}
+                  </div>
+                  <div className="px-2 py-1 bg-slate-100 text-[9px] font-black uppercase tracking-widest text-slate-500 border border-slate-200">
+                    {m.category}
+                  </div>
+                </CardHeader>
+                <CardContent className="p-6 space-y-6">
+                  <div className="flex flex-wrap gap-2">
+                    {m.requirements?.options?.map((opt: string) => (
+                      <RequirementTag key={opt} label={opt} />
+                    ))}
+                    {(!m.requirements?.options || m.requirements.options.length === 0) && (
+                      <span className="text-[10px] font-bold uppercase text-slate-300 italic">
+                        No specific options mapped
+                      </span>
                     )}
-                  </CardContent>
-                </Card>
-              )
-            )}
+                  </div>
+                  {m.requirements?.notes && (
+                    <div className="relative p-4 bg-slate-50 border-l-[4px] border-slate-900">
+                      <div className="absolute top-2 right-4 text-[8px] font-black uppercase text-slate-300 tracking-[0.3em]">
+                        Technical Note
+                      </div>
+                      <p className="text-xs text-slate-700 leading-relaxed font-medium whitespace-pre-line">
+                        &quot;{m.requirements.notes}&quot;
+                      </p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            ))}
           </div>
         </div>
       </div>
