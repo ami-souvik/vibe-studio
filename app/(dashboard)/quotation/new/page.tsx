@@ -258,7 +258,7 @@ export default function NewQuotationPage() {
               onClick={saveQuotation}
               disabled={isSaving}
             >
-              {isSaving ? "Finalizing Perspective..." : "Forge Artifact"}
+              {isSaving ? "Finalizing Quotation..." : "Create Quotation"}
             </Button>
           </div>
         }
@@ -359,7 +359,7 @@ export default function NewQuotationPage() {
                 <div className="relative">
                   <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
                   <Input
-                    placeholder="Search perspective artifacts..."
+                    placeholder="Search items..."
                     value={masterSearch}
                     onChange={(e) => setMasterSearch(e.target.value)}
                     className="h-10 pl-10 rounded-xl border-none bg-zinc-800 text-white text-[11px] font-bold focus-visible:ring-1 focus-visible:ring-zinc-700"
@@ -570,7 +570,7 @@ export default function NewQuotationPage() {
                               value={item.item || ""}
                               onChange={(e) => updateItem(item.id, { item: e.target.value })}
                               className="h-10 border-none p-0 focus-visible:ring-0 font-bold text-sm tracking-tight bg-transparent"
-                              placeholder="Artifact Specification Required"
+                              placeholder="Item Details Required"
                             />
                           </td>
                           <td className="px-8 py-6">
@@ -648,7 +648,7 @@ export default function NewQuotationPage() {
                                 <Plus className="w-6 h-6 text-slate-200" />
                               </div>
                               <p className="text-[9px] font-black uppercase tracking-[0.3em] text-slate-300">
-                                Manifest Unit Artifacts
+                                Add Selected Items
                               </p>
                             </div>
                           </td>
@@ -671,7 +671,7 @@ export default function NewQuotationPage() {
                   Initialize Architectural Perspective
                 </h3>
                 <p className="text-sm font-medium text-slate-400 max-w-md mx-auto leading-relaxed">
-                  Populate your workspace by appending rooms and curating artifacts from the master
+                  Populate your workspace by appending rooms and adding items from the master
                   repository.
                 </p>
               </div>

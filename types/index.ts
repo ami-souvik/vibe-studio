@@ -1,4 +1,4 @@
-export type LeadStatus = "new" | "contacted" | "qualified" | "converted" | "lost";
+export type LeadStatus = "new" | "contacted" | "qualified" | "converted" | "rejected";
 export type ProjectStatus = "planning" | "in_progress" | "completed";
 export type TaskStatus = "open" | "in_progress" | "done";
 export type PaymentMilestone = "10%" | "30%" | "20%" | "20%" | "20%";
@@ -37,6 +37,7 @@ export interface Lead {
   createdAt: string;
   updatedAt?: string;
   documents?: DocumentItem[];
+  rejected_reason?: string;
 }
 
 export interface Task {

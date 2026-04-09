@@ -46,6 +46,8 @@ import { LeadDialog } from "@/components/leads/lead-dialog";
 import { ProjectDialog } from "@/components/projects/project-dialog";
 import { toast } from "sonner";
 import { DocumentItem } from "@/types";
+import { RejectLeadDialog } from "@/components/leads/reject-lead-dialog";
+import { RevertLeadDialog } from "@/components/leads/revert-lead-dialog";
 
 export default function LeadDetailPage() {
   const { id } = useParams() as { id: string };
@@ -57,6 +59,8 @@ export default function LeadDetailPage() {
   const [loading, setLoading] = useState(true);
   const [isUpdating, setIsUpdating] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [isRejectDialogOpen, setIsRejectDialogOpen] = useState(false);
+  const [isRevertDialogOpen, setIsRevertDialogOpen] = useState(false);
 
   const [showLogForm, setShowLogForm] = useState(false);
   const [newLog, setNewLog] = useState({ summary: "", next_step: "", follow_up_date: "" });
@@ -65,6 +69,7 @@ export default function LeadDetailPage() {
   const [newTask, setNewTask] = useState({
     title: "",
     dueDate: "",
+    assigned_to: "current-user",
     taskType: "Follow-up" as Task["taskType"],
   });
   const [activeTaskDoc, setActiveTaskDoc] = useState<Task | null>(null);
@@ -93,22 +98,6 @@ export default function LeadDetailPage() {
   }, [id]);
 
   const [isProjectDialogOpen, setIsProjectDialogOpen] = useState(false);
-
-  const deleteLead = async () => {
-    if (!confirm("Are you sure you want to delete this lead? This action cannot be undone."))
-      return;
-    setIsUpdating(true);
-    try {
-      const res = await fetch(`/api/leads/${id}`, { method: "DELETE" });
-      if (res.ok) {
-        router.push("/leads");
-      }
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setIsUpdating(false);
-    }
-  };
 
   const updateLead = async (data: Partial<Lead>) => {
     setIsUpdating(true);
@@ -167,7 +156,7 @@ export default function LeadDetailPage() {
         const saved = await res.json();
         setTasks([saved, ...tasks]);
         setShowTaskForm(false);
-        setNewTask({ title: "", dueDate: "", taskType: "Follow-up" });
+        setNewTask({ title: "", dueDate: "", assigned_to: "current-user", taskType: "Follow-up" });
       }
     } catch (e) {
       console.error(e);
@@ -202,7 +191,7 @@ export default function LeadDetailPage() {
       });
       if (res.ok) {
         setTasks(tasks.filter((t) => t.id !== taskId));
-        toast.success("Task purged");
+        toast.success("Task deleted successfully");
       }
     } catch (e) {
       console.error(e);
@@ -248,8 +237,23 @@ export default function LeadDetailPage() {
         onOpenChange={setIsEditDialogOpen}
         lead={lead}
         onSuccess={(updated) => setLead(updated)}
-        onDelete={deleteLead}
       />
+      {lead && (
+        <RejectLeadDialog
+          open={isRejectDialogOpen}
+          onOpenChange={setIsRejectDialogOpen}
+          lead={lead}
+          onSuccess={(updated) => setLead(updated)}
+        />
+      )}
+      {lead && (
+        <RevertLeadDialog
+          open={isRevertDialogOpen}
+          onOpenChange={setIsRevertDialogOpen}
+          lead={lead}
+          onSuccess={(updated) => setLead(updated)}
+        />
+      )}
       <ProjectDialog
         open={isProjectDialogOpen}
         onOpenChange={setIsProjectDialogOpen}
@@ -268,20 +272,45 @@ export default function LeadDetailPage() {
         description={`Recorded on ${new Date(lead.createdAt || "").toLocaleDateString()}`}
         actions={
           <div className="flex gap-3">
-            <Button
-              variant="outline"
-              className="rounded-full px-6"
-              onClick={() => setIsEditDialogOpen(true)}
-            >
-              <Edit2 className="w-4 h-4 mr-2" /> Edit
+            <Button variant="outline" className="rounded-full px-6" onClick={() => router.back()}>
+              Back
             </Button>
-            {lead.status !== "converted" && (
+            {lead.status !== "rejected" && (
+              <Button
+                variant="outline"
+                className="rounded-full px-6"
+                onClick={() => setIsEditDialogOpen(true)}
+              >
+                <Edit2 className="w-4 h-4 mr-2" /> Edit Personal Info
+              </Button>
+            )}
+            {lead.status === "rejected" && (
+              <Button
+                variant="outline"
+                className="rounded-full px-6 text-zinc-600 border-zinc-200"
+                onClick={() => setIsRevertDialogOpen(true)}
+                disabled={isUpdating}
+              >
+                <ArrowRightCircle className="w-4 h-4 mr-2 rotate-180" /> Revert Status
+              </Button>
+            )}
+            {lead.status !== "converted" && lead.status !== "rejected" && (
               <Button
                 onClick={() => setIsProjectDialogOpen(true)}
                 disabled={isUpdating}
                 className="rounded-full px-8 bg-zinc-900 text-white"
               >
-                Standardize to Project
+                Initiate Project
+              </Button>
+            )}
+            {lead.status !== "rejected" && lead.status !== "converted" && (
+              <Button
+                variant="outline"
+                className="rounded-full px-6 text-red-500 border-red-200 hover:text-red-700 hover:bg-red-50"
+                onClick={() => setIsRejectDialogOpen(true)}
+                disabled={isUpdating}
+              >
+                Reject Lead
               </Button>
             )}
           </div>
@@ -298,28 +327,23 @@ export default function LeadDetailPage() {
               <span className="text-xs">{lead.email}</span>
             </div>
           )}
-          <StatusBadge label={lead.status} variant="zinc" className="bg-slate-50 border-none" />
+          <StatusBadge
+            label={lead.status}
+            variant={
+              lead.status === "converted"
+                ? "green"
+                : lead.status === "rejected"
+                  ? "red"
+                  : lead.status === "new"
+                    ? "yellow"
+                    : lead.status === "contacted"
+                      ? "blue"
+                      : "purple"
+            }
+          />
           <StatusBadge label={lead.source?.replace("_", " ") || "Referral"} variant="purple" />
         </div>
       </PageHeader>
-
-      <div className="bg-white p-2 rounded-xl border border-slate-100 shadow-sm mt-8 flex flex-wrap gap-2">
-        {(["new", "contacted", "qualified", "converted", "lost"] as Lead["status"][]).map((s) => (
-          <button
-            key={s}
-            onClick={() => lead.status !== s && updateLead({ status: s })}
-            disabled={lead.status === "converted" || lead.status === "lost"}
-            className={cn(
-              "flex-1 py-3 px-4 rounded-lg text-[10px] font-black uppercase tracking-[0.2em] transition-all",
-              lead.status === s
-                ? "bg-zinc-900 text-white shadow-xl scale-[1.02]"
-                : "text-slate-400 hover:bg-slate-50"
-            )}
-          >
-            {s}
-          </button>
-        ))}
-      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-12">
         <div className="lg:col-span-2 space-y-4">
@@ -355,7 +379,7 @@ export default function LeadDetailPage() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label>Next Vector</Label>
+                      <Label>Next Agenda</Label>
                       <Input
                         placeholder="Agreed next action..."
                         value={newLog.next_step}
@@ -365,7 +389,7 @@ export default function LeadDetailPage() {
                   </div>
                   <div className="flex gap-4 items-end">
                     <div className="flex-1 space-y-2">
-                      <Label>Follow-up Coordinate</Label>
+                      <Label>Scheduled Date of follow up</Label>
                       <Input
                         type="date"
                         value={newLog.follow_up_date}
@@ -373,7 +397,7 @@ export default function LeadDetailPage() {
                       />
                     </div>
                     <Button onClick={addCallLog} disabled={isUpdating}>
-                      Commit Log
+                      Create interaction
                     </Button>
                   </div>
                 </div>
@@ -450,7 +474,7 @@ export default function LeadDetailPage() {
                 className="text-[10px] font-bold uppercase tracking-widest text-slate-400 hover:text-zinc-900"
                 asChild
               >
-                <Link href={`/site-visit/new?leadId=${lead.id}`}>Initiate Survey</Link>
+                <Link href={`/site-visit/new?leadId=${lead.id}`}>Create Site Visit</Link>
               </Button>
             </CardHeader>
             <CardContent className="p-0">
@@ -544,6 +568,25 @@ export default function LeadDetailPage() {
                       </Select>
                     </div>
                     <div className="space-y-2">
+                      <Label>Assignee</Label>
+                      <Select
+                        value={newTask.assigned_to}
+                        onValueChange={(val) => setNewTask({ ...newTask, assigned_to: val })}
+                      >
+                        <SelectTrigger className="h-10 text-xs">
+                          <SelectValue placeholder="Assign User" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="current-user">Self</SelectItem>
+                          <SelectItem value="john-doe">John Doe</SelectItem>
+                          <SelectItem value="priya-d">Priya D</SelectItem>
+                          <SelectItem value="hitesh-g">Hitesh G</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
                       <Label>Deadline</Label>
                       <Input
                         type="date"
@@ -558,7 +601,7 @@ export default function LeadDetailPage() {
                     onChange={(e) => setNewTask({ ...newTask, title: e.target.value })}
                   />
                   <Button className="w-full" onClick={addTask} disabled={isUpdating}>
-                    Commit Action
+                    Add Action
                   </Button>
                 </div>
               )}
@@ -645,7 +688,7 @@ export default function LeadDetailPage() {
           <DocumentSection
             documents={lead.documents || []}
             onUpdate={async (docs) => await updateLead({ documents: docs })}
-            title="Curation of Artifacts"
+            title="Related Documents"
             isUpdating={isUpdating}
           />
         </div>

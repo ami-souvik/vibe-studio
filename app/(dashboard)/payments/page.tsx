@@ -69,7 +69,7 @@ export default function PaymentsPage() {
       const res = await fetch(`/api/payments/${id}`, { method: "DELETE" });
       if (res.ok) {
         setPayments(payments.filter((p) => p.id !== id));
-        toast.success("Payment record purged");
+        toast.success("Payment record deleted successfully");
       } else {
         toast.error("Failed to delete record");
       }

@@ -44,13 +44,13 @@ export default function SiteVisitsPage() {
       const res = await fetch(`/api/site-visit/${id}`, { method: "DELETE" });
       if (res.ok) {
         setVisits(visits.filter((v) => v.id !== id));
-        toast.success("Survey record purged");
+        toast.success("Survey record deleted successfully");
       } else {
         toast.error("Failed to delete record");
       }
     } catch (e) {
       console.error(e);
-      toast.error("Internal delete error");
+      toast.error("An error occurred while deleting");
     }
   };
 

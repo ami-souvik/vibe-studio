@@ -142,14 +142,14 @@ export default function FinancePage() {
     try {
       const res = await fetch(`/api/transactions/${id}`, { method: "DELETE" });
       if (res.ok) {
-        toast.success("Fiscal record purged");
+        toast.success("Billing record deleted successfully");
         fetchTransactions();
       } else {
-        toast.error("Failed to purge record");
+        toast.error("Failed to delete record");
       }
     } catch (e) {
       console.error(e);
-      toast.error("Network error during purge");
+      toast.error("Network error during deletion");
     }
   };
 
@@ -194,7 +194,7 @@ export default function FinancePage() {
               className="rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,0.1)]"
             >
               <Plus className="w-4 h-4 mr-2" />
-              Fiscal Record
+              Add Billing Record
             </Button>
           </div>
         }
@@ -437,7 +437,7 @@ export default function FinancePage() {
                     colSpan={5}
                     className="py-20 text-center text-slate-300 italic font-serif"
                   >
-                    No fiscal records captured for this month.
+                    No billing records found for this month.
                   </TableCell>
                 </TableRow>
               ) : (

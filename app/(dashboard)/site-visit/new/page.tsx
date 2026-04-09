@@ -1,18 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
-import { SiteVisitForm } from "@/components/site-visit/form";
+import { useEffect, useState, useRef } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
+import { SiteVisitForm, SiteVisitFormHandle } from "@/components/site-visit/form";
 import { PageHeader } from "@/components/dashboard/page-header";
+import { Button } from "@/components/ui/button";
 import { SiteVisitDraft } from "@/types";
-import { Loader2 } from "lucide-react";
+import { Loader2, Save, X } from "lucide-react";
 
 export default function NewSiteVisitPage() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const leadId = searchParams.get("leadId");
   const editId = searchParams.get("id");
   const [initialData, setInitialData] = useState<SiteVisitDraft | null>(null);
   const [loading, setLoading] = useState(!!editId);
+  const formRef = useRef<SiteVisitFormHandle>(null);
 
   useEffect(() => {
     if (editId) {
@@ -46,19 +49,40 @@ export default function NewSiteVisitPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-20">
       <PageHeader
         title={initialData ? "Edit Site Survey" : "Schedule Site Visit"}
         description={
           initialData
             ? `Updating technical survey records for ${initialData.propertyInfo.location}.`
-            : "Initialize a new on-site consultation. We'll notify the team once schedule is confirmed."
+            : "Initialize a new on-site consultation and capture technical site data."
+        }
+        actions={
+          <div className="flex gap-3">
+            <Button
+              variant="outline"
+              className="rounded-full px-6 text-slate-500 border-slate-200"
+              onClick={() => router.back()}
+            >
+              <X className="w-4 h-4 mr-2" /> Discard
+            </Button>
+            <Button
+              className="rounded-full px-8 bg-zinc-900 text-white shadow-xl shadow-zinc-200"
+              onClick={() => formRef.current?.submit()}
+            >
+              <Save className="w-4 h-4 mr-2" />
+              {initialData ? "Update Survey" : "Save Survey"}
+            </Button>
+          </div>
         }
       />
-      <SiteVisitForm
-        leadId={leadId || initialData?.leadId || ""}
-        initialData={initialData || undefined}
-      />
+      <div className="bg-slate-50/30 rounded-[32px] p-8 min-h-[calc(100vh-200px)]">
+        <SiteVisitForm
+          ref={formRef}
+          leadId={leadId || initialData?.leadId || ""}
+          initialData={initialData || undefined}
+        />
+      </div>
     </div>
   );
 }

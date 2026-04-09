@@ -19,8 +19,9 @@ import {
   SelectItem,
 } from "@/components/ui/core";
 import { Lead } from "@/types";
-import { Plus, Phone, MessageCircle, Search, Trash } from "lucide-react";
+import { Plus, Phone, MessageCircle, Search, Edit2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { toast } from "sonner";
 import { LeadDialog } from "@/components/leads/lead-dialog";
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -55,22 +56,6 @@ export default function LeadsPage() {
       });
   }, [search, statusFilter, sourceFilter]);
 
-  const handleDelete = async (id: string) => {
-    if (!confirm("Are you sure you want to permanently delete this lead?")) return;
-    try {
-      const res = await fetch(`/api/leads/${id}`, { method: "DELETE" });
-      if (res.ok) {
-        setLeads(leads.filter((l) => l.id !== id));
-        toast.success("Lead record purged");
-      } else {
-        toast.error("Failed to delete record");
-      }
-    } catch (e) {
-      console.error(e);
-      toast.error("Internal delete error");
-    }
-  };
-
   const isOverdue = (date?: string) => {
     if (!date) return false;
     return new Date(date) < new Date();
@@ -79,13 +64,13 @@ export default function LeadsPage() {
   return (
     <PageContainer>
       <PageHeader
-        title="Leads Pipeline"
+        title="Leads Overview"
         description="Manage and track your customer conversions."
         actions={
           <>
             <Button onClick={() => setIsCreateDialogOpen(true)}>
               <Plus className="w-4 h-4 mr-2" />
-              Capture New Lead
+              Add Lead
             </Button>
             <LeadDialog
               open={isCreateDialogOpen}
@@ -117,7 +102,7 @@ export default function LeadsPage() {
             <SelectItem value="contacted">Contacted</SelectItem>
             <SelectItem value="qualified">Qualified</SelectItem>
             <SelectItem value="converted">Converted</SelectItem>
-            <SelectItem value="lost">Lost</SelectItem>
+            <SelectItem value="rejected">Rejected</SelectItem>
           </SelectContent>
         </Select>
         <Select value={sourceFilter} onValueChange={(val) => setSourceFilter(val)}>
@@ -160,7 +145,11 @@ export default function LeadsPage() {
                     onClick={() => router.push(`/leads/${lead.id}`)}
                   >
                     <TableCell>
-                      <div className="font-bold text-slate-900">{lead.name}</div>
+                      <Link href={`/leads/${lead.id}`} onClick={(e) => e.stopPropagation()}>
+                        <div className="font-bold text-zinc-900 underline hover:text-zinc-600 transition-colors">
+                          {lead.name}
+                        </div>
+                      </Link>
                       <div className="text-[10px] text-slate-300 font-mono">
                         {lead.id.slice(0, 8)}
                       </div>
@@ -185,7 +174,7 @@ export default function LeadsPage() {
                         variant={
                           lead.status === "converted"
                             ? "green"
-                            : lead.status === "lost"
+                            : lead.status === "rejected"
                               ? "red"
                               : lead.status === "new"
                                 ? "yellow"
@@ -242,13 +231,13 @@ export default function LeadsPage() {
                         <Button
                           variant="ghost"
                           size="icon-sm"
-                          className="text-slate-300 hover:text-red-600 hover:bg-red-50"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDelete(lead.id);
-                          }}
+                          className="text-slate-300 hover:text-zinc-900 hover:bg-slate-50"
+                          asChild
+                          onClick={(e) => e.stopPropagation()}
                         >
-                          <Trash className="w-4 h-4" />
+                          <Link href={`/leads/${lead.id}`}>
+                            <Edit2 className="w-4 h-4" />
+                          </Link>
                         </Button>
                       </div>
                     </TableCell>
@@ -268,7 +257,7 @@ export default function LeadsPage() {
                   variant={
                     lead.status === "converted"
                       ? "green"
-                      : lead.status === "lost"
+                      : lead.status === "rejected"
                         ? "red"
                         : lead.status === "new"
                           ? "yellow"

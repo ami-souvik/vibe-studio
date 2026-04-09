@@ -108,7 +108,7 @@ export function AgenticChatPanel() {
     return (
       <Button
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-8 right-8 h-14 w-14 rounded-none bg-slate-900 border-2 border-slate-900 text-white shadow-[8px_8px_0px_0px_rgba(0,0,0,0.1)] hover:translate-y-[-2px] hover:translate-x-[-2px] hover:shadow-[10px_10px_0px_0px_rgba(0,0,0,0.1)] transition-all z-50 group"
+        className="fixed bottom-8 right-8 h-16 w-16 rounded-full bg-slate-900 text-white shadow-2xl hover:scale-105 active:scale-95 transition-all z-50 flex items-center justify-center p-0 group"
       >
         <MessageSquare className="h-6 w-6 group-hover:scale-110 transition-transform" />
       </Button>

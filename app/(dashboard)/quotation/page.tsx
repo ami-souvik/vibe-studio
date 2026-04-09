@@ -81,7 +81,7 @@ export default function QuotationPage() {
 
   const handleClone = async (original: Quotation, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!confirm("Clone this estimation artifact?")) return;
+    if (!confirm("Clone this quotation?")) return;
 
     try {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -106,7 +106,7 @@ export default function QuotationPage() {
       if (res.ok) {
         const cloned = await res.json();
         setQuotations([cloned, ...quotations]);
-        toast.success("Artifact cloned successfully");
+        toast.success("Quotation cloned successfully");
       } else {
         toast.error("Clone operation failed");
       }
