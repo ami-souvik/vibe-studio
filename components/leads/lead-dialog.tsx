@@ -32,7 +32,6 @@ interface LeadDialogProps {
   onOpenChange: (open: boolean) => void;
   lead?: Lead | null;
   onSuccess?: (lead: Lead) => void;
-  onDelete?: (id: string) => void;
 }
 
 const formSchema = leadSchema.pick({
@@ -41,11 +40,12 @@ const formSchema = leadSchema.pick({
   email: true,
   source: true,
   status: true,
+  rejected_reason: true,
 });
 
 type LeadFormData = z.infer<typeof formSchema>;
 
-export function LeadDialog({ open, onOpenChange, lead, onSuccess, onDelete }: LeadDialogProps) {
+export function LeadDialog({ open, onOpenChange, lead, onSuccess }: LeadDialogProps) {
   const [loading, setLoading] = useState(false);
   const isEdit = !!lead;
 
@@ -54,6 +54,7 @@ export function LeadDialog({ open, onOpenChange, lead, onSuccess, onDelete }: Le
     handleSubmit,
     control,
     reset,
+    watch,
     formState: { errors },
   } = useForm<LeadFormData>({
     resolver: zodResolver(formSchema) as unknown as Resolver<LeadFormData>,
@@ -63,6 +64,7 @@ export function LeadDialog({ open, onOpenChange, lead, onSuccess, onDelete }: Le
       email: "",
       source: "facebook_ads",
       status: "new",
+      rejected_reason: "",
     },
   });
 
@@ -75,6 +77,7 @@ export function LeadDialog({ open, onOpenChange, lead, onSuccess, onDelete }: Le
           email: lead.email || "",
           source: lead.source as LeadFormData["source"],
           status: lead.status as LeadFormData["status"],
+          rejected_reason: lead.rejected_reason || "",
         });
       } else {
         reset({
@@ -83,6 +86,7 @@ export function LeadDialog({ open, onOpenChange, lead, onSuccess, onDelete }: Le
           email: "",
           source: "facebook_ads",
           status: "new",
+          rejected_reason: "",
         });
       }
     }
@@ -226,7 +230,7 @@ export function LeadDialog({ open, onOpenChange, lead, onSuccess, onDelete }: Le
                       <SelectItem value="contacted">Contacted</SelectItem>
                       <SelectItem value="qualified">Qualified</SelectItem>
                       <SelectItem value="converted">Converted</SelectItem>
-                      <SelectItem value="lost">Lost</SelectItem>
+                      <SelectItem value="rejected">Rejected</SelectItem>
                     </SelectContent>
                   </Select>
                 )}
@@ -234,23 +238,21 @@ export function LeadDialog({ open, onOpenChange, lead, onSuccess, onDelete }: Le
             </div>
           </div>
 
-          <DialogFooter className="pt-6 flex flex-col md:flex-row items-center justify-between gap-4 border-t border-slate-100 mt-6 pt-6">
-            <div className="flex w-full md:w-auto">
-              {isEdit && onDelete && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => {
-                    onDelete(lead.id);
-                    onOpenChange(false);
-                  }}
-                  className="text-red-500 hover:text-red-700 hover:bg-red-50 rounded-none font-bold uppercase tracking-widest text-[10px] w-full md:w-auto"
-                >
-                  <Trash className="w-4 h-4 mr-2" />
-                  Delete Record
-                </Button>
-              )}
+          {watch("status") === "rejected" && (
+            <div className="space-y-2 pt-4 border-t border-slate-100">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                Reason for Rejection *
+              </Label>
+              <Input
+                {...register("rejected_reason")}
+                placeholder="Specify the reason context..."
+                className="h-12 rounded-none border-slate-200 focus:border-slate-900 transition-colors bg-slate-50/10"
+              />
             </div>
+          )}
+
+          <DialogFooter className="pt-6 flex flex-col md:flex-row items-center justify-between gap-4 border-t border-slate-100 mt-6 pt-6">
+            <div className="flex w-full md:w-auto" />
             <div className="flex items-center gap-3 w-full md:w-auto justify-end">
               <Button
                 type="button"

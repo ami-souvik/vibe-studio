@@ -13,7 +13,7 @@ export const leadSchema = z.object({
   phone: z.string().min(10, "Valid phone number is required"),
   email: z.string().email().optional().or(z.literal("")),
   source: z.enum(["facebook_ads", "whatsapp", "referral", "other"]).default("facebook_ads"),
-  status: z.enum(["new", "contacted", "qualified", "converted", "lost"]).default("new"),
+  status: z.enum(["new", "contacted", "qualified", "converted", "rejected"]).default("new"),
   lead_score: z.number().optional().default(0),
   property_type: z.enum(["flat", "house", "office"]).optional(),
   bhk: z.union([z.string(), z.number()]).optional(),
@@ -22,6 +22,7 @@ export const leadSchema = z.object({
   last_contacted_at: z.string().optional(),
   next_follow_up: z.string().optional(),
   documents: z.array(documentSchema).optional().default([]),
+  rejected_reason: z.string().optional(),
 });
 
 export const callLogSchema = z.object({

@@ -115,7 +115,7 @@ export function ProjectDialog({ open, onOpenChange, lead, siteVisitId }: Project
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl bg-background border-2 border-slate-900 shadow-[12px_12px_0px_0px_rgba(0,0,0,0.1)] rounded-none p-0 overflow-hidden">
         <DialogHeader className="p-6 bg-white border-b border-border/50">
-          <DialogTitle className="text-2xl font-bold font-serif">Initialize Execution</DialogTitle>
+          <DialogTitle className="text-2xl font-bold font-serif">Initiate Project</DialogTitle>
           <DialogDescription className="text-slate-400">
             Formal transformation of lead credentials into an operational project.
           </DialogDescription>

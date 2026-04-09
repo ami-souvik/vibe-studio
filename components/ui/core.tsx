@@ -15,10 +15,7 @@ export function Card({
   const Comp = asChild ? Slot.Root : "div";
   return (
     <Comp
-      className={cn(
-        "rounded-[24px] border-4 border-slate-100 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden",
-        className
-      )}
+      className={cn("rounded-[24px] glass-card overflow-hidden border border-white/20", className)}
       {...props}
     />
   );

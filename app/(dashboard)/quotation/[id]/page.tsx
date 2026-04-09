@@ -91,7 +91,7 @@ export default function QuotationDetailPage() {
         </Button>
         <div className="flex gap-4">
           <StatusBadge
-            label="Finalized Artifact"
+            label="Finalized Quotation"
             variant="zinc"
             className="bg-slate-50 border-none"
           />

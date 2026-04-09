@@ -74,7 +74,7 @@ export default function DashboardPage() {
         actions={
           <Button onClick={() => router.push("/leads")}>
             <Plus className="w-4 h-4 mr-2" />
-            New Perspective
+            Add Lead
           </Button>
         }
       />
@@ -135,7 +135,7 @@ export default function DashboardPage() {
           <div className="flex items-center justify-between px-2">
             <h3 className="text-xs font-black uppercase tracking-[0.2em] text-zinc-900 flex items-center gap-2">
               <Activity className="w-4 h-4" />
-              Recent Artifacts
+              Recent Activity
             </h3>
             <Button
               variant="ghost"
@@ -220,7 +220,7 @@ export default function DashboardPage() {
         {/* Quick Actions / Shortcuts */}
         <div className="space-y-6">
           <h3 className="text-xs font-black uppercase tracking-[0.2em] text-zinc-900 px-2">
-            Rapid Operations
+            Quick Actions
           </h3>
           <div className="grid grid-cols-2 gap-4">
             {[
@@ -231,9 +231,9 @@ export default function DashboardPage() {
                 color: "bg-blue-50/50 text-blue-600",
               },
               {
-                label: "Lead Pipeline",
-                route: "/leads",
-                icon: Target,
+                label: "Open Tasks",
+                route: "/tasks",
+                icon: Activity,
                 color: "bg-purple-50/50 text-purple-600",
               },
               {
@@ -272,7 +272,7 @@ export default function DashboardPage() {
           <Card className="bg-zinc-900 text-white relative overflow-hidden group cursor-pointer shadow-xl">
             <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 blur-3xl -mr-16 -mt-16 group-hover:bg-white/10 transition-all duration-700" />
             <div className="relative z-10 space-y-4">
-              <h4 className="text-xl font-bold tracking-tight">Standardize Your Atelier</h4>
+              <h4 className="text-xl font-bold tracking-tight">Manage Pricing Catalog</h4>
               <p className="text-sm text-zinc-400 leading-relaxed max-w-[240px]">
                 Keep your pricing current. Update the master rate list for all new estimations.
               </p>
@@ -281,7 +281,7 @@ export default function DashboardPage() {
                 className="rounded-full border-zinc-700 bg-transparent text-white hover:bg-zinc-800 hover:border-zinc-600 transition-all"
                 onClick={() => router.push("/master-list")}
               >
-                Open Price Master
+                Open Price List
               </Button>
             </div>
           </Card>

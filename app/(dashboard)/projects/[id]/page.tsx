@@ -154,7 +154,7 @@ export default function ProjectDetailPage() {
 
   const handleClone = async (original: Quotation, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!confirm("Clone this estimation artifact?")) return;
+    if (!confirm("Clone this quotation?")) return;
 
     try {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -178,7 +178,7 @@ export default function ProjectDetailPage() {
       if (res.ok) {
         const cloned = await res.json();
         setQuotations([cloned, ...quotations]);
-        toast.success("Artifact cloned successfully");
+        toast.success("Quotation cloned successfully");
       } else {
         toast.error("Clone operation failed");
       }
@@ -224,7 +224,7 @@ export default function ProjectDetailPage() {
             </Button>
             <Button asChild>
               <Link href={`/quotation/new?projectId=${project.id}`}>
-                <Plus className="w-4 h-4 mr-2" /> Estimation Artifact
+                <Plus className="w-4 h-4 mr-2" /> Create Quotation
               </Link>
             </Button>
           </div>
@@ -338,7 +338,7 @@ export default function ProjectDetailPage() {
                     <CardDescription>
                       Due {new Date(task.dueDate).toLocaleDateString()}
                       {task.documents && task.documents.length > 0 && (
-                        <span>&bull; {task.documents.length} Artifacts</span>
+                        <span>&bull; {task.documents.length} Documents</span>
                       )}
                     </CardDescription>
                   </div>
@@ -425,7 +425,7 @@ export default function ProjectDetailPage() {
               {[
                 { title: "Material curation requested", user: "Ravi S.", time: "2h ago" },
                 { title: "Standard audit completed", user: "Priya D.", time: "5h ago" },
-                { title: "Blueprint sequence commit", user: "Hitesh G.", time: "Yesterday" },
+                { title: "Project stage completed", user: "Hitesh G.", time: "Yesterday" },
               ].map((update, i) => (
                 <div key={i} className="flex gap-4 group/item cursor-pointer">
                   <div className="w-1 h-8 bg-zinc-700 rounded-full group-hover/item:bg-white transition-all duration-300 shrink-0" />
@@ -543,7 +543,7 @@ export default function ProjectDetailPage() {
           <DocumentSection
             documents={project.documents || []}
             onUpdate={updateProjectDocs}
-            title="Artifact Repository"
+            title="Documents"
             isUpdating={isUpdating}
           />
         </div>

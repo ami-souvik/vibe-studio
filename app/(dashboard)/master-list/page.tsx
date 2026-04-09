@@ -231,7 +231,7 @@ export default function MasterListPage() {
           <DialogHeader className="p-8 border-b border-slate-50 flex flex-row items-center justify-between shrink-0">
             <div className="space-y-1">
               <DialogTitle className="text-2xl font-black text-zinc-900 leading-none">
-                Artifact Inspection
+                Item Details
               </DialogTitle>
               <DialogDescription className="text-slate-400 font-bold uppercase text-[10px] tracking-widest mt-1">
                 Reviewing Point-in-time Snapshot
@@ -516,7 +516,7 @@ export default function MasterListPage() {
                 <TableRow>
                   <TableCell colSpan={10} className="p-24 text-center">
                     <p className="text-slate-400 font-bold uppercase text-[10px] tracking-widest">
-                      No artifacts found matching your query
+                      No items found matching your query
                     </p>
                   </TableCell>
                 </TableRow>
@@ -576,7 +576,7 @@ export default function MasterListPage() {
                     </div>
                     <div className="space-y-1 border-l border-slate-100 pl-4">
                       <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest text-left">
-                        Committed
+                        Saved
                       </p>
                       <p className="text-xs font-bold text-zinc-600">
                         {new Date(version.updatedAt).toLocaleDateString()}

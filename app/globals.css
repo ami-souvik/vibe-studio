@@ -115,6 +115,19 @@
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    background-image:
+      radial-gradient(circle at top left, rgba(124, 58, 237, 0.04), transparent 35%),
+      radial-gradient(circle at top right, rgba(56, 189, 248, 0.04), transparent 35%),
+      radial-gradient(circle at bottom left, rgba(236, 72, 153, 0.03), transparent 35%);
+    background-attachment: fixed;
+  }
+
+  .glass-card {
+    @apply bg-white/80 backdrop-blur-xl border-white/20 shadow-[0_8px_30px_rgb(0,0,0,0.04)];
+  }
+
+  .dark .glass-card {
+    @apply bg-zinc-900/80 border-zinc-800/50 shadow-[0_8px_30px_rgb(0,0,0,0.1)];
   }
 
   h1,
