@@ -6,12 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/core";
 import { FileText, Download, Plus, Loader2, Trash } from "lucide-react";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 interface DocumentSectionProps {
   documents: DocumentItem[];
   onUpdate: (docs: DocumentItem[]) => Promise<void>;
   title?: string;
   isUpdating?: boolean;
+  className?: string;
 }
 
 export function DocumentSection({
@@ -19,6 +21,7 @@ export function DocumentSection({
   onUpdate,
   title = "Documents",
   isUpdating,
+  className,
 }: DocumentSectionProps) {
   const [uploading, setUploading] = useState(false);
 
@@ -88,9 +91,9 @@ export function DocumentSection({
   };
 
   return (
-    <Card className="rounded-none border-slate-200 shadow-none">
-      <CardHeader className="bg-slate-50 border-b flex flex-row items-center justify-between py-4 px-6">
-        <CardTitle className="text-sm font-bold flex items-center gap-2 font-serif">
+    <Card className={cn("rounded-[24px] border-slate-100 shadow-sm overflow-hidden", className)}>
+      <CardHeader className="bg-slate-50/50 border-b border-slate-100 flex flex-row items-center justify-between py-4 px-6">
+        <CardTitle className="text-sm font-bold flex items-center gap-2 text-zinc-900">
           <FileText className="w-5 h-5 text-slate-400" /> {title}
         </CardTitle>
         <div>
@@ -103,7 +106,7 @@ export function DocumentSection({
           />
           <label htmlFor="doc-upload">
             <div
-              className={`cursor-pointer h-9 px-4 text-xs bg-slate-900 border border-slate-900 text-white flex items-center justify-center font-bold uppercase tracking-widest transition-all hover:bg-white hover:text-slate-900 ${uploading || isUpdating ? "opacity-50 pointer-events-none" : ""}`}
+              className={`cursor-pointer h-9 px-4 text-xs bg-zinc-900 border border-zinc-900 text-white flex items-center justify-center font-bold uppercase tracking-widest transition-all hover:bg-zinc-800 rounded-full ${uploading || isUpdating ? "opacity-50 pointer-events-none" : ""}`}
             >
               {uploading ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin mr-2" />
@@ -128,7 +131,7 @@ export function DocumentSection({
               className="p-5 flex justify-between items-center group hover:bg-slate-50/80 transition-colors"
             >
               <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-none bg-white border border-slate-200 flex items-center justify-center text-slate-400 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.05)]">
+                <div className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400 shadow-sm">
                   <FileText className="w-5 h-5" />
                 </div>
                 <div>
@@ -142,7 +145,7 @@ export function DocumentSection({
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-8 rounded-none border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-white text-[10px] uppercase font-bold tracking-widest px-3"
+                  className="h-8 rounded-full border-slate-100 text-slate-600 hover:text-zinc-900 hover:bg-slate-50 text-[10px] uppercase font-bold tracking-widest px-4 shadow-sm"
                   onClick={() => handleDownload(d)}
                 >
                   <Download className="w-3.5 h-3.5 mr-1.5" /> View
@@ -150,7 +153,7 @@ export function DocumentSection({
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  className="h-8 w-8 rounded-none text-slate-300 hover:text-red-600 hover:bg-red-50"
+                  className="h-8 w-8 rounded-full text-slate-300 hover:text-red-600 hover:bg-red-50"
                   onClick={() => handleDelete(d.id)}
                 >
                   <Trash className="w-4 h-4" />

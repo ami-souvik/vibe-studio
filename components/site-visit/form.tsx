@@ -73,7 +73,14 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
       );
     };
 
-    const { register, control, handleSubmit, watch, setValue } = useForm<SiteVisitFormData>({
+    const {
+      register,
+      control,
+      handleSubmit,
+      watch,
+      setValue,
+      formState: { errors },
+    } = useForm<SiteVisitFormData>({
       resolver: zodResolver(siteVisitSchema) as unknown as Resolver<SiteVisitFormData>,
       defaultValues: {
         leadId,
@@ -279,9 +286,17 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
                 </Label>
                 <Input
                   type="number"
-                  {...register("propertyInfo.bhk", { valueAsNumber: true, required: true })}
-                  className="h-11 rounded-xl"
+                  {...register("propertyInfo.bhk", {
+                    valueAsNumber: true,
+                    required: "BHK is required",
+                  })}
+                  className={cn("h-11 rounded-xl", errors.propertyInfo?.bhk && "border-red-500")}
                 />
+                {errors.propertyInfo?.bhk && (
+                  <p className="text-[10px] text-red-500 font-bold uppercase mt-1">
+                    {errors.propertyInfo.bhk.message}
+                  </p>
+                )}
               </div>
               <div className="space-y-2">
                 <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
@@ -298,10 +313,18 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
                   Location <span className="text-red-500">*</span>
                 </Label>
                 <Input
-                  {...register("propertyInfo.location", { required: true })}
-                  className="h-11 rounded-xl"
+                  {...register("propertyInfo.location", { required: "Location is required" })}
+                  className={cn(
+                    "h-11 rounded-xl",
+                    errors.propertyInfo?.location && "border-red-500"
+                  )}
                   placeholder="Bandra, Mumbai"
                 />
+                {errors.propertyInfo?.location && (
+                  <p className="text-[10px] text-red-500 font-bold uppercase mt-1">
+                    {errors.propertyInfo.location.message}
+                  </p>
+                )}
               </div>
             </div>
           )}
