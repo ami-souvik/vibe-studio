@@ -68,7 +68,7 @@ export const siteVisitSchema = z.object({
     type: z.enum(["flat", "house"]),
     bhk: z.number(),
     area: z.number(),
-    location: z.string(),
+    location: z.string().min(1, "Location is required"),
   }),
   measurements: z.array(
     z.object({

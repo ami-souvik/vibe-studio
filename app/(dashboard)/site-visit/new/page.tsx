@@ -6,7 +6,7 @@ import { SiteVisitForm, SiteVisitFormHandle } from "@/components/site-visit/form
 import { PageHeader } from "@/components/dashboard/page-header";
 import { Button } from "@/components/ui/button";
 import { SiteVisitDraft } from "@/types";
-import { Loader2, Save, X } from "lucide-react";
+import { Loader2, Save, ArrowLeft } from "lucide-react";
 
 export default function NewSiteVisitPage() {
   const searchParams = useSearchParams();
@@ -64,7 +64,7 @@ export default function NewSiteVisitPage() {
               className="rounded-full px-6 text-slate-500 border-slate-200"
               onClick={() => router.back()}
             >
-              <X className="w-4 h-4 mr-2" /> Discard
+              <ArrowLeft className="w-4 h-4 mr-2" /> Back
             </Button>
             <Button
               className="rounded-full px-8 bg-zinc-900 text-white shadow-xl shadow-zinc-200"
