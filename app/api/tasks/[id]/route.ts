@@ -74,7 +74,17 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     });
 
     const response = await db.send(command);
-    return Response.json(response.Attributes);
+
+    const updatedTask = {
+      ...response.Attributes,
+      id: id,
+    };
+
+    if (documents) {
+      console.log(`Persistent check: Saved ${documents.length} documents for Task ${id}`);
+    }
+
+    return Response.json(updatedTask);
   } catch (error) {
     console.error("PUT Task error:", error);
     return new Response("Internal Server Error", { status: 500 });

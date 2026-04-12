@@ -92,7 +92,19 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     });
 
     const response = await db.send(command);
-    return Response.json(response.Attributes);
+
+    const updatedVisit = {
+      ...response.Attributes,
+      id: id,
+    };
+
+    if (data.documents) {
+      console.log(
+        `Persistent check: Saved ${data.documents.length} documents for Site Visit ${id}`
+      );
+    }
+
+    return Response.json(updatedVisit);
   } catch (error) {
     console.error("PUT Site Visit error:", error);
     return new Response("Internal Server Error", { status: 500 });
