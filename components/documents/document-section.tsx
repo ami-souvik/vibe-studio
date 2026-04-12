@@ -31,26 +31,24 @@ export function DocumentSection({
 
     setUploading(true);
     try {
-      // 1. Get Presigned URL
+      // 1. Prepare FormData for server-side upload
+      const formData = new FormData();
+      formData.append("file", file);
+
+      // 2. Direct upload to server endpoint
       const res = await fetch("/api/upload", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ filename: file.name, contentType: file.type }),
+        body: formData, // Browser automatically sets correct boundary and content-type
       });
 
-      if (!res.ok) throw new Error("Failed to get upload url");
-      const { url, key } = await res.json();
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.error || "Failed to upload document");
+      }
 
-      // 2. Upload file to S3
-      const uploadRes = await fetch(url, {
-        method: "PUT",
-        headers: { "Content-Type": file.type },
-        body: file,
-      });
+      const { key } = await res.json();
 
-      if (!uploadRes.ok) throw new Error("Failed to upload file");
-
-      // 3. Update documents list
+      // 3. Update documents list with the key returned from server
       const newDoc: DocumentItem = {
         id: crypto.randomUUID(),
         name: file.name,
@@ -60,9 +58,9 @@ export function DocumentSection({
 
       await onUpdate([...documents, newDoc]);
       toast.success("Document uploaded successfully");
-    } catch (error) {
+    } catch (error: any) {
       console.error("Upload error details:", error);
-      toast.error("Failed to upload document");
+      toast.error(error.message || "Failed to upload document");
     } finally {
       setUploading(false);
       // Reset input
@@ -91,12 +89,20 @@ export function DocumentSection({
   };
 
   return (
-    <Card className={cn("rounded-[24px] border-slate-100 shadow-sm overflow-hidden", className)}>
-      <CardHeader className="bg-slate-50/50 border-b border-slate-100 flex flex-row items-center justify-between py-4 px-6">
-        <CardTitle className="text-sm font-bold flex items-center gap-2 text-zinc-900">
-          <FileText className="w-5 h-5 text-slate-400" /> {title}
+    <Card
+      className={cn(
+        "rounded-[24px] border-slate-100 shadow-sm overflow-hidden bg-white",
+        className
+      )}
+    >
+      <CardHeader className="bg-slate-50/50 border-b border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 py-5 px-6">
+        <CardTitle className="text-sm font-bold flex items-center gap-2.5 text-zinc-900">
+          <div className="p-2 rounded-lg bg-white border border-slate-100 shadow-sm">
+            <FileText className="w-4 h-4 text-slate-500" />
+          </div>
+          {title}
         </CardTitle>
-        <div>
+        <div className="w-full sm:w-auto">
           <input
             type="file"
             id="doc-upload"
@@ -104,16 +110,19 @@ export function DocumentSection({
             onChange={handleUploadTemp}
             disabled={uploading || isUpdating}
           />
-          <label htmlFor="doc-upload">
+          <label htmlFor="doc-upload" className="block w-full sm:w-auto">
             <div
-              className={`cursor-pointer h-9 px-4 text-xs bg-zinc-900 border border-zinc-900 text-white flex items-center justify-center font-bold uppercase tracking-widest transition-all hover:bg-zinc-800 rounded-full ${uploading || isUpdating ? "opacity-50 pointer-events-none" : ""}`}
+              className={cn(
+                "cursor-pointer h-10 px-6 text-[10px] bg-zinc-900 border border-zinc-900 text-white flex items-center justify-center font-bold uppercase tracking-[0.15em] transition-all hover:bg-zinc-800 rounded-full shadow-md active:scale-95",
+                (uploading || isUpdating) && "opacity-50 pointer-events-none"
+              )}
             >
               {uploading ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin mr-2" />
               ) : (
                 <Plus className="w-3.5 h-3.5 mr-2" />
               )}
-              Upload
+              {uploading ? "Uploading..." : "Upload New"}
             </div>
           </label>
         </div>
@@ -121,39 +130,51 @@ export function DocumentSection({
       <CardContent className="p-0">
         <div className="divide-y divide-slate-100">
           {documents.length === 0 && (
-            <div className="p-8 text-center text-slate-400 font-serif italic text-sm">
-              No documents uploaded yet.
+            <div className="p-12 text-center">
+              <div className="w-16 h-16 rounded-full bg-slate-50 border border-slate-100 flex items-center justify-center mx-auto mb-4">
+                <FileText className="w-6 h-6 text-slate-300" />
+              </div>
+              <p className="text-sm font-medium text-slate-500 font-serif italic">
+                No documents uploaded yet.
+              </p>
             </div>
           )}
           {documents.map((d: DocumentItem) => (
             <div
               key={d.id}
-              className="p-5 flex justify-between items-center group hover:bg-slate-50/80 transition-colors"
+              className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group hover:bg-slate-50/50 transition-colors"
             >
-              <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400 shadow-sm">
-                  <FileText className="w-5 h-5" />
+              <div className="flex items-center gap-4 min-w-0">
+                <div className="flex-shrink-0 w-12 h-12 rounded-2xl bg-white border border-slate-100 flex items-center justify-center text-slate-400 shadow-sm group-hover:border-slate-200 transition-colors">
+                  <FileText className="w-6 h-6" />
                 </div>
-                <div>
-                  <p className="text-sm font-bold text-slate-800">{d.name}</p>
-                  <p className="text-[10px] text-slate-400 uppercase font-black tracking-widest mt-1">
-                    {new Date(d.uploadedAt).toLocaleDateString()}
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-bold text-slate-900 truncate pr-2" title={d.name}>
+                    {d.name}
+                  </p>
+                  <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wider mt-1 flex items-center gap-2">
+                    <span className="w-1 h-1 rounded-full bg-slate-300"></span>
+                    {new Date(d.uploadedAt).toLocaleDateString(undefined, {
+                      year: "numeric",
+                      month: "short",
+                      day: "numeric",
+                    })}
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="flex items-center gap-2 sm:opacity-0 sm:group-hover:opacity-100 transition-all sm:translate-x-2 sm:group-hover:translate-x-0">
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-8 rounded-full border-slate-100 text-slate-600 hover:text-zinc-900 hover:bg-slate-50 text-[10px] uppercase font-bold tracking-widest px-4 shadow-sm"
+                  className="flex-1 sm:flex-none h-9 rounded-full border-slate-200 text-slate-600 hover:text-zinc-900 hover:bg-white hover:border-slate-300 text-[10px] uppercase font-bold tracking-widest px-5 shadow-sm bg-white"
                   onClick={() => handleDownload(d)}
                 >
-                  <Download className="w-3.5 h-3.5 mr-1.5" /> View
+                  <Download className="w-3.5 h-3.5 mr-2" /> View
                 </Button>
                 <Button
-                  variant="ghost"
+                  variant="zinc-ghost"
                   size="icon-sm"
-                  className="h-8 w-8 rounded-full text-slate-300 hover:text-red-600 hover:bg-red-50"
+                  className="h-9 w-9 rounded-full text-slate-400 hover:text-red-600 hover:bg-red-50 hover:border-red-100 transition-colors"
                   onClick={() => handleDelete(d.id)}
                 >
                   <Trash className="w-4 h-4" />

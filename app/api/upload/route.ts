@@ -1,57 +1,42 @@
 import { NextRequest, NextResponse } from "next/server";
-import { S3Client, PutObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-
-function getS3Client() {
-  return new S3Client({
-    region: process.env.AWS_REGION || "ap-south-1",
-    credentials: {
-      accessKeyId: process.env.AWS_ACCESS_KEY_ID || "",
-      secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || "",
-    },
-  });
-}
-
-function getBucketName() {
-  return process.env.AWS_S3_BUCKET_NAME || "atelier-ryv-bucket";
-}
+import { uploadFileToS3, getS3UploadUrl, getS3DownloadUrl } from "@/lib/s3";
 
 export async function POST(req: NextRequest) {
   try {
-    const s3 = getS3Client();
-    const BUCKET_NAME = getBucketName();
+    const contentTypeHeader = req.headers.get("content-type") || "";
+    console.log("POST /api/upload - Content-Type:", contentTypeHeader);
 
-    const { filename, contentType } = await req.json();
+    if (contentTypeHeader.includes("multipart/form-data")) {
+      console.log("Processing multipart/form-data upload...");
+      const formData = await req.formData();
+      const file = formData.get("file") as File;
 
-    // Generate a unique key
-    const uniqueId = Math.random().toString(36).substring(2, 15);
-    const key = `uploads/${Date.now()}-${uniqueId}-${filename.replace(/[^a-zA-Z0-9.\-_]/g, "")}`;
+      if (!file) {
+        console.error("No file found in FormData");
+        return NextResponse.json({ error: "Missing file" }, { status: 400 });
+      }
 
-    const command = new PutObjectCommand({
-      Bucket: BUCKET_NAME,
-      Key: key,
-      ContentType: contentType,
-    });
+      console.log("File received:", file.name, "size:", file.size);
+      const buffer = Buffer.from(await file.arrayBuffer());
+      const { key } = await uploadFileToS3(buffer, file.name, file.type);
 
-    const url = await getSignedUrl(s3, command, {
-      expiresIn: 3600,
-      // Explicitly sign ONLY these headers to prevent signature mismatch
-      // when the browser or SDK adds extra headers (like x-amz-checksum)
-      signableHeaders: new Set(["host", "content-type"]),
-    });
+      console.log("Upload completed, key:", key);
+      return NextResponse.json({ key, filename: file.name });
+    } else {
+      console.log("Fallback: Processing JSON request for presigned URL...");
+      const { filename, contentType: fileType } = await req.json();
+      const { url, key } = await getS3UploadUrl(filename, fileType);
 
-    return NextResponse.json({ url, key });
-  } catch (error) {
-    console.error("Error generating presigned upload url:", error);
-    return NextResponse.json({ error: "Failed to generate presigned upload url" }, { status: 500 });
+      return NextResponse.json({ url, key });
+    }
+  } catch (error: any) {
+    console.error("Error in upload POST route:", error);
+    return NextResponse.json({ error: `Upload failed: ${error.message}` }, { status: 500 });
   }
 }
 
 export async function GET(req: NextRequest) {
   try {
-    const s3 = getS3Client();
-    const BUCKET_NAME = getBucketName();
-
     const urlParams = new URL(req.url);
     const key = urlParams.searchParams.get("key");
 
@@ -59,19 +44,10 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "Missing key" }, { status: 400 });
     }
 
-    const command = new GetObjectCommand({
-      Bucket: BUCKET_NAME,
-      Key: key,
-    });
-
-    const url = await getSignedUrl(s3, command, { expiresIn: 3600 });
-
+    const url = await getS3DownloadUrl(key);
     return NextResponse.json({ url });
   } catch (error) {
-    console.error("Error generating presigned download url:", error);
-    return NextResponse.json(
-      { error: "Failed to generate presigned download url" },
-      { status: 500 }
-    );
+    console.error("Error generating download url:", error);
+    return NextResponse.json({ error: "Failed to generate download url" }, { status: 500 });
   }
 }
