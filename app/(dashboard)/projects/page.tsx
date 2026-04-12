@@ -75,7 +75,7 @@ export default function ProjectsPage() {
         description="Active atelier operations and client deliverable tracking."
         actions={
           <Button onClick={() => setIsDialogOpen(true)} className="rounded-full">
-            <Plus className="w-4 h-4 mr-2" />
+            <Plus className="w-4 h-4" />
             Initialize Project
           </Button>
         }
