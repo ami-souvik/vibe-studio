@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Outfit, Newsreader } from "next/font/google";
+import { Geist, Geist_Mono, Outfit, Libre_Baskerville } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "sonner";
 import AuthContext from "@/context/AuthContext";
@@ -7,8 +7,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { AccentProvider } from "@/components/accent-provider";
 
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-sans" });
-const newsreader = Newsreader({ subsets: ["latin"], variable: "--font-serif", style: "italic" });
-const newsreaderNormal = Newsreader({ subsets: ["latin"], variable: "--font-serif-normal" });
+const libreBaskerville = Libre_Baskerville({ subsets: ["latin"], variable: "--font-serif-normal" });
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -33,13 +32,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${outfit.variable} ${newsreader.variable} ${newsreaderNormal.variable}`}
+      className={`${outfit.variable} ${libreBaskerville.variable}`}
       suppressHydrationWarning
     >
       <body
         className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased bg-[#FBFBFB] text-[#1A1A1A]`}
       >
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
           <AccentProvider>
             <AuthContext>
               <Toaster position="top-center" richColors />
