@@ -34,7 +34,6 @@ import {
   Pencil,
   ClipboardList,
   FileText,
-  User,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";

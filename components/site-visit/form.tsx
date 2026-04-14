@@ -7,27 +7,13 @@ import {
   Input,
   Select,
   Textarea,
-  Card,
-  CardHeader,
-  CardTitle,
-  CardContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
   SelectContent,
 } from "@/components/ui/core";
 import { Label } from "@/components/ui/label";
-import {
-  Plus,
-  Trash,
-  Loader2,
-  Ruler,
-  ClipboardList,
-  Info,
-  PlusCircle,
-  ChevronDown,
-  ChevronUp,
-} from "lucide-react";
+import { Trash, PlusCircle, ChevronDown, ChevronUp } from "lucide-react";
 import { useState, useEffect, useRef, forwardRef, useImperativeHandle } from "react";
 import { useRouter } from "next/navigation";
 import { parseSpecsToFtIn } from "@/lib/quotation-utils";

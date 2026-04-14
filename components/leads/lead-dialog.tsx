@@ -23,7 +23,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { User, Phone, Mail, Loader2, Trash } from "lucide-react";
+import { User, Phone, Mail, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Lead } from "@/types";
 

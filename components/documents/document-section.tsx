@@ -58,9 +58,10 @@ export function DocumentSection({
 
       await onUpdate([...documents, newDoc]);
       toast.success("Document uploaded successfully");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Upload error details:", error);
-      toast.error(error.message || "Failed to upload document");
+      const message = error instanceof Error ? error.message : "Failed to upload document";
+      toast.error(message);
     } finally {
       setUploading(false);
       // Reset input

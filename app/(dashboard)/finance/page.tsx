@@ -110,7 +110,7 @@ export default function FinancePage() {
     const data: Record<string, Record<number, number>> = {};
 
     // Initialize structure
-    Object.entries(FINANCE_CATEGORIES).forEach(([_, subs]) => {
+    Object.entries(FINANCE_CATEGORIES).forEach(([, subs]) => {
       subs.forEach((sub) => {
         data[sub] = {};
         days.forEach((d) => (data[sub][d] = 0));

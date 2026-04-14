@@ -33,17 +33,18 @@ export async function uploadFileToS3(
   const command = new PutObjectCommand({
     Bucket: BUCKET_NAME,
     Key: key,
-    Body: file as any,
+    Body: file as Buffer | Uint8Array | Blob | string,
     ContentType: contentType,
   });
 
   try {
-    const result = await s3Client.send(command);
+    await s3Client.send(command);
     console.log("S3 upload successful, key:", key);
     return { key, bucket: BUCKET_NAME };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Full S3 error details:", error);
-    throw new Error(`S3_UPLOAD_FAILED: ${error.message || "Unknown error"}`);
+    const message = error instanceof Error ? error.message : "Unknown error";
+    throw new Error(`S3_UPLOAD_FAILED: ${message}`);
   }
 }
 

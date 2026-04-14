@@ -1,20 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  Settings,
-  Bell,
-  Palette,
-  AppWindow,
-  Database,
-  Shield,
-  Users,
-  ChevronDown,
-  Play,
-  Check,
-  User,
-  LogOut,
-} from "lucide-react";
+import { Settings, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   Dialog,
@@ -23,18 +10,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { useTheme } from "next-themes";
+
 import { ACCENT_COLORS } from "@/components/accent-provider";
 import { signOut } from "next-auth/react";
 
-const APPEARANCES = ["System", "Light", "Dark"];
-
 export function SettingsDialog({ trigger }: { trigger: React.ReactNode }) {
-  const { theme, setTheme } = useTheme();
   const [activeTab, setActiveTab] = React.useState("General");
-  const [accentColor, setAccentColor] = React.useState(
-    localStorage.getItem("ryv-accent-color") || "Ocean"
-  );
+  const accentColor = React.useState(localStorage.getItem("ryv-accent-color") || "Ocean")[0];
 
   React.useEffect(() => {
     const root = document.documentElement;

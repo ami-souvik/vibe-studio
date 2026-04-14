@@ -1,7 +1,8 @@
 "use client";
 
 import { Page, Text, View, Document, StyleSheet, Font, Image } from "@react-pdf/renderer";
-import { Quotation, Project, QuotationLineItem, Lead } from "@/types";
+import { Quotation, Project, QuotationLineItem, Lead, SiteVisitDraft } from "@/types";
+
 import { getItemComputedTotal } from "@/lib/quotation-utils";
 
 // Register fonts
@@ -292,6 +293,7 @@ const LogoHeader = () => (
       borderBottomColor: "#E2E8F0",
     }}
   >
+    {/* eslint-disable-next-line jsx-a11y/alt-text */}
     <Image src="/company_logo.png" style={styles.logoImage} />
     <View>
       <View style={styles.titleContainer}>
@@ -305,12 +307,13 @@ const LogoHeader = () => (
 
 export const QuotationDocument = ({
   quotation,
-  project,
   lead,
+  siteVisit,
 }: {
   quotation: Quotation;
   project?: Project | null;
   lead?: Lead | null;
+  siteVisit?: SiteVisitDraft | null;
 }) => {
   const groupedItems = quotation.lineItems.reduce(
     (acc, item) => {
@@ -321,8 +324,7 @@ export const QuotationDocument = ({
     {} as Record<string, QuotationLineItem[]>
   );
 
-  const clientName = project?.name || lead?.name || "Valued Client";
-  const clientInfo = lead || null;
+  const clientName = lead?.name || "Valued Client";
 
   // Generate Custom ID: <5chars-name><4digits-phone>#<DDMMYY>
   const namePart = clientName.replace(/\s+/g, "").slice(0, 5).toUpperCase();
@@ -340,6 +342,7 @@ export const QuotationDocument = ({
         <View style={styles.header}>
           <View style={styles.logoSection}>
             <View style={styles.logoContainer}>
+              {/* eslint-disable-next-line jsx-a11y/alt-text */}
               <Image src="/company_logo.png" style={styles.logoImage} />
               <View>
                 <View style={styles.titleContainer}>
@@ -410,7 +413,9 @@ export const QuotationDocument = ({
           </View>
           <View style={styles.customerInfoRow}>
             <Text style={styles.customerInfoLabel}>Address:</Text>
-            <Text style={styles.customerInfoText}>{lead?.location || ""}</Text>
+            <Text style={styles.customerInfoText}>
+              {siteVisit?.propertyInfo?.location || lead?.location || ""}
+            </Text>
           </View>
           <View style={styles.customerInfoRow}>
             <Text style={styles.customerInfoLabel}>Contact:</Text>

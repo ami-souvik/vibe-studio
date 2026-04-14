@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/core";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/core";
 import { Input, Label, Textarea } from "@/components/ui/core";
 import {
   Building2,

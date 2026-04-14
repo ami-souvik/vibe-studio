@@ -29,9 +29,10 @@ export async function POST(req: NextRequest) {
 
       return NextResponse.json({ url, key });
     }
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error in upload POST route:", error);
-    return NextResponse.json({ error: `Upload failed: ${error.message}` }, { status: 500 });
+    const message = error instanceof Error ? error.message : "Unknown error";
+    return NextResponse.json({ error: `Upload failed: ${message}` }, { status: 500 });
   }
 }
 

@@ -17,7 +17,6 @@ import {
   Calendar,
   Target,
   Edit,
-  Layout,
   FileText,
   Image as ImageIcon,
   Palette,
@@ -29,7 +28,7 @@ import { PageHeader } from "@/components/dashboard/page-header";
 import { PageContainer } from "@/components/dashboard/page-container";
 import { DocumentSection } from "@/components/documents/document-section";
 import { toast } from "sonner";
-import { cn } from "@/lib/utils";
+import {} from "@/lib/utils";
 
 export default function SiteVisitDetailPage() {
   const { id } = useParams();

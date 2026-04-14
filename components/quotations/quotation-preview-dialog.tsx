@@ -1,7 +1,8 @@
 "use client";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { QuotationLineItem, Project, Lead } from "@/types";
+import { QuotationLineItem, Project, Lead, SiteVisitDraft } from "@/types";
+
 import { BadgeCheck, FileText, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getItemComputedTotal } from "@/lib/quotation-utils";
@@ -11,6 +12,7 @@ interface PreviewDialogProps {
   onOpenChange: (open: boolean) => void;
   project: Project | null;
   lead?: Lead | null;
+  siteVisit?: SiteVisitDraft | null;
   lineItems: QuotationLineItem[];
   discount: number;
   subtotal: number;
@@ -23,6 +25,7 @@ export function QuotationPreviewDialog({
   onOpenChange,
   project,
   lead,
+  siteVisit,
   lineItems,
   discount,
   subtotal,
@@ -89,8 +92,16 @@ export function QuotationPreviewDialog({
               </div>
               <p className="text-[10px] font-bold text-slate-400 uppercase">
                 Target Entity:{" "}
-                <span className="text-slate-900">{project?.name || lead?.name || "N/A"}</span>
+                <span className="text-slate-900">{lead?.name || project?.name || "N/A"}</span>
               </p>
+              {(siteVisit?.propertyInfo?.location || lead?.location) && (
+                <p className="text-[10px] font-bold text-slate-400 uppercase">
+                  Address:{" "}
+                  <span className="text-slate-900">
+                    {siteVisit?.propertyInfo?.location || lead?.location}
+                  </span>
+                </p>
+              )}
               <p className="text-[10px] font-bold text-slate-400 uppercase">
                 Date: <span className="text-slate-900">{new Date().toLocaleDateString()}</span>
               </p>

@@ -22,7 +22,7 @@ import { Lead } from "@/types";
 import { Plus, Phone, MessageCircle, Search, Edit2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { toast } from "sonner";
+import {} from "sonner";
 import { LeadDialog } from "@/components/leads/lead-dialog";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { PageContainer } from "@/components/dashboard/page-container";

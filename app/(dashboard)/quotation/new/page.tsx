@@ -3,7 +3,8 @@
 import { useEffect, useState, useRef } from "react";
 
 import { useSearchParams, useRouter } from "next/navigation";
-import { QuotationLineItem, Project, Quotation, Lead } from "@/types";
+import { QuotationLineItem, Project, Quotation, Lead, SiteVisitDraft } from "@/types";
+
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -61,6 +62,7 @@ export default function NewQuotationPage() {
   const [isProjectPickerOpen, setIsProjectPickerOpen] = useState(false);
   const [project, setProject] = useState<Project | null>(null);
   const [lead, setLead] = useState<Lead | null>(null);
+  const [siteVisit, setSiteVisit] = useState<SiteVisitDraft | null>(null);
   const [lineItems, setLineItems] = useState<QuotationLineItem[]>([]);
   const [discount, setDiscount] = useState(0);
   const [validUntil, setValidUntil] = useState("");
@@ -123,6 +125,23 @@ export default function NewQuotationPage() {
           const date = new Date();
           date.setDate(date.getDate() + 30);
           setValidUntil(date.toISOString().split("T")[0]);
+
+          // Fetch the lead connected to this project for PDF client details
+          if (data?.leadId) {
+            fetch(`/api/leads/${data.leadId}`)
+              .then((res) => res.json())
+              .then((leadData) => {
+                setLead(leadData);
+                // Fetch site visit for this lead
+                fetch(`/api/site-visit?leadId=${data.leadId}`)
+                  .then((r) => r.json())
+                  .then((svData) => {
+                    if (Array.isArray(svData) && svData.length > 0) {
+                      setSiteVisit(svData[svData.length - 1]);
+                    }
+                  });
+              });
+          }
         });
     }
   }, [selectedProjectId]);
@@ -136,6 +155,15 @@ export default function NewQuotationPage() {
           const date = new Date();
           date.setDate(date.getDate() + 30);
           setValidUntil(date.toISOString().split("T")[0]);
+
+          // Fetch site visit for this lead
+          fetch(`/api/site-visit?leadId=${selectedLeadId}`)
+            .then((r) => r.json())
+            .then((svData) => {
+              if (Array.isArray(svData) && svData.length > 0) {
+                setSiteVisit(svData[svData.length - 1]);
+              }
+            });
         });
     }
   }, [selectedLeadId]);
@@ -909,6 +937,7 @@ export default function NewQuotationPage() {
         onOpenChange={setIsPreviewOpen}
         project={project}
         lead={lead}
+        siteVisit={siteVisit}
         lineItems={lineItems}
         subtotal={subtotal}
         discount={discount}
