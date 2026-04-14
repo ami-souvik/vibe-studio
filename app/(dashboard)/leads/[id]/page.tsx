@@ -208,7 +208,11 @@ export default function LeadDetailPage() {
       const res = await fetch(`/api/tasks/${taskId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ documents }),
+        body: JSON.stringify({
+          entityId: id,
+          entityType: "lead",
+          documents,
+        }),
       });
       if (res.ok) {
         setTasks(tasks.map((t) => (t.id === taskId ? { ...t, documents } : t)));
