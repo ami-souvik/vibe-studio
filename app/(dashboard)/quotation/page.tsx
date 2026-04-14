@@ -117,7 +117,7 @@ export default function QuotationPage() {
   };
 
   const filteredQuotations = quotations.filter((q) => {
-    const projectName = projects[q.projectId]?.toLowerCase() || "";
+    const projectName = q.projectId ? (projects[q.projectId]?.toLowerCase() ?? "") : "";
     return (
       projectName.includes(search.toLowerCase()) ||
       q.id.toLowerCase().includes(search.toLowerCase())
@@ -187,7 +187,8 @@ export default function QuotationPage() {
                           </div>
                           <div>
                             <div className="font-bold text-zinc-900 leading-tight">
-                              {projects[quote.projectId] || "Unknown Client"}
+                              {(quote.projectId ? projects[quote.projectId] : undefined) ||
+                                "Unknown Client"}
                             </div>
                             <div className="text-[10px] text-slate-400 font-mono mt-0.5">
                               {quote.id.slice(0, 12).toUpperCase()}
@@ -261,7 +262,7 @@ export default function QuotationPage() {
           mobile={filteredQuotations.map((quote) => (
             <MobileCard
               key={quote.id}
-              title={projects[quote.projectId] || "Unknown Client"}
+              title={(quote.projectId ? projects[quote.projectId] : undefined) || "Unknown Client"}
               subtitle={`Draft Projection v${quote.version}`}
               headerIcon={<FileText className="h-5 w-5 text-slate-400" />}
               status={
