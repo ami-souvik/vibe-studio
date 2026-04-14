@@ -1,7 +1,7 @@
 "use client";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { QuotationLineItem, Project } from "@/types";
+import { QuotationLineItem, Project, Lead } from "@/types";
 import { BadgeCheck, FileText, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getItemComputedTotal } from "@/lib/quotation-utils";
@@ -10,6 +10,7 @@ interface PreviewDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   project: Project | null;
+  lead?: Lead | null;
   lineItems: QuotationLineItem[];
   discount: number;
   subtotal: number;
@@ -21,6 +22,7 @@ export function QuotationPreviewDialog({
   open,
   onOpenChange,
   project,
+  lead,
   lineItems,
   discount,
   subtotal,
@@ -86,7 +88,8 @@ export function QuotationPreviewDialog({
                 DRAFT QUOTATION
               </div>
               <p className="text-[10px] font-bold text-slate-400 uppercase">
-                Project Name: <span className="text-slate-900">{project?.name || "N/A"}</span>
+                Target Entity:{" "}
+                <span className="text-slate-900">{project?.name || lead?.name || "N/A"}</span>
               </p>
               <p className="text-[10px] font-bold text-slate-400 uppercase">
                 Date: <span className="text-slate-900">{new Date().toLocaleDateString()}</span>

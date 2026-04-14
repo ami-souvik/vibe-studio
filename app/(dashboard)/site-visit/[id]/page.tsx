@@ -329,15 +329,13 @@ export default function SiteVisitDetailPage() {
                 Media & Field Uploads
               </h3>
             </div>
-            <div className="bg-white rounded-[32px] border border-slate-100 shadow-sm p-4 overflow-hidden">
-              <DocumentSection
-                documents={visit.documents || []}
-                onUpdate={updateSiteVisitDocs}
-                title="Files"
-                isUpdating={isUpdating}
-                className="scale-95 origin-top"
-              />
-            </div>
+            <DocumentSection
+              documents={visit.documents || []}
+              onUpdate={updateSiteVisitDocs}
+              title="Files"
+              isUpdating={isUpdating}
+              className="scale-95 origin-top"
+            />
           </div>
 
           <Card className="rounded-[32px] border-slate-100 shadow-sm bg-slate-50/50 p-8 border-dashed">

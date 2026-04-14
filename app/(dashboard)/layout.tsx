@@ -311,10 +311,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 relative overflow-y-auto overflow-x-hidden w-full h-full">
+      <main className="flex-1 relative overflow-y-auto w-full h-full">
         <div className="p-0 md:p-4 h-full flex flex-col">
-          <div className="bg-white rounded-none md:rounded-lg border-0 md:border-4 border-slate-100 flex-1 flex flex-col overflow-hidden">
-            <div className="p-4 md:p-6 flex-1 overflow-y-auto overflow-x-hidden no-scrollbar">
+          <div className="bg-white rounded-none md:rounded-lg border-0 md:border-4 border-slate-100 flex-1 flex flex-col">
+            <div className="p-4 md:p-6 flex-1 overflow-y-auto no-scrollbar relative w-full">
               {children}
             </div>
           </div>

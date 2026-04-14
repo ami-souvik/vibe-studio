@@ -9,9 +9,5 @@ interface PageContainerProps {
 }
 
 export function PageContainer({ children, className }: PageContainerProps) {
-  return (
-    <div className={cn("max-w-7xl h-full mx-auto w-full space-y-6 pb-20", className)}>
-      {children}
-    </div>
-  );
+  return <div className={cn("max-w-7xl mx-auto w-full space-y-6", className)}>{children}</div>;
 }

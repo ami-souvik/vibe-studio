@@ -1,7 +1,7 @@
 "use client";
 
 import { Page, Text, View, Document, StyleSheet, Font, Image } from "@react-pdf/renderer";
-import { Quotation, Project, QuotationLineItem } from "@/types";
+import { Quotation, Project, QuotationLineItem, Lead } from "@/types";
 import { getItemComputedTotal } from "@/lib/quotation-utils";
 
 // Register fonts
@@ -20,6 +20,28 @@ Font.register({
     { src: "/fonts/Newsreader_14pt-MediumItalic.ttf", fontWeight: "normal", fontStyle: "italic" },
   ],
 });
+
+const formatDocDate = (dateStr: string | Date) => {
+  const date = new Date(dateStr);
+  const day = date.getDate();
+  const months = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ];
+  const month = months[date.getMonth()];
+  const year = date.getFullYear().toString().slice(-2);
+  return `${day}-${month}-${year}`;
+};
 
 const styles = StyleSheet.create({
   page: {
@@ -72,7 +94,6 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
   },
   contactGrid: {
-    marginTop: 20,
     gap: 2,
   },
   contactItem: {
@@ -102,6 +123,35 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
     textTransform: "uppercase",
     marginBottom: 15,
+  },
+  customerBanner: {
+    backgroundColor: "#7e90bc",
+    paddingVertical: 3,
+    paddingHorizontal: 10,
+    marginTop: 20,
+    marginBottom: 8,
+  },
+  customerHeaderText: {
+    color: "#FFFFFF",
+    fontSize: 11,
+    fontWeight: "bold",
+    textTransform: "uppercase",
+    letterSpacing: 1,
+  },
+  customerInfoRow: {
+    flexDirection: "row",
+    marginBottom: 2,
+  },
+  customerInfoLabel: {
+    fontSize: 9,
+    width: 60,
+    fontWeight: "bold",
+    color: "#111827",
+  },
+  customerInfoText: {
+    fontSize: 9,
+    flex: 1,
+    color: "#111827",
   },
   roomHeader: {
     flexDirection: "row",
@@ -209,9 +259,6 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: "bold",
     backgroundColor: "#f3f4f6",
-    paddingHorizontal: 20,
-    paddingVertical: 6,
-    minWidth: 120,
     textAlign: "right",
   },
   footerSection: {
@@ -219,11 +266,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 4,
   },
-  footerTop: {
+  footerBottom: {
     fontSize: 8,
     color: "#111827",
+    textAlign: "center",
   },
-  footerBottom: {
+  footerTop: {
     fontSize: 9,
     fontFamily: "Newsreader",
     fontStyle: "italic",
@@ -232,12 +280,37 @@ const styles = StyleSheet.create({
   },
 });
 
+const LogoHeader = () => (
+  <View
+    style={{
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      marginBottom: 20,
+      paddingBottom: 12,
+      borderBottomWidth: 0.5,
+      borderBottomColor: "#E2E8F0",
+    }}
+  >
+    <Image src="/company_logo.png" style={styles.logoImage} />
+    <View>
+      <View style={styles.titleContainer}>
+        <Text style={styles.titleReflect}>Reflect your</Text>
+        <Text style={styles.titleVibe}>Vibe</Text>
+      </View>
+      <Text style={styles.subtitle}>Your Space. Your Aura.</Text>
+    </View>
+  </View>
+);
+
 export const QuotationDocument = ({
   quotation,
   project,
+  lead,
 }: {
   quotation: Quotation;
-  project: Project | null;
+  project?: Project | null;
+  lead?: Lead | null;
 }) => {
   const groupedItems = quotation.lineItems.reduce(
     (acc, item) => {
@@ -248,8 +321,21 @@ export const QuotationDocument = ({
     {} as Record<string, QuotationLineItem[]>
   );
 
+  const clientName = project?.name || lead?.name || "Valued Client";
+  const clientInfo = lead || null;
+
+  // Generate Custom ID: <5chars-name><4digits-phone>#<DDMMYY>
+  const namePart = clientName.replace(/\s+/g, "").slice(0, 5).toUpperCase();
+  const phonePart = lead?.phone ? lead.phone.replace(/\D/g, "").slice(-4) : "0000";
+  const today = new Date();
+  const d = String(today.getDate()).padStart(2, "0");
+  const m = String(today.getMonth() + 1).padStart(2, "0");
+  const y = String(today.getFullYear()).slice(-2);
+  const customId = `${namePart}${phonePart}#${d}${m}${y}`;
+
   return (
     <Document>
+      {/* Front Page / Summary Page */}
       <Page size="A4" style={styles.page}>
         <View style={styles.header}>
           <View style={styles.logoSection}>
@@ -264,7 +350,7 @@ export const QuotationDocument = ({
               </View>
             </View>
 
-            <View style={styles.contactGrid}>
+            <View style={[styles.contactGrid, { marginTop: 20 }]}>
               <View style={styles.contactItem}>
                 <Text style={styles.contactLabel}>ADDRESS:</Text>
                 <Text style={styles.contactText}>110, B. M. Banerjee Road. Kolkata - 700056</Text>
@@ -287,27 +373,111 @@ export const QuotationDocument = ({
               </View>
             </View>
           </View>
-          <View style={styles.docInfo}>
+          <View style={styles.contactGrid}>
             <Text style={styles.badge}>QUOTATION</Text>
-            <View style={styles.infoRow}>
-              <Text style={styles.contactLabel}>DOCUMENT ID:</Text>
-              <Text style={styles.contactText}>E-{quotation.id.slice(-6).toUpperCase()}</Text>
-            </View>
-            <View style={styles.infoRow}>
-              <Text style={styles.contactLabel}>STANDARD DATE:</Text>
+            <View style={styles.contactItem}>
+              <Text style={styles.contactLabel}>DATE:</Text>
               <Text style={styles.contactText}>
                 {new Date(quotation.createdAt).toLocaleDateString()}
               </Text>
             </View>
-            <View style={[styles.infoRow, { marginTop: 40 }]}>
-              <Text style={styles.contactLabel}>TARGET ENTITY:</Text>
-              <Text style={styles.contactText}>{project?.name || "N/A"}</Text>
+            <View style={styles.contactItem}>
+              <Text style={styles.contactLabel}>QUOTE:</Text>
+              <Text style={styles.contactText}>{customId}</Text>
+            </View>
+            <View style={styles.contactItem}>
+              <Text style={styles.contactLabel}>CUSTOMER ID:</Text>
+              <Text style={styles.contactText}>
+                {namePart}
+                {phonePart}
+              </Text>
+            </View>
+            <View style={styles.contactItem}>
+              <Text style={styles.contactLabel}>VALID UNTIL:</Text>
+              <Text style={styles.contactText}>{formatDocDate(quotation.validUntil)}</Text>
             </View>
           </View>
         </View>
 
+        <View style={styles.customerBanner}>
+          <Text style={styles.customerHeaderText}>CUSTOMER DETAILS</Text>
+        </View>
+
+        <View style={{ marginBottom: 12 }}>
+          <View style={styles.customerInfoRow}>
+            <Text style={styles.customerInfoLabel}>Name:</Text>
+            <Text style={styles.customerInfoText}>{clientName}</Text>
+          </View>
+          <View style={styles.customerInfoRow}>
+            <Text style={styles.customerInfoLabel}>Address:</Text>
+            <Text style={styles.customerInfoText}>{lead?.location || ""}</Text>
+          </View>
+          <View style={styles.customerInfoRow}>
+            <Text style={styles.customerInfoLabel}>Contact:</Text>
+            <Text style={styles.customerInfoText}>{lead?.phone || ""}</Text>
+          </View>
+          <View style={styles.customerInfoRow}>
+            <Text style={styles.customerInfoLabel}>Email:</Text>
+            <Text style={styles.customerInfoText}>{lead?.email || ""}</Text>
+          </View>
+        </View>
+
+        <View style={{ marginTop: 12 }}>
+          <View style={styles.roomHeader}>
+            <Text style={styles.roomTitle}>ESTIMATION SUMMARY</Text>
+            <View style={styles.line} />
+          </View>
+          <View style={styles.table}>
+            <View style={styles.tableHeader}>
+              <Text style={[styles.th, styles.colDesc]}>Room</Text>
+              <Text style={[styles.th, styles.colTotal]}>Sub Total</Text>
+            </View>
+            {Object.entries(groupedItems).map(([room, items]) => (
+              <View key={room} style={styles.tableRow}>
+                <View style={styles.colDesc}>
+                  <Text style={styles.tdTitle}>{room}</Text>
+                </View>
+                <Text
+                  style={[styles.tdValue, styles.colTotal, { marginTop: 2, fontWeight: "bold" }]}
+                >
+                  ₹
+                  {items
+                    .reduce((sum, item) => sum + getItemComputedTotal(item), 0)
+                    .toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                </Text>
+              </View>
+            ))}
+          </View>
+          <View
+            style={[
+              styles.summaryRow,
+              { marginTop: 20, borderTop: 1, paddingTop: 10, borderTopColor: "#111827" },
+            ]}
+          >
+            <Text style={[styles.totalLabel, { fontSize: 12 }]}>GRAND TOTAL</Text>
+            <Text
+              style={[styles.totalAmountText, { fontSize: 14, backgroundColor: "transparent" }]}
+            >
+              ₹
+              {quotation.finalPrice.toLocaleString(undefined, {
+                minimumFractionDigits: 2,
+              })}
+            </Text>
+          </View>
+        </View>
+
+        <View style={{ flex: 1 }} />
+        <View style={styles.footerSection}>
+          <Text style={styles.footerTop}>Thoughtfully designed. Expertly executed.</Text>
+          <Text style={styles.footerBottom}>Thank You For Your Business!</Text>
+        </View>
+      </Page>
+
+      {/* Itemized Pages */}
+      <Page size="A4" style={styles.page}>
+        <LogoHeader />
         {Object.entries(groupedItems).map(([room, items]) => (
-          <View key={room} wrap={false}>
+          <View key={room} wrap={false} style={{ marginBottom: 30 }}>
             <View style={styles.roomHeader}>
               <Text style={styles.roomTitle}>{room}</Text>
               <View style={styles.line} />
@@ -323,12 +493,10 @@ export const QuotationDocument = ({
                 <View key={idx} style={styles.tableRow}>
                   <View style={styles.colDesc}>
                     <Text style={styles.tdTitle}>{item.item}</Text>
-                    <Text style={styles.tdSub}>
-                      Material Matrix • {item.material} • {item.details}
-                    </Text>
+                    <Text style={styles.tdSub}>Material Matrix • {item.material || "N/A"}</Text>
                   </View>
                   <Text style={[styles.tdValue, styles.colDim, { marginTop: 2 }]}>
-                    {item.size || "-"}
+                    {item.size || "N/A"}
                   </Text>
                   <Text
                     style={[styles.tdValue, styles.colQty, { marginTop: 2, fontWeight: "bold" }]}
@@ -343,70 +511,15 @@ export const QuotationDocument = ({
                 </View>
               ))}
             </View>
-            <View style={styles.summaryRow}>
-              <Text style={[styles.totalLabel, { flex: 1, textAlign: "right", marginRight: 10 }]}>
-                TOTAL
-              </Text>
-              <View style={[styles.totalAmountText, { flexDirection: "row", gap: 10 }]}>
-                <Text>Rs.</Text>
-                <Text style={{ flex: 1 }}>
-                  {items
-                    .reduce((sum, item) => sum + getItemComputedTotal(item), 0)
-                    .toLocaleString(undefined, {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}
-                </Text>
-              </View>
-            </View>
           </View>
         ))}
 
-        <View style={styles.summary}>
-          <View style={styles.summaryBox}>
-            <View style={[styles.summaryRow, { marginTop: 20 }]}>
-              <Text style={[styles.totalLabel, { flex: 1, textAlign: "right", marginRight: 10 }]}>
-                DISCOUNT (-)
-              </Text>
-              <View style={[styles.totalAmountText, { flexDirection: "row", gap: 10 }]}>
-                <Text>Rs.</Text>
-                <Text style={{ flex: 1 }}>
-                  {quotation.discount.toLocaleString(undefined, {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}
-                </Text>
-              </View>
-            </View>
-            <View style={styles.summaryRow}>
-              <Text style={[styles.totalLabel, { flex: 1, textAlign: "right", marginRight: 10 }]}>
-                GRAND TOTAL
-              </Text>
-              <View
-                style={[
-                  styles.totalAmountText,
-                  { flexDirection: "row", gap: 10, backgroundColor: "#e5e7eb" },
-                ]}
-              >
-                <Text>Rs.</Text>
-                <Text style={{ flex: 1 }}>
-                  {quotation.finalPrice.toLocaleString(undefined, {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}
-                </Text>
-              </View>
-            </View>
-          </View>
-        </View>
-
         <View style={{ flex: 1 }} />
-
         <View style={styles.footerSection}>
-          <Text style={styles.footerTop}>
-            If you have any questions about this price quote, please contact
+          <Text style={[styles.footerBottom, { fontSize: 10 }]}>
+            Thank you for trusting Reflect Your Vibe with your space.{"\n"}Let&apos;s create a space
+            that truly feels like you.
           </Text>
-          <Text style={styles.footerBottom}>Thank You For Your Business!</Text>
         </View>
       </Page>
     </Document>

@@ -144,7 +144,7 @@ export default function QuotationPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Search by project or ID..."
-            className="pl-10 h-10 rounded-xl"
+            className="pl-10 h-10"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />

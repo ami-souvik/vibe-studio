@@ -2,28 +2,20 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Quotation, Project, QuotationLineItem } from "@/types";
+import { ArrowLeft, Printer, Mail, Loader2 } from "lucide-react";
+import { PDFDownloadLink, PDFViewer } from "@react-pdf/renderer";
+import { Quotation, Project, QuotationLineItem, Lead } from "@/types";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/core";
-import { ArrowLeft, Printer, Mail, BadgeCheck, Loader2 } from "lucide-react";
-import { getItemComputedTotal } from "@/lib/quotation-utils";
 import { PageContainer } from "@/components/dashboard/page-container";
 import { StatusBadge } from "@/components/dashboard/status-badge";
-import { PDFDownloadLink, PDFViewer } from "@react-pdf/renderer";
 import { QuotationDocument } from "@/components/quotation/quotation-document";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
 
 export default function QuotationDetailPage() {
   const { id } = useParams();
   const router = useRouter();
   const [quotation, setQuotation] = useState<Quotation | null>(null);
   const [project, setProject] = useState<Project | null>(null);
+  const [lead, setLead] = useState<Lead | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -34,9 +26,15 @@ export default function QuotationDetailPage() {
         setQuotation(q);
 
         if (q) {
-          const pRes = await fetch(`/api/projects/${q.projectId}`);
-          const pData = await pRes.json();
-          setProject(pData);
+          if (q.projectId) {
+            const pRes = await fetch(`/api/projects/${q.projectId}`);
+            const pData = await pRes.json();
+            setProject(pData);
+          } else if (q.leadId) {
+            const lRes = await fetch(`/api/leads/${q.leadId}`);
+            const lData = await lRes.json();
+            setLead(lData);
+          }
         }
       } catch (e) {
         console.error(e);
@@ -96,7 +94,7 @@ export default function QuotationDetailPage() {
             className="bg-slate-50 border-none"
           />
           <PDFDownloadLink
-            document={<QuotationDocument quotation={quotation} project={project} />}
+            document={<QuotationDocument quotation={quotation} project={project} lead={lead} />}
             fileName={`Quotation_E-${quotation.id.slice(-6).toUpperCase()}.pdf`}
             className="rounded-full border-slate-100 font-bold uppercase gap-2"
           >
@@ -116,9 +114,9 @@ export default function QuotationDetailPage() {
           </Button>
         </div>
       </div>
-      <div className="w-full h-full bg-slate-800 overflow-hidden border border-white/5 shadow-inner">
+      <div className="w-full h-[calc(100vh-160px)] bg-slate-800 overflow-hidden border border-white/5 shadow-inner">
         <PDFViewer width="100%" height="100%" showToolbar={false} className="border-none">
-          <QuotationDocument quotation={quotation} project={project} />
+          <QuotationDocument quotation={quotation} project={project} lead={lead} />
         </PDFViewer>
       </div>
     </PageContainer>

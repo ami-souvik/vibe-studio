@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Lead, CallLog, Task, SiteVisitDraft } from "@/types";
+import { Lead, CallLog, Task, SiteVisitDraft, Quotation } from "@/types";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -31,6 +31,7 @@ import {
   Edit2,
   Check,
   Eye,
+  Pencil,
   ClipboardList,
   FileText,
   User,
@@ -56,6 +57,7 @@ export default function LeadDetailPage() {
   const [callLogs, setCallLogs] = useState<CallLog[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [siteVisits, setSiteVisits] = useState<SiteVisitDraft[]>([]);
+  const [quotations, setQuotations] = useState<Quotation[]>([]);
   const [loading, setLoading] = useState(true);
   const [isUpdating, setIsUpdating] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
@@ -77,17 +79,19 @@ export default function LeadDetailPage() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [leadRes, logsRes, tasksRes, visitsRes] = await Promise.all([
+        const [leadRes, logsRes, tasksRes, visitsRes, quotesRes] = await Promise.all([
           fetch(`/api/leads/${id}`),
           fetch(`/api/call-logs?leadId=${id}`),
           fetch(`/api/tasks?entityId=${id}&entityType=lead`),
           fetch(`/api/site-visit?leadId=${id}`),
+          fetch(`/api/quotation?leadId=${id}`),
         ]);
         const leadData = await leadRes.json();
         setLead(leadData);
         setCallLogs(await logsRes.json());
         setTasks(await tasksRes.json());
         setSiteVisits(await visitsRes.json());
+        setQuotations(await quotesRes.json());
       } catch (e) {
         console.error(e);
       } finally {
@@ -510,6 +514,89 @@ export default function LeadDetailPage() {
                           className="rounded-full text-slate-300 hover:text-zinc-900 bg-white"
                         >
                           <Link href={`/site-visit/${visit.id}`}>
+                            <Eye className="w-4 h-4" />
+                          </Link>
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-4">
+                <div className="w-8 h-8 rounded-sm bg-zinc-50 border border-zinc-100 flex items-center justify-center text-zinc-400">
+                  <FileText className="w-4 h-4" />
+                </div>
+                <div>
+                  <CardTitle>Estimations & Quotes</CardTitle>
+                  <CardDescription>Financial blueprints for the space</CardDescription>
+                </div>
+              </div>
+              <Button
+                variant="ghost"
+                className="text-[10px] font-bold uppercase tracking-widest text-slate-400 hover:text-zinc-900"
+                asChild
+              >
+                <Link href={`/quotation/new?leadId=${lead.id}`}>Generate Quotation</Link>
+              </Button>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="divide-y divide-slate-50">
+                {quotations.length === 0 && (
+                  <div className="p-20 text-center">
+                    <FileText className="w-12 h-12 text-slate-100 mx-auto mb-4" />
+                    <p className="text-[10px] font-bold text-slate-300 uppercase tracking-widest">
+                      No estimations released
+                    </p>
+                  </div>
+                )}
+                {quotations.map((quote) => (
+                  <div key={quote.id} className="p-10 hover:bg-slate-50/30 transition-colors group">
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">
+                          {new Date(quote.createdAt).toLocaleDateString()} &bull; v{quote.version}
+                        </div>
+                        <h4 className="text-lg font-bold text-zinc-900 tracking-tight">
+                          ₹{quote.finalPrice.toLocaleString()}
+                        </h4>
+                        <p className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-300 mt-2">
+                          ID: E-{quote.id.slice(-6).toUpperCase()}
+                        </p>
+                      </div>
+                      <div className="flex gap-2">
+                        <StatusBadge
+                          label={quote.status}
+                          variant={
+                            quote.status === "approved"
+                              ? "green"
+                              : quote.status === "sent"
+                                ? "blue"
+                                : "zinc"
+                          }
+                        />
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          asChild
+                          className="rounded-full text-slate-300 hover:text-zinc-900 bg-white"
+                          onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                        >
+                          <Link href={`/quotation/new?id=${quote.id}`}>
+                            <Pencil className="w-4 h-4" />
+                          </Link>
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          asChild
+                          className="rounded-full text-slate-300 hover:text-zinc-900 bg-white"
+                        >
+                          <Link href={`/quotation/${quote.id}`}>
                             <Eye className="w-4 h-4" />
                           </Link>
                         </Button>

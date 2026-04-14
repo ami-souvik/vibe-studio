@@ -126,7 +126,8 @@ export interface QuotationLineItem {
 
 export interface Quotation {
   id: string;
-  projectId: string;
+  projectId?: string;
+  leadId?: string;
   version: number;
   lineItems: QuotationLineItem[];
   total: number;
@@ -134,6 +135,7 @@ export interface Quotation {
   finalPrice: number;
   status: "draft" | "sent" | "approved" | "rejected";
   validUntil: string;
+  footerNotes?: string;
   createdAt: string;
 }
 

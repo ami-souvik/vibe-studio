@@ -61,21 +61,28 @@ export const parseSpecsToFtIn = (
   area: number;
   preview: string;
 } => {
-  if (!specs) return { area: 0, preview: "" };
+  const cleanSpecs = specs?.trim();
+  if (!cleanSpecs) return { area: 1, preview: "" };
 
   // Support both 'x' and '*' as separators
-  const parts = specs.toLowerCase().split(/[x*]/);
-  if (parts.length !== 2) return { area: 0, preview: "" };
+  const parts = cleanSpecs.toLowerCase().split(/[x*]/);
 
-  const lFeet = parseDimensionToFeet(parts[0], unit);
-  const wFeet = parseDimensionToFeet(parts[1], unit);
+  if (parts.length === 1) {
+    const val = parseDimensionToFeet(parts[0], unit);
+    // If it's a single value, it represents the area directly.
+    // If parsing fails (text), default to 1.
+    const area = val || 1;
+    return { area, preview: cleanSpecs };
+  }
 
-  const area = lFeet * wFeet;
-  const preview = `${decimalFeetToFtIn(lFeet)} x ${decimalFeetToFtIn(wFeet)}`;
+  const dims = parts.map((p) => parseDimensionToFeet(p, unit));
+  // Multiply all segments. If a segment is text/empty (0), treat as 1 for identity.
+  const area = dims.reduce((acc, d) => acc * (d || 1), 1);
+  const preview = dims.map((d) => (d > 0 ? decimalFeetToFtIn(d) : "-")).join(" x ");
 
   return {
-    area: area > 0 ? area : 0,
-    preview: area > 0 ? preview : "",
+    area: area > 0 ? area : 1,
+    preview: area > 0 ? preview : cleanSpecs,
   };
 };
 

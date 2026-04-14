@@ -25,6 +25,7 @@ import {
   Loader2,
   Eye,
   Copy,
+  Pencil,
 } from "lucide-react";
 import Link from "next/link";
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -522,6 +523,17 @@ export default function ProjectDetailPage() {
                         onClick={(e) => handleClone(q, e)}
                       >
                         <Copy className="w-3.5 h-3.5 text-slate-400 hover:text-zinc-900" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        asChild
+                        className="rounded-full bg-white shadow-sm opacity-0 group-hover:opacity-100 transition-all"
+                        onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                      >
+                        <Link href={`/quotation/new?id=${q.id}`}>
+                          <Pencil className="w-3.5 h-3.5" />
+                        </Link>
                       </Button>
                       <Button
                         variant="ghost"

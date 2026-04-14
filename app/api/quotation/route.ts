@@ -13,7 +13,7 @@ export async function POST(req: Request) {
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
 
-    const parentId = `PROJECT#${body.projectId}`;
+    const parentId = body.leadId ? `LEAD#${body.leadId}` : `PROJECT#${body.projectId}`;
     const SK = `QUOTATION#${id}`;
 
     const newQuotation = {
@@ -48,15 +48,17 @@ export async function GET(req: Request) {
 
     const { searchParams } = new URL(req.url);
     const projectId = searchParams.get("projectId");
+    const leadId = searchParams.get("leadId");
 
     let command;
 
-    if (projectId) {
+    if (projectId || leadId) {
+      const parentId = leadId ? `LEAD#${leadId}` : `PROJECT#${projectId}`;
       command = new QueryCommand({
         TableName: DYNAMO_TABLE_NAME,
         KeyConditionExpression: "PK = :pk AND begins_with(SK, :sk)",
         ExpressionAttributeValues: {
-          ":pk": `PROJECT#${projectId}`,
+          ":pk": parentId,
           ":sk": "QUOTATION#",
         },
       });
