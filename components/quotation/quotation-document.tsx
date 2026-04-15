@@ -48,6 +48,7 @@ const styles = StyleSheet.create({
   page: {
     paddingVertical: 40,
     paddingHorizontal: 40,
+    paddingBottom: 60,
     backgroundColor: "#FFFFFF",
     fontFamily: "Outfit",
   },
@@ -279,7 +280,55 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     color: "#111827",
   },
+  fixedFooter: {
+    position: "absolute",
+    bottom: 20,
+    left: 40,
+    right: 40,
+    borderTopWidth: 0.5,
+    borderTopColor: "#E2E8F0",
+    paddingTop: 8,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  fixedFooterLeft: {
+    fontSize: 8,
+    fontFamily: "Newsreader",
+    fontStyle: "italic",
+    color: "#374151",
+  },
+  fixedFooterRight: {
+    fontSize: 7,
+    color: "#9CA3AF",
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+  },
+  closingSection: {
+    marginTop: 60,
+    alignItems: "center",
+    gap: 6,
+  },
+  closingTop: {
+    fontSize: 11,
+    fontFamily: "Newsreader",
+    fontStyle: "italic",
+    color: "#111827",
+    textAlign: "center",
+  },
+  closingBottom: {
+    fontSize: 9,
+    color: "#6B7280",
+    textAlign: "center",
+  },
 });
+
+const PageFooter = () => (
+  <View style={styles.fixedFooter} fixed>
+    <Text style={styles.fixedFooterLeft}>Thoughtfully designed. Expertly executed.</Text>
+    <Text style={styles.fixedFooterRight}>Thank You For Your Business!</Text>
+  </View>
+);
 
 const LogoHeader = () => (
   <View
@@ -445,7 +494,7 @@ export const QuotationDocument = ({
                 <Text
                   style={[styles.tdValue, styles.colTotal, { marginTop: 2, fontWeight: "bold" }]}
                 >
-                  ₹
+                  Rs.
                   {items
                     .reduce((sum, item) => sum + getItemComputedTotal(item), 0)
                     .toLocaleString(undefined, { minimumFractionDigits: 2 })}
@@ -466,7 +515,7 @@ export const QuotationDocument = ({
                 { fontSize: 10, backgroundColor: "transparent", color: "#6B7280" },
               ]}
             >
-              ₹
+              Rs.
               {Object.values(groupedItems)
                 .flat()
                 .reduce((sum, item) => sum + getItemComputedTotal(item), 0)
@@ -485,7 +534,7 @@ export const QuotationDocument = ({
                   { fontSize: 10, backgroundColor: "transparent", color: "#DC2626" },
                 ]}
               >
-                ₹{quotation.discount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                Rs. {quotation.discount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
               </Text>
             </View>
           )}
@@ -500,7 +549,7 @@ export const QuotationDocument = ({
             <Text
               style={[styles.totalAmountText, { fontSize: 14, backgroundColor: "transparent" }]}
             >
-              ₹
+              Rs.
               {quotation.finalPrice.toLocaleString(undefined, {
                 minimumFractionDigits: 2,
               })}
@@ -508,11 +557,7 @@ export const QuotationDocument = ({
           </View>
         </View>
 
-        <View style={{ flex: 1 }} />
-        <View style={styles.footerSection}>
-          <Text style={styles.footerTop}>Thoughtfully designed. Expertly executed.</Text>
-          <Text style={styles.footerBottom}>Thank You For Your Business!</Text>
-        </View>
+        <PageFooter />
       </Page>
 
       {/* Itemized Pages */}
@@ -535,10 +580,12 @@ export const QuotationDocument = ({
                 <View key={idx} style={styles.tableRow}>
                   <View style={styles.colDesc}>
                     <Text style={styles.tdTitle}>{item.item}</Text>
-                    <Text style={styles.tdSub}>Material Matrix • {item.material || "N/A"}</Text>
+                    {item.material && (
+                      <Text style={styles.tdSub}>Material Matrix • {item.material}</Text>
+                    )}
                   </View>
                   <Text style={[styles.tdValue, styles.colDim, { marginTop: 2 }]}>
-                    {item.size || "N/A"}
+                    {item.size || ""}
                   </Text>
                   <Text
                     style={[styles.tdValue, styles.colQty, { marginTop: 2, fontWeight: "bold" }]}
@@ -548,7 +595,7 @@ export const QuotationDocument = ({
                   <Text
                     style={[styles.tdValue, styles.colTotal, { marginTop: 2, fontWeight: "bold" }]}
                   >
-                    ₹{getItemComputedTotal(item).toLocaleString()}
+                    Rs. {getItemComputedTotal(item).toLocaleString()}
                   </Text>
                 </View>
               ))}
@@ -557,14 +604,15 @@ export const QuotationDocument = ({
         ))}
 
         <View style={{ flex: 1 }} />
-        <View style={styles.footerSection}>
-          <Text style={styles.footerTop}>
+        <View style={styles.closingSection}>
+          <Text style={styles.closingTop}>
             Thank you for trusting Reflect Your Vibe with your space.
           </Text>
-          <Text style={styles.footerBottom}>
+          <Text style={styles.closingBottom}>
             Let&apos;s create a space that truly feels like you.
           </Text>
         </View>
+        <PageFooter />
       </Page>
     </Document>
   );
