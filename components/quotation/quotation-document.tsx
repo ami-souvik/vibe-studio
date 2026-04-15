@@ -456,7 +456,44 @@ export const QuotationDocument = ({
           <View
             style={[
               styles.summaryRow,
-              { marginTop: 20, borderTop: 1, paddingTop: 10, borderTopColor: "#111827" },
+              { marginTop: 12, paddingTop: 8, borderTopColor: "#E2E8F0", borderTop: 0.5 },
+            ]}
+          >
+            <Text style={[styles.totalLabel, { fontSize: 9, color: "#6B7280" }]}>SUBTOTAL</Text>
+            <Text
+              style={[
+                styles.totalAmountText,
+                { fontSize: 10, backgroundColor: "transparent", color: "#6B7280" },
+              ]}
+            >
+              ₹
+              {Object.values(groupedItems)
+                .flat()
+                .reduce((sum, item) => sum + getItemComputedTotal(item), 0)
+                .toLocaleString(undefined, { minimumFractionDigits: 2 })}
+            </Text>
+          </View>
+
+          {quotation.discount > 0 && (
+            <View style={[styles.summaryRow, { paddingTop: 4 }]}>
+              <Text style={[styles.totalLabel, { fontSize: 9, color: "#DC2626" }]}>
+                DISCOUNT (-)
+              </Text>
+              <Text
+                style={[
+                  styles.totalAmountText,
+                  { fontSize: 10, backgroundColor: "transparent", color: "#DC2626" },
+                ]}
+              >
+                ₹{quotation.discount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+              </Text>
+            </View>
+          )}
+
+          <View
+            style={[
+              styles.summaryRow,
+              { marginTop: 8, borderTop: 1, paddingTop: 10, borderTopColor: "#111827" },
             ]}
           >
             <Text style={[styles.totalLabel, { fontSize: 12 }]}>GRAND TOTAL</Text>
@@ -521,9 +558,11 @@ export const QuotationDocument = ({
 
         <View style={{ flex: 1 }} />
         <View style={styles.footerSection}>
-          <Text style={[styles.footerBottom, { fontSize: 10 }]}>
-            Thank you for trusting Reflect Your Vibe with your space.{"\n"}Let&apos;s create a space
-            that truly feels like you.
+          <Text style={styles.footerTop}>
+            Thank you for trusting Reflect Your Vibe with your space.
+          </Text>
+          <Text style={styles.footerBottom}>
+            Let&apos;s create a space that truly feels like you.
           </Text>
         </View>
       </Page>

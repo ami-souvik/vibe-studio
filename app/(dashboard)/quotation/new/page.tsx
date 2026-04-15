@@ -463,7 +463,7 @@ export default function NewQuotationPage() {
                 />
               </div>
               {isProjectPickerOpen && (
-                <div className="absolute top-12 left-0 w-full bg-white border border-slate-50 z-50 shadow-2xl rounded-[24px] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-300">
+                <div className="absolute top-12 left-0 w-full bg-white border border-slate-50 z-50 shadow-2xl rounded-[24px] animate-in fade-in slide-in-from-top-2 duration-300">
                   <div className="p-4 border-b border-slate-50">
                     <Input
                       placeholder="Search Projects or Leads..."
@@ -473,7 +473,7 @@ export default function NewQuotationPage() {
                       autoFocus
                     />
                   </div>
-                  <div className="max-h-64 overflow-y-auto p-2">
+                  <div className="max-h-64 p-2">
                     <div className="px-6 py-2 text-[9px] font-black uppercase tracking-widest text-slate-300">
                       Projects
                     </div>
@@ -535,21 +535,19 @@ export default function NewQuotationPage() {
       </PageHeader>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-10 mt-12 relative">
-        <div className="lg:col-span-1 sticky top-6 self-start max-h-[calc(100vh-2rem)] overflow-y-auto scrollbar-hide pb-10">
+        <div className="lg:col-span-1 sticky top-6 self-start max-h-[calc(100vh-2rem)] scrollbar-hide pb-10">
           <div className="space-y-6">
-            <Card className="bg-zinc-900 text-white shadow-xl overflow-hidden group">
+            <div className="bg-zinc-900 text-white shadow-xl overflow-hidden group">
               <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 blur-3xl -mr-16 -mt-16" />
-              <CardHeader className="border-b border-white/5 relative z-10">
+              <div className="px-6 py-2 border-b border-white/5 relative z-10">
                 <div className="flex items-center justify-between">
-                  <div>
-                    <CardDescription className="text-zinc-400">
-                      Inventory Unit Matrix
-                    </CardDescription>
+                  <div className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
+                    Inventory Unit Matrix
                   </div>
                   <Database className="w-4 h-4 opacity-50" />
                 </div>
-              </CardHeader>
-              <CardContent className="p-0 relative z-10">
+              </div>
+              <div className="relative z-10">
                 <div className="p-4 border-b border-white/5 bg-white/5">
                   <div className="relative">
                     <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
@@ -591,14 +589,14 @@ export default function NewQuotationPage() {
                     </div>
                   ))}
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
 
-            <Card>
-              <CardHeader>
+            <div>
+              <div className="px-6 py-2">
                 <div className="flex items-center justify-between w-full">
-                  <div>
-                    <CardTitle>Unit Persistence</CardTitle>
+                  <div className="text-[10px] font-bold uppercase tracking-widest text-zinc-800">
+                    Unit Persistence
                   </div>
                   <Button
                     variant="ghost"
@@ -609,13 +607,13 @@ export default function NewQuotationPage() {
                     <Plus className="w-4 h-4" />
                   </Button>
                 </div>
-              </CardHeader>
+              </div>
               <div className="space-y-1.5">
                 {rooms.map((room) => (
                   <div
                     key={room}
                     className={cn(
-                      "p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all border group",
+                      "px-4 py-2 flex items-center justify-between cursor-pointer transition-all border group",
                       activeRoom === room
                         ? "bg-zinc-900 border-zinc-900 text-white shadow-xl scale-[1.02]"
                         : "bg-white border-slate-50 hover:border-slate-200"
@@ -664,9 +662,9 @@ export default function NewQuotationPage() {
                   </div>
                 ))}
               </div>
-            </Card>
+            </div>
 
-            <Card className="space-y-6">
+            <div className="space-y-6">
               <div className="space-y-4">
                 <div className="flex justify-between items-center text-zinc-900">
                   <span className="text-[10px] font-black uppercase tracking-widest opacity-40">
@@ -691,14 +689,14 @@ export default function NewQuotationPage() {
                   />
                 </div>
               </div>
-              <div className="bg-zinc-900 text-white p-8 rounded-[24px] shadow-2xl space-y-1 group">
-                <p className="text-[9px] font-black uppercase tracking-[0.4em] opacity-40">
+              <div className="bg-zinc-900 p-8 text-end rounded-[24px] shadow-2xl space-y-1 group">
+                <p className="text-[9px] text-white uppercase tracking-[0.4em] opacity-40">
                   Persistence Total
                 </p>
-                <h4 className="text-2xl font-bold tracking-tighter leading-tight">
+                <h4 className="text-2xl font-bold text-white tracking-tighter leading-tight">
                   ₹{finalPrice.toLocaleString()}
                 </h4>
-                <div className="pt-4 flex justify-between items-center">
+                <div className="pt-4 flex justify-end items-center">
                   <div className="h-0.5 w-12 bg-white/20 rounded-full group-hover:w-full transition-all duration-700" />
                 </div>
               </div>
@@ -724,7 +722,7 @@ export default function NewQuotationPage() {
                   className="h-11 rounded-xl border-slate-100 font-bold text-xs shadow-sm"
                 />
               </div>
-            </Card>
+            </div>
           </div>
         </div>
 
@@ -770,139 +768,137 @@ export default function NewQuotationPage() {
                   </div>
                 </div>
 
-                <Card>
-                  <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr className="bg-slate-50/50 border-b border-slate-100">
-                        <th className="px-8 py-6 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">
-                          Unit Identification
-                        </th>
-                        <th className="px-8 py-6 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">
-                          Matrix
-                        </th>
-                        <th className="px-8 py-6 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">
-                          Specs
-                        </th>
-                        <th className="px-8 py-6 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400 text-center">
-                          Quant
-                        </th>
-                        <th className="px-8 py-6 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400 text-right">
-                          Rate
-                        </th>
-                        <th className="px-8 py-6 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400 text-right">
-                          Aggregate
-                        </th>
-                        <th className="px-4 py-6 w-10"></th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-50">
-                      {items.map((item) => (
-                        <tr
-                          key={item.id}
-                          className={cn(
-                            "group hover:bg-slate-50/30 transition-all",
-                            isItemInvalid(item) && "bg-rose-50/20"
-                          )}
-                        >
-                          <td className="px-8 py-6">
-                            <textarea
-                              value={item.item || ""}
-                              onChange={(e) => updateItem(item.id, { item: e.target.value })}
-                              className="w-full min-h-[40px] border-none p-0 focus:ring-0 font-bold text-sm tracking-tight bg-transparent resize-none overflow-hidden"
-                              placeholder="Item Details Required"
-                              rows={1}
-                              onInput={(e) => {
-                                const target = e.target as HTMLTextAreaElement;
-                                target.style.height = "auto";
-                                target.style.height = target.scrollHeight + "px";
-                              }}
-                            />
-                          </td>
-                          <td className="px-8 py-6">
-                            <Input
-                              value={item.material || ""}
-                              onChange={(e) => updateItem(item.id, { material: e.target.value })}
-                              className="h-8 rounded-lg border-slate-100 text-[10px] font-black uppercase px-2 bg-slate-50/50"
-                              placeholder="Material"
-                              list="material-options"
-                            />
-                          </td>
-                          <td className="px-8 py-6">
-                            <Input
-                              value={item.size || ""}
-                              placeholder="Standard Size (L x B)"
-                              onChange={(e) => updateItem(item.id, { size: e.target.value })}
-                              className="h-8 border-none p-0 focus-visible:ring-0 text-xs font-mono font-bold bg-transparent"
-                            />
-                          </td>
-                          <td className="px-8 py-6">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-slate-50/50 border-b border-slate-100">
+                      <th className="px-8 py-6 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">
+                        Unit Identification
+                      </th>
+                      <th className="px-8 py-6 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">
+                        Matrix
+                      </th>
+                      <th className="px-8 py-6 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">
+                        Specs
+                      </th>
+                      <th className="px-8 py-6 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400 text-center">
+                        Quant
+                      </th>
+                      <th className="px-8 py-6 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400 text-right">
+                        Rate
+                      </th>
+                      <th className="px-8 py-6 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400 text-right">
+                        Aggregate
+                      </th>
+                      <th className="px-4 py-6 w-10"></th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-50">
+                    {items.map((item) => (
+                      <tr
+                        key={item.id}
+                        className={cn(
+                          "group hover:bg-slate-50/30 transition-all",
+                          isItemInvalid(item) && "bg-rose-50/20"
+                        )}
+                      >
+                        <td className="px-8 py-6">
+                          <textarea
+                            value={item.item || ""}
+                            onChange={(e) => updateItem(item.id, { item: e.target.value })}
+                            className="w-full min-h-[40px] border-none p-0 focus:ring-0 font-bold text-sm tracking-tight bg-transparent resize-none overflow-hidden"
+                            placeholder="Item Details Required"
+                            rows={1}
+                            onInput={(e) => {
+                              const target = e.target as HTMLTextAreaElement;
+                              target.style.height = "auto";
+                              target.style.height = target.scrollHeight + "px";
+                            }}
+                          />
+                        </td>
+                        <td className="px-8 py-6">
+                          <Input
+                            value={item.material || ""}
+                            onChange={(e) => updateItem(item.id, { material: e.target.value })}
+                            className="h-8 rounded-lg border-slate-100 text-[10px] font-black uppercase px-2 bg-slate-50/50"
+                            placeholder="Material"
+                            list="material-options"
+                          />
+                        </td>
+                        <td className="px-8 py-6">
+                          <Input
+                            value={item.size || ""}
+                            placeholder="Standard Size (L x B)"
+                            onChange={(e) => updateItem(item.id, { size: e.target.value })}
+                            className="h-8 border-none p-0 focus-visible:ring-0 text-xs font-mono font-bold bg-transparent"
+                          />
+                        </td>
+                        <td className="px-8 py-6">
+                          <Input
+                            type="number"
+                            value={item.quantity || 0}
+                            onChange={(e) =>
+                              updateItem(item.id, { quantity: parseInt(e.target.value) || 0 })
+                            }
+                            className="h-8 w-12 border-none p-0 focus-visible:ring-0 text-center font-black text-sm bg-transparent"
+                          />
+                        </td>
+                        <td className="px-8 py-6 text-right">
+                          <div className="flex items-center justify-end gap-1">
+                            <span className="text-[9px] font-black text-slate-300">₹</span>
                             <Input
                               type="number"
-                              value={item.quantity || 0}
+                              value={item.amount || 0}
                               onChange={(e) =>
-                                updateItem(item.id, { quantity: parseInt(e.target.value) || 0 })
+                                updateItem(item.id, { amount: parseFloat(e.target.value) || 0 })
                               }
-                              className="h-8 w-12 border-none p-0 focus-visible:ring-0 text-center font-black text-sm bg-transparent"
+                              className="h-8 w-24 border-none p-0 focus-visible:ring-0 text-right font-mono font-bold text-xs bg-transparent"
                             />
-                          </td>
-                          <td className="px-8 py-6 text-right">
-                            <div className="flex items-center justify-end gap-1">
-                              <span className="text-[9px] font-black text-slate-300">₹</span>
-                              <Input
-                                type="number"
-                                value={item.amount || 0}
-                                onChange={(e) =>
-                                  updateItem(item.id, { amount: parseFloat(e.target.value) || 0 })
-                                }
-                                className="h-8 w-24 border-none p-0 focus-visible:ring-0 text-right font-mono font-bold text-xs bg-transparent"
-                              />
+                          </div>
+                        </td>
+                        <td className="px-8 py-6 text-right bg-slate-50/30">
+                          <span className="text-sm font-black font-mono text-zinc-900 tracking-tight">
+                            ₹{getItemComputedTotal(item).toLocaleString()}
+                          </span>
+                        </td>
+                        <td className="px-6 py-6 text-right">
+                          <div className="flex items-center justify-end gap-2">
+                            <button
+                              onClick={() => {
+                                setItemToClone(item);
+                                setIsCloneDialogOpen(true);
+                              }}
+                              className="text-zinc-900 opacity-30 hover:opacity-100 transition-all"
+                              title="Clone to Room"
+                            >
+                              <Copy className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={() => removeItem(item.id)}
+                              className="text-rose-500 opacity-30 hover:opacity-100 transition-all"
+                              title="Delete"
+                            >
+                              <Trash className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                    {items.length === 0 && (
+                      <tr>
+                        <td colSpan={7} className="px-8 py-20 text-center">
+                          <div className="flex flex-col items-center gap-4">
+                            <div className="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center">
+                              <Plus className="w-6 h-6 text-slate-200" />
                             </div>
-                          </td>
-                          <td className="px-8 py-6 text-right bg-slate-50/30">
-                            <span className="text-sm font-black font-mono text-zinc-900 tracking-tight">
-                              ₹{getItemComputedTotal(item).toLocaleString()}
-                            </span>
-                          </td>
-                          <td className="px-6 py-6 text-right">
-                            <div className="flex items-center justify-end gap-2">
-                              <button
-                                onClick={() => {
-                                  setItemToClone(item);
-                                  setIsCloneDialogOpen(true);
-                                }}
-                                className="text-zinc-900 opacity-30 hover:opacity-100 transition-all"
-                                title="Clone to Room"
-                              >
-                                <Copy className="w-4 h-4" />
-                              </button>
-                              <button
-                                onClick={() => removeItem(item.id)}
-                                className="text-rose-500 opacity-30 hover:opacity-100 transition-all"
-                                title="Delete"
-                              >
-                                <Trash className="w-4 h-4" />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                      {items.length === 0 && (
-                        <tr>
-                          <td colSpan={7} className="px-8 py-20 text-center">
-                            <div className="flex flex-col items-center gap-4">
-                              <div className="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center">
-                                <Plus className="w-6 h-6 text-slate-200" />
-                              </div>
-                              <p className="text-[9px] font-black uppercase tracking-[0.3em] text-slate-300">
-                                Add Selected Items
-                              </p>
-                            </div>
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
-                </Card>
+                            <p className="text-[9px] font-black uppercase tracking-[0.3em] text-slate-300">
+                              Add Selected Items
+                            </p>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
               </div>
             );
           })}
