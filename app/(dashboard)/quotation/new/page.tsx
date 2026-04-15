@@ -6,15 +6,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { QuotationLineItem, Project, Quotation, Lead, SiteVisitDraft } from "@/types";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  Input,
-  Label,
-} from "@/components/ui/core";
+import { Input, Label } from "@/components/ui/core";
 import {
   Plus,
   Trash,
@@ -29,6 +21,7 @@ import {
   ArrowRightCircle,
   ChevronRight,
   Copy,
+  Pencil,
 } from "lucide-react";
 import { INITIAL_PRICE_LIST, PriceListItem } from "@/lib/prices";
 import { cn } from "@/lib/utils";
@@ -66,7 +59,6 @@ export default function NewQuotationPage() {
   const [lineItems, setLineItems] = useState<QuotationLineItem[]>([]);
   const [discount, setDiscount] = useState(0);
   const [validUntil, setValidUntil] = useState("");
-  const [footerNotes, setFooterNotes] = useState("Thank You For Your Business!");
   const [itemToClone, setItemToClone] = useState<QuotationLineItem | null>(null);
   const [isCloneDialogOpen, setIsCloneDialogOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -103,7 +95,6 @@ export default function NewQuotationPage() {
           setLineItems(data.lineItems);
           setDiscount(data.discount);
           setValidUntil(data.validUntil);
-          if (data.footerNotes) setFooterNotes(data.footerNotes);
 
           const existingRooms = Array.from(
             new Set(data.lineItems.map((li: QuotationLineItem) => li.roomName))
@@ -198,6 +189,25 @@ export default function NewQuotationPage() {
     if (activeRoom === roomName) setActiveRoom(rooms[0] || "");
   };
 
+  const renameRoom = (oldName: string) => {
+    const newName = prompt(`Rename "${oldName}" to:`, oldName);
+    if (!newName) return;
+    const upNewName = newName.toUpperCase();
+    if (upNewName === oldName) return;
+
+    if (rooms.includes(upNewName)) {
+      toast.error("A room with this name already exists.");
+      return;
+    }
+
+    setRooms(rooms.map((r) => (r === oldName ? upNewName : r)));
+    setLineItems(
+      lineItems.map((li) => (li.roomName === oldName ? { ...li, roomName: upNewName } : li))
+    );
+    if (activeRoom === oldName) setActiveRoom(upNewName);
+    toast.success(`Renamed ${oldName} to ${upNewName}`);
+  };
+
   const moveRoom = (index: number, direction: "up" | "down") => {
     const newRooms = [...rooms];
     const targetIndex = direction === "up" ? index - 1 : index + 1;
@@ -260,7 +270,11 @@ export default function NewQuotationPage() {
   };
 
   const isItemInvalid = (item: QuotationLineItem) => {
-    return !item.item || (item.amount || 0) <= 0 || (item.quantity || 0) <= 0;
+    return (
+      !item.item ||
+      (item.amount || 0) <= 0 ||
+      (String(item.quantity) !== "" && (item.quantity || 0) <= 0)
+    );
   };
 
   const subtotal = lineItems.reduce((sum, item) => sum + getItemComputedTotal(item), 0);
@@ -295,7 +309,6 @@ export default function NewQuotationPage() {
           discount,
           finalPrice,
           validUntil,
-          footerNotes,
           status: "draft",
           version: 1,
         }),
@@ -344,7 +357,6 @@ export default function NewQuotationPage() {
               discount,
               finalPrice,
               validUntil,
-              footerNotes,
               status: "draft",
               version: 1,
             }),
@@ -368,16 +380,7 @@ export default function NewQuotationPage() {
     }, 2500);
 
     return () => clearTimeout(timer);
-  }, [
-    lineItems,
-    discount,
-    validUntil,
-    footerNotes,
-    selectedProjectId,
-    selectedLeadId,
-    subtotal,
-    finalPrice,
-  ]);
+  }, [lineItems, discount, validUntil, selectedProjectId, selectedLeadId, subtotal, finalPrice]);
 
   const filteredMasterItems = priceList.filter((item) =>
     item.item.toLowerCase().includes(masterSearch.toLowerCase())
@@ -542,20 +545,20 @@ export default function NewQuotationPage() {
               <div className="px-6 py-2 border-b border-white/5 relative z-10">
                 <div className="flex items-center justify-between">
                   <div className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
-                    Inventory Unit Matrix
+                    Inventory Items
                   </div>
                   <Database className="w-4 h-4 opacity-50" />
                 </div>
               </div>
               <div className="relative z-10">
-                <div className="p-4 border-b border-white/5 bg-white/5">
+                <div className="p-2 border-b border-white/5 bg-white/5">
                   <div className="relative">
                     <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
                     <Input
                       placeholder="Search items..."
                       value={masterSearch}
                       onChange={(e) => setMasterSearch(e.target.value)}
-                      className="h-10 pl-10 rounded-xl border-none bg-zinc-800 text-white text-[11px] font-bold focus-visible:ring-1 focus-visible:ring-zinc-700"
+                      className="h-10 pl-10 border-none bg-zinc-800 text-white text-[11px] focus-visible:ring-1 focus-visible:ring-zinc-700"
                     />
                   </div>
                 </div>
@@ -575,7 +578,7 @@ export default function NewQuotationPage() {
                             <Package className="w-3 h-3" />
                             <span>{item.type.replace("_", " ")}</span>
                             <span>&bull;</span>
-                            <span>₹{item.rates.MR || item.rates.FIXED || 0}</span>
+                            <span>Rs.{item.rates.MR || item.rates.FIXED || 0}</span>
                           </div>
                         </div>
                         <Button
@@ -596,7 +599,7 @@ export default function NewQuotationPage() {
               <div className="px-6 py-2">
                 <div className="flex items-center justify-between w-full">
                   <div className="text-[10px] font-bold uppercase tracking-widest text-zinc-800">
-                    Unit Persistence
+                    Rooms
                   </div>
                   <Button
                     variant="ghost"
@@ -653,12 +656,29 @@ export default function NewQuotationPage() {
                         {room}
                       </span>
                     </div>
-                    <ChevronRight
-                      className={cn(
-                        "w-4 h-4 opacity-0 transition-opacity",
-                        activeRoom === room ? "opacity-100" : "group-hover:opacity-100"
-                      )}
-                    />
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          renameRoom(room);
+                        }}
+                        className={cn(
+                          "p-2 rounded-full transition-all",
+                          activeRoom === room
+                            ? "text-white/40 hover:text-white hover:bg-white/10"
+                            : "text-slate-200 hover:text-zinc-900 hover:bg-slate-100"
+                        )}
+                        title="Rename Room"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      <ChevronRight
+                        className={cn(
+                          "w-4 h-4 opacity-0 transition-opacity",
+                          activeRoom === room ? "opacity-100" : "group-hover:opacity-100"
+                        )}
+                      />
+                    </div>
                   </div>
                 ))}
               </div>
@@ -666,25 +686,30 @@ export default function NewQuotationPage() {
 
             <div className="space-y-6">
               <div className="space-y-4">
-                <div className="flex justify-between items-center text-zinc-900">
+                <div className="px-4 flex justify-between items-center text-zinc-900">
                   <span className="text-[10px] font-black uppercase tracking-widest opacity-40">
                     Gross Estimation
                   </span>
-                  <span className="text-sm font-black font-mono">₹{subtotal.toLocaleString()}</span>
+                  <span className="text-sm font-black font-mono">
+                    Rs.{subtotal.toLocaleString()}
+                  </span>
                 </div>
-                <div className="flex justify-between items-start gap-4">
-                  <div className="space-y-1">
-                    <span className="text-[10px] font-black uppercase tracking-widest text-rose-500">
-                      Reduction Matrix
-                    </span>
-                    <p className="text-[8px] font-bold text-slate-300 uppercase leading-none">
-                      Contractual Offset
-                    </p>
-                  </div>
+                <div className="px-4 flex justify-between items-center gap-4">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-rose-500">
+                    Discount
+                  </span>
                   <Input
                     type="number"
-                    value={discount}
-                    onChange={(e) => setDiscount(parseFloat(e.target.value) || 0)}
+                    value={discount === 0 ? 0 : discount || ""}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setDiscount(val === "" ? ("" as unknown as number) : parseFloat(val));
+                    }}
+                    onBlur={(e) => {
+                      if (e.target.value === "") {
+                        setDiscount(0);
+                      }
+                    }}
                     className="h-10 w-28 text-right rounded-xl border-slate-100 font-bold font-mono text-xs bg-slate-50"
                   />
                 </div>
@@ -694,7 +719,7 @@ export default function NewQuotationPage() {
                   Persistence Total
                 </p>
                 <h4 className="text-2xl font-bold text-white tracking-tighter leading-tight">
-                  ₹{finalPrice.toLocaleString()}
+                  Rs.{finalPrice.toLocaleString()}
                 </h4>
                 <div className="pt-4 flex justify-end items-center">
                   <div className="h-0.5 w-12 bg-white/20 rounded-full group-hover:w-full transition-all duration-700" />
@@ -702,23 +727,12 @@ export default function NewQuotationPage() {
               </div>
               <div className="space-y-4">
                 <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">
-                  Temporal Horizon
+                  Valid Till
                 </Label>
                 <Input
                   type="date"
                   value={validUntil}
                   onChange={(e) => setValidUntil(e.target.value)}
-                  className="h-11 rounded-xl border-slate-100 font-bold text-xs shadow-sm"
-                />
-              </div>
-              <div className="space-y-4">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">
-                  Footer Config
-                </Label>
-                <Input
-                  value={footerNotes}
-                  onChange={(e) => setFooterNotes(e.target.value)}
-                  placeholder="Closing message..."
                   className="h-11 rounded-xl border-slate-100 font-bold text-xs shadow-sm"
                 />
               </div>
@@ -755,7 +769,7 @@ export default function NewQuotationPage() {
                       <p className="text-[9px] font-black uppercase tracking-widest text-slate-300">
                         Section Persistence:{" "}
                         <span className="text-zinc-900">
-                          ₹{calculateRoomTotal(room).toLocaleString()}
+                          Rs.{calculateRoomTotal(room).toLocaleString()}
                         </span>
                       </p>
                       <button
@@ -784,10 +798,10 @@ export default function NewQuotationPage() {
                         Quant
                       </th>
                       <th className="px-8 py-6 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400 text-right">
-                        Rate
+                        Rate (Rs.)
                       </th>
                       <th className="px-8 py-6 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400 text-right">
-                        Aggregate
+                        Aggregate (Rs.)
                       </th>
                       <th className="px-4 py-6 w-10"></th>
                     </tr>
@@ -835,29 +849,40 @@ export default function NewQuotationPage() {
                         <td className="px-8 py-6">
                           <Input
                             type="number"
-                            value={item.quantity || 0}
-                            onChange={(e) =>
-                              updateItem(item.id, { quantity: parseInt(e.target.value) || 0 })
-                            }
+                            value={item.quantity === 0 ? 0 : item.quantity || ""}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              updateItem(item.id, {
+                                quantity: val === "" ? ("" as unknown as number) : parseInt(val),
+                              });
+                            }}
                             className="h-8 w-12 border-none p-0 focus-visible:ring-0 text-center font-black text-sm bg-transparent"
                           />
                         </td>
                         <td className="px-8 py-6 text-right">
                           <div className="flex items-center justify-end gap-1">
-                            <span className="text-[9px] font-black text-slate-300">₹</span>
+                            <span className="text-[9px] font-black text-slate-300">Rs.</span>
                             <Input
                               type="number"
-                              value={item.amount || 0}
-                              onChange={(e) =>
-                                updateItem(item.id, { amount: parseFloat(e.target.value) || 0 })
-                              }
+                              value={item.amount === 0 ? 0 : item.amount || ""}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                updateItem(item.id, {
+                                  amount: val === "" ? ("" as unknown as number) : parseFloat(val),
+                                });
+                              }}
+                              onBlur={(e) => {
+                                if (e.target.value === "") {
+                                  updateItem(item.id, { amount: 0 });
+                                }
+                              }}
                               className="h-8 w-24 border-none p-0 focus-visible:ring-0 text-right font-mono font-bold text-xs bg-transparent"
                             />
                           </div>
                         </td>
                         <td className="px-8 py-6 text-right bg-slate-50/30">
                           <span className="text-sm font-black font-mono text-zinc-900 tracking-tight">
-                            ₹{getItemComputedTotal(item).toLocaleString()}
+                            {getItemComputedTotal(item).toLocaleString()}
                           </span>
                         </td>
                         <td className="px-6 py-6 text-right">

@@ -429,9 +429,7 @@ export const QuotationDocument = ({
             <Text style={styles.badge}>QUOTATION</Text>
             <View style={styles.contactItem}>
               <Text style={styles.contactLabel}>DATE:</Text>
-              <Text style={styles.contactText}>
-                {new Date(quotation.createdAt).toLocaleDateString()}
-              </Text>
+              <Text style={styles.contactText}>{formatDocDate(quotation.createdAt)}</Text>
             </View>
             <View style={styles.contactItem}>
               <Text style={styles.contactLabel}>QUOTE:</Text>
@@ -577,9 +575,7 @@ export const QuotationDocument = ({
                 <View key={idx} style={styles.tableRow}>
                   <View style={styles.colDesc}>
                     <Text style={styles.tdTitle}>{item.item}</Text>
-                    {item.material && (
-                      <Text style={styles.tdSub}>Material Matrix • {item.material}</Text>
-                    )}
+                    {item.material && <Text style={styles.tdSub}>{item.material}</Text>}
                   </View>
                   <Text style={[styles.tdValue, styles.colDim, { marginTop: 2 }]}>
                     {item.size || ""}

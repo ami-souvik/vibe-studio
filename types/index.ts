@@ -135,7 +135,6 @@ export interface Quotation {
   finalPrice: number;
   status: "draft" | "sent" | "approved" | "rejected";
   validUntil: string;
-  footerNotes?: string;
   createdAt: string;
 }
 
