@@ -25,42 +25,48 @@ export default function QuotationDetailPage() {
       try {
         const res = await fetch(`/api/quotation/${id}`);
         const q = await res.json();
-        setQuotation(q);
 
-        if (q) {
-          if (q.projectId) {
-            const pRes = await fetch(`/api/projects/${q.projectId}`);
-            const pData = await pRes.json();
-            setProject(pData);
+        if (!q) {
+          setLoading(false);
+          return;
+        }
 
-            // Also fetch the lead associated with this project for client details in the PDF
-            if (pData?.leadId) {
-              const lRes = await fetch(`/api/leads/${pData.leadId}`);
-              const lData = await lRes.json();
-              setLead(lData);
+        let pData = null;
+        let lData = null;
+        let svData = null;
 
-              // Fetch the most recent site visit for this lead
-              const svRes = await fetch(`/api/site-visit?leadId=${pData.leadId}`);
-              const svData = await svRes.json();
-              if (Array.isArray(svData) && svData.length > 0) {
-                setSiteVisit(svData[svData.length - 1]);
-              }
-            }
-          } else if (q.leadId) {
-            const lRes = await fetch(`/api/leads/${q.leadId}`);
-            const lData = await lRes.json();
-            setLead(lData);
+        if (q.projectId) {
+          const pRes = await fetch(`/api/projects/${q.projectId}`);
+          pData = await pRes.json();
 
-            // Fetch the most recent site visit for this lead
-            const svRes = await fetch(`/api/site-visit?leadId=${q.leadId}`);
-            const svData = await svRes.json();
-            if (Array.isArray(svData) && svData.length > 0) {
-              setSiteVisit(svData[svData.length - 1]);
+          if (pData?.leadId) {
+            const lRes = await fetch(`/api/leads/${pData.leadId}`);
+            lData = await lRes.json();
+
+            const svRes = await fetch(`/api/site-visit?leadId=${pData.leadId}`);
+            const svResult = await svRes.json();
+            if (Array.isArray(svResult) && svResult.length > 0) {
+              svData = svResult[svResult.length - 1];
             }
           }
+        } else if (q.leadId) {
+          const lRes = await fetch(`/api/leads/${q.leadId}`);
+          lData = await lRes.json();
+
+          const svRes = await fetch(`/api/site-visit?leadId=${q.leadId}`);
+          const svResult = await svRes.json();
+          if (Array.isArray(svResult) && svResult.length > 0) {
+            svData = svResult[svResult.length - 1];
+          }
         }
+
+        // Batch state updates to ensure PDF viewer only initializes once
+        setQuotation(q);
+        setProject(pData);
+        setLead(lData);
+        setSiteVisit(svData);
       } catch (e) {
-        console.error(e);
+        console.error("Failed to fetch quotation details:", e);
       } finally {
         setLoading(false);
       }
@@ -90,11 +96,19 @@ export default function QuotationDetailPage() {
         <Button
           variant="ghost"
           className="rounded-full gap-2 text-slate-400 hover:text-zinc-900 group"
-          onClick={() => router.back()}
+          onClick={() => {
+            if (quotation?.projectId) {
+              router.push(`/projects/${quotation.projectId}`);
+            } else if (quotation?.leadId) {
+              router.push(`/leads/${quotation.leadId}`);
+            } else {
+              router.push("/quotation");
+            }
+          }}
         >
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
           <span className="text-[10px] font-black uppercase tracking-widest">
-            Return to Project
+            {quotation?.projectId ? "Return to Project" : "Return to Lead"}
           </span>
         </Button>
         <div className="flex gap-4">

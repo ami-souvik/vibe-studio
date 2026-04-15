@@ -484,7 +484,7 @@ export const QuotationDocument = ({
           <View style={styles.table}>
             <View style={styles.tableHeader}>
               <Text style={[styles.th, styles.colDesc]}>Room</Text>
-              <Text style={[styles.th, styles.colTotal]}>Sub Total</Text>
+              <Text style={[styles.th, styles.colTotal]}>Sub Total (Rs.)</Text>
             </View>
             {Object.entries(groupedItems).map(([room, items]) => (
               <View key={room} style={styles.tableRow}>
@@ -494,7 +494,6 @@ export const QuotationDocument = ({
                 <Text
                   style={[styles.tdValue, styles.colTotal, { marginTop: 2, fontWeight: "bold" }]}
                 >
-                  Rs.
                   {items
                     .reduce((sum, item) => sum + getItemComputedTotal(item), 0)
                     .toLocaleString(undefined, { minimumFractionDigits: 2 })}
@@ -515,7 +514,6 @@ export const QuotationDocument = ({
                 { fontSize: 10, backgroundColor: "transparent", color: "#6B7280" },
               ]}
             >
-              Rs.
               {Object.values(groupedItems)
                 .flat()
                 .reduce((sum, item) => sum + getItemComputedTotal(item), 0)
@@ -534,7 +532,7 @@ export const QuotationDocument = ({
                   { fontSize: 10, backgroundColor: "transparent", color: "#DC2626" },
                 ]}
               >
-                Rs. {quotation.discount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                {quotation.discount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
               </Text>
             </View>
           )}
@@ -549,7 +547,6 @@ export const QuotationDocument = ({
             <Text
               style={[styles.totalAmountText, { fontSize: 14, backgroundColor: "transparent" }]}
             >
-              Rs.
               {quotation.finalPrice.toLocaleString(undefined, {
                 minimumFractionDigits: 2,
               })}
@@ -574,7 +571,7 @@ export const QuotationDocument = ({
                 <Text style={[styles.th, styles.colDesc]}>Specification Description</Text>
                 <Text style={[styles.th, styles.colDim]}>Dimensions</Text>
                 <Text style={[styles.th, styles.colQty]}>Qty</Text>
-                <Text style={[styles.th, styles.colTotal]}>Unit Total</Text>
+                <Text style={[styles.th, styles.colTotal]}>Unit Total (Rs.)</Text>
               </View>
               {items.map((item, idx) => (
                 <View key={idx} style={styles.tableRow}>
@@ -595,7 +592,7 @@ export const QuotationDocument = ({
                   <Text
                     style={[styles.tdValue, styles.colTotal, { marginTop: 2, fontWeight: "bold" }]}
                   >
-                    Rs. {getItemComputedTotal(item).toLocaleString()}
+                    {getItemComputedTotal(item).toLocaleString()}
                   </Text>
                 </View>
               ))}
