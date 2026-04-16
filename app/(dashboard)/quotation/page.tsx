@@ -114,16 +114,10 @@ export default function QuotationPage() {
       setIsCloning(id);
       const toastId = toast.loading("Duplicating financial projection...");
       try {
-        const {
-          id: _id,
-          PK: _pk,
-          SK: _sk,
-          createdAt: _ca,
-          updatedAt: _ua,
-          GSI1PK: _g1p,
-          GSI1SK: _g1s,
-          ...cloneData
-        } = quote as any;
+        const cloneData = { ...(quote as unknown as Record<string, unknown>) };
+        ["id", "PK", "SK", "createdAt", "updatedAt", "GSI1PK", "GSI1SK"].forEach(
+          (key) => delete cloneData[key]
+        );
 
         const res = await fetch("/api/quotation", {
           method: "POST",

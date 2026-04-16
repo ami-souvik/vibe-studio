@@ -2,11 +2,7 @@
 
 import { Page, Text, View, Document, StyleSheet, Font, Image } from "@react-pdf/renderer";
 import { Quotation, Project, QuotationLineItem, Lead, SiteVisitDraft } from "@/types";
-import {
-  getClientComputedTotal,
-  getVendorComputedTotal,
-  getItemComputedTotal,
-} from "@/lib/quotation-utils";
+import { getClientComputedTotal, getVendorComputedTotal } from "@/lib/quotation-utils";
 
 // Register fonts
 Font.register({
