@@ -67,7 +67,9 @@ export function MobileCard({
 
         {/* Card Footer */}
         <div className="p-4 bg-slate-50/50 flex justify-between items-center border-t border-slate-50">
-          <div className="flex gap-2">{actions}</div>
+          <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
+            {actions}
+          </div>
           {onClick && (
             <div className="text-xs font-bold text-slate-400 flex items-center gap-1">
               View Details <ChevronRight className="w-3 h-3" />

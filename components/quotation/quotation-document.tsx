@@ -2,8 +2,7 @@
 
 import { Page, Text, View, Document, StyleSheet, Font, Image } from "@react-pdf/renderer";
 import { Quotation, Project, QuotationLineItem, Lead, SiteVisitDraft } from "@/types";
-
-import { getItemComputedTotal } from "@/lib/quotation-utils";
+import { getClientComputedTotal, getVendorComputedTotal } from "@/lib/quotation-utils";
 
 // Register fonts
 Font.register({
@@ -356,14 +355,24 @@ const LogoHeader = () => (
 
 export const QuotationDocument = ({
   quotation,
+  project,
   lead,
   siteVisit,
+  viewType = "CLIENT",
 }: {
   quotation: Quotation;
-  project?: Project | null;
-  lead?: Lead | null;
-  siteVisit?: SiteVisitDraft | null;
+  project: Project | null;
+  lead: Lead | null;
+  siteVisit: SiteVisitDraft | null;
+  viewType?: "CLIENT" | "VENDOR";
 }) => {
+  const clientName = lead?.name || project?.name || "N/A";
+  const namePart = (lead?.name || project?.name || "C-").slice(0, 2).toUpperCase();
+  const phonePart = (lead?.phone || "0000").slice(-4);
+
+  const calculateTotal = (item: QuotationLineItem) =>
+    viewType === "CLIENT" ? getClientComputedTotal(item) : getVendorComputedTotal(item);
+
   const groupedItems = quotation.lineItems.reduce(
     (acc, item) => {
       if (!acc[item.roomName]) acc[item.roomName] = [];
@@ -373,16 +382,9 @@ export const QuotationDocument = ({
     {} as Record<string, QuotationLineItem[]>
   );
 
-  const clientName = lead?.name || "Valued Client";
-
-  // Generate Custom ID: <5chars-name><4digits-phone>#<DDMMYY>
-  const namePart = clientName.replace(/\s+/g, "").slice(0, 5).toUpperCase();
-  const phonePart = lead?.phone ? lead.phone.replace(/\D/g, "").slice(-4) : "0000";
-  const today = new Date();
-  const d = String(today.getDate()).padStart(2, "0");
-  const m = String(today.getMonth() + 1).padStart(2, "0");
-  const y = String(today.getFullYear()).slice(-2);
-  const customId = `${namePart}${phonePart}#${d}${m}${y}`;
+  const subtotal = quotation.lineItems.reduce((sum, item) => sum + calculateTotal(item), 0);
+  const displayDiscount = viewType === "CLIENT" ? quotation.discount : 0;
+  const displayFinalPrice = Math.max(0, subtotal - displayDiscount);
 
   return (
     <Document>
@@ -427,13 +429,19 @@ export const QuotationDocument = ({
           </View>
           <View style={styles.contactGrid}>
             <Text style={styles.badge}>QUOTATION</Text>
-            <View style={styles.contactItem}>
-              <Text style={styles.contactLabel}>DATE:</Text>
-              <Text style={styles.contactText}>{formatDocDate(quotation.createdAt)}</Text>
-            </View>
-            <View style={styles.contactItem}>
-              <Text style={styles.contactLabel}>QUOTE:</Text>
-              <Text style={styles.contactText}>{customId}</Text>
+            {viewType === "VENDOR" && (
+              <Text
+                style={[
+                  styles.contactLabel,
+                  { color: "#475569", marginBottom: 5, textAlign: "right" },
+                ]}
+              >
+                (VENDOR/CONTRACTOR COPY)
+              </Text>
+            )}
+            <View style={styles.infoRow}>
+              <Text style={styles.contactLabel}>DOCUMENT ID:</Text>
+              <Text style={styles.contactText}>E-{quotation.id.slice(-6).toUpperCase()}</Text>
             </View>
             <View style={styles.contactItem}>
               <Text style={styles.contactLabel}>CUSTOMER ID:</Text>
@@ -493,7 +501,7 @@ export const QuotationDocument = ({
                   style={[styles.tdValue, styles.colTotal, { marginTop: 2, fontWeight: "bold" }]}
                 >
                   {items
-                    .reduce((sum, item) => sum + getItemComputedTotal(item), 0)
+                    .reduce((sum, item) => sum + calculateTotal(item), 0)
                     .toLocaleString(undefined, { minimumFractionDigits: 2 })}
                 </Text>
               </View>
@@ -514,12 +522,12 @@ export const QuotationDocument = ({
             >
               {Object.values(groupedItems)
                 .flat()
-                .reduce((sum, item) => sum + getItemComputedTotal(item), 0)
+                .reduce((sum, item) => sum + calculateTotal(item), 0)
                 .toLocaleString(undefined, { minimumFractionDigits: 2 })}
             </Text>
           </View>
 
-          {quotation.discount > 0 && (
+          {displayDiscount > 0 && (
             <View style={[styles.summaryRow, { paddingTop: 4 }]}>
               <Text style={[styles.totalLabel, { fontSize: 9, color: "#DC2626" }]}>
                 DISCOUNT (-)
@@ -530,7 +538,7 @@ export const QuotationDocument = ({
                   { fontSize: 10, backgroundColor: "transparent", color: "#DC2626" },
                 ]}
               >
-                {quotation.discount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                {displayDiscount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
               </Text>
             </View>
           )}
@@ -545,7 +553,7 @@ export const QuotationDocument = ({
             <Text
               style={[styles.totalAmountText, { fontSize: 14, backgroundColor: "transparent" }]}
             >
-              {quotation.finalPrice.toLocaleString(undefined, {
+              {displayFinalPrice.toLocaleString(undefined, {
                 minimumFractionDigits: 2,
               })}
             </Text>
@@ -588,13 +596,69 @@ export const QuotationDocument = ({
                   <Text
                     style={[styles.tdValue, styles.colTotal, { marginTop: 2, fontWeight: "bold" }]}
                   >
-                    {getItemComputedTotal(item).toLocaleString()}
+                    ₹{calculateTotal(item).toLocaleString()}
                   </Text>
                 </View>
               ))}
             </View>
+            <View style={styles.summaryRow}>
+              <Text style={[styles.totalLabel, { flex: 1, textAlign: "right", marginRight: 10 }]}>
+                TOTAL
+              </Text>
+              <View style={[styles.totalAmountText, { flexDirection: "row", gap: 10 }]}>
+                <Text>Rs.</Text>
+                <Text style={{ flex: 1 }}>
+                  {items
+                    .reduce((sum, item) => sum + calculateTotal(item), 0)
+                    .toLocaleString(undefined, {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}
+                </Text>
+              </View>
+            </View>
           </View>
         ))}
+
+        <View style={styles.summary}>
+          <View style={styles.summaryBox}>
+            {viewType === "CLIENT" && (
+              <View style={[styles.summaryRow, { marginTop: 20 }]}>
+                <Text style={[styles.totalLabel, { flex: 1, textAlign: "right", marginRight: 10 }]}>
+                  DISCOUNT (-)
+                </Text>
+                <View style={[styles.totalAmountText, { flexDirection: "row", gap: 10 }]}>
+                  <Text>Rs.</Text>
+                  <Text style={{ flex: 1 }}>
+                    {displayDiscount.toLocaleString(undefined, {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}
+                  </Text>
+                </View>
+              </View>
+            )}
+            <View style={styles.summaryRow}>
+              <Text style={[styles.totalLabel, { flex: 1, textAlign: "right", marginRight: 10 }]}>
+                GRAND TOTAL
+              </Text>
+              <View
+                style={[
+                  styles.totalAmountText,
+                  { flexDirection: "row", gap: 10, backgroundColor: "#e5e7eb" },
+                ]}
+              >
+                <Text>Rs.</Text>
+                <Text style={{ flex: 1 }}>
+                  {displayFinalPrice.toLocaleString(undefined, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
+                </Text>
+              </View>
+            </View>
+          </View>
+        </View>
 
         <View style={{ flex: 1 }} />
         <View style={styles.closingSection}>

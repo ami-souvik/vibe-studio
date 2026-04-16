@@ -22,12 +22,19 @@ import {
   ChevronRight,
   Copy,
   Pencil,
+  Briefcase,
+  Star,
+  FolderRoot,
 } from "lucide-react";
 import { INITIAL_PRICE_LIST, PriceListItem } from "@/lib/prices";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { PageContainer } from "@/components/dashboard/page-container";
-import { getItemComputedTotal } from "@/lib/quotation-utils";
+import {
+  getItemComputedTotal,
+  getVendorComputedTotal,
+  getClientComputedTotal,
+} from "@/lib/quotation-utils";
 import { QuotationPreviewDialog } from "@/components/quotations/quotation-preview-dialog";
 import {
   Dialog,
@@ -52,7 +59,18 @@ export default function NewQuotationPage() {
   const [selectedProjectId, setSelectedProjectId] = useState(projectId || "");
   const [selectedLeadId, setSelectedLeadId] = useState(leadId || "");
   const [projectSearch, setProjectSearch] = useState("");
-  const [isProjectPickerOpen, setIsProjectPickerOpen] = useState(false);
+  const [isProjectMenuOpen, setIsProjectMenuOpen] = useState(false);
+  const [showProjectHighlight, setShowProjectHighlight] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+    // Trigger highlight on landing if project is not selected
+    if (!selectedProjectId && !selectedLeadId) {
+      const timer = setTimeout(() => setShowProjectHighlight(true), 500);
+      return () => clearTimeout(timer);
+    }
+  }, [selectedProjectId, selectedLeadId]);
   const [project, setProject] = useState<Project | null>(null);
   const [lead, setLead] = useState<Lead | null>(null);
   const [siteVisit, setSiteVisit] = useState<SiteVisitDraft | null>(null);
@@ -168,6 +186,7 @@ export default function NewQuotationPage() {
       material: "MR",
       quantity: 1,
       amount: item.rates.MR || item.rates.FIXED || 0,
+      profitAmount: item.profitAmount || 0,
     };
     setLineItems([...lineItems, newItem]);
     toast.success(`${item.item} appended to ${activeRoom}`);
@@ -227,6 +246,9 @@ export default function NewQuotationPage() {
           const material = (updated.material || "MR") as keyof typeof masterItem.rates;
           const newRate = masterItem.rates[material] || masterItem.rates.FIXED || 0;
           updated.amount = newRate;
+          if (updates.item) {
+            updated.profitAmount = masterItem.profitAmount || 0;
+          }
         }
       }
       return updated;
@@ -277,13 +299,17 @@ export default function NewQuotationPage() {
     );
   };
 
-  const subtotal = lineItems.reduce((sum, item) => sum + getItemComputedTotal(item), 0);
+  const subtotal = lineItems.reduce((sum, item) => sum + getClientComputedTotal(item), 0);
+  const vendorSubtotal = lineItems.reduce((sum, item) => sum + getVendorComputedTotal(item), 0);
+  const totalProfit = subtotal - vendorSubtotal;
   const finalPrice = Math.max(0, subtotal - discount);
 
   const saveQuotation = async () => {
     if (!selectedProjectId && !selectedLeadId) {
       toast.error("Select a project or lead first.");
-      setIsProjectPickerOpen(true);
+      setShowProjectHighlight(true);
+      setIsProjectMenuOpen(true);
+      setTimeout(() => setShowProjectHighlight(false), 3000);
       return;
     }
 
@@ -389,8 +415,8 @@ export default function NewQuotationPage() {
   return (
     <PageContainer className="pb-32">
       <PageHeader
-        title="Quotation Forge"
-        description="Engineered estimation framework for architectural perspectives."
+        title="Create Quotation"
+        description="Build and manage estimates for your projects."
         actions={
           <div className="flex items-center gap-3">
             {autoSaveStatus === "saving" && (
@@ -408,7 +434,7 @@ export default function NewQuotationPage() {
               className="rounded-full px-6 font-bold"
               onClick={() => router.back()}
             >
-              Discard
+              Cancel
             </Button>
             <Button
               variant="outline"
@@ -416,7 +442,7 @@ export default function NewQuotationPage() {
               onClick={() => setIsPreviewOpen(true)}
               disabled={lineItems.length === 0}
             >
-              <Eye className="w-4 h-4" /> Snapshot
+              <Eye className="w-4 h-4" /> Preview Document
             </Button>
             <Button
               className="rounded-full bg-zinc-900 text-white font-bold px-8"
@@ -441,97 +467,116 @@ export default function NewQuotationPage() {
           </div>
           <div className="flex items-center gap-2">
             <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-900 leading-none">
-              Deployment Target:
+              Project:
             </span>
-            <div className="relative">
-              <div
-                className="h-10 px-6 flex items-center justify-between border border-slate-100 bg-white rounded-[16px] cursor-pointer min-w-[320px] shadow-sm hover:shadow-md transition-all active:scale-95"
-                onClick={() => setIsProjectPickerOpen(!isProjectPickerOpen)}
-              >
-                <span
+            <div className="flex gap-10 items-center mt-1">
+              <div className="group relative">
+                <div
                   className={cn(
-                    "text-xs font-bold uppercase tracking-tight",
-                    !selectedProjectId && !selectedLeadId && "text-slate-300"
+                    "h-12 w-80 bg-white border border-slate-50 flex items-center justify-between px-6 cursor-pointer transition-all rounded-[20px] hover:border-slate-200",
+                    isProjectMenuOpen && "border-zinc-900 shadow-xl",
+                    showProjectHighlight &&
+                      !selectedProjectId &&
+                      !selectedLeadId &&
+                      "ring-4 ring-rose-500/30 border-rose-500 shadow-[0_0_20px_rgba(244,63,94,0.1)]"
                   )}
+                  onClick={() => {
+                    setIsProjectMenuOpen(!isProjectMenuOpen);
+                    setShowProjectHighlight(false);
+                  }}
                 >
-                  {projects.find((p) => p.id === selectedProjectId)?.name ||
-                    leads.find((l) => l.id === selectedLeadId)?.name ||
-                    "Locate Entity Identity..."}
-                </span>
-                <ChevronDown
-                  className={cn(
-                    "w-4 h-4 transition-transform",
-                    isProjectPickerOpen && "rotate-180"
-                  )}
-                />
-              </div>
-              {isProjectPickerOpen && (
-                <div className="absolute top-12 left-0 w-full bg-white border border-slate-50 z-50 shadow-2xl rounded-[24px] animate-in fade-in slide-in-from-top-2 duration-300">
-                  <div className="p-4 border-b border-slate-50">
-                    <Input
-                      placeholder="Search Projects or Leads..."
-                      value={projectSearch}
-                      onChange={(e) => setProjectSearch(e.target.value)}
-                      className="h-10 rounded-xl border-slate-100 bg-slate-50 text-xs font-bold"
-                      autoFocus
+                  <div className="flex items-center gap-3">
+                    <FolderRoot className="w-4 h-4 text-slate-300" />
+                    <span
+                      className={cn(
+                        "text-[10px] font-black uppercase tracking-widest truncate",
+                        !selectedProjectId && !selectedLeadId ? "text-slate-400" : "text-zinc-900"
+                      )}
+                    >
+                      {projects.find((p) => p.id === selectedProjectId)?.name ||
+                        leads.find((l) => l.id === selectedLeadId)?.name ||
+                        "Select Project or Lead..."}
+                    </span>
+                    <ChevronDown
+                      className={cn(
+                        "w-3 h-3 transition-transform text-slate-300",
+                        isProjectMenuOpen && "rotate-180"
+                      )}
                     />
                   </div>
-                  <div className="max-h-64 p-2">
-                    <div className="px-6 py-2 text-[9px] font-black uppercase tracking-widest text-slate-300">
-                      Projects
-                    </div>
-                    {projects
-                      .filter((p) => p.name.toLowerCase().includes(projectSearch.toLowerCase()))
-                      .map((p) => (
-                        <div
-                          key={p.id}
-                          className="px-6 py-4 hover:bg-slate-50 cursor-pointer rounded-2xl transition-colors group"
-                          onClick={() => {
-                            setSelectedProjectId(p.id);
-                            setSelectedLeadId("");
-                            setProjectSearch("");
-                            setIsProjectPickerOpen(false);
-                          }}
-                        >
-                          <div className="flex items-center justify-between">
-                            <div>
-                              <p className="text-xs font-black uppercase tracking-tight text-zinc-900 group-hover:translate-x-1 transition-transform">
-                                {p.name}
-                              </p>
-                            </div>
-                            <ArrowRightCircle className="w-4 h-4 text-slate-100 group-hover:text-zinc-900 transition-colors" />
-                          </div>
-                        </div>
-                      ))}
-                    <div className="px-6 py-2 mt-2 text-[9px] font-black uppercase tracking-widest text-slate-300 border-t border-slate-50 pt-4">
-                      Leads
-                    </div>
-                    {leads
-                      .filter((l) => l.name.toLowerCase().includes(projectSearch.toLowerCase()))
-                      .map((l) => (
-                        <div
-                          key={l.id}
-                          className="px-6 py-4 hover:bg-slate-50 cursor-pointer rounded-2xl transition-colors group"
-                          onClick={() => {
-                            setSelectedLeadId(l.id);
-                            setSelectedProjectId("");
-                            setProjectSearch("");
-                            setIsProjectPickerOpen(false);
-                          }}
-                        >
-                          <div className="flex items-center justify-between">
-                            <div>
-                              <p className="text-xs font-black uppercase tracking-tight text-zinc-900 group-hover:translate-x-1 transition-transform">
-                                {l.name}
-                              </p>
-                            </div>
-                            <ArrowRightCircle className="w-4 h-4 text-slate-100 group-hover:text-zinc-900 transition-colors" />
-                          </div>
-                        </div>
-                      ))}
-                  </div>
                 </div>
-              )}
+
+                {isProjectMenuOpen && (
+                  <div className="absolute top-12 left-0 w-full bg-white border border-slate-50 z-50 shadow-2xl rounded-[24px] animate-in fade-in slide-in-from-top-2 duration-300">
+                    <div className="p-4 border-b border-slate-50">
+                      <Input
+                        placeholder="Search Projects or Leads..."
+                        value={projectSearch}
+                        onChange={(e) => setProjectSearch(e.target.value)}
+                        className="h-10 rounded-xl border-slate-100 bg-slate-50 text-xs font-bold"
+                      />
+                    </div>
+                    <div className="max-h-[300px] overflow-y-auto scrollbar-hide py-3">
+                      {projects
+                        .filter((p) => p.name.toLowerCase().includes(projectSearch.toLowerCase()))
+                        .map((p) => (
+                          <div
+                            key={p.id}
+                            onClick={() => {
+                              setSelectedProjectId(p.id);
+                              setSelectedLeadId("");
+                              setIsProjectMenuOpen(false);
+                            }}
+                            className="px-6 py-4 hover:bg-slate-50 cursor-pointer flex items-center justify-between group"
+                          >
+                            <div className="flex items-center gap-4">
+                              <div className="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center">
+                                <Briefcase className="w-3.5 h-3.5 text-slate-400 group-hover:text-zinc-900" />
+                              </div>
+                              <div>
+                                <p className="text-xs font-black uppercase tracking-tight text-zinc-900">
+                                  {p.name}
+                                </p>
+                                <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">
+                                  Project Identity
+                                </p>
+                              </div>
+                            </div>
+                            <ArrowRightCircle className="w-4 h-4 text-slate-100 group-hover:text-zinc-900 transition-colors" />
+                          </div>
+                        ))}
+                      {leads
+                        .filter((l) => l.name.toLowerCase().includes(projectSearch.toLowerCase()))
+                        .map((l) => (
+                          <div
+                            key={l.id}
+                            onClick={() => {
+                              setSelectedLeadId(l.id);
+                              setSelectedProjectId("");
+                              setIsProjectMenuOpen(false);
+                            }}
+                            className="px-6 py-4 hover:bg-slate-50 cursor-pointer flex items-center justify-between group"
+                          >
+                            <div className="flex items-center gap-4">
+                              <div className="w-8 h-8 rounded-full bg-emerald-50 flex items-center justify-center">
+                                <Star className="w-3.5 h-3.5 text-emerald-400 group-hover:text-emerald-600" />
+                              </div>
+                              <div>
+                                <p className="text-xs font-black uppercase tracking-tight text-zinc-900 group-hover:translate-x-1 transition-transform">
+                                  {l.name}
+                                </p>
+                                <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">
+                                  Opportunity Lead
+                                </p>
+                              </div>
+                            </div>
+                            <ArrowRightCircle className="w-4 h-4 text-slate-100 group-hover:text-zinc-900 transition-colors" />
+                          </div>
+                        ))}
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -540,25 +585,24 @@ export default function NewQuotationPage() {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-10 mt-12 relative">
         <div className="lg:col-span-1 sticky top-6 self-start max-h-[calc(100vh-2rem)] scrollbar-hide pb-10">
           <div className="space-y-6">
-            <div className="bg-zinc-900 text-white shadow-xl overflow-hidden group">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 blur-3xl -mr-16 -mt-16" />
-              <div className="px-6 py-2 border-b border-white/5 relative z-10">
+            <div className="bg-white border border-slate-100 rounded-[24px] shadow-sm overflow-hidden group">
+              <div className="px-6 py-4 border-b border-slate-50 relative z-10">
                 <div className="flex items-center justify-between">
-                  <div className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
-                    Inventory Items
+                  <div className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">
+                    Master Inventory
                   </div>
-                  <Database className="w-4 h-4 opacity-50" />
+                  <Database className="w-4 h-4 text-slate-300" />
                 </div>
               </div>
               <div className="relative z-10">
-                <div className="p-2 border-b border-white/5 bg-white/5">
+                <div className="p-3 border-b border-slate-50 bg-slate-50/50">
                   <div className="relative">
-                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                     <Input
-                      placeholder="Search items..."
+                      placeholder="Search archived items..."
                       value={masterSearch}
                       onChange={(e) => setMasterSearch(e.target.value)}
-                      className="h-10 pl-10 border-none bg-zinc-800 text-white text-[11px] focus-visible:ring-1 focus-visible:ring-zinc-700"
+                      className="h-10 pl-10 border-slate-100 bg-white text-zinc-900 text-[11px] font-bold rounded-xl focus-visible:ring-1 focus-visible:ring-slate-200"
                     />
                   </div>
                 </div>
@@ -571,20 +615,22 @@ export default function NewQuotationPage() {
                     >
                       <div className="flex justify-between items-start">
                         <div>
-                          <p className="text-[11px] font-black uppercase tracking-tight text-white group-hover/item:translate-x-1 transition-transform">
+                          <p className="text-[11px] font-black uppercase tracking-tight text-zinc-900 group-hover/item:translate-x-1 transition-transform">
                             {item.item}
                           </p>
-                          <div className="flex items-center gap-2 mt-1.5 opacity-40 text-[9px] font-bold uppercase tracking-widest">
-                            <Package className="w-3 h-3" />
+                          <div className="flex items-center gap-2 mt-1.5 text-[9px] font-bold uppercase tracking-widest text-slate-400">
+                            <Package className="w-3 h-3 text-slate-300" />
                             <span>{item.type.replace("_", " ")}</span>
                             <span>&bull;</span>
-                            <span>Rs.{item.rates.MR || item.rates.FIXED || 0}</span>
+                            <span className="text-zinc-600">
+                              Rs.{item.rates.MR || item.rates.FIXED || 0}
+                            </span>
                           </div>
                         </div>
                         <Button
                           size="icon-sm"
                           variant="ghost"
-                          className="rounded-full bg-white/5 text-zinc-400 group-hover/item:bg-white group-hover/item:text-zinc-900 shadow-sm transition-all"
+                          className="rounded-full bg-slate-50 text-slate-400 group-hover/item:bg-indigo-600 group-hover/item:text-white shadow-sm transition-all"
                         >
                           <Plus className="w-4 h-4" />
                         </Button>
@@ -616,10 +662,10 @@ export default function NewQuotationPage() {
                   <div
                     key={room}
                     className={cn(
-                      "px-4 py-2 flex items-center justify-between cursor-pointer transition-all border group",
+                      "px-6 py-4 flex items-center justify-between cursor-pointer transition-all border rounded-2xl group",
                       activeRoom === room
-                        ? "bg-zinc-900 border-zinc-900 text-white shadow-xl scale-[1.02]"
-                        : "bg-white border-slate-50 hover:border-slate-200"
+                        ? "bg-indigo-50/50 border-indigo-200 text-indigo-700 shadow-sm"
+                        : "bg-white border-slate-50 hover:border-slate-100"
                     )}
                     onClick={() => setActiveRoom(room)}
                   >
@@ -688,15 +734,15 @@ export default function NewQuotationPage() {
               <div className="space-y-4">
                 <div className="px-4 flex justify-between items-center text-zinc-900">
                   <span className="text-[10px] font-black uppercase tracking-widest opacity-40">
-                    Gross Estimation
+                    Subtotal
                   </span>
                   <span className="text-sm font-black font-mono">
                     Rs.{subtotal.toLocaleString()}
                   </span>
                 </div>
                 <div className="px-4 flex justify-between items-center gap-4">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-rose-500">
-                    Discount
+                  <span className="text-[10px] font-black uppercase tracking-widest text-zinc-900">
+                    Additional Discount
                   </span>
                   <Input
                     type="number"
@@ -714,20 +760,20 @@ export default function NewQuotationPage() {
                   />
                 </div>
               </div>
-              <div className="bg-zinc-900 p-8 text-end rounded-[24px] shadow-2xl space-y-1 group">
-                <p className="text-[9px] text-white uppercase tracking-[0.4em] opacity-40">
-                  Persistence Total
+              <div className="bg-slate-50 p-10 text-end rounded-[32px] border border-slate-100/50 space-y-1 group">
+                <p className="text-[10px] text-slate-400 uppercase tracking-[0.4em] font-black">
+                  Final Valuation
                 </p>
-                <h4 className="text-2xl font-bold text-white tracking-tighter leading-tight">
+                <h4 className="text-3xl font-black text-zinc-900 tracking-tighter leading-tight mt-2">
                   Rs.{finalPrice.toLocaleString()}
                 </h4>
-                <div className="pt-4 flex justify-end items-center">
-                  <div className="h-0.5 w-12 bg-white/20 rounded-full group-hover:w-full transition-all duration-700" />
+                <div className="pt-6 flex justify-end items-center">
+                  <div className="h-1 w-12 bg-indigo-100 rounded-full group-hover:w-full transition-all duration-1000" />
                 </div>
               </div>
               <div className="space-y-4">
                 <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">
-                  Valid Till
+                  Valid Until
                 </Label>
                 <Input
                   type="date"
@@ -749,10 +795,10 @@ export default function NewQuotationPage() {
               <div key={room} className="animate-in fade-in duration-700 space-y-6">
                 <div className="flex items-center justify-between px-6">
                   <div className="flex items-center gap-4">
-                    <div className="w-5 h-5 rounded-lg bg-zinc-900 flex items-center justify-center text-white text-[10px] font-black">
+                    <div className="w-6 h-6 rounded-lg bg-slate-100 flex items-center justify-center text-zinc-500 text-[10px] font-black">
                       {rooms.indexOf(room) + 1}
                     </div>
-                    <h4 className="text-sm font-black uppercase tracking-[0.4em] text-zinc-900">
+                    <h4 className="text-[11px] font-black uppercase tracking-[0.4em] text-zinc-400">
                       {room}
                     </h4>
                   </div>
@@ -767,7 +813,7 @@ export default function NewQuotationPage() {
                     </Button>
                     <div className="flex items-center gap-8">
                       <p className="text-[9px] font-black uppercase tracking-widest text-slate-300">
-                        Section Persistence:{" "}
+                        Area Total:{" "}
                         <span className="text-zinc-900">
                           Rs.{calculateRoomTotal(room).toLocaleString()}
                         </span>
@@ -786,22 +832,22 @@ export default function NewQuotationPage() {
                   <thead>
                     <tr className="bg-slate-50/50 border-b border-slate-100">
                       <th className="px-8 py-6 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">
-                        Unit Identification
+                        Item Name
                       </th>
                       <th className="px-8 py-6 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">
-                        Matrix
+                        Material
                       </th>
                       <th className="px-8 py-6 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">
-                        Specs
+                        Size (L x W)
                       </th>
                       <th className="px-8 py-6 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400 text-center">
-                        Quant
+                        QTY
                       </th>
                       <th className="px-8 py-6 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400 text-right">
                         Rate (Rs.)
                       </th>
                       <th className="px-8 py-6 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400 text-right">
-                        Aggregate (Rs.)
+                        Total (Rs.)
                       </th>
                       <th className="px-4 py-6 w-10"></th>
                     </tr>
@@ -820,7 +866,7 @@ export default function NewQuotationPage() {
                             value={item.item || ""}
                             onChange={(e) => updateItem(item.id, { item: e.target.value })}
                             className="w-full min-h-[40px] border-none p-0 focus:ring-0 font-bold text-sm tracking-tight bg-transparent resize-none overflow-hidden"
-                            placeholder="Item Details Required"
+                            placeholder="Item Name"
                             rows={1}
                             onInput={(e) => {
                               const target = e.target as HTMLTextAreaElement;
@@ -841,7 +887,7 @@ export default function NewQuotationPage() {
                         <td className="px-8 py-6">
                           <Input
                             value={item.size || ""}
-                            placeholder="Standard Size (L x B)"
+                            placeholder="Size"
                             onChange={(e) => updateItem(item.id, { size: e.target.value })}
                             className="h-8 border-none p-0 focus-visible:ring-0 text-xs font-mono font-bold bg-transparent"
                           />
@@ -881,8 +927,8 @@ export default function NewQuotationPage() {
                           </div>
                         </td>
                         <td className="px-8 py-6 text-right bg-slate-50/30">
-                          <span className="text-sm font-black font-mono text-zinc-900 tracking-tight">
-                            {getItemComputedTotal(item).toLocaleString()}
+                          <span className="text-sm font-black font-mono text-zinc-900 tracking-tight block">
+                            Rs.{getClientComputedTotal(item).toLocaleString()}
                           </span>
                         </td>
                         <td className="px-6 py-6 text-right">
@@ -935,36 +981,37 @@ export default function NewQuotationPage() {
               </div>
               <div className="space-y-2">
                 <h3 className="text-2xl font-bold tracking-tight text-zinc-900">
-                  Initialize Architectural Perspective
+                  Start Your Estimate
                 </h3>
                 <p className="text-sm font-medium text-slate-400 max-w-md mx-auto leading-relaxed">
-                  Populate your workspace by appending rooms and adding items from the master
-                  repository.
+                  Populate your workspace by adding rooms and adding items from the master list.
                 </p>
               </div>
               <Button
                 onClick={addRoom}
                 className="h-12 px-10 rounded-full bg-zinc-900 text-white font-black uppercase text-[10px] tracking-widest shadow-xl hover:scale-105 active:scale-95 transition-all"
               >
-                Initiate Unit
+                Add Room
               </Button>
             </div>
           )}
         </div>
       </div>
 
-      <QuotationPreviewDialog
-        open={isPreviewOpen}
-        onOpenChange={setIsPreviewOpen}
-        project={project}
-        lead={lead}
-        siteVisit={siteVisit}
-        lineItems={lineItems}
-        subtotal={subtotal}
-        discount={discount}
-        finalPrice={finalPrice}
-        validUntil={validUntil}
-      />
+      {isMounted && (
+        <QuotationPreviewDialog
+          open={isPreviewOpen}
+          onOpenChange={setIsPreviewOpen}
+          project={project}
+          lead={lead}
+          siteVisit={siteVisit}
+          lineItems={lineItems}
+          subtotal={subtotal}
+          discount={discount}
+          finalPrice={finalPrice}
+          validUntil={validUntil}
+        />
+      )}
 
       <Dialog open={isCloneDialogOpen} onOpenChange={setIsCloneDialogOpen}>
         <DialogContent className="max-w-md rounded-[32px] p-8">
