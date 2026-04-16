@@ -19,6 +19,7 @@ export default function QuotationDetailPage() {
   const [lead, setLead] = useState<Lead | null>(null);
   const [siteVisit, setSiteVisit] = useState<SiteVisitDraft | null>(null);
   const [loading, setLoading] = useState(true);
+  const [viewType, setViewType] = useState<"CLIENT" | "VENDOR">("CLIENT");
 
   useEffect(() => {
     const fetchData = async () => {
@@ -74,12 +75,15 @@ export default function QuotationDetailPage() {
     fetchData();
   }, [id]);
 
+  const [isMounted, setIsMounted] = useState(false);
+  useEffect(() => setIsMounted(true), []);
+
   if (loading)
     return (
       <div className="p-20 text-center flex flex-col items-center justify-center gap-4">
         <Loader2 className="h-8 w-8 animate-spin text-slate-300" />
         <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-          Archiving Perspective...
+          Preparing Quotation...
         </p>
       </div>
     );
@@ -117,6 +121,30 @@ export default function QuotationDetailPage() {
             variant="zinc"
             className="bg-slate-50 border-none"
           />
+
+          <div className="flex bg-white rounded-full p-1 border border-slate-100 mr-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setViewType("CLIENT")}
+              className={`rounded-full text-[10px] font-bold uppercase tracking-widest h-8 px-6 ${
+                viewType === "CLIENT" ? "bg-slate-100 text-zinc-900" : "text-slate-400"
+              }`}
+            >
+              Client View
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setViewType("VENDOR")}
+              className={`rounded-full text-[10px] font-bold uppercase tracking-widest h-8 px-6 ${
+                viewType === "VENDOR" ? "bg-slate-100 text-zinc-900" : "text-slate-400"
+              }`}
+            >
+              Vendor View
+            </Button>
+          </div>
+
           <PDFDownloadLink
             document={
               <QuotationDocument
@@ -124,17 +152,21 @@ export default function QuotationDetailPage() {
                 project={project}
                 lead={lead}
                 siteVisit={siteVisit}
+                viewType={viewType}
               />
             }
-            fileName={`Quotation_E-${quotation.id.slice(-6).toUpperCase()}.pdf`}
-            className="rounded-full border-slate-100 font-bold uppercase gap-2"
+            fileName={`Quotation_E-${quotation.id.slice(-6).toUpperCase()}_${viewType}.pdf`}
+            className="rounded-full border-slate-100 font-bold uppercase gap-2 flex items-center"
           >
             {({ loading: pdfLoading }: { loading: boolean }) => (
-              <Button className="rounded-full bg-white text-zinc-900 hover:bg-slate-100 font-bold uppercase px-10 transition-all hover:scale-[1.02]">
+              <Button className="rounded-full bg-white text-zinc-900 hover:bg-slate-100 font-bold uppercase px-8 transition-all hover:scale-[1.02] border border-slate-200 border-b-2">
                 {pdfLoading ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
                 ) : (
-                  <Printer className="w-4 h-4" />
+                  <>
+                    <Printer className="w-4 h-4 mr-2" />
+                    Download {viewType}
+                  </>
                 )}
               </Button>
             )}
@@ -145,15 +177,18 @@ export default function QuotationDetailPage() {
           </Button>
         </div>
       </div>
-      <div className="w-full h-[calc(100vh-160px)] bg-slate-800 overflow-hidden border border-white/5 shadow-inner">
-        <PDFViewer width="100%" height="100%" showToolbar={false} className="border-none">
-          <QuotationDocument
-            quotation={quotation}
-            project={project}
-            lead={lead}
-            siteVisit={siteVisit}
-          />
-        </PDFViewer>
+      <div className="w-full h-[80vh] bg-slate-800 overflow-hidden border border-white/5 shadow-inner mt-4 rounded-[24px]">
+        {isMounted && (
+          <PDFViewer width="100%" height="100%" showToolbar={true} className="border-none">
+            <QuotationDocument
+              quotation={quotation}
+              project={project}
+              lead={lead}
+              siteVisit={siteVisit}
+              viewType={viewType}
+            />
+          </PDFViewer>
+        )}
       </div>
     </PageContainer>
   );
