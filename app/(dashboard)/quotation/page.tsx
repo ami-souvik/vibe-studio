@@ -1,5 +1,7 @@
 "use client";
 
+import { cn } from "@/lib/utils";
+
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,8 +12,16 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { Quotation, Project } from "@/types";
-import { Plus, Search, FileText, Trash, Edit2, Copy } from "lucide-react";
+import { Plus, Search, FileText, Trash, Edit2, Copy, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/core";
@@ -29,6 +39,12 @@ export default function QuotationPage() {
   const [projects, setProjects] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [isDeleting, setIsDeleting] = useState<string | null>(null);
+  const [isCloning, setIsCloning] = useState<string | null>(null);
+  const [activeAction, setActiveAction] = useState<{
+    type: "delete" | "clone";
+    quote: Quotation;
+  } | null>(null);
 
   const router = useRouter();
 
@@ -62,57 +78,76 @@ export default function QuotationPage() {
     fetchData();
   }, []);
 
-  const handleDelete = async (id: string, e: React.MouseEvent) => {
+  const handleDelete = (id: string, e: React.MouseEvent, quote: Quotation) => {
     e.stopPropagation();
-    if (!confirm("Are you sure you want to permanently delete this quotation?")) return;
-    try {
-      const res = await fetch(`/api/quotation/${id}`, { method: "DELETE" });
-      if (res.ok) {
-        setQuotations(quotations.filter((q) => q.id !== id));
-        toast.success("Quotation record erased");
-      } else {
-        toast.error("Failed to delete quotation");
-      }
-    } catch (e) {
-      console.error(e);
-      toast.error("Internal delete error");
-    }
+    setActiveAction({ type: "delete", quote });
   };
 
-  const handleClone = async (original: Quotation, e: React.MouseEvent) => {
+  const handleClone = (original: Quotation, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!confirm("Clone this quotation?")) return;
+    setActiveAction({ type: "clone", quote: original });
+  };
 
-    try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const cloneData = { ...original } as any;
-      delete cloneData.id;
-      delete cloneData.PK;
-      delete cloneData.SK;
-      delete cloneData.createdAt;
-      delete cloneData.updatedAt;
-      delete cloneData.GSI1PK;
-      delete cloneData.GSI1SK;
+  const handleExecuteAction = async () => {
+    if (!activeAction) return;
+    const { type, quote } = activeAction;
+    const id = quote.id;
 
-      const res = await fetch("/api/quotation", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...cloneData,
-          status: "draft", // Always clone as draft
-        }),
-      });
-
-      if (res.ok) {
-        const cloned = await res.json();
-        setQuotations([cloned, ...quotations]);
-        toast.success("Quotation cloned successfully");
-      } else {
-        toast.error("Clone operation failed");
+    if (type === "delete") {
+      setIsDeleting(id);
+      const toastId = toast.loading("Executing deletion protocol...");
+      try {
+        const res = await fetch(`/api/quotation/${id}`, { method: "DELETE" });
+        if (res.ok) {
+          setQuotations((prev) => prev.filter((q) => q.id !== id));
+          toast.success("Quotation record erased", { id: toastId });
+        } else {
+          toast.error("Failed to delete quotation", { id: toastId });
+        }
+      } catch (e) {
+        toast.error("Internal delete error", { id: toastId });
+      } finally {
+        setIsDeleting(null);
+        setActiveAction(null);
       }
-    } catch (e) {
-      console.error(e);
-      toast.error("Internal cloning error");
+    } else if (type === "clone") {
+      setIsCloning(id);
+      const toastId = toast.loading("Duplicating financial projection...");
+      try {
+        const {
+          id: _id,
+          PK: _pk,
+          SK: _sk,
+          createdAt: _ca,
+          updatedAt: _ua,
+          GSI1PK: _g1p,
+          GSI1SK: _g1s,
+          ...cloneData
+        } = quote as any;
+
+        const res = await fetch("/api/quotation", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...cloneData,
+            status: "draft",
+            version: (quote.version || 1) + 1,
+          }),
+        });
+
+        if (res.ok) {
+          const cloned = await res.json();
+          setQuotations((prev) => [cloned, ...prev]);
+          toast.success("Quotation cloned successfully", { id: toastId });
+        } else {
+          toast.error("Clone operation failed", { id: toastId });
+        }
+      } catch (e) {
+        toast.error("Internal cloning error", { id: toastId });
+      } finally {
+        setIsCloning(null);
+        setActiveAction(null);
+      }
     }
   };
 
@@ -223,34 +258,47 @@ export default function QuotationPage() {
                             })
                           : "--"}
                       </TableCell>
-                      <TableCell className="text-right pr-6">
-                        <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-all">
+                      <TableCell className="text-right pr-6" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex justify-end gap-2">
                           <Button
                             variant="ghost"
                             size="icon-sm"
-                            className="text-slate-300 hover:text-zinc-900 rounded-full"
+                            title="Clone Projection"
+                            disabled={isCloning === quote.id}
+                            className="text-zinc-400 bg-zinc-50 hover:text-zinc-900 hover:bg-zinc-100 rounded-lg transition-colors"
                             onClick={(e) => handleClone(quote, e)}
                           >
-                            <Copy className="w-4 h-4" />
+                            {isCloning === quote.id ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <Copy className="w-3.5 h-3.5" />
+                            )}
                           </Button>
                           <Button
                             variant="ghost"
                             size="icon-sm"
-                            className="text-slate-300 hover:text-zinc-900 rounded-full"
+                            title="Edit Draft"
+                            className="text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors"
                             asChild
                             onClick={(e) => e.stopPropagation()}
                           >
                             <Link href={`/quotation/new?id=${quote.id}`}>
-                              <Edit2 className="w-4 h-4" />
+                              <Edit2 className="w-3.5 h-3.5" />
                             </Link>
                           </Button>
                           <Button
                             variant="ghost"
                             size="icon-sm"
-                            className="text-slate-300 hover:text-red-600 hover:bg-red-50 rounded-full"
-                            onClick={(e) => handleDelete(quote.id, e)}
+                            title="Delete Permanently"
+                            disabled={isDeleting === quote.id}
+                            className="text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition-colors"
+                            onClick={(e) => handleDelete(quote.id, e, quote)}
                           >
-                            <Trash className="w-4 h-4" />
+                            {isDeleting === quote.id ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <Trash className="w-3.5 h-3.5" />
+                            )}
                           </Button>
                         </div>
                       </TableCell>
@@ -292,29 +340,39 @@ export default function QuotationPage() {
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    className="h-8 w-8 text-slate-300 rounded-full"
+                    disabled={isCloning === quote.id}
+                    className="h-8 w-8 text-zinc-400 bg-zinc-50 rounded-lg"
                     onClick={(e) => handleClone(quote, e)}
                   >
-                    <Copy className="w-4 h-4" />
+                    {isCloning === quote.id ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
                   </Button>
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    className="h-8 w-8 text-slate-300 rounded-full"
+                    className="h-8 w-8 text-indigo-600 bg-indigo-50 rounded-lg"
                     asChild
                     onClick={(e) => e.stopPropagation()}
                   >
                     <Link href={`/quotation/new?id=${quote.id}`}>
-                      <Edit2 className="w-4 h-4" />
+                      <Edit2 className="w-3.5 h-3.5" />
                     </Link>
                   </Button>
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    className="h-8 w-8 text-slate-300 rounded-full"
-                    onClick={(e) => handleDelete(quote.id, e)}
+                    disabled={isDeleting === quote.id}
+                    className="h-8 w-8 text-rose-600 bg-rose-50 rounded-lg"
+                    onClick={(e) => handleDelete(quote.id, e, quote)}
                   >
-                    <Trash className="w-4 h-4" />
+                    {isDeleting === quote.id ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Trash className="w-3.5 h-3.5" />
+                    )}
                   </Button>
                 </div>
               }
@@ -323,6 +381,51 @@ export default function QuotationPage() {
           ))}
         />
       )}
+
+      <Dialog open={!!activeAction} onOpenChange={() => setActiveAction(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {activeAction?.type === "delete" ? "Confirm Deletion" : "Clone Quotation"}
+            </DialogTitle>
+            <DialogDescription>
+              {activeAction?.type === "delete"
+                ? "This action is irreversible. The financial projection will be permanently removed from the archives."
+                : "A new draft instance of this projection will be generated with a version increment."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-6">
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+              <div className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">
+                Target Project
+              </div>
+              <div className="font-bold text-zinc-900">
+                {activeAction?.quote.projectId
+                  ? projects[activeAction.quote.projectId]
+                  : "Unknown Client"}
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="ghost"
+              className="rounded-full px-6"
+              onClick={() => setActiveAction(null)}
+            >
+              Cancel
+            </Button>
+            <Button
+              className={cn(
+                "rounded-full px-8",
+                activeAction?.type === "delete" ? "bg-rose-600 hover:bg-rose-700" : "bg-zinc-900"
+              )}
+              onClick={handleExecuteAction}
+            >
+              {activeAction?.type === "delete" ? "Confirm Erase" : "Generate Clone"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </PageContainer>
   );
 }

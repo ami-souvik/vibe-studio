@@ -531,7 +531,7 @@ export const QuotationDocument = ({
             </Text>
           </View>
 
-          {quotation.discount > 0 && (
+          {displayDiscount > 0 && (
             <View style={[styles.summaryRow, { paddingTop: 4 }]}>
               <Text style={[styles.totalLabel, { fontSize: 9, color: "#DC2626" }]}>
                 DISCOUNT (-)
@@ -542,7 +542,7 @@ export const QuotationDocument = ({
                   { fontSize: 10, backgroundColor: "transparent", color: "#DC2626" },
                 ]}
               >
-                {quotation.discount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                {displayDiscount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
               </Text>
             </View>
           )}
@@ -557,7 +557,7 @@ export const QuotationDocument = ({
             <Text
               style={[styles.totalAmountText, { fontSize: 14, backgroundColor: "transparent" }]}
             >
-              {quotation.finalPrice.toLocaleString(undefined, {
+              {displayFinalPrice.toLocaleString(undefined, {
                 minimumFractionDigits: 2,
               })}
             </Text>
