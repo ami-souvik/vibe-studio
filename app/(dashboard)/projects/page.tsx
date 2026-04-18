@@ -11,11 +11,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Project } from "@/types";
-import { Search, Plus, Trash, Layout } from "lucide-react";
+import { Search, Trash, Layout, Eye, UserPlus } from "lucide-react";
 import { ProjectDialog } from "@/components/projects/project-dialog";
+import { DeleteProjectDialog } from "@/components/projects/delete-project-dialog";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/core";
-import { toast } from "sonner";
 
 import { PageHeader } from "@/components/dashboard/page-header";
 import { PageContainer } from "@/components/dashboard/page-container";
@@ -26,10 +26,19 @@ import { EmptyTable } from "@/components/layout/empty-table";
 
 export default function ProjectsPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [projectToDelete, setProjectToDelete] = useState<Project | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const router = useRouter();
+
+  const handleEdit = (project: Project, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setSelectedProject(project);
+    setIsDialogOpen(true);
+  };
 
   useEffect(() => {
     fetch("/api/projects")
@@ -40,26 +49,14 @@ export default function ProjectsPage() {
       });
   }, []);
 
-  const handleDelete = async (id: string, e: React.MouseEvent) => {
+  const handleDeleteClick = (project: Project, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (
-      !confirm(
-        "Are you sure you want to permanently delete this project? This will NOT delete associated site visits or quotations."
-      )
-    )
-      return;
-    try {
-      const res = await fetch(`/api/projects/${id}`, { method: "DELETE" });
-      if (res.ok) {
-        setProjects(projects.filter((p) => p.id !== id));
-        toast.success("Project record archived");
-      } else {
-        toast.error("Failed to delete project");
-      }
-    } catch (e) {
-      console.error(e);
-      toast.error("Internal delete error");
-    }
+    setProjectToDelete(project);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const onDeleteSuccess = (id: string) => {
+    setProjects(projects.filter((p) => p.id !== id));
   };
 
   const filteredProjects = projects.filter(
@@ -73,12 +70,6 @@ export default function ProjectsPage() {
       <PageHeader
         title="Project Master"
         description="Active atelier operations and client deliverable tracking."
-        actions={
-          <Button onClick={() => setIsDialogOpen(true)} className="rounded-full">
-            <Plus className="w-4 h-4" />
-            Initialize Project
-          </Button>
-        }
       />
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
@@ -125,7 +116,7 @@ export default function ProjectsPage() {
                           <Layout className="w-4 h-4" />
                         </div>
                         <div>
-                          <div className="font-bold text-zinc-900 leading-tight">
+                          <div className="font-bold text-zinc-900 leading-tight underline hover:text-zinc-600 transition-colors">
                             {project.name}
                           </div>
                           <div className="text-[10px] text-slate-400 font-mono mt-0.5">
@@ -158,14 +149,35 @@ export default function ProjectsPage() {
                       })}
                     </TableCell>
                     <TableCell className="text-right pr-6">
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        className="text-slate-300 hover:text-red-600 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-all rounded-full"
-                        onClick={(e) => handleDelete(project.id, e)}
-                      >
-                        <Trash className="w-4 h-4" />
-                      </Button>
+                      <div className="flex justify-end gap-2">
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          className="text-blue-600 bg-blue-50 transition-all rounded-full"
+                          onClick={() => router.push(`/projects/${project.id}`)}
+                          title="View Project"
+                        >
+                          <Eye className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          className="text-purple-600 bg-purple-50 transition-all rounded-full"
+                          onClick={(e) => handleEdit(project, e)}
+                          title="Assign Supervisor"
+                        >
+                          <UserPlus className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          className="text-red-600 bg-red-50 transition-all rounded-full"
+                          onClick={(e) => handleDeleteClick(project, e)}
+                          title="Archive Project"
+                        >
+                          <Trash className="w-4 h-4" />
+                        </Button>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -196,8 +208,24 @@ export default function ProjectsPage() {
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    className="h-8 w-8 text-slate-300 rounded-full"
-                    onClick={(e) => handleDelete(project.id, e)}
+                    className="h-8 w-8 text-blue-600 bg-blue-50 rounded-full"
+                    onClick={() => router.push(`/projects/${project.id}`)}
+                  >
+                    <Eye className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    className="h-8 w-8 text-purple-600 bg-purple-50 rounded-full"
+                    onClick={(e) => handleEdit(project, e)}
+                  >
+                    <UserPlus className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    className="h-8 w-8 text-red-600 bg-red-50 rounded-full"
+                    onClick={(e) => handleDeleteClick(project, e)}
                   >
                     <Trash className="w-4 h-4" />
                   </Button>
@@ -208,7 +236,22 @@ export default function ProjectsPage() {
           ))}
         />
       )}
-      <ProjectDialog open={isDialogOpen} onOpenChange={setIsDialogOpen} />
+      <ProjectDialog
+        open={isDialogOpen}
+        onOpenChange={(open) => {
+          setIsDialogOpen(open);
+          if (!open) setSelectedProject(null);
+        }}
+        project={selectedProject}
+      />
+      {projectToDelete && (
+        <DeleteProjectDialog
+          open={isDeleteDialogOpen}
+          onOpenChange={setIsDeleteDialogOpen}
+          project={projectToDelete}
+          onSuccess={onDeleteSuccess}
+        />
+      )}
     </PageContainer>
   );
 }
