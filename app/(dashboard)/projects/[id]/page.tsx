@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import React, { useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
 import { Project, Task, TaskStatus, DocumentItem, Quotation, Payment } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/core";
@@ -12,11 +12,9 @@ import {
   Clock,
   Plus,
   LayoutList,
-  CheckSquare,
   DollarSign,
   FileText,
   CreditCard,
-  Target,
   ArrowUpRight,
   Package,
   Activity,
@@ -26,6 +24,7 @@ import {
   Eye,
   Copy,
   Pencil,
+  ArrowLeft,
 } from "lucide-react";
 import Link from "next/link";
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -47,6 +46,9 @@ export default function ProjectDetailPage() {
   const [taskDialogOpen, setTaskDialogOpen] = useState(false);
   const [activeTaskDoc, setActiveTaskDoc] = useState<Task | null>(null);
   const [isUpdating, setIsUpdating] = useState(false);
+  const [isEditingName, setIsEditingName] = useState(false);
+  const [editName, setEditName] = useState("");
+  const router = useRouter();
 
   const fetchTasks = async () => {
     const res = await fetch(`/api/tasks?entityId=${id}&entityType=project`);
@@ -57,20 +59,39 @@ export default function ProjectDetailPage() {
   useEffect(() => {
     const fetchProjectData = async () => {
       try {
-        const [projRes, tasksRes, quoteRes, payRes] = await Promise.all([
+        const [projRes, tasksRes, payRes] = await Promise.all([
           fetch(`/api/projects/${id}`),
           fetch(`/api/tasks?entityId=${id}&entityType=project`),
-          fetch(`/api/quotation?projectId=${id}`),
           fetch(`/api/payments?projectId=${id}`),
         ]);
         const projectData = await projRes.json();
         const tasksData = await tasksRes.json();
-        const quoteData = await quoteRes.json();
         const payData = await payRes.json();
         setProject(projectData);
+        if (projectData) setEditName(projectData.name);
         setTasks(Array.isArray(tasksData) ? tasksData : []);
-        setQuotations(Array.isArray(quoteData) ? quoteData : []);
         setPayments(Array.isArray(payData) ? payData : []);
+
+        if (projectData) {
+          const [projQuoteData, leadQuoteData] = await Promise.all([
+            fetch(`/api/quotation?projectId=${id}`).then((r) => r.json()),
+            projectData.leadId
+              ? fetch(`/api/quotation?leadId=${projectData.leadId}`).then((r) => r.json())
+              : Promise.resolve([]),
+          ]);
+          const allQuotes = [
+            ...(Array.isArray(projQuoteData) ? projQuoteData : []),
+            ...(Array.isArray(leadQuoteData) ? leadQuoteData : []),
+          ];
+          // Remove duplicates if any (by id)
+          const seen = new Set();
+          const uniqueQuotes = allQuotes.filter((q) => {
+            if (seen.has(q.id)) return false;
+            seen.add(q.id);
+            return true;
+          });
+          setQuotations(uniqueQuotes);
+        }
       } catch (e) {
         console.error(e);
       } finally {
@@ -153,6 +174,28 @@ export default function ProjectDetailPage() {
     }
   };
 
+  const handleSaveName = async () => {
+    if (!project) return;
+    setIsUpdating(true);
+    try {
+      const res = await fetch(`/api/projects/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: editName }),
+      });
+      if (res.ok) {
+        setProject((prev) => (prev ? { ...prev, name: editName } : null));
+        setIsEditingName(false);
+        toast.success("Project identity updated");
+      }
+    } catch (e) {
+      console.error(e);
+      toast.error("Save failure");
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
   const handleClone = async (original: Quotation, e: React.MouseEvent) => {
     e.stopPropagation();
     if (!confirm("Clone this quotation?")) return;
@@ -203,6 +246,23 @@ export default function ProjectDetailPage() {
       </div>
     );
 
+  const approvedQuotes = quotations.filter((q) => q.status === "approved");
+
+  const totalProjectValue = approvedQuotes.reduce((acc, q) => acc + (q.finalPrice || 0), 0);
+
+  const totalVendorCost = approvedQuotes.reduce((acc, q) => {
+    const quoteCost =
+      q.lineItems?.reduce((itemAcc, item) => itemAcc + item.amount * item.quantity, 0) || 0;
+    return acc + quoteCost;
+  }, 0);
+
+  const totalProfit = totalProjectValue - totalVendorCost;
+
+  const daySequence = Math.max(
+    1,
+    Math.floor((Date.now() - new Date(project.createdAt).getTime()) / (1000 * 60 * 60 * 24))
+  );
+
   const totalSubtasks = tasks.reduce((acc, t) => acc + (t.subtasks?.length || 0), 0);
   const completedSubtasks = tasks.reduce(
     (acc, t) => acc + (t.subtasks?.filter((s) => s.status === "done").length || 0),
@@ -213,84 +273,150 @@ export default function ProjectDetailPage() {
 
   return (
     <PageContainer>
-      <PageHeader
-        title={project.name}
-        description="Execution oversight, milestone tracking, and standardizing the perspective."
-        actions={
-          <div className="flex gap-3">
-            <Button variant="outline" asChild>
-              <Link href={`/payments/new?projectId=${project.id}`}>
-                <CreditCard className="w-4 h-4 mr-2" /> Capital Flow
-              </Link>
-            </Button>
-            <Button asChild>
-              <Link href={`/quotation/new?projectId=${project.id}`}>
-                <Plus className="w-4 h-4 mr-2" /> Create Quotation
-              </Link>
-            </Button>
+      <div className="mb-6">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => router.push("/projects")}
+          className="rounded-full text-slate-400 hover:text-zinc-900 gap-2 mb-4 group"
+        >
+          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-all" />
+          <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+            Back to master
+          </span>
+        </Button>
+        <PageHeader
+          title={
+            isEditingName ? (
+              <div className="flex items-center gap-4">
+                <input
+                  type="text"
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  className="bg-transparent border-b-2 border-zinc-900 focus:outline-none text-2xl font-bold font-serif min-w-[300px]"
+                  autoFocus
+                />
+              </div>
+            ) : (
+              <div
+                className="flex items-center gap-4 group cursor-pointer"
+                onClick={() => setIsEditingName(true)}
+              >
+                <span>{project.name}</span>
+                <Pencil className="w-4 h-4 text-slate-300 opacity-0 group-hover:opacity-100 transition-opacity" />
+              </div>
+            )
+          }
+          description="Comprehensive oversight and milestone tracking for client deliverables."
+          actions={
+            <div className="flex gap-3">
+              {isEditingName ? (
+                <>
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setIsEditingName(false);
+                      setEditName(project.name);
+                    }}
+                    className="rounded-full px-6"
+                  >
+                    Discard
+                  </Button>
+                  <Button
+                    onClick={handleSaveName}
+                    disabled={isUpdating}
+                    className="rounded-full px-8 bg-zinc-900 shadow-lg shadow-zinc-200"
+                  >
+                    {isUpdating ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save Changes"}
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button variant="outline" asChild className="rounded-full px-6">
+                    <Link href={`/payments/new?projectId=${project.id}`}>
+                      <CreditCard className="w-4 h-4 mr-2" /> Process Payment
+                    </Link>
+                  </Button>
+                  <Button
+                    asChild
+                    className="rounded-full px-8 bg-zinc-900 shadow-lg shadow-zinc-200"
+                  >
+                    <Link href={`/quotation/new?projectId=${project.id}`}>
+                      <Plus className="w-4 h-4 mr-2" /> Create Quotation
+                    </Link>
+                  </Button>
+                </>
+              )}
+            </div>
+          }
+        >
+          <div className="flex flex-wrap items-center gap-6 mt-6">
+            <div className="flex items-center gap-2 px-3 py-1 bg-slate-50 text-[10px] font-bold uppercase tracking-widest text-slate-400 rounded-full border border-slate-100">
+              <User className="w-3.5 h-3.5 opacity-70" />
+              <span>Curator: {project.supervisorId}</span>
+            </div>
+            <div className="flex items-center gap-2 px-3 py-1 bg-slate-50 text-[10px] font-bold uppercase tracking-widest text-slate-400 rounded-full border border-slate-100">
+              <Calendar className="w-3.5 h-3.5 opacity-70" />
+              <span>Initiated on {new Date(project.createdAt).toLocaleDateString()}</span>
+            </div>
+            <StatusBadge
+              label={project.status.replace("_", " ")}
+              variant={project.status === "completed" ? "green" : "blue"}
+            />
           </div>
-        }
-      >
-        <div className="flex flex-wrap items-center gap-8 mt-6">
-          <div className="flex items-center gap-2 text-zinc-900 font-bold">
-            <User className="w-4 h-4 text-slate-300" />
-            <span className="text-[10px] uppercase tracking-widest">Hitesh Gupta (Curator)</span>
-          </div>
-          <div className="flex items-center gap-2 text-zinc-900 font-bold">
-            <Calendar className="w-4 h-4 text-slate-300" />
-            <span className="text-[10px] uppercase tracking-widest">
-              Initiated {new Date(project.createdAt).toLocaleDateString()}
-            </span>
-          </div>
-          <StatusBadge label={project.status} variant="zinc" className="bg-slate-50 border-none" />
-        </div>
-      </PageHeader>
+        </PageHeader>
+      </div>
 
       {/* Execution Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mt-8">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mt-10">
         {[
           {
-            label: "Completion Velocity",
+            label: "Completion Progress",
             value: `${progressPercent}%`,
-            icon: LayoutList,
+            icon: Activity,
+            color: "bg-indigo-50 text-indigo-600",
+          },
+          {
+            label: "Project Valuation",
+            value: `₹${totalVendorCost.toLocaleString()}`,
+            icon: Package,
             color: "bg-blue-50 text-blue-600",
           },
           {
-            label: "Standard Value",
-            value: `₹${quotations[0]?.finalPrice?.toLocaleString() || "0"}`,
-            icon: Target,
-            color: "bg-purple-50 text-purple-600",
+            label: "Total Profit",
+            value: `₹${totalProfit.toLocaleString()}`,
+            icon: DollarSign,
+            color: "bg-emerald-50 text-emerald-600",
           },
           {
-            label: "Action Units",
-            value: tasks.length.toString(),
-            icon: CheckSquare,
-            color: "bg-zinc-50 text-zinc-900",
+            label: "Days Active",
+            value: `${daySequence} Days`,
+            icon: Clock,
+            color: "bg-slate-50 text-slate-600",
           },
-          { label: "Day Sequence", value: "45", icon: Clock, color: "bg-amber-50 text-amber-600" },
         ].map((stat, i) => (
           <div
             key={i}
-            className="bg-white border border-slate-100 p-6 shadow-sm hover:shadow-md transition-all group cursor-pointer relative overflow-hidden"
+            className="bg-white border border-slate-100 p-8 rounded-[32px] shadow-sm hover:shadow-md transition-all group relative overflow-hidden"
           >
             <div className="flex items-center justify-between mb-4 relative z-10">
-              <div className={cn("p-2.5 rounded-2xl", stat.color)}>
+              <div className={cn("p-3 rounded-2xl shadow-sm", stat.color)}>
                 <stat.icon className="w-5 h-5" />
               </div>
-              <ArrowUpRight className="w-4 h-4 text-slate-300 opacity-0 group-hover:opacity-100 transition-all" />
+              <ArrowUpRight className="w-4 h-4 text-slate-200 opacity-0 group-hover:opacity-100 transition-all translate-x-2 -translate-y-2" />
             </div>
             <div className="space-y-1 relative z-10">
-              <p className="text-[10px] font-black uppercase tracking-widest text-slate-300">
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
                 {stat.label}
               </p>
               <h4 className="text-2xl font-bold text-zinc-900 tracking-tight leading-none">
                 {stat.value}
               </h4>
             </div>
-            {i === 0 && (
-              <div className="absolute bottom-0 left-0 right-0 h-1 bg-slate-50">
+            {i === 3 && (
+              <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-slate-50">
                 <div
-                  className="h-full bg-blue-500 rounded-r-full"
+                  className="h-full bg-indigo-500 rounded-r-full transition-all duration-1000"
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
@@ -303,8 +429,8 @@ export default function ProjectDetailPage() {
         <div className="lg:col-span-2 space-y-8">
           <div className="flex items-center justify-between px-2">
             <h3 className="text-xs font-black uppercase tracking-[0.2em] text-zinc-900 flex items-center gap-2">
-              <Activity className="w-4 h-4" />
-              Execution Board
+              <Activity className="w-4 h-4 text-zinc-400" />
+              Project Stages
             </h3>
             <Button size="icon-sm" onClick={() => setTaskDialogOpen(true)}>
               <Plus className="w-4 h-4" />
@@ -319,10 +445,10 @@ export default function ProjectDetailPage() {
                 </div>
                 <div className="space-y-1">
                   <p className="text-lg font-bold text-zinc-900 tracking-tight">
-                    Fragmentation of Workspace Required
+                    No tasks added yet
                   </p>
                   <p className="text-xs font-medium text-slate-400">
-                    Break down your project into distinct rooms and execution trajectories.
+                    Break down your project into distinct rooms and project stages.
                   </p>
                 </div>
                 <Button variant="outline" className="px-6">
@@ -332,8 +458,11 @@ export default function ProjectDetailPage() {
             )}
 
             {tasks.map((task) => (
-              <Card key={task.id} className="group">
-                <CardHeader className="bg-slate-50/50">
+              <Card
+                key={task.id}
+                className="group rounded-[32px] overflow-hidden border-slate-100 shadow-sm"
+              >
+                <CardHeader className="bg-slate-50/50 p-6 px-8 flex flex-row items-center justify-between">
                   <div className="flex flex-col">
                     <CardTitle className="text-base">{task.title}</CardTitle>
                     <CardDescription>
@@ -414,13 +543,12 @@ export default function ProjectDetailPage() {
         </div>
 
         <div className="space-y-8">
-          <Card className="p-8 border border-slate-100 bg-zinc-900 text-white shadow-xl relative overflow-hidden group">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 blur-3xl -mr-16 -mt-16 group-hover:bg-white/10 transition-all duration-700" />
+          <Card className="p-8 border border-slate-100 bg-white shadow-sm relative overflow-hidden group rounded-[32px]">
             <CardHeader className="p-0 mb-8 relative z-10">
               <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400">
-                Atelier Flux
+                Project Activity
               </h4>
-              <h3 className="text-xl font-bold tracking-tight mt-2">Activity Stream</h3>
+              <h3 className="text-xl font-bold tracking-tight mt-2">Activity Feed</h3>
             </CardHeader>
             <CardContent className="p-0 space-y-8 relative z-10">
               {[
@@ -429,12 +557,12 @@ export default function ProjectDetailPage() {
                 { title: "Project stage completed", user: "Hitesh G.", time: "Yesterday" },
               ].map((update, i) => (
                 <div key={i} className="flex gap-4 group/item cursor-pointer">
-                  <div className="w-1 h-8 bg-zinc-700 rounded-full group-hover/item:bg-white transition-all duration-300 shrink-0" />
+                  <div className="w-1 h-8 bg-slate-100 rounded-full group-hover/item:bg-zinc-900 transition-all duration-300 shrink-0" />
                   <div>
-                    <p className="text-xs font-bold leading-tight group-hover/item:translate-x-1 transition-all">
+                    <p className="text-xs font-bold leading-tight group-hover/item:translate-x-1 transition-all text-zinc-900">
                       {update.title}
                     </p>
-                    <p className="text-[9px] font-bold text-zinc-500 uppercase tracking-widest mt-1">
+                    <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">
                       {update.user} &bull; {update.time}
                     </p>
                   </div>
@@ -442,18 +570,18 @@ export default function ProjectDetailPage() {
               ))}
               <Button
                 variant="outline"
-                className="w-full rounded-2xl border-zinc-700 bg-transparent text-white text-[10px] font-bold uppercase tracking-widest h-10 hover:bg-zinc-800"
+                className="w-full rounded-2xl border-slate-100 bg-transparent text-zinc-900 text-[10px] font-bold uppercase tracking-widest h-10 hover:bg-slate-50"
               >
                 Full Log Sequence
               </Button>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="rounded-[32px] overflow-hidden border-slate-100 shadow-sm">
             <CardHeader>
               <div className="flex flex-col">
-                <CardTitle className="text-base">Inbound Revenue</CardTitle>
-                <CardDescription>Capital Track</CardDescription>
+                <CardTitle className="text-base text-zinc-900">Payment History</CardTitle>
+                <CardDescription>Capital Flow</CardDescription>
               </div>
               <div className="w-10 h-10 rounded-2xl bg-zinc-50 flex items-center justify-center text-zinc-400">
                 <DollarSign className="w-5 h-5" />
@@ -489,11 +617,11 @@ export default function ProjectDetailPage() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="rounded-[32px] overflow-hidden border-slate-100 shadow-sm">
             <CardHeader>
               <div className="flex flex-col">
-                <CardTitle className="text-base">Estimations</CardTitle>
-                <CardDescription>Perspective Archive</CardDescription>
+                <CardTitle className="text-base">Quotations</CardTitle>
+                <CardDescription>Price List Archive</CardDescription>
               </div>
               <div className="w-10 h-10 rounded-2xl bg-zinc-50 flex items-center justify-center text-zinc-400">
                 <FileText className="w-5 h-5" />
@@ -509,42 +637,64 @@ export default function ProjectDetailPage() {
                     <div className="flex items-center gap-3 text-zinc-900">
                       <Package className="w-5 h-5 text-slate-300 group-hover:text-zinc-900 transition-colors" />
                       <div>
-                        <p className="text-sm font-bold">Version {q.version}.0</p>
+                        <div className="flex items-center gap-2">
+                          <p className="text-sm font-bold underline hover:text-zinc-600 transition-colors">
+                            Version {q.version}.0
+                          </p>
+                        </div>
                         <p className="text-[10px] font-black text-slate-400 uppercase tracking-tighter">
                           ₹{q.finalPrice?.toLocaleString()}
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        className="rounded-full bg-white shadow-sm opacity-0 group-hover:opacity-100 transition-all"
-                        onClick={(e) => handleClone(q, e)}
-                      >
-                        <Copy className="w-3.5 h-3.5 text-slate-400 hover:text-zinc-900" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        asChild
-                        className="rounded-full bg-white shadow-sm opacity-0 group-hover:opacity-100 transition-all"
-                        onClick={(e: React.MouseEvent) => e.stopPropagation()}
-                      >
-                        <Link href={`/quotation/new?id=${q.id}`}>
-                          <Pencil className="w-3.5 h-3.5" />
-                        </Link>
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        asChild
-                        className="rounded-full bg-white shadow-sm"
-                      >
-                        <Link href={`/quotation/${q.id}`}>
-                          <Eye className="w-3.5 h-3.5" />
-                        </Link>
-                      </Button>
+                    <div className="flex items-center gap-3">
+                      <StatusBadge
+                        dot={false}
+                        label={q.status.replace("_", " ")}
+                        variant={
+                          q.status === "approved"
+                            ? "green"
+                            : q.status === "rejected"
+                              ? "red"
+                              : q.status === "draft"
+                                ? "blue"
+                                : q.status === "on_hold"
+                                  ? "yellow"
+                                  : "zinc"
+                        }
+                        className="h-6"
+                      />
+                      <div className="flex items-center gap-2">
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          className="rounded-full bg-white shadow-sm opacity-0 group-hover:opacity-100 transition-all"
+                          onClick={(e) => handleClone(q, e)}
+                        >
+                          <Copy className="w-3.5 h-3.5 text-slate-400 hover:text-zinc-900" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          asChild
+                          className="rounded-full bg-white shadow-sm opacity-0 group-hover:opacity-100 transition-all"
+                          onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                        >
+                          <Link href={`/quotation/new?id=${q.id}`}>
+                            <Pencil className="w-3.5 h-3.5" />
+                          </Link>
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          asChild
+                          className="rounded-full bg-white shadow-sm"
+                        >
+                          <Link href={`/quotation/${q.id}`}>
+                            <Eye className="w-3.5 h-3.5" />
+                          </Link>
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 ))}

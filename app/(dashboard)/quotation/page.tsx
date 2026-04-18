@@ -104,7 +104,7 @@ export default function QuotationPage() {
         } else {
           toast.error("Failed to delete quotation", { id: toastId });
         }
-      } catch (e) {
+      } catch (_e) {
         toast.error("Internal delete error", { id: toastId });
       } finally {
         setIsDeleting(null);
@@ -136,7 +136,7 @@ export default function QuotationPage() {
         } else {
           toast.error("Clone operation failed", { id: toastId });
         }
-      } catch (e) {
+      } catch (_e) {
         toast.error("Internal cloning error", { id: toastId });
       } finally {
         setIsCloning(null);
@@ -215,7 +215,7 @@ export default function QuotationPage() {
                             <FileText className="w-4 h-4" />
                           </div>
                           <div>
-                            <div className="font-bold text-zinc-900 leading-tight">
+                            <div className="font-bold text-zinc-900 leading-tight underline hover:text-zinc-600 transition-colors">
                               {(quote.projectId ? projects[quote.projectId] : undefined) ||
                                 "Unknown Client"}
                             </div>
@@ -230,14 +230,20 @@ export default function QuotationPage() {
                       </TableCell>
                       <TableCell>
                         <StatusBadge
-                          label={quote.status}
+                          dot={false}
+                          label={quote.status.replace("_", " ")}
                           variant={
                             quote.status === "approved"
                               ? "green"
                               : quote.status === "rejected"
                                 ? "red"
-                                : "zinc"
+                                : quote.status === "draft"
+                                  ? "blue"
+                                  : quote.status === "on_hold"
+                                    ? "yellow"
+                                    : "zinc"
                           }
+                          className="h-6"
                         />
                       </TableCell>
                       <TableCell className="font-bold text-zinc-900 tabular-nums text-right px-6">

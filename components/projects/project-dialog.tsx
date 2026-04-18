@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/dialog";
 import { CheckCircle2, Loader2, Info, Target } from "lucide-react";
 import { toast } from "sonner";
-import { Lead, SiteVisitDraft } from "@/types";
+import { Lead, SiteVisitDraft, Project } from "@/types";
 import { useRouter } from "next/navigation";
 
 interface ProjectDialogProps {
@@ -30,9 +30,16 @@ interface ProjectDialogProps {
   onOpenChange: (open: boolean) => void;
   lead?: Lead | null;
   siteVisitId?: string | null;
+  project?: Project | null;
 }
 
-export function ProjectDialog({ open, onOpenChange, lead, siteVisitId }: ProjectDialogProps) {
+export function ProjectDialog({
+  open,
+  onOpenChange,
+  lead,
+  siteVisitId,
+  project,
+}: ProjectDialogProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [fetchingVisit, setFetchingVisit] = useState(!!siteVisitId);
@@ -47,37 +54,66 @@ export function ProjectDialog({ open, onOpenChange, lead, siteVisitId }: Project
 
   useEffect(() => {
     if (open) {
-      reset({
-        name: lead?.name ? `${lead.name}'s Project` : "",
-        supervisorId: "current-user",
-      });
-
-      if (siteVisitId) {
-        setFetchingVisit(true);
-        fetch(`/api/site-visit/${siteVisitId}`)
-          .then((res) => res.json())
-          .then((data) => {
-            setSiteVisit(data);
-            if (data.propertyInfo) {
-              setValue(
-                "name",
-                `${data.propertyInfo.location} - ${data.propertyInfo.type.toUpperCase()}`
-              );
-            }
-          })
-          .catch((e) => console.error("Fetch site visit error:", e))
-          .finally(() => setFetchingVisit(false));
-      } else {
+      if (project) {
+        reset({
+          name: project.name,
+          supervisorId: project.supervisorId,
+        });
+        setFetchingVisit(false);
         setSiteVisit(null);
+      } else {
+        reset({
+          name: lead?.name ? `${lead.name}'s Project` : "",
+          supervisorId: "current-user",
+        });
+
+        if (siteVisitId) {
+          setFetchingVisit(true);
+          fetch(`/api/site-visit/${siteVisitId}`)
+            .then((res) => res.json())
+            .then((data) => {
+              setSiteVisit(data);
+              if (data.propertyInfo) {
+                setValue(
+                  "name",
+                  `${data.propertyInfo.location} - ${data.propertyInfo.type.toUpperCase()}`
+                );
+              }
+            })
+            .catch((e) => console.error("Fetch site visit error:", e))
+            .finally(() => setFetchingVisit(false));
+        } else {
+          setSiteVisit(null);
+          setFetchingVisit(false);
+        }
       }
     }
-  }, [open, lead, siteVisitId, reset, setValue]);
+  }, [open, lead, siteVisitId, project, reset, setValue]);
 
   const onSubmit = async (data: { name: string; supervisorId: string }) => {
     setLoading(true);
     try {
-      if (!siteVisitId) {
-        toast.error("Site visit is required");
+      if (project) {
+        // Edit mode
+        const res = await fetch(`/api/projects/${project.id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+
+        if (res.ok) {
+          toast.success("Project updated successfully");
+          onOpenChange(false);
+          // Refresh page or update state
+          router.refresh(); // Or a custom reload
+        } else {
+          toast.error("Failed to update project");
+        }
+        return;
+      }
+
+      if (!siteVisitId && !project) {
+        toast.error("Site visit is required for initialization");
         return;
       }
       const res = await fetch("/api/projects", {
@@ -115,9 +151,13 @@ export function ProjectDialog({ open, onOpenChange, lead, siteVisitId }: Project
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl bg-background border-2 border-slate-900 shadow-[12px_12px_0px_0px_rgba(0,0,0,0.1)] rounded-none p-0 overflow-hidden">
         <DialogHeader className="p-6 bg-white border-b border-border/50">
-          <DialogTitle className="text-2xl font-bold font-serif">Initiate Project</DialogTitle>
+          <DialogTitle className="text-2xl font-bold font-serif">
+            {project ? "Update Project" : "Initiate Project"}
+          </DialogTitle>
           <DialogDescription className="text-slate-400">
-            Formal transformation of lead credentials into an operational project.
+            {project
+              ? "Refine project parameters and operational oversight."
+              : "Formal transformation of lead credentials into an operational project."}
           </DialogDescription>
         </DialogHeader>
 
@@ -131,7 +171,7 @@ export function ProjectDialog({ open, onOpenChange, lead, siteVisitId }: Project
               <div className="space-y-4">
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                    Project internal name
+                    {project ? "Project name" : "Project internal name"}
                   </Label>
                   <Input
                     {...register("name")}
@@ -207,7 +247,7 @@ export function ProjectDialog({ open, onOpenChange, lead, siteVisitId }: Project
               ) : (
                 <CheckCircle2 className="w-4 h-4 mr-2" />
               )}
-              Start Project
+              {project ? "Save Changes" : "Start Project"}
             </Button>
           </DialogFooter>
         </form>

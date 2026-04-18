@@ -134,7 +134,7 @@ export interface Quotation {
   total: number;
   discount: number;
   finalPrice: number;
-  status: "draft" | "sent" | "approved" | "rejected";
+  status: "draft" | "sent" | "approved" | "rejected" | "on_hold" | "discarded";
   validUntil: string;
   createdAt: string;
 }
