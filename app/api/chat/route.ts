@@ -4,7 +4,8 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth/auth-options";
 import crypto from "crypto";
 import OpenAI from "openai";
-import { tools, toolDefinitions } from "@/lib/agent/tools";
+import { tools } from "@/lib/agent/tools";
+import { toolDefinitions } from "@/lib/agent/tool-schemas";
 import type { ChatCompletionMessageParam } from "openai/resources/chat/completions";
 
 const openai = new OpenAI({

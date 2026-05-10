@@ -2,6 +2,8 @@ import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
 import { PutCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import crypto from "crypto";
 
+export { toolDefinitions } from "./tool-schemas";
+
 export interface ToolExecutionResponse {
   success: boolean;
   message: string;
@@ -13,7 +15,16 @@ export interface ToolExecutionResponse {
 export const tools = {
   add_lead: async (
     userId: string,
-    args: { name: string; phone: string; email?: string; source: string }
+    args: {
+      name: string;
+      phone: string;
+      email?: string;
+      source: string;
+      property_type?: "flat" | "house" | "office";
+      bhk?: string | number;
+      location?: string;
+      notes?: string;
+    }
   ): Promise<ToolExecutionResponse> => {
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
@@ -25,9 +36,16 @@ export const tools = {
       GSI2PK: `USER#${userId}`,
       GSI2SK: `LEAD#new`,
       id,
-      ...args,
+      name: args.name,
+      phone: args.phone,
+      ...(args.email && { email: args.email }),
+      source: args.source,
       status: "new",
       lead_score: 0,
+      ...(args.property_type && { property_type: args.property_type }),
+      ...(args.bhk !== undefined && { bhk: args.bhk }),
+      ...(args.location && { location: args.location }),
+      ...(args.notes && { notes: args.notes }),
       createdAt: now,
       updatedAt: now,
     };
@@ -43,7 +61,16 @@ export const tools = {
 
   start_site_visit: async (
     userId: string,
-    args: { leadId: string; location: string }
+    args: {
+      leadId: string;
+      location: string;
+      propertyType?: "flat" | "house";
+      bhk?: number;
+      area?: number;
+      style?: string;
+      timeline?: string;
+      notes?: string;
+    }
   ): Promise<ToolExecutionResponse> => {
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
@@ -54,11 +81,43 @@ export const tools = {
       GSI1SK: id,
       id,
       leadId: args.leadId,
-      propertyInfo: { location: args.location, type: "flat", bhk: 2, area: 1000 },
-      measurements: [],
-      requirements: [],
-      preferences: { style: "Modern", colors: [], materials: [] },
-      timeline: "TBD",
+      propertyInfo: {
+        location: args.location,
+        type: args.propertyType ?? "flat",
+        bhk: args.bhk ?? 2,
+        area: args.area ?? 0,
+      },
+      measurements: [
+        {
+          room: "Living Room",
+          dimensions: "",
+          unit: "ft-in",
+          category: "Room",
+          requirements: { options: [], notes: "" },
+        },
+        {
+          room: "Kitchen",
+          dimensions: "",
+          unit: "ft-in",
+          category: "Kitchen",
+          requirements: { options: [], notes: "" },
+        },
+        {
+          room: "Master Bedroom",
+          dimensions: "",
+          unit: "ft-in",
+          category: "Room",
+          requirements: { options: [], notes: "" },
+        },
+      ],
+      media: [],
+      preferences: {
+        style: args.style ?? "",
+        colors: [],
+        materials: [],
+      },
+      timeline: args.timeline ?? "TBD",
+      notes: args.notes ?? "",
       status: "draft",
       createdAt: now,
       updatedAt: now,
@@ -66,7 +125,7 @@ export const tools = {
     await db.send(new PutCommand({ TableName: DYNAMO_TABLE_NAME, Item: newVisit }));
     return {
       success: true,
-      message: `Site visit for location '${args.location}' has been initialized.`,
+      message: `Site visit for '${args.location}' initialized successfully.`,
       data: newVisit,
       entityType: "site-visit",
       entityId: id,
@@ -92,7 +151,6 @@ export const tools = {
     };
     await db.send(new PutCommand({ TableName: DYNAMO_TABLE_NAME, Item: callLogItem }));
 
-    // Update lead metadata
     await db.send(
       new UpdateCommand({
         TableName: DYNAMO_TABLE_NAME,
@@ -167,7 +225,6 @@ export const tools = {
 
     await db.send(new PutCommand({ TableName: DYNAMO_TABLE_NAME, Item: projectItem }));
 
-    // Update lead status
     await db.send(
       new UpdateCommand({
         TableName: DYNAMO_TABLE_NAME,
@@ -208,7 +265,7 @@ export const tools = {
     await db.send(new PutCommand({ TableName: DYNAMO_TABLE_NAME, Item: newPayment }));
     return {
       success: true,
-      message: `Payment of ${args.amount} for milestone ${args.milestone} recorded.`,
+      message: `Payment of ${args.amount} for milestone '${args.milestone}' recorded.`,
       data: newPayment,
       entityType: "project",
       entityId: args.projectId,
@@ -217,134 +274,77 @@ export const tools = {
 
   create_quotation: async (
     userId: string,
-    args: { projectId: string; total: number }
+    args: {
+      projectId?: string;
+      leadId?: string;
+      lineItems: {
+        roomName: string;
+        item: string;
+        material?: string;
+        details?: string;
+        quantity: number;
+        amount: number;
+      }[];
+      discount?: number;
+      validUntil?: string;
+    }
   ): Promise<ToolExecutionResponse> => {
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
+    const discount = args.discount ?? 0;
+    const validUntil =
+      args.validUntil ??
+      new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0];
+
+    const lineItems = args.lineItems.map((li) => ({
+      id: crypto.randomUUID(),
+      roomName: li.roomName,
+      item: li.item,
+      ...(li.material && { material: li.material }),
+      ...(li.details && { details: li.details }),
+      size: "",
+      quantity: li.quantity,
+      amount: li.amount,
+    }));
+
+    const total = lineItems.reduce((sum, li) => sum + li.amount * li.quantity, 0);
+    const finalPrice = total - discount;
+
+    const parentId = args.projectId ?? args.leadId;
+    const parentPrefix = args.projectId ? "PROJECT" : "LEAD";
+
+    if (!parentId) {
+      return {
+        success: false,
+        message: "Either projectId or leadId must be provided.",
+      };
+    }
+
     const newQuotation = {
-      PK: `PROJECT#${args.projectId}`,
+      PK: `${parentPrefix}#${parentId}`,
       SK: `QUOTATION#${id}`,
       GSI1PK: `QUOTATION`,
       GSI1SK: id,
       id,
-      ...args,
+      ...(args.projectId && { projectId: args.projectId }),
+      ...(args.leadId && { leadId: args.leadId }),
       version: 1,
-      lineItems: [
-        {
-          roomName: "All",
-          item: "Base Project",
-          details: "Standard Execution",
-          quantity: 1,
-          amount: args.total,
-        },
-      ],
-      discount: 0,
-      finalPrice: args.total,
-      validUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
+      lineItems,
+      total,
+      discount,
+      finalPrice,
+      status: "draft",
+      validUntil,
       createdAt: now,
       updatedAt: now,
     };
     await db.send(new PutCommand({ TableName: DYNAMO_TABLE_NAME, Item: newQuotation }));
     return {
       success: true,
-      message: `Draft quotation of ${args.total} created.`,
+      message: `Quotation created with ${lineItems.length} line item(s). Total: Rs. ${total.toLocaleString("en-IN")}, Final: Rs. ${finalPrice.toLocaleString("en-IN")} (after Rs. ${discount} discount).`,
       data: newQuotation,
-      entityType: "project",
-      entityId: args.projectId,
+      entityType: "quotation",
+      entityId: id,
     };
   },
 };
-
-export const toolDefinitions = [
-  {
-    name: "add_lead",
-    description: "Add a new client lead.",
-    parameters: {
-      type: "object",
-      properties: {
-        name: { type: "string" },
-        phone: { type: "string" },
-        email: { type: "string" },
-        source: { type: "string", enum: ["facebook_ads", "whatsapp", "referral", "other"] },
-      },
-      required: ["name", "phone", "source"],
-    },
-  },
-  {
-    name: "start_site_visit",
-    description: "Initialize a site visit record for a lead.",
-    parameters: {
-      type: "object",
-      properties: {
-        leadId: { type: "string" },
-        location: { type: "string" },
-      },
-      required: ["leadId", "location"],
-    },
-  },
-  {
-    name: "add_follow_up",
-    description: "Record a call summary and set next follow up date for a lead.",
-    parameters: {
-      type: "object",
-      properties: {
-        leadId: { type: "string" },
-        summary: { type: "string" },
-        nextStep: { type: "string" },
-        followUpDate: { type: "string", description: "YYYY-MM-DD" },
-      },
-      required: ["leadId", "summary", "nextStep"],
-    },
-  },
-  {
-    name: "add_next_action",
-    description: "Add a specific executable task for a lead or project.",
-    parameters: {
-      type: "object",
-      properties: {
-        entityId: { type: "string" },
-        entityType: { type: "string", enum: ["lead", "project"] },
-        title: { type: "string" },
-        dueDate: { type: "string", description: "YYYY-MM-DD" },
-      },
-      required: ["entityId", "entityType", "title", "dueDate"],
-    },
-  },
-  {
-    name: "convert_lead",
-    description: "Convert a lead into a formal interior design project.",
-    parameters: {
-      type: "object",
-      properties: {
-        leadId: { type: "string" },
-        projectName: { type: "string" },
-      },
-      required: ["leadId", "projectName"],
-    },
-  },
-  {
-    name: "record_payment",
-    description: "Record a financial payment for a project.",
-    parameters: {
-      type: "object",
-      properties: {
-        projectId: { type: "string" },
-        amount: { type: "number" },
-        milestone: { type: "string" },
-      },
-      required: ["projectId", "amount", "milestone"],
-    },
-  },
-  {
-    name: "create_quotation",
-    description: "Draft a new formal quotation for a project.",
-    parameters: {
-      type: "object",
-      properties: {
-        projectId: { type: "string" },
-        total: { type: "number" },
-      },
-      required: ["projectId", "total"],
-    },
-  },
-];

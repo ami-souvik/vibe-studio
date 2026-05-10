@@ -22,6 +22,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Building2,
+  Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AgenticChatPanel } from "@/components/agentic-chat";
@@ -68,6 +69,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     { label: "Quotations", title: "Quotations", icon: FileText, href: "/quotation" },
     { label: "Finance", title: "Finance", icon: CreditCard, href: "/finance" },
 
+    { label: "Tools", title: "Tools", icon: Zap, href: "/tools" },
     { label: "Vendors", title: "Vendors", icon: Package, href: "/vendors" },
     { label: "Inventory", title: "Inventory", icon: LayoutGrid, href: "/inventory" },
     { label: "Master List", title: "Master List", icon: Package, href: "/master-list" },
@@ -78,6 +80,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     if (isAdmin) return true;
     return ["Tasks", "Leads", "Site Visits", "Projects", "Quotations"].includes(item.label);
   });
+
+  // Tools page is admin-only (part of admin group after Finance)
 
   const renderNavItem = (item: { href: string; icon: LucideIcon; label: string }) => {
     const Icon = item.icon;

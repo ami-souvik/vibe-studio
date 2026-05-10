@@ -277,7 +277,8 @@ function renderToolResult(result: unknown) {
 
   if (entityType === "lead") path = `/leads/${entityId}`;
   else if (entityType === "project") path = `/projects/${entityId}`;
-  else if (entityType === "site-visit") path = `/leads/${data.leadId}`; // Context for site visits
+  else if (entityType === "quotation") path = `/quotation/${entityId}`;
+  else if (entityType === "site-visit") path = `/site-visit/${entityId}`;
 
   return (
     <div className="bg-slate-50 border border-slate-200 p-3 flex flex-col gap-2">
