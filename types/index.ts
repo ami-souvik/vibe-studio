@@ -121,7 +121,8 @@ export interface QuotationLineItem {
   material?: string; // e.g. "MDF", "MR", "BWP_710"
   details?: string;
   quantity: number;
-  amount: number;
+  amount: number; // vendor cost per unit
+  profitAmount?: number;
 }
 
 export interface Quotation {
@@ -133,7 +134,7 @@ export interface Quotation {
   total: number;
   discount: number;
   finalPrice: number;
-  status: "draft" | "sent" | "approved" | "rejected";
+  status: "draft" | "sent" | "approved" | "rejected" | "on_hold" | "discarded";
   validUntil: string;
   createdAt: string;
 }

@@ -94,7 +94,32 @@ export const parseAreaFromSpecs = (specs: string, unit: "ft-in" | "m" | "mm" = "
   return result.area;
 };
 
-export const getItemComputedTotal = (item: QuotationLineItem): number => {
+export const getVendorUnitRate = (item: QuotationLineItem): number => {
+  return item.amount || 0;
+};
+
+export const getClientUnitRate = (item: QuotationLineItem): number => {
+  const amount = item.amount || 0;
+  const profitAmount = item.profitAmount || 0;
+  return amount + profitAmount;
+};
+
+export const getVendorComputedTotal = (item: QuotationLineItem): number => {
   const area = parseAreaFromSpecs(item.size || "");
-  return (item.amount || 0) * (item.quantity || 1) * area;
+  const multiplier = area > 0 ? area : 1;
+  return (item.amount || 0) * (item.quantity || 1) * multiplier;
+};
+
+export const getClientComputedTotal = (item: QuotationLineItem): number => {
+  const area = parseAreaFromSpecs(item.size || "");
+  const multiplier = area > 0 ? area : 1;
+  const amount = item.amount || 0;
+  const profitAmount = item.profitAmount || 0;
+
+  return (amount + profitAmount) * (item.quantity || 1) * multiplier;
+};
+
+// Deprecated: defaults to client total so existing components don't break
+export const getItemComputedTotal = (item: QuotationLineItem): number => {
+  return getClientComputedTotal(item);
 };

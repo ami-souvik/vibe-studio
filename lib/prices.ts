@@ -13,6 +13,7 @@ export interface PriceListItem {
     BWP_CENTURY?: number;
     FIXED?: number;
   };
+  profitAmount?: number;
 }
 
 export const INITIAL_PRICE_LIST: PriceListItem[] = [
@@ -22,6 +23,7 @@ export const INITIAL_PRICE_LIST: PriceListItem[] = [
     item: "WARDROBE",
     type: "PER_SQFT",
     rates: { MDF: 800, MR: 1000, BWR_303: 1100, BWP_710: 1300, BWP_CENTURY: 2200 },
+    profitAmount: 0,
   },
   {
     id: "2",
