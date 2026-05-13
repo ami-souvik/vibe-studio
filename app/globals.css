@@ -1,186 +1,157 @@
 @import "tailwindcss";
-@import "../node_modules/tw-animate-css/dist/tw-animate.css";
-@import "../node_modules/shadcn/dist/tailwind.css";
+@import "../packages/shared/src/styles/theme.css";
 
-@custom-variant dark (&:is(.dark *));
+/* Project-specific styles can go here */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-serif: var(--font-serif-normal);
-  --font-serif-italic: var(--font-serif);
-  --font-mono: var(--font-geist-mono);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.25rem;
-  --radius-2xl: 1.5rem;
-  --radius-3xl: 2rem;
-}
+@source "../packages/shared/src/**/*.{ts,tsx}";
 
-:root {
-  --background: #f8f9fb;
-  --foreground: #111827;
-  --card: #ffffff;
-  --card-foreground: #111827;
-  --popover: #ffffff;
-  --popover-foreground: #111827;
-  --primary: #111827;
-  --primary-foreground: #ffffff;
-  --secondary: #f3f4f6;
-  --secondary-foreground: #111827;
-  --muted: #f3f4f6;
-  --muted-foreground: #6b7280;
-  --accent: #f3f4f6;
-  --accent-foreground: #111827;
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: #e5e7eb;
-  --input: #e5e7eb;
-  --ring: #111827;
-  --radius: 0.75rem;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #6b7280;
-  --sidebar-primary: #111827;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f3f4f6;
-  --sidebar-accent-foreground: #111827;
-  --sidebar-border: #f3f4f6;
-  --sidebar-ring: #111827;
-}
+@theme {
+  --animate-cursor-blink: cursor-blink 0.8s ease-in-out infinite;
 
-.dark {
-  --background: #0b0f19;
-  --foreground: #f9fafb;
-  --card: #111827;
-  --card-foreground: #f9fafb;
-  --popover: #111827;
-  --popover-foreground: #f9fafb;
-  --primary: #f9fafb;
-  --primary-foreground: #111827;
-  --secondary: #1f2937;
-  --secondary-foreground: #f9fafb;
-  --muted: #1f2937;
-  --muted-foreground: #9ca3af;
-  --accent: #1f2937;
-  --accent-foreground: #f9fafb;
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: #1f2937;
-  --input: #1f2937;
-  --ring: #f9fafb;
-  --sidebar: #0b0f19;
-  --sidebar-foreground: #9ca3af;
-  --sidebar-primary: #f9fafb;
-  --sidebar-primary-foreground: #0b0f19;
-  --sidebar-accent: #1f2937;
-  --sidebar-accent-foreground: #f9fafb;
-  --sidebar-border: #1f2937;
-  --sidebar-ring: #f9fafb;
-}
+  @keyframes cursor-blink {
+    0%,
+    100% {
+      opacity: 1;
+    }
 
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
+    50% {
+      opacity: 0;
+    }
   }
 
-  body {
-    @apply bg-background text-foreground;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-    background-image:
-      radial-gradient(circle at top left, rgba(124, 58, 237, 0.04), transparent 35%),
-      radial-gradient(circle at top right, rgba(56, 189, 248, 0.04), transparent 35%),
-      radial-gradient(circle at bottom left, rgba(236, 72, 153, 0.03), transparent 35%);
-    background-attachment: fixed;
+  @keyframes spin-slow {
+    from {
+      transform: rotate(0deg);
+    }
+
+    to {
+      transform: rotate(360deg);
+    }
   }
 
-  .glass-card {
-    @apply bg-white/80 backdrop-blur-xl border-white/20 shadow-[0_8px_30px_rgb(0,0,0,0.04)];
+  @keyframes fade-in-up {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
-  .dark .glass-card {
-    @apply bg-zinc-900/80 border-zinc-800/50 shadow-[0_8px_30px_rgb(0,0,0,0.1)];
+  /* Onboarding animations */
+  @keyframes ob-fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    @apply font-bold tracking-tight text-foreground;
+  @keyframes ob-fade-in {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes ob-pulse-dot {
+    0%,
+    100% {
+      opacity: 0.35;
+      transform: scale(0.85);
+    }
+
+    50% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes ob-dashflow {
+    from {
+      stroke-dashoffset: 0;
+    }
+
+    to {
+      stroke-dashoffset: -16;
+    }
+  }
+
+  @keyframes ob-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes ob-orbit {
+    from {
+      transform: rotate(0deg);
+    }
+
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes ob-shimmer {
+    0% {
+      background-position: -200% 0;
+    }
+
+    100% {
+      background-position: 200% 0;
+    }
   }
 }
 
-::selection {
-  background-color: var(--primary);
-  color: #ffffff;
+.animate-reveal {
+  opacity: 0;
+  animation: fade-in-up 0.8s ease-out forwards;
 }
 
-/* Hide number input spinners */
-input::-webkit-outer-spin-button,
-input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
+/* Onboarding animation utilities */
+.animate-ob-fade-up {
+  animation: ob-fade-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
-input[type="number"] {
-  -moz-appearance: textfield;
-  appearance: textfield;
+.animate-ob-fade-in {
+  animation: ob-fade-in 0.4s ease both;
 }
 
-/* Creative Premium Scrollbar */
-::-webkit-scrollbar {
-  width: 12px;
-  height: 12px;
+.animate-ob-pulse-dot {
+  animation: ob-pulse-dot 1.4s ease-in-out infinite;
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
+.animate-ob-spin {
+  animation: ob-spin 0.75s linear infinite;
 }
 
-::-webkit-scrollbar-thumb {
-  background-color: rgba(0, 0, 0, 0.1);
-  border-radius: 20px;
-  border: 4px solid transparent;
-  background-clip: content-box;
-  transition: background-color 0.2s ease;
+.animate-ob-orbit {
+  animation: ob-orbit 1s linear infinite;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(17, 24, 39, 0.5);
+.animate-ob-shimmer {
+  animation: ob-shimmer 2s linear infinite;
 }
 
-/* For Firefox */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(0, 0, 0, 0.1) transparent;
+.animation-delay-100 {
+  animation-delay: 0.1s;
+}
+
+.animation-delay-200 {
+  animation-delay: 0.2s;
+}
+
+.animation-delay-300 {
+  animation-delay: 0.3s;
 }

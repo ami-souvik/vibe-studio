@@ -5,7 +5,7 @@ import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { toast } from "sonner";
 import { Loader2, Lock, User } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "shared";
 import { Input } from "@/components/ui/core";
 import { Label } from "@/components/ui/label";
 
