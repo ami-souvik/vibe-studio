@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { DocumentItem } from "@/types";
-import { Button } from "@/components/ui/button";
+import { Button } from "shared";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/core";
 import { FileText, Download, Plus, Loader2, Trash } from "lucide-react";
 import { toast } from "sonner";
@@ -173,7 +173,7 @@ export function DocumentSection({
                   <Download className="w-3.5 h-3.5 mr-2" /> View
                 </Button>
                 <Button
-                  variant="zinc-ghost"
+                  variant="ghost"
                   size="icon-sm"
                   className="h-9 w-9 rounded-full text-slate-400 hover:text-red-600 hover:bg-red-50 hover:border-red-100 transition-colors"
                   onClick={() => handleDelete(d.id)}
