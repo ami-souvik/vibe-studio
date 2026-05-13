@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { Task } from "@/types";
-import { Button } from "@/components/ui/button";
+import { Button } from "shared";
 import { Card, CardContent, CardHeader, CardTitle, Input } from "@/components/ui/core";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle2, Circle, Clock, Plus, Loader2 } from "lucide-react";

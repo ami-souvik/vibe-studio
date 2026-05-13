@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { QuotationLineItem, Project, Lead, SiteVisitDraft } from "@/types";
 
 import { BadgeCheck, FileText, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "shared";
 import { getClientComputedTotal, getVendorComputedTotal } from "@/lib/quotation-utils";
 import { cn } from "@/lib/utils";
 

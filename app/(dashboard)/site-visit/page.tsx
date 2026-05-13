@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { SiteVisitDraft } from "@/types";
-import { Button } from "@/components/ui/button";
+import { Button, PageLayout } from "shared";
 import {
   Table,
   TableBody,
@@ -50,12 +50,10 @@ export default function SiteVisitsPage() {
   };
 
   return (
-    <PageContainer>
-      <PageHeader
-        title="Property Surveys"
-        description="Log and track on-field property measurements and requirements."
-      />
-
+    <PageLayout
+      title="Property Surveys"
+      description="Log and track on-field property measurements and requirements."
+    >
       {loading ? (
         <div className="py-20 text-center animate-pulse text-slate-400 font-medium tracking-widest uppercase text-xs">
           Surveying archives...
@@ -203,6 +201,6 @@ export default function SiteVisitsPage() {
           onSuccess={onDeleteSuccess}
         />
       )}
-    </PageContainer>
+    </PageLayout>
   );
 }

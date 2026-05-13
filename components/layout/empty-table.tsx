@@ -1,5 +1,5 @@
 import { Ghost, Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "shared";
 
 interface EmptyTableProps {
   label: string;

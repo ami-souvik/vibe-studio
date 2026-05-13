@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo, Fragment } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, PageLayout } from "shared";
 import {
   Table,
   TableBody,
@@ -160,46 +160,41 @@ export default function FinancePage() {
   };
 
   return (
-    <PageContainer>
-      <PageHeader
-        title="Fiscal Intelligence"
-        description="Daily fiscal ledger and operational capital tracking."
-        actions={
-          <div className="flex gap-3">
-            <div className="hidden md:flex bg-slate-100 p-1 rounded-none border-2 border-slate-900">
-              <Button
-                variant={viewMode === "grid" ? "default" : "ghost"}
-                size="sm"
-                className="rounded-none h-8 text-[10px] font-black uppercase tracking-widest px-4"
-                onClick={() => setViewMode("grid")}
-              >
-                <LayoutGrid className="w-3 h-3 mr-2" />
-                Streamline
-              </Button>
-              <Button
-                variant={viewMode === "list" ? "default" : "ghost"}
-                size="sm"
-                className="rounded-none h-8 text-[10px] font-black uppercase tracking-widest px-4"
-                onClick={() => setViewMode("list")}
-              >
-                <List className="w-3 h-3 mr-2" />
-                Ledger
-              </Button>
-            </div>
+    <PageLayout
+      title="Fiscal Intelligence"
+      description="Daily fiscal ledger and operational capital tracking."
+      actions={
+        <div className="flex gap-3">
+          <div className="hidden md:flex bg-slate-100 p-1 rounded-none border-2 border-slate-900">
             <Button
-              onClick={() => {
-                setEditingTransaction(null);
-                setIsDialogOpen(true);
-              }}
-              className="rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,0.1)]"
+              variant={viewMode === "grid" ? "default" : "ghost"}
+              size="sm"
+              onClick={() => setViewMode("grid")}
             >
-              <Plus className="w-4 h-4 mr-2" />
-              Add Billing Record
+              <LayoutGrid className="size-4 mr-2" />
+              Streamline
+            </Button>
+            <Button
+              variant={viewMode === "list" ? "default" : "ghost"}
+              size="sm"
+              onClick={() => setViewMode("list")}
+            >
+              <List className="size-4 mr-2" />
+              Ledger
             </Button>
           </div>
-        }
-      />
-
+          <Button
+            onClick={() => {
+              setEditingTransaction(null);
+              setIsDialogOpen(true);
+            }}
+          >
+            <Plus className="size-4 mr-2" />
+            Add Billing Record
+          </Button>
+        </div>
+      }
+    >
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8 mt-4">
         <Card>
@@ -517,6 +512,6 @@ export default function FinancePage() {
         transaction={editingTransaction}
         onSuccess={fetchTransactions}
       />
-    </PageContainer>
+    </PageLayout>
   );
 }

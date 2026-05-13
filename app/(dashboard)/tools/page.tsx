@@ -1,9 +1,8 @@
 "use client";
 
 import { toolDefinitions, type ToolSchema } from "@/lib/agent/tool-schemas";
-import { PageHeader } from "@/components/dashboard/page-header";
+import { Button, PageLayout } from "shared";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -199,17 +198,15 @@ function ToolCard({ tool, required }: { tool: ToolSchema; required: string[] }) 
 
 export default function ToolsPage() {
   return (
-    <div>
-      <PageHeader
-        title="Agent Tools"
-        description="LLM tool calls configured for the Atelier Assistant. Use the chat panel to trigger these actions."
-      />
-
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+    <PageLayout
+      title="Agent Tools"
+      description="LLM tool calls configured for the Atelier Assistant. Use the chat panel to trigger these actions."
+    >
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {toolDefinitions.map((tool) => (
           <ToolCard key={tool.name} tool={tool} required={tool.parameters.required ?? []} />
         ))}
       </div>
-    </div>
+    </PageLayout>
   );
 }

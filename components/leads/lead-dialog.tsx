@@ -5,7 +5,7 @@ import { useForm, Resolver, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { leadSchema } from "@/lib/validations";
-import { Button } from "@/components/ui/button";
+import { Button } from "shared";
 import {
   Input,
   Select,

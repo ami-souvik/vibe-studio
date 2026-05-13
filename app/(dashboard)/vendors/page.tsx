@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, PageLayout } from "shared";
 import {
   Table,
   TableBody,
@@ -88,27 +88,25 @@ export default function VendorsPage() {
   };
 
   return (
-    <PageContainer>
-      <PageHeader
-        title="Vendor Management"
-        description="Manage your suppliers and procurement contacts."
-        actions={
-          isAdmin && (
-            <>
-              <Button onClick={() => setIsCreateDialogOpen(true)} className="rounded-full">
-                <Plus className="w-4 h-4 mr-2" />
-                Add Vendor
-              </Button>
-              <VendorDialog
-                open={isCreateDialogOpen}
-                onOpenChange={setIsCreateDialogOpen}
-                onSuccess={(newVendor) => setVendors([newVendor, ...vendors])}
-              />
-            </>
-          )
-        }
-      />
-
+    <PageLayout
+      title="Vendor Management"
+      description="Manage your suppliers and procurement contacts."
+      actions={
+        isAdmin && (
+          <>
+            <Button onClick={() => setIsCreateDialogOpen(true)}>
+              <Plus className="w-4 h-4 mr-2" />
+              Add Vendor
+            </Button>
+            <VendorDialog
+              open={isCreateDialogOpen}
+              onOpenChange={setIsCreateDialogOpen}
+              onSuccess={(newVendor) => setVendors([newVendor, ...vendors])}
+            />
+          </>
+        )
+      }
+    >
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         <div className="relative col-span-1 md:col-span-2">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -287,6 +285,6 @@ export default function VendorsPage() {
           ))}
         />
       )}
-    </PageContainer>
+    </PageLayout>
   );
 }

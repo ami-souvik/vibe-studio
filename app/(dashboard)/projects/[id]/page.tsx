@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Project, Task, TaskStatus, DocumentItem, Quotation, Payment } from "@/types";
-import { Button } from "@/components/ui/button";
+import { Button } from "shared";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/core";
 import {
   User,

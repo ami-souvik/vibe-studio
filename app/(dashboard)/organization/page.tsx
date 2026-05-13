@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, PageLayout } from "shared";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/core";
 import { Input, Label, Textarea } from "@/components/ui/core";
 import {
@@ -38,23 +38,17 @@ export default function OrganizationPage() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8 pb-12">
-      {/* Header Section */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b-2 border-slate-900 pb-8">
-        <div>
-          <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-slate-900 text-white rounded-none">
-              <Building2 className="w-5 h-5" />
-            </div>
-            <span className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400">
-              Administrative Control
-            </span>
-          </div>
-          <h1 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tighter uppercase leading-none">
-            Organization Standards
-          </h1>
+    <PageLayout
+      title="Organization Standards"
+      description={
+        <div className="flex items-center gap-3 mb-2">
+          <Building2 className="size-5" />
+          <span className="text-[10px] font-black uppercase text-slate-400">
+            Administrative Control
+          </span>
         </div>
-
+      }
+      actions={
         <div className="flex items-center gap-3">
           <Button
             variant="outline"
@@ -73,8 +67,8 @@ export default function OrganizationPage() {
             {loading ? "Publishing..." : "Update Baseline"}
           </Button>
         </div>
-      </div>
-
+      }
+    >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Sidebar Nav-link Simulation/Internal Navigation */}
         <div className="lg:col-span-3 space-y-2">
@@ -192,6 +186,6 @@ export default function OrganizationPage() {
           </Card>
         </div>
       </div>
-    </div>
+    </PageLayout>
   );
 }

@@ -5,7 +5,7 @@ import { useEffect, useState, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { QuotationLineItem, Project, Quotation, Lead, SiteVisitDraft } from "@/types";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "shared";
 import { Input, Label } from "@/components/ui/core";
 import {
   Plus,

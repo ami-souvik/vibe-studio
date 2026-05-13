@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { SiteVisitDraft } from "@/types";
-import { Button } from "@/components/ui/button";
+import { Button } from "shared";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/core";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";

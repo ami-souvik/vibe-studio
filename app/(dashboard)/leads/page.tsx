@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { PageLayout } from "shared";
+import { Button } from "shared";
 import {
   Table,
   TableBody,
@@ -24,8 +25,6 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {} from "sonner";
 import { LeadDialog } from "@/components/leads/lead-dialog";
-import { PageHeader } from "@/components/dashboard/page-header";
-import { PageContainer } from "@/components/dashboard/page-container";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { MobileCard } from "@/components/dashboard/mobile-card";
 import { ResponsiveView } from "@/components/dashboard/responsive-view";
@@ -62,26 +61,23 @@ export default function LeadsPage() {
   };
 
   return (
-    <PageContainer>
-      <PageHeader
-        title="Leads Overview"
-        description="Manage and track your customer conversions."
-        actions={
-          <>
-            <Button onClick={() => setIsCreateDialogOpen(true)}>
-              <Plus className="w-4 h-4 mr-2" />
-              Add Lead
-            </Button>
-            <LeadDialog
-              open={isCreateDialogOpen}
-              onOpenChange={setIsCreateDialogOpen}
-              onSuccess={(newLead) => setLeads([newLead, ...leads])}
-            />
-          </>
-        }
-      />
-
-      {/* Filters Bar */}
+    <PageLayout
+      title="Leads Overview"
+      description="Manage and track your customer conversions."
+      actions={
+        <>
+          <Button onClick={() => setIsCreateDialogOpen(true)}>
+            <Plus className="w-4 h-4 mr-2" />
+            Add Lead
+          </Button>
+          <LeadDialog
+            open={isCreateDialogOpen}
+            onOpenChange={setIsCreateDialogOpen}
+            onSuccess={(newLead) => setLeads([newLead, ...leads])}
+          />
+        </>
+      }
+    >
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="relative col-span-1 md:col-span-2">
           <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
@@ -118,7 +114,6 @@ export default function LeadsPage() {
           </SelectContent>
         </Select>
       </div>
-
       {loading ? (
         <div className="py-20 text-center animate-pulse text-slate-400">Loading pipeline...</div>
       ) : leads.length === 0 ? (
@@ -320,6 +315,6 @@ export default function LeadsPage() {
           ))}
         />
       )}
-    </PageContainer>
+    </PageLayout>
   );
 }

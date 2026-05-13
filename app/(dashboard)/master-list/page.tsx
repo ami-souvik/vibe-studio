@@ -15,7 +15,7 @@ import {
   SelectItem,
   CardContent,
 } from "@/components/ui/core";
-import { Button } from "@/components/ui/button";
+import { Button, PageLayout } from "shared";
 import {
   Table,
   TableBody,
@@ -209,30 +209,28 @@ export default function MasterListPage() {
   );
 
   return (
-    <PageContainer>
-      <PageHeader
-        title="Global Master Data"
-        description="Manage core rates for materials and standardized items."
-        actions={
-          <div className="flex gap-3">
-            <Button
-              variant="outline"
-              className="rounded-full px-6 font-bold"
-              onClick={() => setIsHistoryOpen(true)}
-            >
-              <History className="w-4 h-4 mr-2" /> View Backups
-            </Button>
-            <Button
-              className="rounded-full bg-zinc-900 text-white font-bold px-8"
-              onClick={saveList}
-              disabled={isSaving}
-            >
-              {isSaving ? "Saving..." : "Save Prices"}
-            </Button>
-          </div>
-        }
-      />
-
+    <PageLayout
+      title="Global Master Data"
+      description="Manage core rates for materials and standardized items."
+      actions={
+        <div className="flex gap-3">
+          <Button
+            variant="outline"
+            className="rounded-full px-6 font-bold"
+            onClick={() => setIsHistoryOpen(true)}
+          >
+            <History className="w-4 h-4 mr-2" /> View Backups
+          </Button>
+          <Button
+            className="rounded-full bg-zinc-900 text-white font-bold px-8"
+            onClick={saveList}
+            disabled={isSaving}
+          >
+            {isSaving ? "Saving..." : "Save Prices"}
+          </Button>
+        </div>
+      }
+    >
       {/* Preview Overlay */}
       <Dialog open={!!previewVersion} onOpenChange={(open) => !open && setPreviewVersion(null)}>
         <DialogContent className="max-w-5xl h-[85vh] p-0 flex flex-col border-none shadow-2xl bg-white overflow-hidden rounded-[32px]">
@@ -668,6 +666,6 @@ export default function MasterListPage() {
           </div>
         </DialogContent>
       </Dialog>
-    </PageContainer>
+    </PageLayout>
   );
 }

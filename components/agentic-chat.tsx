@@ -11,7 +11,7 @@ import {
   Command,
   History as LucideHistory,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "shared";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { cn } from "@/lib/utils";

@@ -4,7 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { SiteVisitForm, SiteVisitFormHandle } from "@/components/site-visit/form";
 import { PageHeader } from "@/components/dashboard/page-header";
-import { Button } from "@/components/ui/button";
+import { Button } from "shared";
 import { SiteVisitDraft } from "@/types";
 import { Loader2, Save, ArrowLeft } from "lucide-react";
 

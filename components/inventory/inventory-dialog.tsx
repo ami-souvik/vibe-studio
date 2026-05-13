@@ -4,7 +4,7 @@ import { useState, useEffect, ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { inventorySchema } from "@/lib/validations";
-import { Button } from "@/components/ui/button";
+import { Button } from "shared";
 import {
   Input,
   Select,

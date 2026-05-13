@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Lead, CallLog, Task, SiteVisitDraft, Quotation } from "@/types";
-import { Button } from "@/components/ui/button";
+import { Button } from "shared";
 import {
   Card,
   CardContent,

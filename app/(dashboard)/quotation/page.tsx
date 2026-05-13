@@ -3,7 +3,7 @@
 import { cn } from "@/lib/utils";
 
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, PageLayout } from "shared";
 import {
   Table,
   TableBody,
@@ -154,20 +154,18 @@ export default function QuotationPage() {
   });
 
   return (
-    <PageContainer>
-      <PageHeader
-        title="Estimation Archives"
-        description="Manage project quotations and financial drafts."
-        actions={
-          <Button asChild className="rounded-full">
-            <Link href="/quotation/new">
-              <Plus className="w-4 h-4 mr-2" />
-              Create Quotation
-            </Link>
-          </Button>
-        }
-      />
-
+    <PageLayout
+      title="Estimation Archives"
+      description="Manage project quotations and financial drafts."
+      actions={
+        <Button asChild>
+          <Link href="/quotation/new">
+            <Plus className="w-4 h-4 mr-2" />
+            Create Quotation
+          </Link>
+        </Button>
+      }
+    >
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         <div className="relative col-span-1 md:col-span-2">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -426,6 +424,6 @@ export default function QuotationPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </PageContainer>
+    </PageLayout>
   );
 }

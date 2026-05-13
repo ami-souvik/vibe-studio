@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, PageLayout } from "shared";
 import {
   Table,
   TableBody,
@@ -66,12 +66,10 @@ export default function ProjectsPage() {
   );
 
   return (
-    <PageContainer>
-      <PageHeader
-        title="Project Master"
-        description="Active atelier operations and client deliverable tracking."
-      />
-
+    <PageLayout
+      title="Project Master"
+      description="Active atelier operations and client deliverable tracking."
+    >
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         <div className="relative col-span-1 md:col-span-2">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -83,7 +81,6 @@ export default function ProjectsPage() {
           />
         </div>
       </div>
-
       {loading ? (
         <div className="py-20 text-center animate-pulse text-slate-400 font-medium tracking-widest uppercase text-xs">
           Compiling master list...
@@ -252,6 +249,6 @@ export default function ProjectsPage() {
           onSuccess={onDeleteSuccess}
         />
       )}
-    </PageContainer>
+    </PageLayout>
   );
 }

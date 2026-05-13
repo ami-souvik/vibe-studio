@@ -14,7 +14,7 @@ import {
   Landmark,
   MapPin,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "shared";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { PageContainer } from "@/components/dashboard/page-container";
 import { StatusBadge } from "@/components/dashboard/status-badge";
@@ -73,7 +73,7 @@ export default function DashboardPage() {
         description="Your atelier's master command for the day."
         actions={
           <Button onClick={() => router.push("/leads")}>
-            <Plus className="w-4 h-4 mr-2" />
+            <Plus className="size-4" />
             Add Lead
           </Button>
         }

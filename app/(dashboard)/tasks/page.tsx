@@ -1,12 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { PageLayout } from "shared";
 import { Task, Lead, Project } from "@/types";
-import { Button } from "@/components/ui/button";
+import { Button } from "shared";
 import { Card, CardContent } from "@/components/ui/core";
 import { Clock, ChevronLeft, ChevronRight, User, Briefcase, Trash } from "lucide-react";
-import { PageHeader } from "@/components/dashboard/page-header";
-import { PageContainer } from "@/components/dashboard/page-container";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { MobileCard } from "@/components/dashboard/mobile-card";
 import { ResponsiveView } from "@/components/dashboard/responsive-view";
@@ -146,12 +145,11 @@ export default function TasksPage() {
   };
 
   return (
-    <PageContainer>
-      <PageHeader
-        title="Operation Board"
-        description="Monitor critical path tasks and team deliverables."
-      >
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mt-8 pb-4 border-b border-slate-100">
+    <PageLayout
+      title="Operation Board"
+      description="Monitor critical path tasks and team deliverables."
+      actions={
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
           <div className="flex justify-between items-center gap-4 bg-white border border-slate-200 p-2 rounded-lg shadow-sm">
             <Button
               variant="ghost"
@@ -177,16 +175,15 @@ export default function TasksPage() {
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 text-slate-400 rounded-xl"
+              className="size-8 text-slate-400 rounded-xl"
               onClick={() => changeWeek(1)}
             >
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="size-4" />
             </Button>
           </div>
-
           <div className="flex gap-8">
             <div className="flex flex-col items-end">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
                 Throughput
               </span>
               <div className="flex items-center gap-2">
@@ -195,7 +192,7 @@ export default function TasksPage() {
               </div>
             </div>
             <div className="flex flex-col items-end">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
                 Global
               </span>
               <div className="flex items-center gap-2">
@@ -205,8 +202,8 @@ export default function TasksPage() {
             </div>
           </div>
         </div>
-      </PageHeader>
-
+      }
+    >
       {loading ? (
         <div className="py-20 text-center animate-pulse text-slate-400 font-medium tracking-widest uppercase text-xs">
           Compiling master schedule...
@@ -297,7 +294,7 @@ export default function TasksPage() {
           ))}
         />
       )}
-    </PageContainer>
+    </PageLayout>
   );
 }
 

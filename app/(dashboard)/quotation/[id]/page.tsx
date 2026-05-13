@@ -7,7 +7,7 @@ import { ArrowLeft, Loader2, FileText } from "lucide-react";
 import { toast } from "sonner";
 import { PDFDownloadLink, PDFViewer } from "@react-pdf/renderer";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "shared";
 import { PageContainer } from "@/components/dashboard/page-container";
 import { PageHeader } from "@/components/dashboard/page-header";
 import {
