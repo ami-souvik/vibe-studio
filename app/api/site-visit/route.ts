@@ -1,14 +1,12 @@
 import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
 import { PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
 import { siteVisitSchema } from "@/lib/validations";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth/auth-options";
+import { getSessionWithOrg, orgGsi1pk } from "@/lib/auth/tenant";
 import crypto from "crypto";
 
 export async function POST(req: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session) return new Response("Unauthorized", { status: 401 });
+    const { orgId } = await getSessionWithOrg();
 
     const body = await req.json();
     const result = siteVisitSchema.safeParse(body);
@@ -26,24 +24,21 @@ export async function POST(req: Request) {
     const newVisit = {
       PK: parentId,
       SK: `SITEVISIT#${id}`,
-      GSI1PK: `SITEVISIT`,
+      GSI1PK: orgGsi1pk(orgId, "SITEVISIT"),
       GSI1SK: id,
       id,
+      orgId,
       ...data,
       status: "draft",
       createdAt: now,
       updatedAt: now,
     };
 
-    const command = new PutCommand({
-      TableName: DYNAMO_TABLE_NAME,
-      Item: newVisit,
-    });
-
-    await db.send(command);
+    await db.send(new PutCommand({ TableName: DYNAMO_TABLE_NAME, Item: newVisit }));
 
     return Response.json(newVisit);
   } catch (error) {
+    if (error instanceof Response) return error;
     console.error("POST Site Visit error:", error);
     return new Response("Internal Server Error", { status: 500 });
   }
@@ -51,8 +46,7 @@ export async function POST(req: Request) {
 
 export async function GET(req: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session) return new Response("Unauthorized", { status: 401 });
+    const { orgId } = await getSessionWithOrg();
 
     const { searchParams } = new URL(req.url);
     const projectId = searchParams.get("projectId");
@@ -65,19 +59,20 @@ export async function GET(req: Request) {
       command = new QueryCommand({
         TableName: DYNAMO_TABLE_NAME,
         KeyConditionExpression: "PK = :pk AND begins_with(SK, :sk)",
+        FilterExpression: "orgId = :orgId",
         ExpressionAttributeValues: {
           ":pk": parentId,
           ":sk": "SITEVISIT#",
+          ":orgId": orgId,
         },
       });
     } else {
-      // Fetch all site visits using GSI1
       command = new QueryCommand({
         TableName: DYNAMO_TABLE_NAME,
         IndexName: "GSI1",
         KeyConditionExpression: "GSI1PK = :pk",
         ExpressionAttributeValues: {
-          ":pk": "SITEVISIT",
+          ":pk": orgGsi1pk(orgId, "SITEVISIT"),
         },
       });
     }
@@ -89,6 +84,7 @@ export async function GET(req: Request) {
     }));
     return Response.json(items);
   } catch (error) {
+    if (error instanceof Response) return error;
     console.error("GET Site Visit error:", error);
     return new Response("Internal Server Error", { status: 500 });
   }

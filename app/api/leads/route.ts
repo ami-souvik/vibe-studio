@@ -1,27 +1,25 @@
 import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
 import { PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
 import { leadSchema } from "@/lib/validations";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth/auth-options";
+import { getSessionWithOrg, orgGsi1pk } from "@/lib/auth/tenant";
 import crypto from "crypto";
 
 export async function GET(req: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session) return new Response("Unauthorized", { status: 401 });
+    const { session, orgId } = await getSessionWithOrg();
+    void session;
 
     const { searchParams } = new URL(req.url);
     const statusFilter = searchParams.get("status");
     const sourceFilter = searchParams.get("source");
     const searchQuery = searchParams.get("search");
 
-    // Currently searching by GSI1 (PK=LEAD)
     const command = new QueryCommand({
       TableName: DYNAMO_TABLE_NAME,
       IndexName: "GSI1",
       KeyConditionExpression: "GSI1PK = :pk",
       ExpressionAttributeValues: {
-        ":pk": "LEAD",
+        ":pk": orgGsi1pk(orgId, "LEAD"),
       },
     });
 
@@ -45,6 +43,7 @@ export async function GET(req: Request) {
 
     return Response.json(items);
   } catch (error) {
+    if (error instanceof Response) return error;
     console.error("GET Leads error:", error);
     return new Response("Internal Server Error", { status: 500 });
   }
@@ -52,10 +51,9 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session) return new Response("Unauthorized", { status: 401 });
-
+    const { session, orgId } = await getSessionWithOrg();
     const userId = session.user.id;
+
     const body = await req.json();
     const result = leadSchema.safeParse(body);
 
@@ -67,7 +65,7 @@ export async function POST(req: Request) {
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
 
-    // Auto-create Task for tomorrow
+    // Auto-create follow-up task due tomorrow
     const taskId = crypto.randomUUID();
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
@@ -76,11 +74,12 @@ export async function POST(req: Request) {
     const leadItem = {
       PK: `LEAD#${id}`,
       SK: `METADATA#${id}`,
-      GSI1PK: `LEAD`,
+      GSI1PK: orgGsi1pk(orgId, "LEAD"),
       GSI1SK: `${id}`,
       GSI2PK: `USER#${userId}`,
       GSI2SK: `LEAD#${data.status}`,
       id,
+      orgId,
       ...data,
       lead_score: data.lead_score || 0,
       createdAt: now,
@@ -93,6 +92,7 @@ export async function POST(req: Request) {
       GSI1PK: `USER#${userId}`,
       GSI1SK: `TASK#open#${dueDate}`,
       id: taskId,
+      orgId,
       entityType: "lead",
       entityId: id,
       title: "Initial contact",
@@ -103,12 +103,12 @@ export async function POST(req: Request) {
       updatedAt: now,
     };
 
-    // Use BatchWrite to ensure both are created (or just two Puts)
     await db.send(new PutCommand({ TableName: DYNAMO_TABLE_NAME, Item: leadItem }));
     await db.send(new PutCommand({ TableName: DYNAMO_TABLE_NAME, Item: taskItem }));
 
     return Response.json(leadItem);
   } catch (error) {
+    if (error instanceof Response) return error;
     console.error("POST Lead error:", error);
     return new Response("Internal Server Error", { status: 500 });
   }

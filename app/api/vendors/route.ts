@@ -1,14 +1,12 @@
 import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
 import { PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
 import { vendorSchema } from "@/lib/validations";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth/auth-options";
+import { getSessionWithOrg, orgGsi1pk } from "@/lib/auth/tenant";
 import crypto from "crypto";
 
 export async function GET(req: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session) return new Response("Unauthorized", { status: 401 });
+    const { orgId } = await getSessionWithOrg();
 
     const { searchParams } = new URL(req.url);
     const category = searchParams.get("category");
@@ -19,7 +17,7 @@ export async function GET(req: Request) {
       IndexName: "GSI1",
       KeyConditionExpression: "GSI1PK = :pk",
       ExpressionAttributeValues: {
-        ":pk": "VENDOR",
+        ":pk": orgGsi1pk(orgId, "VENDOR"),
       },
     });
 
@@ -33,12 +31,14 @@ export async function GET(req: Request) {
       const q = search.toLowerCase();
       items = items.filter(
         (item) =>
-          item.name.toLowerCase().includes(q) || item.contactPerson.toLowerCase().includes(q)
+          (item.name as string).toLowerCase().includes(q) ||
+          (item.contactPerson as string).toLowerCase().includes(q)
       );
     }
 
     return Response.json(items);
   } catch (error) {
+    if (error instanceof Response) return error;
     console.error("GET Vendors error:", error);
     return new Response("Internal Server Error", { status: 500 });
   }
@@ -46,9 +46,10 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session || session.user.role?.toLowerCase() !== "admin") {
-      return new Response("Unauthorized", { status: 401 });
+    const { session, orgId } = await getSessionWithOrg();
+
+    if (session.user.role?.toLowerCase() !== "admin") {
+      return new Response("Forbidden: admin role required", { status: 403 });
     }
 
     const body = await req.json();
@@ -65,9 +66,10 @@ export async function POST(req: Request) {
     const vendorItem = {
       PK: `VENDOR#${id}`,
       SK: `METADATA#${id}`,
-      GSI1PK: `VENDOR`,
+      GSI1PK: orgGsi1pk(orgId, "VENDOR"),
       GSI1SK: id,
       id,
+      orgId,
       ...data,
       createdAt: now,
       updatedAt: now,
@@ -77,6 +79,7 @@ export async function POST(req: Request) {
 
     return Response.json(vendorItem);
   } catch (error) {
+    if (error instanceof Response) return error;
     console.error("POST Vendor error:", error);
     return new Response("Internal Server Error", { status: 500 });
   }

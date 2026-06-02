@@ -1,5 +1,6 @@
 import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
 import { PutCommand } from "@aws-sdk/lib-dynamodb";
+import { orgGsi1pk } from "@/lib/auth/tenant";
 import crypto from "crypto";
 
 export { toolDefinitions } from "./tool-schemas";
@@ -28,7 +29,8 @@ export const tools = {
       }[];
       discount?: number;
       validUntil?: string;
-    }
+    },
+    orgId: string
   ): Promise<ToolExecutionResponse> => {
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
@@ -64,9 +66,10 @@ export const tools = {
     const newQuotation = {
       PK: `${parentPrefix}#${parentId}`,
       SK: `QUOTATION#${id}`,
-      GSI1PK: `QUOTATION`,
+      GSI1PK: orgGsi1pk(orgId, "QUOTATION"),
       GSI1SK: id,
       id,
+      orgId,
       ...(args.projectId && { projectId: args.projectId }),
       ...(args.leadId && { leadId: args.leadId }),
       version: 1,
