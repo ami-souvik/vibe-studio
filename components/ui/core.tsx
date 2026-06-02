@@ -15,7 +15,10 @@ export function Card({
   const Comp = asChild ? Slot.Root : "div";
   return (
     <Comp
-      className={cn("rounded-[24px] glass-card overflow-hidden border border-white/20", className)}
+      className={cn(
+        "rounded-2xl border border-[#2A2D3E] bg-[#1A1D2B] text-[#F0F2FA] overflow-hidden",
+        className
+      )}
       {...props}
     />
   );
@@ -25,7 +28,7 @@ export function CardHeader({ className, ...props }: React.HTMLAttributes<HTMLDiv
   return (
     <div
       className={cn(
-        "flex flex-row items-center justify-between px-6 py-2 border-b border-slate-50",
+        "flex flex-row items-center justify-between px-6 py-3 border-b border-[#2A2D3E]",
         className
       )}
       {...props}
@@ -36,7 +39,10 @@ export function CardHeader({ className, ...props }: React.HTMLAttributes<HTMLDiv
 export function CardTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h3
-      className={cn("text-lg font-bold text-zinc-900 tracking-tight leading-none", className)}
+      className={cn(
+        "text-base font-semibold text-[#F0F2FA] tracking-tight leading-none",
+        className
+      )}
       {...props}
     />
   );
@@ -50,25 +56,14 @@ export function CardDescription({
   className,
   ...props
 }: React.HTMLAttributes<HTMLParagraphElement>) {
-  return (
-    <p
-      className={cn(
-        "text-[10px] font-bold uppercase tracking-widest text-slate-400 mt-1",
-        className
-      )}
-      {...props}
-    />
-  );
+  return <p className={cn("text-xs font-medium text-[#9498B8] mt-1", className)} {...props} />;
 }
 
 // Label
 export function Label({ className, ...props }: React.LabelHTMLAttributes<HTMLLabelElement>) {
   return (
     <label
-      className={cn(
-        "text-[10px] font-black uppercase tracking-[0.05em] text-slate-400 select-none",
-        className
-      )}
+      className={cn("text-xs font-semibold text-[#9498B8] select-none", className)}
       {...props}
     />
   );
@@ -83,7 +78,7 @@ export const Input = React.forwardRef<
     <input
       type={type}
       className={cn(
-        "flex h-12 w-full rounded-sm border border-slate-200 bg-white px-5 py-3 text-[13px] font-medium transition-all focus:outline-none focus:border-zinc-900 focus:ring-4 focus:ring-zinc-900/[0.03] placeholder:text-slate-300 disabled:cursor-not-allowed disabled:opacity-50",
+        "flex h-10 w-full rounded-xl border border-[#363A52] bg-[#212436] px-4 py-2 text-sm text-[#F0F2FA] font-medium transition-all focus:outline-none focus:border-[#3D6FFF] focus:ring-2 focus:ring-[#3D6FFF]/20 placeholder:text-[#5C6080] disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
       ref={ref}
@@ -105,7 +100,7 @@ export const Checkbox = React.forwardRef<
     <input
       type="checkbox"
       className={cn(
-        "h-5 w-5 rounded-md border-2 border-slate-200 text-zinc-900 focus:ring-zinc-900 focus:ring-offset-2 transition-all cursor-pointer",
+        "h-4 w-4 rounded border border-[#363A52] bg-[#212436] text-[#3D6FFF] focus:ring-[#3D6FFF]/20 transition-all cursor-pointer",
         className
       )}
       ref={ref}
@@ -123,7 +118,7 @@ export const Textarea = React.forwardRef<
   return (
     <textarea
       className={cn(
-        "flex min-h-[120px] w-full rounded-xl border border-slate-200 bg-white px-5 py-4 text-[13px] font-medium transition-all focus:outline-none focus:border-zinc-900 focus:ring-4 focus:ring-zinc-900/[0.03] placeholder:text-slate-300 disabled:cursor-not-allowed disabled:opacity-50",
+        "flex min-h-[100px] w-full rounded-xl border border-[#363A52] bg-[#212436] px-4 py-3 text-sm text-[#F0F2FA] font-medium transition-all focus:outline-none focus:border-[#3D6FFF] focus:ring-2 focus:ring-[#3D6FFF]/20 placeholder:text-[#5C6080] disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
       ref={ref}

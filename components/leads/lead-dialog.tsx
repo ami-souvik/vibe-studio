@@ -123,11 +123,11 @@ export function LeadDialog({ open, onOpenChange, lead, onSuccess }: LeadDialogPr
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl bg-background border-2 border-slate-900 shadow-[12px_12px_0px_0px_rgba(0,0,0,0.1)] rounded-none p-0 overflow-hidden">
-        <DialogHeader className="p-6 bg-white border-b border-border/50">
+        <DialogHeader className="p-6 bg-[#1A1D2B] border-b border-border/50">
           <DialogTitle className="text-2xl font-bold font-serif">
             {isEdit ? "Update Lead Credentials" : "Initialize New Lead"}
           </DialogTitle>
-          <DialogDescription className="text-slate-400">
+          <DialogDescription className="text-[#9498B8]">
             {isEdit
               ? "Modify the contact information for this conversion record."
               : "Capture primary details to start a new sales journey."}
@@ -136,15 +136,15 @@ export function LeadDialog({ open, onOpenChange, lead, onSuccess }: LeadDialogPr
 
         <form onSubmit={handleSubmit(onSubmit)} className="px-8 py-4 space-y-6">
           <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+            <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
               Full name
             </Label>
             <div className="relative">
-              <User className="absolute left-3 top-3.5 h-4 w-4 text-slate-400" />
+              <User className="absolute left-3 top-3.5 h-4 w-4 text-[#9498B8]" />
               <Input
                 {...register("name")}
                 placeholder="Enter full name"
-                className="pl-10 h-12 rounded-none border-slate-200 focus:border-slate-900 transition-colors bg-slate-50/10"
+                className="pl-10 h-12 rounded-none border-[#363A52] focus:border-slate-900 transition-colors bg-[#212436]/10"
                 required
               />
             </div>
@@ -155,15 +155,15 @@ export function LeadDialog({ open, onOpenChange, lead, onSuccess }: LeadDialogPr
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                Phone number <span className="text-slate-300 italic">(Without +91)</span>
+              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
+                Phone number <span className="text-[#5C6080] italic">(Without +91)</span>
               </Label>
               <div className="relative">
-                <Phone className="absolute left-3 top-3.5 h-4 w-4 text-slate-400" />
+                <Phone className="absolute left-3 top-3.5 h-4 w-4 text-[#9498B8]" />
                 <Input
                   {...register("phone")}
                   placeholder="9876543210"
-                  className="pl-10 h-12 rounded-none border-slate-200 focus:border-slate-900 transition-colors bg-slate-50/10"
+                  className="pl-10 h-12 rounded-none border-[#363A52] focus:border-slate-900 transition-colors bg-[#212436]/10"
                   required
                 />
               </div>
@@ -173,15 +173,15 @@ export function LeadDialog({ open, onOpenChange, lead, onSuccess }: LeadDialogPr
             </div>
 
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
                 Email Address (Optional)
               </Label>
               <div className="relative">
-                <Mail className="absolute left-3 top-3.5 h-4 w-4 text-slate-400" />
+                <Mail className="absolute left-3 top-3.5 h-4 w-4 text-[#9498B8]" />
                 <Input
                   {...register("email")}
                   placeholder="client@example.com"
-                  className="pl-10 h-12 rounded-none border-slate-200 focus:border-slate-900 transition-colors bg-slate-50/10"
+                  className="pl-10 h-12 rounded-none border-[#363A52] focus:border-slate-900 transition-colors bg-[#212436]/10"
                 />
               </div>
               {errors.email && (
@@ -190,9 +190,9 @@ export function LeadDialog({ open, onOpenChange, lead, onSuccess }: LeadDialogPr
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 pt-4 border-t border-slate-100">
+          <div className="grid grid-cols-2 gap-4 pt-4 border-t border-[#2A2D3E]">
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
                 Acquisition Source
               </Label>
               <Controller
@@ -200,7 +200,7 @@ export function LeadDialog({ open, onOpenChange, lead, onSuccess }: LeadDialogPr
                 control={control}
                 render={({ field }) => (
                   <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="h-12 rounded-sm border-slate-200 uppercase text-[11px] font-bold tracking-widest bg-slate-50/10">
+                    <SelectTrigger className="h-12 rounded-sm border-[#363A52] uppercase text-[11px] font-bold tracking-widest bg-[#212436]/10">
                       <SelectValue placeholder="Social Ads" />
                     </SelectTrigger>
                     <SelectContent>
@@ -214,7 +214,7 @@ export function LeadDialog({ open, onOpenChange, lead, onSuccess }: LeadDialogPr
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
                 Current Pipeline Status
               </Label>
               <Controller
@@ -222,7 +222,7 @@ export function LeadDialog({ open, onOpenChange, lead, onSuccess }: LeadDialogPr
                 control={control}
                 render={({ field }) => (
                   <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="h-12 rounded-sm border-slate-200 uppercase text-[11px] font-bold tracking-widest bg-slate-50/10">
+                    <SelectTrigger className="h-12 rounded-sm border-[#363A52] uppercase text-[11px] font-bold tracking-widest bg-[#212436]/10">
                       <SelectValue placeholder="Pipeline Phase" />
                     </SelectTrigger>
                     <SelectContent>
@@ -239,26 +239,26 @@ export function LeadDialog({ open, onOpenChange, lead, onSuccess }: LeadDialogPr
           </div>
 
           {watch("status") === "rejected" && (
-            <div className="space-y-2 pt-4 border-t border-slate-100">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+            <div className="space-y-2 pt-4 border-t border-[#2A2D3E]">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
                 Reason for Rejection *
               </Label>
               <Input
                 {...register("rejected_reason")}
                 placeholder="Specify the reason context..."
-                className="h-12 rounded-none border-slate-200 focus:border-slate-900 transition-colors bg-slate-50/10"
+                className="h-12 rounded-none border-[#363A52] focus:border-slate-900 transition-colors bg-[#212436]/10"
               />
             </div>
           )}
 
-          <DialogFooter className="pt-6 flex flex-col md:flex-row items-center justify-between gap-4 border-t border-slate-100 mt-6 pt-6">
+          <DialogFooter className="pt-6 flex flex-col md:flex-row items-center justify-between gap-4 border-t border-[#2A2D3E] mt-6 pt-6">
             <div className="flex w-full md:w-auto" />
             <div className="flex items-center gap-3 w-full md:w-auto justify-end">
               <Button
                 type="button"
                 variant="ghost"
                 onClick={() => onOpenChange(false)}
-                className="text-slate-400"
+                className="text-[#9498B8]"
               >
                 Cancel
               </Button>

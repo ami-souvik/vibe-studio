@@ -235,13 +235,13 @@ export default function ProjectDetailPage() {
   if (loading)
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="h-8 w-8 animate-spin text-slate-300" />
+        <Loader2 className="h-8 w-8 animate-spin text-[#5C6080]" />
       </div>
     );
 
   if (!project)
     return (
-      <div className="p-20 text-center text-slate-400 font-black uppercase tracking-widest">
+      <div className="p-20 text-center text-[#9498B8] font-black uppercase tracking-widest">
         Project Archive Vacuous.
       </div>
     );
@@ -278,10 +278,10 @@ export default function ProjectDetailPage() {
           variant="ghost"
           size="sm"
           onClick={() => router.push("/projects")}
-          className="rounded-full text-slate-400 hover:text-zinc-900 gap-2 mb-4 group"
+          className="rounded-full text-[#9498B8] hover:text-[#F0F2FA] gap-2 mb-4 group"
         >
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-all" />
-          <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+          <span className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
             Back to master
           </span>
         </Button>
@@ -303,7 +303,7 @@ export default function ProjectDetailPage() {
                 onClick={() => setIsEditingName(true)}
               >
                 <span>{project.name}</span>
-                <Pencil className="w-4 h-4 text-slate-300 opacity-0 group-hover:opacity-100 transition-opacity" />
+                <Pencil className="w-4 h-4 text-[#5C6080] opacity-0 group-hover:opacity-100 transition-opacity" />
               </div>
             )
           }
@@ -351,11 +351,11 @@ export default function ProjectDetailPage() {
           }
         >
           <div className="flex flex-wrap items-center gap-6 mt-6">
-            <div className="flex items-center gap-2 px-3 py-1 bg-slate-50 text-[10px] font-bold uppercase tracking-widest text-slate-400 rounded-full border border-slate-100">
+            <div className="flex items-center gap-2 px-3 py-1 bg-[#212436] text-[10px] font-bold uppercase tracking-widest text-[#9498B8] rounded-full border border-[#2A2D3E]">
               <User className="w-3.5 h-3.5 opacity-70" />
               <span>Curator: {project.supervisorId}</span>
             </div>
-            <div className="flex items-center gap-2 px-3 py-1 bg-slate-50 text-[10px] font-bold uppercase tracking-widest text-slate-400 rounded-full border border-slate-100">
+            <div className="flex items-center gap-2 px-3 py-1 bg-[#212436] text-[10px] font-bold uppercase tracking-widest text-[#9498B8] rounded-full border border-[#2A2D3E]">
               <Calendar className="w-3.5 h-3.5 opacity-70" />
               <span>Initiated on {new Date(project.createdAt).toLocaleDateString()}</span>
             </div>
@@ -392,12 +392,12 @@ export default function ProjectDetailPage() {
             label: "Days Active",
             value: `${daySequence} Days`,
             icon: Clock,
-            color: "bg-slate-50 text-slate-600",
+            color: "bg-[#212436] text-[#9498B8]",
           },
         ].map((stat, i) => (
           <div
             key={i}
-            className="bg-white border border-slate-100 p-8 rounded-[32px] shadow-sm hover:shadow-md transition-all group relative overflow-hidden"
+            className="bg-[#1A1D2B] border border-[#2A2D3E] p-8 rounded-[32px] shadow-sm hover:shadow-md transition-all group relative overflow-hidden"
           >
             <div className="flex items-center justify-between mb-4 relative z-10">
               <div className={cn("p-3 rounded-2xl shadow-sm", stat.color)}>
@@ -406,15 +406,15 @@ export default function ProjectDetailPage() {
               <ArrowUpRight className="w-4 h-4 text-slate-200 opacity-0 group-hover:opacity-100 transition-all translate-x-2 -translate-y-2" />
             </div>
             <div className="space-y-1 relative z-10">
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#9498B8]">
                 {stat.label}
               </p>
-              <h4 className="text-2xl font-bold text-zinc-900 tracking-tight leading-none">
+              <h4 className="text-2xl font-bold text-[#F0F2FA] tracking-tight leading-none">
                 {stat.value}
               </h4>
             </div>
             {i === 3 && (
-              <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-slate-50">
+              <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-[#212436]">
                 <div
                   className="h-full bg-indigo-500 rounded-r-full transition-all duration-1000"
                   style={{ width: `${progressPercent}%` }}
@@ -428,7 +428,7 @@ export default function ProjectDetailPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 mt-12">
         <div className="lg:col-span-2 space-y-8">
           <div className="flex items-center justify-between px-2">
-            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-zinc-900 flex items-center gap-2">
+            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-[#F0F2FA] flex items-center gap-2">
               <Activity className="w-4 h-4 text-zinc-400" />
               Project Stages
             </h3>
@@ -439,15 +439,15 @@ export default function ProjectDetailPage() {
 
           <div className="space-y-6">
             {tasks.length === 0 && (
-              <div className="bg-slate-50/50 border-2 border-dashed border-slate-100 rounded-[48px] p-20 text-center flex flex-col items-center gap-6">
-                <div className="w-20 h-20 bg-white shadow-xl flex items-center justify-center">
+              <div className="bg-[#212436]/50 border-2 border-dashed border-[#2A2D3E] rounded-[48px] p-20 text-center flex flex-col items-center gap-6">
+                <div className="w-20 h-20 bg-[#1A1D2B] shadow-xl flex items-center justify-center">
                   <LayoutList className="w-8 h-8 text-slate-200" />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-lg font-bold text-zinc-900 tracking-tight">
+                  <p className="text-lg font-bold text-[#F0F2FA] tracking-tight">
                     No tasks added yet
                   </p>
-                  <p className="text-xs font-medium text-slate-400">
+                  <p className="text-xs font-medium text-[#9498B8]">
                     Break down your project into distinct rooms and project stages.
                   </p>
                 </div>
@@ -460,9 +460,9 @@ export default function ProjectDetailPage() {
             {tasks.map((task) => (
               <Card
                 key={task.id}
-                className="group rounded-[32px] overflow-hidden border-slate-100 shadow-sm"
+                className="group rounded-[32px] overflow-hidden border-[#2A2D3E] shadow-sm"
               >
-                <CardHeader className="bg-slate-50/50 p-6 px-8 flex flex-row items-center justify-between">
+                <CardHeader className="bg-[#212436]/50 p-6 px-8 flex flex-row items-center justify-between">
                   <div className="flex flex-col">
                     <CardTitle className="text-base">{task.title}</CardTitle>
                     <CardDescription>
@@ -475,7 +475,7 @@ export default function ProjectDetailPage() {
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    className="bg-white shadow-sm"
+                    className="bg-[#1A1D2B] shadow-sm"
                     onClick={() => setActiveTaskDoc(task)}
                   >
                     <FileText className="w-4 h-4" />
@@ -486,7 +486,7 @@ export default function ProjectDetailPage() {
                     {task.subtasks?.map((sub) => (
                       <li
                         key={sub.id}
-                        className="flex items-center justify-between p-6 hover:bg-slate-50/30 transition-all border-l-4 border-transparent hover:border-zinc-900"
+                        className="flex items-center justify-between p-6 hover:bg-[#212436]/30 transition-all border-l-4 border-transparent hover:border-zinc-900"
                       >
                         <div className="flex items-center gap-4">
                           <button
@@ -501,7 +501,7 @@ export default function ProjectDetailPage() {
                               "w-6 h-6 rounded-xl border-2 flex items-center justify-center transition-all",
                               sub.status === "done"
                                 ? "bg-emerald-500 border-emerald-500 text-white shadow-lg"
-                                : "border-slate-100 hover:border-zinc-900"
+                                : "border-[#2A2D3E] hover:border-zinc-900"
                             )}
                           >
                             {sub.status === "done" ? (
@@ -514,8 +514,8 @@ export default function ProjectDetailPage() {
                             className={cn(
                               "text-sm font-bold tracking-tight",
                               sub.status === "done"
-                                ? "text-slate-300 line-through"
-                                : "text-zinc-900"
+                                ? "text-[#5C6080] line-through"
+                                : "text-[#F0F2FA]"
                             )}
                           >
                             {sub.title}
@@ -524,14 +524,14 @@ export default function ProjectDetailPage() {
                         <Button
                           variant="ghost"
                           size="icon-sm"
-                          className="rounded-full opacity-0 group-hover:opacity-100 transition-all text-slate-300 hover:text-zinc-900 shrink-0"
+                          className="rounded-full opacity-0 group-hover:opacity-100 transition-all text-[#5C6080] hover:text-[#F0F2FA] shrink-0"
                         >
                           <ChevronRight className="w-4 h-4" />
                         </Button>
                       </li>
                     ))}
-                    <li className="px-8 py-4 bg-slate-50/20">
-                      <button className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-900 flex items-center gap-2 hover:translate-x-2 transition-transform">
+                    <li className="px-8 py-4 bg-[#212436]/20">
+                      <button className="text-[10px] font-black uppercase tracking-[0.2em] text-[#F0F2FA] flex items-center gap-2 hover:translate-x-2 transition-transform">
                         <Plus className="w-3.5 h-3.5" /> Append Action Point
                       </button>
                     </li>
@@ -543,7 +543,7 @@ export default function ProjectDetailPage() {
         </div>
 
         <div className="space-y-8">
-          <Card className="p-8 border border-slate-100 bg-white shadow-sm relative overflow-hidden group rounded-[32px]">
+          <Card className="p-8 border border-[#2A2D3E] bg-[#1A1D2B] shadow-sm relative overflow-hidden group rounded-[32px]">
             <CardHeader className="p-0 mb-8 relative z-10">
               <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400">
                 Project Activity
@@ -559,10 +559,10 @@ export default function ProjectDetailPage() {
                 <div key={i} className="flex gap-4 group/item cursor-pointer">
                   <div className="w-1 h-8 bg-slate-100 rounded-full group-hover/item:bg-zinc-900 transition-all duration-300 shrink-0" />
                   <div>
-                    <p className="text-xs font-bold leading-tight group-hover/item:translate-x-1 transition-all text-zinc-900">
+                    <p className="text-xs font-bold leading-tight group-hover/item:translate-x-1 transition-all text-[#F0F2FA]">
                       {update.title}
                     </p>
-                    <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">
+                    <p className="text-[9px] font-bold text-[#9498B8] uppercase tracking-widest mt-1">
                       {update.user} &bull; {update.time}
                     </p>
                   </div>
@@ -570,17 +570,17 @@ export default function ProjectDetailPage() {
               ))}
               <Button
                 variant="outline"
-                className="w-full rounded-2xl border-slate-100 bg-transparent text-zinc-900 text-[10px] font-bold uppercase tracking-widest h-10 hover:bg-slate-50"
+                className="w-full rounded-2xl border-[#2A2D3E] bg-transparent text-[#F0F2FA] text-[10px] font-bold uppercase tracking-widest h-10 hover:bg-[#212436]"
               >
                 Full Log Sequence
               </Button>
             </CardContent>
           </Card>
 
-          <Card className="rounded-[32px] overflow-hidden border-slate-100 shadow-sm">
+          <Card className="rounded-[32px] overflow-hidden border-[#2A2D3E] shadow-sm">
             <CardHeader>
               <div className="flex flex-col">
-                <CardTitle className="text-base text-zinc-900">Payment History</CardTitle>
+                <CardTitle className="text-base text-[#F0F2FA]">Payment History</CardTitle>
                 <CardDescription>Capital Flow</CardDescription>
               </div>
               <div className="w-10 h-10 rounded-2xl bg-zinc-50 flex items-center justify-center text-zinc-400">
@@ -590,22 +590,22 @@ export default function ProjectDetailPage() {
             <CardContent className="p-0">
               <div className="divide-y divide-slate-50">
                 {payments.length === 0 && (
-                  <div className="p-12 text-center text-slate-300 text-[10px] font-bold uppercase tracking-widest italic">
+                  <div className="p-12 text-center text-[#5C6080] text-[10px] font-bold uppercase tracking-widest italic">
                     Inventory empty
                   </div>
                 )}
                 {payments.map((p) => (
                   <div
                     key={p.id}
-                    className="p-6 flex items-center justify-between hover:bg-slate-50/50 transition-colors"
+                    className="p-6 flex items-center justify-between hover:bg-[#212436]/50 transition-colors"
                   >
                     <div className="flex items-center gap-3">
                       <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 shadow-sm">
                         <ShieldCheck className="w-4 h-4" />
                       </div>
                       <div>
-                        <p className="text-sm font-bold text-zinc-900">{p.milestone} Unit</p>
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-tighter">
+                        <p className="text-sm font-bold text-[#F0F2FA]">{p.milestone} Unit</p>
+                        <p className="text-[10px] font-black text-[#9498B8] uppercase tracking-tighter">
                           ₹{p.amount?.toLocaleString()} &bull; {p.status}
                         </p>
                       </div>
@@ -617,7 +617,7 @@ export default function ProjectDetailPage() {
             </CardContent>
           </Card>
 
-          <Card className="rounded-[32px] overflow-hidden border-slate-100 shadow-sm">
+          <Card className="rounded-[32px] overflow-hidden border-[#2A2D3E] shadow-sm">
             <CardHeader>
               <div className="flex flex-col">
                 <CardTitle className="text-base">Quotations</CardTitle>
@@ -632,17 +632,17 @@ export default function ProjectDetailPage() {
                 {quotations.map((q) => (
                   <div
                     key={q.id}
-                    className="p-6 flex items-center justify-between group hover:bg-slate-50/50 transition-colors"
+                    className="p-6 flex items-center justify-between group hover:bg-[#212436]/50 transition-colors"
                   >
-                    <div className="flex items-center gap-3 text-zinc-900">
-                      <Package className="w-5 h-5 text-slate-300 group-hover:text-zinc-900 transition-colors" />
+                    <div className="flex items-center gap-3 text-[#F0F2FA]">
+                      <Package className="w-5 h-5 text-[#5C6080] group-hover:text-[#F0F2FA] transition-colors" />
                       <div>
                         <div className="flex items-center gap-2">
                           <p className="text-sm font-bold underline hover:text-zinc-600 transition-colors">
                             Version {q.version}.0
                           </p>
                         </div>
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-tighter">
+                        <p className="text-[10px] font-black text-[#9498B8] uppercase tracking-tighter">
                           ₹{q.finalPrice?.toLocaleString()}
                         </p>
                       </div>
@@ -668,16 +668,16 @@ export default function ProjectDetailPage() {
                         <Button
                           variant="ghost"
                           size="icon-sm"
-                          className="rounded-full bg-white shadow-sm opacity-0 group-hover:opacity-100 transition-all"
+                          className="rounded-full bg-[#1A1D2B] shadow-sm opacity-0 group-hover:opacity-100 transition-all"
                           onClick={(e) => handleClone(q, e)}
                         >
-                          <Copy className="w-3.5 h-3.5 text-slate-400 hover:text-zinc-900" />
+                          <Copy className="w-3.5 h-3.5 text-[#9498B8] hover:text-[#F0F2FA]" />
                         </Button>
                         <Button
                           variant="ghost"
                           size="icon-sm"
                           asChild
-                          className="rounded-full bg-white shadow-sm opacity-0 group-hover:opacity-100 transition-all"
+                          className="rounded-full bg-[#1A1D2B] shadow-sm opacity-0 group-hover:opacity-100 transition-all"
                           onClick={(e: React.MouseEvent) => e.stopPropagation()}
                         >
                           <Link href={`/quotation/new?id=${q.id}`}>
@@ -688,7 +688,7 @@ export default function ProjectDetailPage() {
                           variant="ghost"
                           size="icon-sm"
                           asChild
-                          className="rounded-full bg-white shadow-sm"
+                          className="rounded-full bg-[#1A1D2B] shadow-sm"
                         >
                           <Link href={`/quotation/${q.id}`}>
                             <Eye className="w-3.5 h-3.5" />

@@ -16,9 +16,6 @@ import { ProjectDialog } from "@/components/projects/project-dialog";
 import { DeleteProjectDialog } from "@/components/projects/delete-project-dialog";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/core";
-
-import { PageHeader } from "@/components/dashboard/page-header";
-import { PageContainer } from "@/components/dashboard/page-container";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { MobileCard } from "@/components/dashboard/mobile-card";
 import { ResponsiveView } from "@/components/dashboard/responsive-view";
@@ -70,19 +67,20 @@ export default function ProjectsPage() {
       title="Project Master"
       description="Active atelier operations and client deliverable tracking."
     >
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-5">
         <div className="relative col-span-1 md:col-span-2">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#5C6080]" />
           <Input
             placeholder="Search by project name..."
-            className="pl-10 h-10"
+            className="pl-10"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
       </div>
+
       {loading ? (
-        <div className="py-20 text-center animate-pulse text-slate-400 font-medium tracking-widest uppercase text-xs">
+        <div className="py-20 text-center animate-pulse text-[#5C6080]">
           Compiling master list...
         </div>
       ) : filteredProjects.length === 0 ? (
@@ -97,26 +95,26 @@ export default function ProjectsPage() {
                   <TableHead>Status</TableHead>
                   <TableHead>Supervisor</TableHead>
                   <TableHead>Created</TableHead>
-                  <TableHead className="text-right pr-6">Actions</TableHead>
+                  <TableHead className="text-right pr-5">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredProjects.map((project) => (
                   <TableRow
                     key={project.id}
-                    className="group hover:bg-slate-50/50 transition-colors cursor-pointer"
+                    className="cursor-pointer"
                     onClick={() => router.push(`/projects/${project.id}`)}
                   >
-                    <TableCell className="px-6 py-5">
+                    <TableCell>
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center shrink-0 border border-slate-100 text-slate-400">
-                          <Layout className="w-4 h-4" />
+                        <div className="w-8 h-8 rounded-lg bg-[#212436] flex items-center justify-center shrink-0 border border-[#2A2D3E]">
+                          <Layout className="w-4 h-4 text-[#5C6080]" />
                         </div>
                         <div>
-                          <div className="font-bold text-zinc-900 leading-tight underline hover:text-zinc-600 transition-colors">
+                          <div className="font-semibold text-[#F0F2FA] hover:text-[#7FA3FF] transition-colors">
                             {project.name}
                           </div>
-                          <div className="text-[10px] text-slate-400 font-mono mt-0.5">
+                          <div className="text-xs text-[#5C6080] font-mono mt-0.5">
                             {project.id.slice(0, 12).toUpperCase()}
                           </div>
                         </div>
@@ -125,52 +123,58 @@ export default function ProjectsPage() {
                     <TableCell>
                       <StatusBadge
                         label={project.status.replace("_", " ")}
-                        variant={project.status === "completed" ? "green" : "blue"}
+                        variant={
+                          ["COMPLETED", "CONFIRMED", "completed"].includes(project.status)
+                            ? "green"
+                            : ["DROPPED", "dropped"].includes(project.status)
+                              ? "red"
+                              : "blue"
+                        }
                       />
                     </TableCell>
-                    <TableCell className="px-6">
+                    <TableCell>
                       <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 rounded-full bg-slate-50 flex items-center justify-center text-[10px] font-bold text-slate-400 border border-slate-100 uppercase">
-                          {project.supervisorId?.slice(0, 1)}
+                        <div className="w-6 h-6 rounded-full bg-[#212436] flex items-center justify-center text-xs font-semibold text-[#9498B8] border border-[#2A2D3E] uppercase">
+                          {project.supervisorId?.slice(0, 1) || "?"}
                         </div>
-                        <span className="text-sm font-medium text-zinc-600">
-                          {project.supervisorId}
+                        <span className="text-sm text-[#9498B8]">
+                          {project.supervisorId || "—"}
                         </span>
                       </div>
                     </TableCell>
-                    <TableCell className="px-6 text-[10px] text-slate-400 font-bold uppercase tracking-widest">
+                    <TableCell className="text-sm text-[#9498B8]">
                       {new Date(project.createdAt).toLocaleDateString("en-US", {
                         month: "short",
                         day: "2-digit",
                         year: "numeric",
                       })}
                     </TableCell>
-                    <TableCell className="text-right pr-6">
-                      <div className="flex justify-end gap-2">
+                    <TableCell className="text-right pr-5">
+                      <div className="flex justify-end gap-1.5">
                         <Button
                           variant="ghost"
                           size="icon-sm"
-                          className="text-blue-600 bg-blue-50 transition-all rounded-full"
-                          onClick={() => router.push(`/projects/${project.id}`)}
-                          title="View Project"
+                          className="text-[#5CA8FF] bg-[#1B2F52] hover:bg-[#1B2F52]/80"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            router.push(`/projects/${project.id}`);
+                          }}
                         >
                           <Eye className="w-4 h-4" />
                         </Button>
                         <Button
                           variant="ghost"
                           size="icon-sm"
-                          className="text-purple-600 bg-purple-50 transition-all rounded-full"
+                          className="text-[#A78BFA] bg-[#2A1E52] hover:bg-[#2A1E52]/80"
                           onClick={(e) => handleEdit(project, e)}
-                          title="Assign Supervisor"
                         >
                           <UserPlus className="w-4 h-4" />
                         </Button>
                         <Button
                           variant="ghost"
                           size="icon-sm"
-                          className="text-red-600 bg-red-50 transition-all rounded-full"
+                          className="text-[#F87171] bg-[#2E1A1A] hover:bg-[#2E1A1A]/80"
                           onClick={(e) => handleDeleteClick(project, e)}
-                          title="Archive Project"
                         >
                           <Trash className="w-4 h-4" />
                         </Button>
@@ -186,26 +190,29 @@ export default function ProjectsPage() {
               key={project.id}
               title={project.name}
               subtitle={project.id.slice(0, 8).toUpperCase()}
-              headerIcon={<Layout className="h-5 w-5 text-slate-400" />}
+              headerIcon={<Layout className="h-5 w-5 text-[#5C6080]" />}
               status={
                 <StatusBadge
                   label={project.status.replace("_", " ")}
-                  variant={project.status === "completed" ? "green" : "blue"}
+                  variant={
+                    ["COMPLETED", "CONFIRMED", "completed"].includes(project.status)
+                      ? "green"
+                      : ["DROPPED", "dropped"].includes(project.status)
+                        ? "red"
+                        : "blue"
+                  }
                 />
               }
               details={[
                 { label: "Supervisor", value: project.supervisorId },
-                {
-                  label: "Started",
-                  value: new Date(project.createdAt).toLocaleDateString(),
-                },
+                { label: "Started", value: new Date(project.createdAt).toLocaleDateString() },
               ]}
               actions={
                 <div className="flex gap-2">
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    className="h-8 w-8 text-blue-600 bg-blue-50 rounded-full"
+                    className="text-[#5CA8FF] bg-[#1B2F52]"
                     onClick={() => router.push(`/projects/${project.id}`)}
                   >
                     <Eye className="w-4 h-4" />
@@ -213,7 +220,7 @@ export default function ProjectsPage() {
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    className="h-8 w-8 text-purple-600 bg-purple-50 rounded-full"
+                    className="text-[#A78BFA] bg-[#2A1E52]"
                     onClick={(e) => handleEdit(project, e)}
                   >
                     <UserPlus className="w-4 h-4" />
@@ -221,7 +228,7 @@ export default function ProjectsPage() {
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    className="h-8 w-8 text-red-600 bg-red-50 rounded-full"
+                    className="text-[#F87171] bg-[#2E1A1A]"
                     onClick={(e) => handleDeleteClick(project, e)}
                   >
                     <Trash className="w-4 h-4" />

@@ -199,7 +199,7 @@ export default function FinancePage() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8 mt-4">
         <Card>
           <CardHeader className="p-4 pb-0 border-none">
-            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+            <span className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
               Opening Pool
             </span>
           </CardHeader>
@@ -212,7 +212,7 @@ export default function FinancePage() {
         <Card>
           <CardHeader className="p-4 pb-0 border-none">
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <span className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
                 Infusion
               </span>
               <TrendingUp className="w-4 h-4 text-green-500" />
@@ -227,7 +227,7 @@ export default function FinancePage() {
         <Card>
           <CardHeader className="p-4 pb-0 border-none">
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <span className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
                 Outflow
               </span>
               <TrendingDown className="w-4 h-4 text-red-500" />
@@ -242,7 +242,7 @@ export default function FinancePage() {
         <Card className="bg-zinc-900 text-white">
           <CardHeader className="p-4 pb-0 border-none">
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <span className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
                 Current Liquidity
               </span>
               <Wallet className="w-4 h-4 text-white/50" />
@@ -257,7 +257,7 @@ export default function FinancePage() {
       </div>
 
       {/* Month Selector */}
-      <div className="flex items-center justify-between mb-6 bg-white border border-slate-100 p-4 rounded-xl shadow-sm">
+      <div className="flex items-center justify-between mb-6 bg-[#1A1D2B] border border-[#2A2D3E] p-4 rounded-xl shadow-sm">
         <div className="flex items-center gap-4">
           <Button
             variant="ghost"
@@ -267,7 +267,7 @@ export default function FinancePage() {
           >
             <ChevronLeft className="w-4 h-4" />
           </Button>
-          <div className="text-sm font-black uppercase tracking-[0.2em] text-zinc-900">
+          <div className="text-sm font-black uppercase tracking-[0.2em] text-[#F0F2FA]">
             {selectedMonth.toLocaleString("default", { month: "long", year: "numeric" })}
           </div>
           <Button
@@ -279,7 +279,7 @@ export default function FinancePage() {
             <ChevronRight className="w-4 h-4" />
           </Button>
         </div>
-        <div className="flex gap-2 text-[10px] font-bold text-slate-400">
+        <div className="flex gap-2 text-[10px] font-bold text-[#9498B8]">
           <div className="flex items-center gap-2">
             <div className="w-2 h-2 rounded-full bg-green-500" />
             Income
@@ -292,20 +292,20 @@ export default function FinancePage() {
       </div>
 
       {loading ? (
-        <div className="py-20 text-center animate-pulse text-slate-400 font-black uppercase tracking-widest text-[10px]">
+        <div className="py-20 text-center animate-pulse text-[#9498B8] font-black uppercase tracking-widest text-[10px]">
           Synthesizing fiscal records...
         </div>
       ) : viewMode === "grid" ? (
         <Table>
-          <TableHeader className="bg-slate-50">
+          <TableHeader className="bg-[#212436]">
             <TableRow className="hover:bg-transparent">
-              <TableHead className="sticky left-0 z-20 bg-slate-50 min-w-[200px] font-black uppercase text-[10px] tracking-widest">
+              <TableHead className="sticky left-0 z-20 bg-[#212436] min-w-[200px] font-black uppercase text-[10px] tracking-widest">
                 Category / Day
               </TableHead>
               {days.map((d) => (
                 <TableHead
                   key={d}
-                  className="text-center font-bold px-4 py-3 min-w-[60px] text-zinc-400 border-r border-slate-100"
+                  className="text-center font-bold px-4 py-3 min-w-[60px] text-zinc-400 border-r border-[#2A2D3E]"
                 >
                   {d}
                 </TableHead>
@@ -320,7 +320,7 @@ export default function FinancePage() {
               <Fragment key={category}>
                 <TableRow
                   key={category}
-                  className="bg-zinc-900/5 hover:bg-zinc-900/5 border-b border-slate-200"
+                  className="bg-zinc-900/5 hover:bg-zinc-900/5 border-b border-[#363A52]"
                 >
                   <TableCell
                     colSpan={daysInMonth + 1}
@@ -328,7 +328,7 @@ export default function FinancePage() {
                   >
                     {category.replace("_", " ")}
                   </TableCell>
-                  <TableCell className="sticky right-0 z-10 bg-slate-50/80 backdrop-blur-sm" />
+                  <TableCell className="sticky right-0 z-10 bg-[#212436]/80 backdrop-blur-sm" />
                 </TableRow>
                 {subCats.map((sub) => {
                   const subTotal = days.reduce(
@@ -338,9 +338,9 @@ export default function FinancePage() {
                   return (
                     <TableRow
                       key={sub}
-                      className="group hover:bg-slate-50 transition-colors border-slate-100"
+                      className="group hover:bg-[#212436] transition-colors border-[#2A2D3E]"
                     >
-                      <TableCell className="sticky left-0 z-10 bg-white group-hover:bg-slate-50 text-xs font-bold text-zinc-900 py-4 px-6 shrink-0 truncate max-w-[200px]">
+                      <TableCell className="sticky left-0 z-10 bg-[#1A1D2B] group-hover:bg-[#212436] text-xs font-bold text-[#F0F2FA] py-4 px-6 shrink-0 truncate max-w-[200px]">
                         {sub}
                       </TableCell>
                       {days.map((d) => {
@@ -361,7 +361,7 @@ export default function FinancePage() {
                           </TableCell>
                         );
                       })}
-                      <TableCell className="sticky right-0 z-10 bg-white group-hover:bg-slate-50 text-right px-4 font-black text-[11px] tabular-nums">
+                      <TableCell className="sticky right-0 z-10 bg-[#1A1D2B] group-hover:bg-[#212436] text-right px-4 font-black text-[11px] tabular-nums">
                         {subTotal > 0 ? subTotal.toLocaleString() : "—"}
                       </TableCell>
                     </TableRow>
@@ -404,9 +404,9 @@ export default function FinancePage() {
           </TableBody>
         </Table>
       ) : (
-        <div className="bg-white overflow-hidden">
+        <div className="bg-[#1A1D2B] overflow-hidden">
           <Table>
-            <TableHeader className="bg-slate-50/50">
+            <TableHeader className="bg-[#212436]/50">
               <TableRow>
                 <TableHead className="font-black text-[10px] uppercase tracking-widest py-4 px-6">
                   Entry Context
@@ -430,7 +430,7 @@ export default function FinancePage() {
                 <TableRow>
                   <TableCell
                     colSpan={5}
-                    className="py-20 text-center text-slate-300 italic font-serif"
+                    className="py-20 text-center text-[#5C6080] italic font-serif"
                   >
                     No billing records found for this month.
                   </TableCell>
@@ -441,16 +441,16 @@ export default function FinancePage() {
                   .map((t) => (
                     <TableRow
                       key={t.id}
-                      className="group hover:bg-slate-50/50 transition-colors cursor-pointer"
+                      className="group hover:bg-[#212436]/50 transition-colors cursor-pointer"
                       onClick={(e) => handleEdit(t, e)}
                     >
                       <TableCell className="px-6 py-5">
                         <div className="flex flex-col">
-                          <span className="font-bold text-zinc-900 text-sm">{t.subCategory}</span>
-                          <span className="text-[10px] text-slate-400 font-medium uppercase tracking-widest flex items-center gap-2">
+                          <span className="font-bold text-[#F0F2FA] text-sm">{t.subCategory}</span>
+                          <span className="text-[10px] text-[#9498B8] font-medium uppercase tracking-widest flex items-center gap-2">
                             {t.category}{" "}
                             {t.description && (
-                              <span className="italic normal-case truncate max-w-[200px] border-l pl-2 border-slate-200">
+                              <span className="italic normal-case truncate max-w-[200px] border-l pl-2 border-[#363A52]">
                                 {t.description}
                               </span>
                             )}
@@ -466,7 +466,7 @@ export default function FinancePage() {
                             className="bg-blue-50 border-none text-[9px] px-2 py-0.5"
                           />
                         ) : (
-                          <span className="text-[10px] font-black uppercase text-slate-300">
+                          <span className="text-[10px] font-black uppercase text-[#5C6080]">
                             Studio Level
                           </span>
                         )}
@@ -474,7 +474,7 @@ export default function FinancePage() {
                       <TableCell
                         className={cn(
                           "font-black tabular-nums text-right px-6",
-                          t.type === "income" ? "text-green-600" : "text-zinc-900"
+                          t.type === "income" ? "text-green-600" : "text-[#F0F2FA]"
                         )}
                       >
                         {t.type === "income" ? "+" : "-"}₹{t.amount.toLocaleString()}
@@ -483,7 +483,7 @@ export default function FinancePage() {
                         <StatusBadge
                           label={new Date(t.date).toLocaleDateString()}
                           variant="zinc"
-                          className="bg-slate-50 border-none"
+                          className="bg-[#212436] border-none"
                         />
                       </TableCell>
                       <TableCell className="text-right pr-6">
@@ -491,7 +491,7 @@ export default function FinancePage() {
                           <Button
                             variant="ghost"
                             size="icon-sm"
-                            className="text-slate-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all rounded-full"
+                            className="text-[#5C6080] hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all rounded-full"
                             onClick={(e) => handleDelete(t.id, e)}
                           >
                             <Trash className="w-4 h-4" />

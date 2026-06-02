@@ -4,16 +4,12 @@ import { cn } from "../../lib/utils";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 
-/**
- * SplitLayout (Side-by-Side View)
- * Used for pages like Chat Widget settings, Playground, and Chat Logs.
- */
 export interface MobileViewToggleProps {
   activePane: "sidebar" | "content";
   setActivePane: (pane: "sidebar" | "content") => void;
   sidebarLabel?: string;
   contentLabel?: string;
-  className?: string; // Optional custom classes
+  className?: string;
 }
 
 export function MobileViewToggle({
@@ -26,16 +22,16 @@ export function MobileViewToggle({
   return (
     <div
       className={cn(
-        "md:hidden flex items-center justify-center p-2 border-b border-stone-100 bg-white shrink-0 z-20 sticky top-0",
+        "md:hidden flex items-center justify-center p-2 border-b border-[#2A2D3E] bg-[#13161F] shrink-0 z-20 sticky top-0",
         className
       )}
     >
-      <div className="flex bg-stone-100 p-0.5 rounded-xl w-full max-w-[320px]">
+      <div className="flex bg-[#212436] p-0.5 rounded-xl w-full max-w-[320px]">
         <button
           onClick={() => setActivePane("sidebar")}
           className={cn(
-            "flex-1 py-2 text-[10px] font-bold uppercase tracking-[0.1em] rounded-lg transition-all",
-            activePane === "sidebar" ? "bg-white text-stone-900 shadow-sm" : "text-stone-400"
+            "flex-1 py-2 text-xs font-semibold rounded-lg transition-all",
+            activePane === "sidebar" ? "bg-[#272A3D] text-[#F0F2FA] shadow-sm" : "text-[#5C6080]"
           )}
         >
           {sidebarLabel}
@@ -43,8 +39,8 @@ export function MobileViewToggle({
         <button
           onClick={() => setActivePane("content")}
           className={cn(
-            "flex-1 py-2 text-[10px] font-bold uppercase tracking-[0.1em] rounded-lg transition-all",
-            activePane === "content" ? "bg-white text-stone-900 shadow-sm" : "text-stone-400"
+            "flex-1 py-2 text-xs font-semibold rounded-lg transition-all",
+            activePane === "content" ? "bg-[#272A3D] text-[#F0F2FA] shadow-sm" : "text-[#5C6080]"
           )}
         >
           {contentLabel}
@@ -78,7 +74,7 @@ export function SplitLayout({
   const [activePane, setActivePane] = React.useState<"sidebar" | "content">("sidebar");
 
   return (
-    <div className={cn("flex flex-col md:flex-row h-full bg-white overflow-hidden", className)}>
+    <div className={cn("flex flex-col md:flex-row h-full bg-[#0C0E14] overflow-hidden", className)}>
       <MobileViewToggle
         activePane={activePane}
         setActivePane={setActivePane}
@@ -89,7 +85,7 @@ export function SplitLayout({
       {/* Sidebar (Master) */}
       <div
         className={cn(
-          "md:border-r border-stone-100 flex flex-col bg-white overflow-hidden shrink-0 w-full h-full",
+          "md:border-r border-[#2A2D3E] flex flex-col bg-[#13161F] overflow-hidden shrink-0 w-full h-full",
           sidebarWidth,
           sidebarClassName,
           activePane === "sidebar" ? "flex" : "hidden md:flex"
@@ -101,7 +97,7 @@ export function SplitLayout({
       {/* Main Content (Detail/Preview) */}
       <div
         className={cn(
-          "flex-1 relative flex flex-col overflow-hidden min-w-0 bg-stone-50 h-full",
+          "flex-1 relative flex flex-col overflow-hidden min-w-0 bg-[#0C0E14] h-full",
           contentClassName,
           activePane === "content" ? "flex" : "hidden md:flex"
         )}
@@ -112,9 +108,6 @@ export function SplitLayout({
   );
 }
 
-/**
- * SidebarHeader for SplitLayout
- */
 interface SplitSidebarHeaderProps {
   title: string;
   backHref?: string;
@@ -131,11 +124,11 @@ export function SplitSidebarHeader({
   className,
 }: SplitSidebarHeaderProps) {
   return (
-    <div className={cn("p-4 border-b border-stone-50 shrink-0", className)}>
+    <div className={cn("p-5 border-b border-[#2A2D3E] shrink-0", className)}>
       {backHref && (
         <Link
           href={backHref}
-          className="flex items-center gap-2 text-stone-400 hover:text-stone-900 transition-colors font-medium mb-4 md:mb-6 group"
+          className="flex items-center gap-2 text-[#5C6080] hover:text-[#F0F2FA] transition-colors font-medium mb-4 md:mb-6 group"
         >
           <ChevronLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
           {backLabel}
@@ -143,19 +136,13 @@ export function SplitSidebarHeader({
       )}
 
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-lg md:text-xl font-serif font-medium text-stone-900 truncate">
-          {title}
-        </h1>
+        <h1 className="text-lg font-semibold text-[#F0F2FA] truncate">{title}</h1>
         {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
       </div>
     </div>
   );
 }
 
-/**
- * SingleLayout (Single View)
- * Used for pages like Leads, Topics, Sentiment, etc.
- */
 interface PageLayoutProps {
   title: string | React.ReactNode;
   description?: string | React.ReactNode;
@@ -176,25 +163,23 @@ export function PageLayout({
   headerClassName,
 }: PageLayoutProps) {
   return (
-    <div className={cn("min-h-full bg-stone-50 p-4 font-sans", className)}>
+    <div className={cn("min-h-full bg-[#0C0E14] p-6 font-sans", className)}>
       <div className={cn("mx-auto", maxWidth)}>
         {/* Header */}
         <div
           className={cn(
-            "flex flex-col md:flex-row md:justify-between md:items-center mb-3 md:mb-6 pb-3 md:pb-4 border-b border-stone-200 gap-4",
+            "flex flex-col md:flex-row md:justify-between md:items-center mb-6 pb-5 border-b border-[#2A2D3E] gap-4",
             headerClassName
           )}
         >
-          <div className="space-y-0.5">
+          <div className="space-y-1">
             {typeof title === "string" ? (
-              <h1 className="text-xl md:text-2xl font-serif font-bold tracking-tight text-stone-900">
-                {title}
-              </h1>
+              <h1 className="text-2xl font-bold tracking-tight text-[#F0F2FA]">{title}</h1>
             ) : (
               title
             )}
             {typeof description === "string" ? (
-              <p className="text-stone-500 font-light leading-relaxed">{description}</p>
+              <p className="text-sm text-[#9498B8]">{description}</p>
             ) : (
               description
             )}
@@ -219,8 +204,8 @@ export function LayoutContentHeader({
   const Icon = icon;
   return (
     <div className="flex items-center gap-2">
-      {Icon ? <Icon className="w-4 h-4 text-stone-500" /> : null}
-      <h2 className="font-bold text-stone-900 uppercase tracking-widest">{children}</h2>
+      {Icon ? <Icon className="w-4 h-4 text-[#9498B8]" /> : null}
+      <h2 className="font-semibold text-[#F0F2FA] text-sm uppercase tracking-wider">{children}</h2>
     </div>
   );
 }
@@ -235,8 +220,8 @@ export function LayoutContentSubHeader({
   const Icon = icon;
   return (
     <div className="flex items-center gap-2">
-      {Icon ? <Icon className="w-4 h-4 text-stone-500" /> : null}
-      <p className="text-[10px] font-bold text-stone-400 uppercase tracking-widest">{children}</p>
+      {Icon ? <Icon className="w-4 h-4 text-[#5C6080]" /> : null}
+      <p className="text-xs font-semibold text-[#5C6080] uppercase tracking-wider">{children}</p>
     </div>
   );
 }
@@ -254,7 +239,7 @@ export function LayoutContent({
     <div className="space-y-4">
       {header}
       <div
-        className={cn("p-4 bg-stone-50 rounded-2xl border border-stone-100 space-y-6", className)}
+        className={cn("p-5 bg-[#1A1D2B] rounded-2xl border border-[#2A2D3E] space-y-6", className)}
       >
         {children}
       </div>
@@ -262,9 +247,6 @@ export function LayoutContent({
   );
 }
 
-/**
- * Standard Tabs Component for Layouts
- */
 interface TabProps {
   id: string;
   label: string;
@@ -282,7 +264,7 @@ export function LayoutTabs({ tabs, activeTab, onTabChange, className }: TabsProp
   return (
     <div
       className={cn(
-        "flex border-b border-stone-50 shrink-0 overflow-x-auto no-scrollbar",
+        "flex border-b border-[#2A2D3E] shrink-0 overflow-x-auto no-scrollbar",
         className
       )}
     >
@@ -292,14 +274,14 @@ export function LayoutTabs({ tabs, activeTab, onTabChange, className }: TabsProp
             key={tab.id}
             onClick={() => onTabChange(tab.id)}
             className={cn(
-              "flex-1 md:flex-none md:min-w-[120px] py-4 px-4 font-bold uppercase tracking-wider transition-all relative flex items-center justify-center gap-2 whitespace-nowrap",
-              activeTab === tab.id ? "text-stone-900" : "text-stone-400 hover:text-stone-600"
+              "flex-1 md:flex-none md:min-w-[120px] py-3 px-4 text-sm font-medium transition-all relative flex items-center justify-center gap-2 whitespace-nowrap",
+              activeTab === tab.id ? "text-[#F0F2FA]" : "text-[#5C6080] hover:text-[#9498B8]"
             )}
           >
-            {tab.icon && <tab.icon className="w-3.5 h-3.5" />}
+            {tab.icon && <tab.icon className="w-4 h-4" />}
             {tab.label}
             {activeTab === tab.id && (
-              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-stone-900" />
+              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#3D6FFF]" />
             )}
           </button>
         ))}

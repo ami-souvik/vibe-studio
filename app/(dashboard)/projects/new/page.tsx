@@ -34,7 +34,7 @@ function CreateProjectContent() {
 
   if (loading)
     return (
-      <div className="flex items-center justify-center p-20 font-serif animate-pulse text-slate-400">
+      <div className="flex items-center justify-center p-20 font-serif animate-pulse text-[#9498B8]">
         Fetching context metadata...
       </div>
     );

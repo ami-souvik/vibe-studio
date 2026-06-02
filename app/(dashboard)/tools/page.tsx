@@ -87,8 +87,8 @@ function SchemaDialog({ tool }: { tool: ToolSchema }) {
           View
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-2xl rounded-none border-2 border-slate-900 shadow-[8px_8px_0px_0px_rgba(0,0,0,0.1)] p-0">
-        <DialogHeader className="px-5 pt-5 pb-4 border-b-2 border-slate-900">
+      <DialogContent className="max-w-2xl rounded-none border-2 border-[#363A52] shadow-[8px_8px_0px_0px_rgba(0,0,0,0.1)] p-0">
+        <DialogHeader className="px-5 pt-5 pb-4 border-b-2 border-[#363A52]">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="bg-slate-900 p-1.5">
@@ -120,9 +120,9 @@ function ToolCard({ tool, required }: { tool: ToolSchema; required: string[] }) 
   const schema = toOpenAISchema(tool);
 
   return (
-    <div className="border-2 border-slate-900 bg-white shadow-[6px_6px_0px_0px_rgba(0,0,0,0.08)] flex flex-col">
+    <div className="border-2 border-[#363A52] bg-[#1A1D2B]  flex flex-col">
       {/* Card header */}
-      <div className="border-b-2 border-slate-900 p-4 flex items-start justify-between gap-3">
+      <div className="border-b-2 border-[#363A52] p-4 flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="bg-slate-900 p-1.5 shrink-0">
             <Zap className="h-3.5 w-3.5 text-white" />
@@ -140,7 +140,7 @@ function ToolCard({ tool, required }: { tool: ToolSchema; required: string[] }) 
       </div>
 
       {/* Description */}
-      <div className="px-4 py-3 border-b border-slate-100">
+      <div className="px-4 py-3 border-b border-[#2A2D3E]">
         <p className="text-[12px] text-slate-600 leading-relaxed">{tool.description}</p>
       </div>
 
@@ -157,7 +157,7 @@ function ToolCard({ tool, required }: { tool: ToolSchema; required: string[] }) 
               <div key={name} className="flex items-start gap-2 text-[11px]">
                 <div className="flex items-center gap-1.5 min-w-0 flex-1">
                   <code className="font-mono font-bold text-slate-900 shrink-0">{name}</code>
-                  <span className="text-slate-300">·</span>
+                  <span className="text-[#5C6080]">·</span>
                   <span className="text-slate-400 font-mono text-[10px] shrink-0">
                     {getParamType(prop)}
                   </span>
@@ -174,7 +174,7 @@ function ToolCard({ tool, required }: { tool: ToolSchema; required: string[] }) 
                   variant="outline"
                   className={`text-[8px] rounded-none px-1.5 shrink-0 ${
                     isRequired
-                      ? "border-slate-900 text-slate-900 bg-slate-50"
+                      ? "border-[#363A52] text-slate-900 bg-slate-50"
                       : "border-slate-200 text-slate-400"
                   }`}
                 >
@@ -187,7 +187,7 @@ function ToolCard({ tool, required }: { tool: ToolSchema; required: string[] }) 
       </div>
 
       {/* Footer actions */}
-      <div className="border-t-2 border-slate-100 px-3 py-2 flex items-center gap-1">
+      <div className="border-t-2 border-[#2A2D3E] px-3 py-2 flex items-center gap-1">
         <SchemaDialog tool={tool} />
         <div className="w-px h-4 bg-slate-100" />
         <CopyButton schema={schema} />

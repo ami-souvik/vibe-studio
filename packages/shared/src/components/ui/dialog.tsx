@@ -22,7 +22,7 @@ const DialogOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      "fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+      "fixed inset-0 z-50 bg-black/70 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
       className
     )}
     {...props}
@@ -39,14 +39,14 @@ const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed left-[50%] top-[50%] z-50 flex flex-col w-full h-full md:h-auto md:max-h-[85vh] md:max-w-lg translate-x-[-50%] translate-y-[-50%] bg-white md:rounded-3xl shadow-2xl duration-200 border border-stone-100 overflow-hidden data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]",
+        "fixed left-[50%] top-[50%] z-50 flex flex-col w-full h-full md:h-auto md:max-h-[85vh] md:max-w-lg translate-x-[-50%] translate-y-[-50%] bg-[#1A1D2B] md:rounded-2xl shadow-2xl duration-200 border border-[#2A2D3E] overflow-hidden data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]",
         className
       )}
       {...props}
     >
       {children}
-      <DialogPrimitive.Close className="absolute right-3 top-3 p-3 hover:bg-stone-50 rounded-2xl transition-all text-stone-400 hover:text-stone-900 group focus:outline-none disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
-        <X className="w-5 h-5 transition-transform group-hover:rotate-90" />
+      <DialogPrimitive.Close className="absolute right-3 top-3 p-2 hover:bg-[#212436] rounded-xl transition-all text-[#5C6080] hover:text-[#F0F2FA] group focus:outline-none disabled:pointer-events-none">
+        <X className="w-4 h-4 transition-transform group-hover:rotate-90" />
         <span className="sr-only">Close</span>
       </DialogPrimitive.Close>
     </DialogPrimitive.Content>
@@ -57,7 +57,7 @@ DialogContent.displayName = DialogPrimitive.Content.displayName;
 const DialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "p-4 pr-16 border-b border-stone-100 flex flex-col space-y-1.5 shrink-0",
+      "p-5 pr-14 border-b border-[#2A2D3E] flex flex-col space-y-1.5 shrink-0",
       className
     )}
     {...props}
@@ -68,7 +68,7 @@ DialogHeader.displayName = "DialogHeader";
 const DialogFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "p-4 border-t border-stone-100 flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 bg-white shrink-0",
+      "p-4 border-t border-[#2A2D3E] flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 bg-[#1A1D2B] shrink-0",
       className
     )}
     {...props}
@@ -82,7 +82,7 @@ const DialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn("text-lg font-medium text-stone-900 leading-none", className)}
+    className={cn("text-base font-semibold text-[#F0F2FA] leading-none", className)}
     {...props}
   />
 ));
@@ -94,10 +94,7 @@ const DialogDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Description
     ref={ref}
-    className={cn(
-      "text-[11px] font-bold uppercase tracking-tight text-stone-500 leading-relaxed",
-      className
-    )}
+    className={cn("text-sm text-[#9498B8] leading-relaxed", className)}
     {...props}
   />
 ));

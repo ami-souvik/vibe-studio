@@ -141,7 +141,7 @@ export default function InventoryPage() {
       </div>
 
       {loading ? (
-        <div className="py-20 text-center animate-pulse text-slate-400 font-medium tracking-widest uppercase text-xs">
+        <div className="py-20 text-center animate-pulse text-[#9498B8] font-medium tracking-widest uppercase text-xs">
           Syncing stock data...
         </div>
       ) : inventory.length === 0 ? (
@@ -150,7 +150,7 @@ export default function InventoryPage() {
         <ResponsiveView
           desktop={
             <Table>
-              <TableHeader className="bg-slate-50/50 border-b">
+              <TableHeader className="bg-[#212436]/50 border-b">
                 <TableRow>
                   <TableHead className="font-bold pl-6">Item Details</TableHead>
                   <TableHead className="font-bold">Quantity</TableHead>
@@ -166,16 +166,16 @@ export default function InventoryPage() {
                   return (
                     <TableRow
                       key={item.id}
-                      className="group hover:bg-slate-50/10 transition-colors"
+                      className="group hover:bg-[#212436]/10 transition-colors"
                     >
                       <TableCell className="pl-6">
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center shrink-0 border border-slate-100 text-slate-400">
+                          <div className="w-8 h-8 rounded-lg bg-[#212436] flex items-center justify-center shrink-0 border border-[#2A2D3E] text-[#9498B8]">
                             <Box className="h-4 w-4" />
                           </div>
                           <div>
                             <div className="font-bold text-slate-900">{item.name}</div>
-                            <div className="text-[10px] text-slate-400 font-bold uppercase tracking-tight">
+                            <div className="text-[10px] text-[#9498B8] font-bold uppercase tracking-tight">
                               {item.category}
                             </div>
                           </div>
@@ -193,7 +193,7 @@ export default function InventoryPage() {
                           >
                             {item.stockLevel}
                           </span>
-                          <span className="text-[10px] text-slate-400 font-medium uppercase">
+                          <span className="text-[10px] text-[#9498B8] font-medium uppercase">
                             {item.unit}
                           </span>
                         </div>
@@ -202,13 +202,13 @@ export default function InventoryPage() {
                         <StatusBadge label={status.label} variant={status.color} />
                       </TableCell>
                       <TableCell>
-                        <div className="font-mono text-xs font-bold text-slate-700">
+                        <div className="font-mono text-xs font-bold text-[#F0F2FA]">
                           ₹{item.unitPrice.toLocaleString()}
                         </div>
-                        <div className="text-[9px] text-slate-400">per {item.unit}</div>
+                        <div className="text-[9px] text-[#9498B8]">per {item.unit}</div>
                       </TableCell>
                       <TableCell>
-                        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
+                        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#9498B8]">
                           <History className="h-3 w-3" />
                           {new Date(item.updatedAt).toLocaleDateString()}
                         </div>
@@ -236,7 +236,7 @@ export default function InventoryPage() {
                             <Button
                               variant="ghost"
                               size="icon-sm"
-                              className="text-slate-300 hover:text-red-600 hover:bg-red-50 rounded-full"
+                              className="text-[#5C6080] hover:text-red-600 hover:bg-red-50 rounded-full"
                               onClick={() => handleDelete(item.id)}
                             >
                               <Trash className="w-4 h-4" />
@@ -257,7 +257,7 @@ export default function InventoryPage() {
                 key={item.id}
                 title={item.name}
                 subtitle={item.category}
-                headerIcon={<Box className="h-5 w-5 text-slate-400" />}
+                headerIcon={<Box className="h-5 w-5 text-[#9498B8]" />}
                 status={<StatusBadge label={status.label} variant={status.color} />}
                 details={[
                   {
@@ -289,7 +289,7 @@ export default function InventoryPage() {
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        className="h-8 w-8 text-slate-300 rounded-full"
+                        className="h-8 w-8 text-[#5C6080] rounded-full"
                         onClick={() => handleDelete(item.id)}
                       >
                         <Trash className="w-4 h-4" />

@@ -226,13 +226,13 @@ export default function LeadDetailPage() {
   if (loading)
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="h-8 w-8 animate-spin text-slate-300" />
+        <Loader2 className="h-8 w-8 animate-spin text-[#5C6080]" />
       </div>
     );
 
   if (!lead)
     return (
-      <div className="p-20 text-center text-slate-400 font-bold uppercase tracking-widest">
+      <div className="p-20 text-center text-[#9498B8] font-bold uppercase tracking-widest">
         Lead not found.
       </div>
     );
@@ -324,13 +324,13 @@ export default function LeadDetailPage() {
         }
       >
         <div className="flex flex-wrap items-center gap-8 mt-6">
-          <div className="flex items-center gap-2 text-zinc-900 font-bold">
-            <Phone className="w-4 h-4 text-slate-300" />
+          <div className="flex items-center gap-2 text-[#F0F2FA] font-bold">
+            <Phone className="w-4 h-4 text-[#5C6080]" />
             <span className="text-xs uppercase tracking-tight">{lead.phone}</span>
           </div>
           {lead.email && (
-            <div className="flex items-center gap-2 text-zinc-900 font-bold">
-              <Mail className="w-4 h-4 text-slate-300" />
+            <div className="flex items-center gap-2 text-[#F0F2FA] font-bold">
+              <Mail className="w-4 h-4 text-[#5C6080]" />
               <span className="text-xs">{lead.email}</span>
             </div>
           )}
@@ -367,7 +367,7 @@ export default function LeadDetailPage() {
               </div>
               <Button
                 variant="ghost"
-                className="text-[10px] font-bold uppercase tracking-widest text-slate-400 hover:text-zinc-900"
+                className="text-[10px] font-bold uppercase tracking-widest text-[#9498B8] hover:text-[#F0F2FA]"
                 onClick={() => setShowLogForm(!showLogForm)}
               >
                 {showLogForm ? "Cancel" : "Record Follow-up"}
@@ -413,15 +413,15 @@ export default function LeadDetailPage() {
                 {callLogs.length === 0 && !showLogForm && (
                   <div className="p-20 text-center">
                     <MessageCircle className="w-12 h-12 text-slate-100 mx-auto mb-4" />
-                    <p className="text-[10px] font-bold text-slate-300 uppercase tracking-widest">
+                    <p className="text-[10px] font-bold text-[#5C6080] uppercase tracking-widest">
                       No communications recorded
                     </p>
                   </div>
                 )}
                 {callLogs.map((log) => (
-                  <div key={log.id} className="p-10 hover:bg-slate-50/30 transition-colors">
+                  <div key={log.id} className="p-10 hover:bg-[#212436]/30 transition-colors">
                     <div className="flex justify-between items-start mb-6">
-                      <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest bg-slate-50 px-3 py-1 rounded-full">
+                      <div className="text-[10px] font-bold text-[#9498B8] uppercase tracking-widest bg-[#212436] px-3 py-1 rounded-full">
                         {new Date(log.date).toLocaleDateString()} &bull;{" "}
                         {new Date(log.date).toLocaleTimeString([], {
                           hour: "2-digit",
@@ -431,29 +431,29 @@ export default function LeadDetailPage() {
                       <StatusBadge
                         label="Verified Artifact"
                         variant="zinc"
-                        className="bg-transparent border-slate-100 text-[10px] font-black"
+                        className="bg-transparent border-[#2A2D3E] text-[10px] font-black"
                       />
                     </div>
-                    <p className="text-xl font-medium tracking-tight text-zinc-900 leading-relaxed mb-8">
+                    <p className="text-xl font-medium tracking-tight text-[#F0F2FA] leading-relaxed mb-8">
                       {log.summary}
                     </p>
                     <div className="flex flex-wrap items-center gap-10">
                       <div className="space-y-2">
-                        <p className="text-[10px] font-black uppercase tracking-widest text-slate-300">
+                        <p className="text-[10px] font-black uppercase tracking-widest text-[#5C6080]">
                           Agreed Trajectory
                         </p>
-                        <div className="flex items-center gap-3 text-sm font-bold text-zinc-900">
-                          <ArrowRightCircle className="w-5 h-5 text-zinc-900" />
+                        <div className="flex items-center gap-3 text-sm font-bold text-[#F0F2FA]">
+                          <ArrowRightCircle className="w-5 h-5 text-[#F0F2FA]" />
                           {log.next_step}
                         </div>
                       </div>
                       {log.follow_up_date && (
-                        <div className="space-y-2 border-l border-slate-100 pl-10">
-                          <p className="text-[10px] font-black uppercase tracking-widest text-slate-300">
+                        <div className="space-y-2 border-l border-[#2A2D3E] pl-10">
+                          <p className="text-[10px] font-black uppercase tracking-widest text-[#5C6080]">
                             Scheduled Date
                           </p>
                           <div className="flex items-center gap-3 text-sm font-bold text-zinc-600">
-                            <Calendar className="w-5 h-5 text-slate-300" />
+                            <Calendar className="w-5 h-5 text-[#5C6080]" />
                             {new Date(log.follow_up_date).toLocaleDateString()}
                           </div>
                         </div>
@@ -478,7 +478,7 @@ export default function LeadDetailPage() {
               </div>
               <Button
                 variant="ghost"
-                className="text-[10px] font-bold uppercase tracking-widest text-slate-400 hover:text-zinc-900"
+                className="text-[10px] font-bold uppercase tracking-widest text-[#9498B8] hover:text-[#F0F2FA]"
                 asChild
               >
                 <Link href={`/site-visit/new?leadId=${lead.id}`}>Create Site Visit</Link>
@@ -489,22 +489,25 @@ export default function LeadDetailPage() {
                 {siteVisits.length === 0 && (
                   <div className="p-20 text-center">
                     <MapPin className="w-12 h-12 text-slate-100 mx-auto mb-4" />
-                    <p className="text-[10px] font-bold text-slate-300 uppercase tracking-widest">
+                    <p className="text-[10px] font-bold text-[#5C6080] uppercase tracking-widest">
                       No spatial logs available
                     </p>
                   </div>
                 )}
                 {siteVisits.map((visit) => (
-                  <div key={visit.id} className="p-10 hover:bg-slate-50/30 transition-colors group">
+                  <div
+                    key={visit.id}
+                    className="p-10 hover:bg-[#212436]/30 transition-colors group"
+                  >
                     <div className="flex justify-between items-start">
                       <div>
-                        <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">
+                        <div className="text-[10px] font-bold text-[#9498B8] uppercase tracking-widest mb-4">
                           {new Date(visit.createdAt).toLocaleDateString()}
                         </div>
-                        <h4 className="text-lg font-bold text-zinc-900 tracking-tight capitalize">
+                        <h4 className="text-lg font-bold text-[#F0F2FA] tracking-tight capitalize">
                           {visit.propertyInfo.type} &bull; {visit.propertyInfo.bhk} BHK
                         </h4>
-                        <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-2 flex items-center gap-2">
+                        <p className="text-xs font-bold text-[#9498B8] uppercase tracking-widest mt-2 flex items-center gap-2">
                           <MapPin className="w-3.5 h-3.5" /> {visit.propertyInfo.location}
                         </p>
                       </div>
@@ -514,7 +517,7 @@ export default function LeadDetailPage() {
                           variant="ghost"
                           size="icon-sm"
                           asChild
-                          className="rounded-full text-slate-300 hover:text-zinc-900 bg-white"
+                          className="rounded-full text-[#5C6080] hover:text-[#F0F2FA] bg-[#1A1D2B]"
                         >
                           <Link href={`/site-visit/${visit.id}`}>
                             <Eye className="w-4 h-4" />
@@ -541,7 +544,7 @@ export default function LeadDetailPage() {
               </div>
               <Button
                 variant="ghost"
-                className="text-[10px] font-bold uppercase tracking-widest text-slate-400 hover:text-zinc-900"
+                className="text-[10px] font-bold uppercase tracking-widest text-[#9498B8] hover:text-[#F0F2FA]"
                 asChild
               >
                 <Link href={`/quotation/new?leadId=${lead.id}`}>Generate Quotation</Link>
@@ -552,22 +555,25 @@ export default function LeadDetailPage() {
                 {quotations.length === 0 && (
                   <div className="p-20 text-center">
                     <FileText className="w-12 h-12 text-slate-100 mx-auto mb-4" />
-                    <p className="text-[10px] font-bold text-slate-300 uppercase tracking-widest">
+                    <p className="text-[10px] font-bold text-[#5C6080] uppercase tracking-widest">
                       No estimations released
                     </p>
                   </div>
                 )}
                 {quotations.map((quote) => (
-                  <div key={quote.id} className="p-10 hover:bg-slate-50/30 transition-colors group">
+                  <div
+                    key={quote.id}
+                    className="p-10 hover:bg-[#212436]/30 transition-colors group"
+                  >
                     <div className="flex justify-between items-start">
                       <div>
-                        <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">
+                        <div className="text-[10px] font-bold text-[#9498B8] uppercase tracking-widest mb-4">
                           {new Date(quote.createdAt).toLocaleDateString()} &bull; v{quote.version}
                         </div>
-                        <h4 className="text-lg font-bold text-zinc-900 tracking-tight">
+                        <h4 className="text-lg font-bold text-[#F0F2FA] tracking-tight">
                           ₹{quote.finalPrice.toLocaleString()}
                         </h4>
-                        <p className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-300 mt-2">
+                        <p className="text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] mt-2">
                           ID: E-{quote.id.slice(-6).toUpperCase()}
                         </p>
                       </div>
@@ -586,7 +592,7 @@ export default function LeadDetailPage() {
                           variant="ghost"
                           size="icon-sm"
                           asChild
-                          className="rounded-full text-slate-300 hover:text-zinc-900 bg-white"
+                          className="rounded-full text-[#5C6080] hover:text-[#F0F2FA] bg-[#1A1D2B]"
                           onClick={(e: React.MouseEvent) => e.stopPropagation()}
                         >
                           <Link href={`/quotation/new?id=${quote.id}`}>
@@ -597,7 +603,7 @@ export default function LeadDetailPage() {
                           variant="ghost"
                           size="icon-sm"
                           asChild
-                          className="rounded-full text-slate-300 hover:text-zinc-900 bg-white"
+                          className="rounded-full text-[#5C6080] hover:text-[#F0F2FA] bg-[#1A1D2B]"
                         >
                           <Link href={`/quotation/${quote.id}`}>
                             <Eye className="w-4 h-4" />
@@ -632,7 +638,7 @@ export default function LeadDetailPage() {
             </CardHeader>
             <CardContent className="p-0">
               {showTaskForm && (
-                <div className="p-6 border-b border-slate-50 space-y-6 bg-slate-50/20 animate-in fade-in duration-500">
+                <div className="p-6 border-b border-slate-50 space-y-6 bg-[#212436]/20 animate-in fade-in duration-500">
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label>Type</Label>
@@ -713,7 +719,7 @@ export default function LeadDetailPage() {
                           "w-5 h-5 mt-0.5 rounded-lg border-2 flex items-center justify-center shrink-0 transition-all",
                           task.status === "done"
                             ? "bg-emerald-500 border-emerald-500 text-white"
-                            : "border-slate-100 hover:border-zinc-900"
+                            : "border-[#2A2D3E] hover:border-zinc-900"
                         )}
                       >
                         {task.status === "done" && <Check className="w-3.5 h-3.5" />}
@@ -722,19 +728,21 @@ export default function LeadDetailPage() {
                         <span
                           className={cn(
                             "text-sm font-bold truncate tracking-tight transition-all",
-                            task.status === "done" ? "text-slate-300 line-through" : "text-zinc-900"
+                            task.status === "done"
+                              ? "text-[#5C6080] line-through"
+                              : "text-[#F0F2FA]"
                           )}
                         >
                           {task.title}
                         </span>
                         <div className="flex items-center gap-3 mt-1.5 font-bold text-[9px] uppercase tracking-widest">
-                          <div className="text-zinc-900">{task.taskType}</div>
+                          <div className="text-[#F0F2FA]">{task.taskType}</div>
                           <div
                             className={cn(
                               "flex items-center gap-1",
                               new Date(task.dueDate) < new Date() && task.status !== "done"
                                 ? "text-red-500"
-                                : "text-slate-400"
+                                : "text-[#9498B8]"
                             )}
                           >
                             <Clock className="w-3 h-3" />
@@ -747,7 +755,7 @@ export default function LeadDetailPage() {
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        className="rounded-full text-slate-300 hover:text-zinc-900 bg-slate-50"
+                        className="rounded-full text-[#5C6080] hover:text-[#F0F2FA] bg-[#212436]"
                         onClick={() => setActiveTaskDoc(task)}
                       >
                         <FileText className="w-4 h-4" />
@@ -755,7 +763,7 @@ export default function LeadDetailPage() {
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        className="rounded-full text-slate-300 hover:text-red-500 bg-slate-50"
+                        className="rounded-full text-[#5C6080] hover:text-red-500 bg-[#212436]"
                         onClick={() => deleteTask(task.id)}
                       >
                         <Trash className="w-4 h-4" />
@@ -764,9 +772,9 @@ export default function LeadDetailPage() {
                   </div>
                 ))}
                 {tasks.length === 0 && !showTaskForm && (
-                  <div className="p-12 text-center bg-slate-50/10">
+                  <div className="p-12 text-center bg-[#212436]/10">
                     <ClipboardList className="w-10 h-10 text-slate-100 mx-auto mb-3" />
-                    <p className="text-[9px] font-black uppercase tracking-widest text-slate-300">
+                    <p className="text-[9px] font-black uppercase tracking-widest text-[#5C6080]">
                       Operational Vacuity
                     </p>
                   </div>

@@ -179,7 +179,7 @@ export default function QuotationPage() {
       </div>
 
       {loading ? (
-        <div className="py-20 text-center animate-pulse text-slate-400 font-medium tracking-widest uppercase text-xs">
+        <div className="py-20 text-center animate-pulse text-[#9498B8] font-medium tracking-widest uppercase text-xs">
           Auditing financial projections...
         </div>
       ) : filteredQuotations.length === 0 ? (
@@ -188,7 +188,7 @@ export default function QuotationPage() {
         <ResponsiveView
           desktop={
             <Table>
-              <TableHeader className="bg-slate-50/50 border-b border-slate-100">
+              <TableHeader className="bg-[#212436]/50 border-b border-[#2A2D3E]">
                 <TableRow>
                   <TableHead>Project Archive</TableHead>
                   <TableHead>Version</TableHead>
@@ -204,20 +204,20 @@ export default function QuotationPage() {
                   .map((quote) => (
                     <TableRow
                       key={quote.id}
-                      className="group hover:bg-slate-50/50 transition-colors cursor-pointer"
+                      className="group hover:bg-[#212436]/50 transition-colors cursor-pointer"
                       onClick={() => router.push(`/quotation/${quote.id}`)}
                     >
                       <TableCell className="px-6 py-5">
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center shrink-0 border border-slate-100 text-slate-400">
+                          <div className="w-8 h-8 rounded-lg bg-[#212436] flex items-center justify-center shrink-0 border border-[#2A2D3E] text-[#9498B8]">
                             <FileText className="w-4 h-4" />
                           </div>
                           <div>
-                            <div className="font-bold text-zinc-900 leading-tight underline hover:text-zinc-600 transition-colors">
+                            <div className="font-bold text-[#F0F2FA] leading-tight underline hover:text-zinc-600 transition-colors">
                               {(quote.projectId ? projects[quote.projectId] : undefined) ||
                                 "Unknown Client"}
                             </div>
-                            <div className="text-[10px] text-slate-400 font-mono mt-0.5">
+                            <div className="text-[10px] text-[#9498B8] font-mono mt-0.5">
                               {quote.id.slice(0, 12).toUpperCase()}
                             </div>
                           </div>
@@ -244,10 +244,10 @@ export default function QuotationPage() {
                           className="h-6"
                         />
                       </TableCell>
-                      <TableCell className="font-bold text-zinc-900 tabular-nums text-right px-6">
+                      <TableCell className="font-bold text-[#F0F2FA] tabular-nums text-right px-6">
                         ₹{(quote.finalPrice || quote.total || 0).toLocaleString()}
                       </TableCell>
-                      <TableCell className="px-6 text-[10px] text-slate-400 font-bold uppercase tracking-widest">
+                      <TableCell className="px-6 text-[10px] text-[#9498B8] font-bold uppercase tracking-widest">
                         {quote.validUntil
                           ? new Date(quote.validUntil).toLocaleDateString("en-US", {
                               month: "short",
@@ -263,7 +263,7 @@ export default function QuotationPage() {
                             size="icon-sm"
                             title="Clone Projection"
                             disabled={isCloning === quote.id}
-                            className="text-zinc-400 bg-zinc-50 hover:text-zinc-900 hover:bg-zinc-100 rounded-lg transition-colors"
+                            className="text-zinc-400 bg-zinc-50 hover:text-[#F0F2FA] hover:bg-zinc-100 rounded-lg transition-colors"
                             onClick={(e) => handleClone(quote, e)}
                           >
                             {isCloning === quote.id ? (
@@ -310,7 +310,7 @@ export default function QuotationPage() {
               key={quote.id}
               title={(quote.projectId ? projects[quote.projectId] : undefined) || "Unknown Client"}
               subtitle={`Draft Projection v${quote.version}`}
-              headerIcon={<FileText className="h-5 w-5 text-slate-400" />}
+              headerIcon={<FileText className="h-5 w-5 text-[#9498B8]" />}
               status={
                 <StatusBadge
                   label={quote.status}
@@ -393,11 +393,11 @@ export default function QuotationPage() {
             </DialogDescription>
           </DialogHeader>
           <div className="py-6">
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-              <div className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">
+            <div className="p-4 rounded-2xl bg-[#212436] border border-[#2A2D3E]">
+              <div className="text-[10px] font-black uppercase tracking-widest text-[#9498B8] mb-1">
                 Target Project
               </div>
-              <div className="font-bold text-zinc-900">
+              <div className="font-bold text-[#F0F2FA]">
                 {activeAction?.quote.projectId
                   ? projects[activeAction.quote.projectId]
                   : "Unknown Client"}

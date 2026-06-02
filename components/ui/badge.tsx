@@ -8,9 +8,9 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default: "border-transparent bg-zinc-900 text-white shadow hover:bg-zinc-800",
-        secondary: "border-transparent bg-slate-100 text-zinc-900 hover:bg-slate-200",
+        secondary: "border-transparent bg-slate-100 text-[#F0F2FA] hover:bg-slate-200",
         destructive: "border-transparent bg-red-50 text-red-600 hover:bg-red-100",
-        outline: "border border-slate-200 text-zinc-600 bg-white",
+        outline: "border border-[#363A52] text-zinc-600 bg-[#1A1D2B]",
         // Editorial status variants from GEMINI.md
         work: "bg-[#F3E8FF] text-[#7C3AED] border-none shadow-none",
         campaign: "bg-[#FEF3C7] text-[#D97706] border-none shadow-none",

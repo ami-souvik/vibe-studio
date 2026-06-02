@@ -52,7 +52,7 @@ export default function OrganizationPage() {
         <div className="flex items-center gap-3">
           <Button
             variant="outline"
-            className="rounded-none border-2 border-slate-900 font-bold uppercase tracking-widest text-[10px] hover:bg-slate-50"
+            className="rounded-none border-2 border-[#363A52] font-bold uppercase tracking-widest text-[10px] hover:bg-slate-50"
             onClick={() => window.location.reload()}
           >
             <RotateCcw className="w-3 h-3 mr-2" />
@@ -97,8 +97,8 @@ export default function OrganizationPage() {
         {/* Main Content Area */}
         <div className="lg:col-span-9 space-y-8">
           {/* Legal Section */}
-          <Card className="rounded-none border-2 border-slate-900 shadow-none overflow-hidden">
-            <CardHeader className="p-6 border-b-2 border-slate-900/10 bg-white">
+          <Card className="rounded-none border-2 border-[#363A52] shadow-none overflow-hidden">
+            <CardHeader className="p-6 border-b-2 border-[#2A2D3E] bg-[#1A1D2B]">
               <div className="flex items-center justify-between">
                 <div>
                   <CardTitle className="text-lg font-black uppercase tracking-tight text-slate-900">
@@ -116,7 +116,7 @@ export default function OrganizationPage() {
                   Primary Agreement Text
                 </Label>
                 <Textarea
-                  className="min-h-[200px] font-serif text-sm leading-relaxed rounded-none border-slate-200 focus:border-slate-900 bg-slate-50/10 p-6"
+                  className="min-h-[200px] font-serif text-sm leading-relaxed rounded-none border-slate-200 focus:border-[#363A52] bg-slate-50/10 p-6"
                   value={config.agreementText}
                   onChange={(e) => setConfig({ ...config, agreementText: e.target.value })}
                   placeholder="Enter the master service agreement text here..."
@@ -128,7 +128,7 @@ export default function OrganizationPage() {
                   Standard Terms & Conditions
                 </Label>
                 <Textarea
-                  className="min-h-[150px] font-serif text-sm leading-relaxed rounded-none border-slate-200 focus:border-slate-900 bg-slate-50/10 p-6"
+                  className="min-h-[150px] font-serif text-sm leading-relaxed rounded-none border-slate-200 focus:border-[#363A52] bg-slate-50/10 p-6"
                   value={config.termsAndConditions}
                   onChange={(e) => setConfig({ ...config, termsAndConditions: e.target.value })}
                   placeholder="Enter standard payment and execution terms..."
@@ -138,8 +138,8 @@ export default function OrganizationPage() {
           </Card>
 
           {/* Document Logic Section */}
-          <Card className="rounded-none border-2 border-slate-900 shadow-none overflow-hidden">
-            <CardHeader className="p-6 border-b-2 border-slate-900/10 bg-white">
+          <Card className="rounded-none border-2 border-[#363A52] shadow-none overflow-hidden">
+            <CardHeader className="p-6 border-b-2 border-[#2A2D3E] bg-[#1A1D2B]">
               <CardTitle className="text-lg font-black uppercase tracking-tight text-slate-900">
                 Design Document Logic
               </CardTitle>
@@ -151,7 +151,7 @@ export default function OrganizationPage() {
                     Active Export Format
                   </Label>
                   <Input
-                    className="h-12 rounded-none border-slate-200 focus:border-slate-900 bg-slate-50/10 font-bold text-xs"
+                    className="h-12 rounded-none border-slate-200 focus:border-[#363A52] bg-slate-50/10 font-bold text-xs"
                     value={config.designDocFormat}
                     onChange={(e) => setConfig({ ...config, designDocFormat: e.target.value })}
                   />
@@ -165,7 +165,7 @@ export default function OrganizationPage() {
                     Corporate Entity Name
                   </Label>
                   <Input
-                    className="h-12 rounded-none border-slate-200 focus:border-slate-900 bg-slate-50/10 font-bold text-xs"
+                    className="h-12 rounded-none border-slate-200 focus:border-[#363A52] bg-slate-50/10 font-bold text-xs"
                     value={config.companyName}
                     onChange={(e) => setConfig({ ...config, companyName: e.target.value })}
                   />
@@ -177,7 +177,7 @@ export default function OrganizationPage() {
                   Registered Business Address
                 </Label>
                 <Input
-                  className="h-12 rounded-none border-slate-200 focus:border-slate-900 bg-slate-50/10 font-bold text-xs"
+                  className="h-12 rounded-none border-slate-200 focus:border-[#363A52] bg-slate-50/10 font-bold text-xs"
                   value={config.companyAddress}
                   onChange={(e) => setConfig({ ...config, companyAddress: e.target.value })}
                 />

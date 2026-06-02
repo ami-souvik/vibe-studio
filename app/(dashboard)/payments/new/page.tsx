@@ -110,7 +110,7 @@ export default function NewPaymentPage() {
         description="Manage transaction history and project receivables."
         actions={headerActions}
       >
-        <div className="flex items-center gap-6 text-sm text-slate-500 border-t border-slate-100">
+        <div className="flex items-center gap-6 text-sm text-[#9498B8] border-t border-[#2A2D3E]">
           <div className="flex items-center gap-2">
             <Calendar className="w-4 h-4" />
             <span className="font-medium">
@@ -129,7 +129,7 @@ export default function NewPaymentPage() {
               value={selectedProjectId === "" ? undefined : selectedProjectId}
               onValueChange={(val) => setSelectedProjectId(val === "_none" ? "" : val)}
             >
-              <SelectTrigger className="h-8 py-0 px-2 rounded-none border-slate-200 w-64 bg-white">
+              <SelectTrigger className="h-8 py-0 px-2 rounded-none border-[#363A52] w-64 bg-[#1A1D2B]">
                 <SelectValue placeholder="Select Target Project..." />
               </SelectTrigger>
               <SelectContent>
@@ -185,7 +185,7 @@ export default function NewPaymentPage() {
             <div className="space-y-2">
               <Label>Transaction Amount ($)</Label>
               <div className="relative">
-                <DollarSign className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 font-bold" />
+                <DollarSign className="absolute left-3 top-2.5 h-4 w-4 text-[#9498B8] font-bold" />
                 <Input
                   type="number"
                   value={amount}
@@ -226,7 +226,7 @@ function PaymentAudit({
 }) {
   return (
     <div className="flex justify-between items-center text-xs">
-      <div className="flex items-center gap-2 text-slate-500 font-bold uppercase tracking-tight">
+      <div className="flex items-center gap-2 text-[#9498B8] font-bold uppercase tracking-tight">
         {icon} <span>{label}</span>
       </div>
       <Badge variant="secondary" className="font-mono">

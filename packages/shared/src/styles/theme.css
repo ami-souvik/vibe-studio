@@ -37,68 +37,109 @@
   --color-card: var(--card);
 }
 
+/* Dark-only theme — no light mode */
 :root {
-  --background: #f8f9fb;
-  --foreground: #111827;
-  --card: #ffffff;
-  --card-foreground: #111827;
-  --popover: #ffffff;
-  --popover-foreground: #111827;
-  --primary: #111827;
+  /* Surfaces */
+  --background: #0c0e14;
+  --foreground: #f0f2fa;
+
+  /* Cards & Overlays */
+  --card: #1a1d2b;
+  --card-foreground: #f0f2fa;
+  --popover: #272a3d;
+  --popover-foreground: #f0f2fa;
+
+  /* Primary — blue accent */
+  --primary: #3d6fff;
   --primary-foreground: #ffffff;
-  --secondary: #f3f4f6;
-  --secondary-foreground: #111827;
-  --muted: #f9fafb;
-  --muted-foreground: #6b7280;
-  --accent: #f3f4f6;
-  --accent-foreground: #111827;
-  --destructive: #ef4444;
-  --border: #e5e7eb;
-  --input: #e5e7eb;
-  --ring: #111827;
+
+  /* Secondary — elevated surface */
+  --secondary: #212436;
+  --secondary-foreground: #f0f2fa;
+
+  /* Muted */
+  --muted: #212436;
+  --muted-foreground: #9498b8;
+
+  /* Accent */
+  --accent: #1e2e6b;
+  --accent-foreground: #7fa3ff;
+
+  /* Destructive */
+  --destructive: #f87171;
+
+  /* Borders & Inputs */
+  --border: #2a2d3e;
+  --input: #212436;
+  --ring: #3d6fff;
+
+  /* Radius */
   --radius: 12px;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #111827;
-  --sidebar-primary: #111827;
+
+  /* Sidebar */
+  --sidebar: #13161f;
+  --sidebar-foreground: #f0f2fa;
+  --sidebar-primary: #3d6fff;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f9fafb;
-  --sidebar-accent-foreground: #111827;
-  --sidebar-border: #f3f4f6;
-  --sidebar-ring: #111827;
+  --sidebar-accent: #212436;
+  --sidebar-accent-foreground: #f0f2fa;
+  --sidebar-border: #2a2d3e;
+  --sidebar-ring: #3d6fff;
+
+  /* Custom design tokens */
+  --bg-base: #0c0e14;
+  --bg-surface: #13161f;
+  --bg-card: #1a1d2b;
+  --bg-elevated: #212436;
+  --bg-overlay: #272a3d;
+
+  --border-subtle: #2a2d3e;
+  --border-default: #363a52;
+  --border-emphasis: #4a4f6a;
+
+  --text-primary: #f0f2fa;
+  --text-secondary: #9498b8;
+  --text-muted: #5c6080;
+
+  --accent-default: #3d6fff;
+  --accent-hover: #5480ff;
+  --accent-subtle: #1e2e6b;
+  --accent-text: #7fa3ff;
 }
 
+/* Keep .dark identical so ThemeProvider class doesn't break anything */
 .dark {
-  --background: #121212;
-  --foreground: #f0ede9;
-  --card: #1a1a1a;
-  --card-foreground: #f0ede9;
-  --popover: #1a1a1a;
-  --popover-foreground: #f0ede9;
-  --primary: #f0ede9;
-  --primary-foreground: #121212;
-  --secondary: #2c2c2c;
-  --secondary-foreground: #f0ede9;
-  --muted: #2c2c2c;
-  --muted-foreground: #a0a0a0;
-  --accent: #2c2c2c;
-  --accent-foreground: #f0ede9;
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: #2c2c2c;
-  --input: #2c2c2c;
-  --ring: #f0ede9;
-  --sidebar: #121212;
-  --sidebar-foreground: #f0ede9;
-  --sidebar-primary: #f0ede9;
-  --sidebar-primary-foreground: #121212;
-  --sidebar-accent: #2c2c2c;
-  --sidebar-accent-foreground: #f0ede9;
-  --sidebar-border: #2c2c2c;
-  --sidebar-ring: #f0ede9;
+  --background: #0c0e14;
+  --foreground: #f0f2fa;
+  --card: #1a1d2b;
+  --card-foreground: #f0f2fa;
+  --popover: #272a3d;
+  --popover-foreground: #f0f2fa;
+  --primary: #3d6fff;
+  --primary-foreground: #ffffff;
+  --secondary: #212436;
+  --secondary-foreground: #f0f2fa;
+  --muted: #212436;
+  --muted-foreground: #9498b8;
+  --accent: #1e2e6b;
+  --accent-foreground: #7fa3ff;
+  --destructive: #f87171;
+  --border: #2a2d3e;
+  --input: #212436;
+  --ring: #3d6fff;
+  --sidebar: #13161f;
+  --sidebar-foreground: #f0f2fa;
+  --sidebar-primary: #3d6fff;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #212436;
+  --sidebar-accent-foreground: #f0f2fa;
+  --sidebar-border: #2a2d3e;
+  --sidebar-ring: #3d6fff;
 }
 
 @layer base {
   html {
-    font-size: 11px;
+    font-size: 14px;
   }
 
   * {
@@ -113,18 +154,8 @@
   h2,
   h3,
   h4 {
-    font-family: var(--font-serif-normal), serif !important;
     @apply font-bold tracking-tight text-foreground;
   }
-}
-
-.font-serif {
-  font-family: var(--font-serif-normal), serif !important;
-}
-
-.serif-italic {
-  font-family: var(--font-serif), serif !important;
-  font-style: italic;
 }
 
 @layer utilities {
@@ -147,11 +178,11 @@
   }
 
   .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: #e5e7eb;
+    background: #363a52;
     border-radius: 10px;
   }
 
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #d1d5db;
+    background: #4a4f6a;
   }
 }

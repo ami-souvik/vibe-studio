@@ -4,13 +4,9 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Activity,
   Settings,
   Package,
-  Users,
-  Tag,
   FileText,
-  ChevronDown,
   LogOut,
   LayoutGrid,
   User,
@@ -20,7 +16,7 @@ import {
   Building2,
   Zap,
 } from "lucide-react";
-import { AppLogo, Button, cn } from "shared";
+import { cn } from "shared";
 import { signOut, useSession } from "next-auth/react";
 
 interface SidebarItemProps {
@@ -28,140 +24,156 @@ interface SidebarItemProps {
   icon: React.ElementType;
   label: string;
   active?: boolean;
-  hasSubmenu?: boolean;
-  children?: React.ReactNode;
 }
 
-function SidebarItem({ href, icon: Icon, label, active, hasSubmenu, children }: SidebarItemProps) {
-  const [isOpen, setIsOpen] = React.useState(active || false);
-
-  React.useEffect(() => {
-    if (active) {
-      setIsOpen(true);
-    }
-  }, [active]);
-
-  const handleToggle = () => {
-    if (hasSubmenu) {
-      // If it's a mobile view or if we want to prevent navigation on toggle, we could do e.preventDefault()
-      // but usually sidebar items with submenus either navigate to a default child or just toggle.
-      // For now, let's allow navigation while toggling to stay consistent with existing behavior.
-      setIsOpen(!isOpen);
-    }
-  };
-
-  return (
-    <div className="space-y-1">
-      <Link
-        href={href}
-        onClick={handleToggle}
-        className={cn(
-          "flex items-center justify-between px-3 py-1.5 rounded-lg transition-all group",
-          active
-            ? "bg-gray-200 text-stone-900"
-            : "text-stone-500 hover:text-stone-900 hover:bg-white/50"
-        )}
-      >
-        <div className="flex items-center gap-3.5">
-          <Icon
-            className={cn(
-              "w-3.5 h-3.5",
-              active ? "text-stone-900" : "text-stone-400 group-hover:text-stone-900"
-            )}
-          />
-          <span className="font-medium">{label}</span>
-        </div>
-        {hasSubmenu && (
-          <ChevronDown
-            className={cn(
-              "w-3.5 h-3.5 transition-transform text-stone-400",
-              isOpen && "rotate-180"
-            )}
-          />
-        )}
-      </Link>
-      {isOpen && children && <div className="ml-4.5 mt-1">{children}</div>}
-    </div>
-  );
-}
-
-function SubItem({ href, label, active }: { href: string; label: string; active?: boolean }) {
+function SidebarItem({ href, icon: Icon, label, active }: SidebarItemProps) {
   return (
     <Link
       href={href}
       className={cn(
-        "block py-1 transition-colors font-sans border-l-2 px-4",
-        active ? "border-stone-600" : "border-stone-200/60"
+        "relative flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-150 group",
+        active
+          ? "bg-[#212436] text-[#F0F2FA]"
+          : "text-[#9498B8] hover:bg-[#212436] hover:text-[#F0F2FA]"
       )}
     >
-      <div
+      {/* Active indicator bar */}
+      {active && (
+        <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-6 bg-[#3D6FFF] rounded-r-full" />
+      )}
+      <Icon
         className={cn(
-          "block py-1.5 px-2 rounded-lg transition-colors font-sans",
-          active
-            ? "text-stone-900 font-medium bg-gray-200/80"
-            : "text-stone-400 hover:text-stone-900 hover:bg-stone-50"
+          "w-[18px] h-[18px] shrink-0",
+          active ? "text-[#F0F2FA]" : "text-[#5C6080] group-hover:text-[#9498B8]"
         )}
-      >
-        {label}
-      </div>
+        strokeWidth={1.5}
+      />
+      <span className="text-sm font-medium">{label}</span>
     </Link>
   );
 }
 
 export function DashboardSidebar() {
   const pathname = usePathname();
-  const { data: session, status } = useSession();
+  const { data: session } = useSession();
   const isAdmin = session?.user?.role?.toLowerCase() === "admin";
 
-  const allNavItems = [
-    { label: "Tasks", title: "Tasks", icon: ClipboardList, href: "/tasks" },
-    { label: "Leads", title: "Leads", icon: User, href: "/leads" },
-    { label: "Site Visits", title: "Site Visits", icon: MapPin, href: "/site-visit" },
-    { label: "Projects", title: "Projects", icon: FileText, href: "/projects" },
-    { label: "Quotations", title: "Quotations", icon: FileText, href: "/quotation" },
-    { label: "Finance", title: "Finance", icon: CreditCard, href: "/finance" },
-
-    { label: "Tools", title: "Tools", icon: Zap, href: "/tools" },
-    { label: "Vendors", title: "Vendors", icon: Package, href: "/vendors" },
-    { label: "Inventory", title: "Inventory", icon: LayoutGrid, href: "/inventory" },
-    { label: "Master List", title: "Master List", icon: Package, href: "/master-list" },
-    { label: "Organization", title: "Organization", icon: Building2, href: "/organization" },
+  const mainNavItems = [
+    { label: "Tasks", icon: ClipboardList, href: "/tasks" },
+    { label: "Leads", icon: User, href: "/leads" },
+    { label: "Site Visits", icon: MapPin, href: "/site-visit" },
+    { label: "Projects", icon: FileText, href: "/projects" },
+    { label: "Quotations", icon: FileText, href: "/quotation" },
+    { label: "Finance", icon: CreditCard, href: "/finance" },
+    { label: "Payments", icon: CreditCard, href: "/payments" },
   ];
 
-  const filteredNavItems = allNavItems.filter((item) => {
+  const adminNavItems = [
+    { label: "Tools", icon: Zap, href: "/tools" },
+    { label: "Vendors", icon: Package, href: "/vendors" },
+    { label: "Inventory", icon: LayoutGrid, href: "/inventory" },
+    { label: "Master List", icon: Package, href: "/master-list" },
+    { label: "Organization", icon: Building2, href: "/organization" },
+  ];
+
+  const visibleMain = mainNavItems.filter((item) => {
     if (isAdmin) return true;
     return ["Tasks", "Leads", "Site Visits", "Projects", "Quotations"].includes(item.label);
   });
+
+  const visibleAdmin = isAdmin ? adminNavItems : [];
+
+  const userInitials =
+    session?.user?.name
+      ?.split(" ")
+      .map((n) => n[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase() || "U";
+
   return (
-    <aside className="w-full md:w-56 bg-transparent h-full flex flex-col border-none">
-      {/* Logo Section */}
-      <div className="hidden md:flex h-16 items-center px-4">
-        <Link href="/dashboard">
-          <AppLogo />
+    <aside className="hidden md:flex w-[220px] shrink-0 bg-[#13161F] border-r border-[#2A2D3E] h-full flex-col">
+      {/* Logo */}
+      <div className="h-16 flex items-center px-5 border-b border-[#2A2D3E] shrink-0">
+        <Link href="/dashboard" className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-lg bg-[#3D6FFF] flex items-center justify-center">
+            <span className="text-white font-bold text-sm">A</span>
+          </div>
+          <span className="text-[#F0F2FA] font-semibold text-sm tracking-wide">Atelier</span>
         </Link>
       </div>
 
-      <div className="px-4 max-lg:py-4 flex-1 overflow-y-auto custom-scrollbar">
-        <nav className="space-y-1.5">
-          {filteredNavItems.map((item) => (
-            <SidebarItem
-              key={item.label}
-              href={item.href}
-              icon={item.icon}
-              label={item.label}
-              active={pathname.startsWith(item.href)}
-            />
-          ))}
-        </nav>
-      </div>
+      {/* Navigation */}
+      <nav className="flex-1 overflow-y-auto custom-scrollbar px-3 py-4 space-y-1">
+        {/* Main section */}
+        <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#5C6080]">
+          Main
+        </p>
+        {visibleMain.map((item) => (
+          <SidebarItem
+            key={item.label}
+            href={item.href}
+            icon={item.icon}
+            label={item.label}
+            active={pathname.startsWith(item.href)}
+          />
+        ))}
 
-      {/* Footer Section */}
-      <div className="p-4 border-t border-stone-100 flex flex-col gap-1">
+        {/* Admin section */}
+        {visibleAdmin.length > 0 && (
+          <>
+            <div className="pt-4 pb-2">
+              <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#5C6080]">
+                Admin
+              </p>
+            </div>
+            {visibleAdmin.map((item) => (
+              <SidebarItem
+                key={item.label}
+                href={item.href}
+                icon={item.icon}
+                label={item.label}
+                active={pathname.startsWith(item.href)}
+              />
+            ))}
+          </>
+        )}
+      </nav>
+
+      {/* Footer */}
+      <div className="shrink-0 p-3 border-t border-[#2A2D3E] space-y-1">
+        <Link
+          href="/organization"
+          className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#9498B8] hover:bg-[#212436] hover:text-[#F0F2FA] transition-all group"
+        >
+          <Settings
+            className="w-[18px] h-[18px] text-[#5C6080] group-hover:text-[#9498B8]"
+            strokeWidth={1.5}
+          />
+          <span className="text-sm font-medium">Settings</span>
+        </Link>
+
+        {/* User chip */}
+        <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#212436] transition-all group cursor-pointer">
+          <div className="w-7 h-7 rounded-full bg-[#212436] border border-[#363A52] flex items-center justify-center shrink-0">
+            <span className="text-[10px] font-bold text-[#9498B8]">{userInitials}</span>
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-xs font-medium text-[#F0F2FA] truncate">
+              {session?.user?.name || "User"}
+            </p>
+            <p className="text-[10px] text-[#5C6080] truncate">{session?.user?.role || "Member"}</p>
+          </div>
+        </div>
+
         <form action={() => signOut({ callbackUrl: "/" })}>
-          <Button variant="ghost" className="rounded-xl hover:bg-red-400/10">
-            <LogOut className="h-5 w-5 text-red-500" />
-            Sign out
-          </Button>
+          <button
+            type="submit"
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#9498B8] hover:bg-[#2E1A1A] hover:text-[#F87171] transition-all group"
+          >
+            <LogOut className="w-[18px] h-[18px] shrink-0" strokeWidth={1.5} />
+            <span className="text-sm font-medium">Sign out</span>
+          </button>
         </form>
       </div>
     </aside>

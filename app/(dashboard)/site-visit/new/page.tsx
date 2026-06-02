@@ -32,16 +32,16 @@ export default function NewSiteVisitPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center p-20">
-        <Loader2 className="h-8 w-8 animate-spin text-slate-400" />
+        <Loader2 className="h-8 w-8 animate-spin text-[#9498B8]" />
       </div>
     );
   }
 
   if (!leadId && !editId) {
     return (
-      <div className="flex flex-col items-center justify-center p-20 border-2 border-dashed rounded-xl bg-slate-50/50">
+      <div className="flex flex-col items-center justify-center p-20 border-2 border-dashed rounded-xl bg-[#212436]/50">
         <h2 className="text-xl font-bold text-slate-800 mb-2">Identification Required</h2>
-        <p className="text-slate-500">
+        <p className="text-[#9498B8]">
           Please access this form through the appropriate Lead or Site Visit dashboard.
         </p>
       </div>
@@ -61,7 +61,7 @@ export default function NewSiteVisitPage() {
           <div className="flex gap-3">
             <Button
               variant="outline"
-              className="rounded-full px-6 text-slate-500 border-slate-200"
+              className="rounded-full px-6 text-[#9498B8] border-[#363A52]"
               onClick={() => router.back()}
             >
               <ArrowLeft className="w-4 h-4 mr-2" /> Back
@@ -76,7 +76,7 @@ export default function NewSiteVisitPage() {
           </div>
         }
       />
-      <div className="bg-slate-50/30 rounded-[32px] p-8 min-h-[calc(100vh-200px)]">
+      <div className="bg-[#212436]/30 rounded-[32px] p-8 min-h-[calc(100vh-200px)]">
         <SiteVisitForm
           ref={formRef}
           leadId={leadId || initialData?.leadId || ""}

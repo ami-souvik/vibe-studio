@@ -126,7 +126,7 @@ export function AgenticChatPanel() {
       )}
     >
       {/* Header - Newspaper Masthead Style */}
-      <div className="border-b-2 border-slate-900 p-4 flex items-center justify-between bg-white shrink-0">
+      <div className="border-b-2 border-slate-900 p-4 flex items-center justify-between bg-[#1A1D2B] shrink-0">
         <div className="flex items-center gap-3">
           <div className="bg-slate-900 p-1">
             <Command className="h-4 w-4 text-white" />
@@ -135,7 +135,7 @@ export function AgenticChatPanel() {
             <h3 className="font-serif font-black text-sm uppercase tracking-tighter leading-none">
               The Atelier Assistant
             </h3>
-            <p className="text-[9px] font-bold uppercase tracking-widest text-slate-400 mt-1 flex items-center gap-1">
+            <p className="text-[9px] font-bold uppercase tracking-widest text-[#9498B8] mt-1 flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" /> Agent
               Intelligence Active
             </p>
@@ -171,13 +171,13 @@ export function AgenticChatPanel() {
                 "p-4 text-sm leading-relaxed",
                 msg.role === "user"
                   ? "bg-slate-900 text-white font-medium"
-                  : "bg-white border-2 border-slate-900 text-slate-800 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.05)]"
+                  : "bg-[#1A1D2B] border-2 border-slate-900 text-slate-800 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.05)]"
               )}
             >
               {msg.toolCall && (
-                <div className="flex items-center gap-2 mb-2 pb-2 border-b border-slate-100">
-                  <Wrench className="w-3 h-3 text-slate-400" />
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                <div className="flex items-center gap-2 mb-2 pb-2 border-b border-[#2A2D3E]">
+                  <Wrench className="w-3 h-3 text-[#9498B8]" />
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#9498B8]">
                     Tool: {msg.toolCall.name.replace(/_/g, " ")}
                   </span>
                   <Badge
@@ -191,12 +191,12 @@ export function AgenticChatPanel() {
               {msg.content}
 
               {msg.toolResult && (
-                <div className="mt-4 pt-3 border-t border-slate-100">
+                <div className="mt-4 pt-3 border-t border-[#2A2D3E]">
                   {renderToolResult(msg.toolResult)}
                 </div>
               )}
             </div>
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-2 px-1">
+            <span className="text-[10px] font-bold text-[#9498B8] uppercase tracking-widest mt-2 px-1">
               {msg.role === "user" ? "Client" : "Atelier"} •{" "}
               {msg.timestamp.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
             </span>
@@ -204,7 +204,7 @@ export function AgenticChatPanel() {
         ))}
         {isLoading && (
           <div className="flex flex-col items-start max-w-[85%] pb-4">
-            <div className="p-4 bg-white border-2 border-slate-900 text-slate-400 italic text-xs animate-pulse shadow-[4px_4px_0px_0px_rgba(0,0,0,0.05)]">
+            <div className="p-4 bg-[#1A1D2B] border-2 border-slate-900 text-[#9498B8] italic text-xs animate-pulse shadow-[4px_4px_0px_0px_rgba(0,0,0,0.05)]">
               Atelier is drafting a response...
             </div>
           </div>
@@ -212,7 +212,7 @@ export function AgenticChatPanel() {
       </div>
 
       {/* Footer / Input Area */}
-      <div className="bg-white border-t-2 border-slate-900">
+      <div className="bg-[#1A1D2B] border-t-2 border-slate-900">
         <div className="relative group">
           <textarea
             value={input}
@@ -224,12 +224,12 @@ export function AgenticChatPanel() {
               }
             }}
             placeholder="Type a command or ask a question..."
-            className="w-full min-h-[100px] p-2 pr-12 text-sm bg-slate-50 border-2 border-slate-200 focus:border-slate-900 focus:ring-0 transition-all font-serif resize-none"
+            className="w-full min-h-[100px] p-2 pr-12 text-sm bg-[#212436] border-2 border-[#363A52] focus:border-slate-900 focus:ring-0 transition-all font-serif resize-none"
           />
           <div className="absolute bottom-4 right-2 flex flex-col gap-2">
             <Button
               onClick={handleSend}
-              className="py-2.5 px-1.5 bg-slate-900 text-white border-2 border-slate-900 hover:bg-white hover:text-slate-900"
+              className="py-2.5 px-1.5 bg-slate-900 text-white border-2 border-slate-900 hover:bg-[#1A1D2B] hover:text-slate-900"
             >
               <Send className="h-3 w-3" />
             </Button>
@@ -237,14 +237,14 @@ export function AgenticChatPanel() {
         </div>
         <div className="flex gap-4 mt-2 mb-3 px-4">
           <div className="flex items-center gap-1.5">
-            <Sparkles className="w-3 h-3 text-slate-300" />
-            <span className="text-[9px] font-bold uppercase tracking-widest text-slate-300">
+            <Sparkles className="w-3 h-3 text-[#5C6080]" />
+            <span className="text-[9px] font-bold uppercase tracking-widest text-[#5C6080]">
               Generative Draft
             </span>
           </div>
           <div className="flex items-center gap-1.5">
-            <LucideHistory className="w-3 h-3 text-slate-300" />
-            <span className="text-[9px] font-bold uppercase tracking-widest text-slate-300">
+            <LucideHistory className="w-3 h-3 text-[#5C6080]" />
+            <span className="text-[9px] font-bold uppercase tracking-widest text-[#5C6080]">
               Archival Context
             </span>
           </div>
@@ -281,10 +281,10 @@ function renderToolResult(result: unknown) {
   else if (entityType === "site-visit") path = `/site-visit/${entityId}`;
 
   return (
-    <div className="bg-slate-50 border border-slate-200 p-3 flex flex-col gap-2">
+    <div className="bg-[#212436] border border-[#363A52] p-3 flex flex-col gap-2">
       <div className="flex justify-between items-start">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-[#9498B8] mb-1">
             {entityType}
           </p>
           <p className="text-xs font-bold text-slate-900">

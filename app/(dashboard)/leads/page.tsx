@@ -23,7 +23,6 @@ import { Lead } from "@/types";
 import { Plus, Phone, MessageCircle, Search, Edit2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import {} from "sonner";
 import { LeadDialog } from "@/components/leads/lead-dialog";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { MobileCard } from "@/components/dashboard/mobile-card";
@@ -67,7 +66,7 @@ export default function LeadsPage() {
       actions={
         <>
           <Button onClick={() => setIsCreateDialogOpen(true)}>
-            <Plus className="w-4 h-4 mr-2" />
+            <Plus className="w-4 h-4" />
             Add Lead
           </Button>
           <LeadDialog
@@ -78,18 +77,18 @@ export default function LeadsPage() {
         </>
       }
     >
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-5">
         <div className="relative col-span-1 md:col-span-2">
-          <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#5C6080]" />
           <Input
             placeholder="Search by name or phone..."
-            className="pl-10 h-12 md:h-10"
+            className="pl-10"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
         <Select value={statusFilter} onValueChange={(val) => setStatusFilter(val)}>
-          <SelectTrigger className="h-12 md:h-10">
+          <SelectTrigger>
             <SelectValue placeholder="All Statuses" />
           </SelectTrigger>
           <SelectContent>
@@ -102,7 +101,7 @@ export default function LeadsPage() {
           </SelectContent>
         </Select>
         <Select value={sourceFilter} onValueChange={(val) => setSourceFilter(val)}>
-          <SelectTrigger className="h-12 md:h-10">
+          <SelectTrigger>
             <SelectValue placeholder="All Sources" />
           </SelectTrigger>
           <SelectContent>
@@ -114,45 +113,46 @@ export default function LeadsPage() {
           </SelectContent>
         </Select>
       </div>
+
       {loading ? (
-        <div className="py-20 text-center animate-pulse text-slate-400">Loading pipeline...</div>
+        <div className="py-20 text-center text-[#5C6080] animate-pulse">Loading pipeline...</div>
       ) : leads.length === 0 ? (
         <EmptyTable label="Leads" onAction={() => setIsCreateDialogOpen(true)} />
       ) : (
         <ResponsiveView
           desktop={
             <Table>
-              <TableHeader className="bg-slate-50/50 border-b">
+              <TableHeader>
                 <TableRow>
                   <TableHead>Lead Name</TableHead>
                   <TableHead>Contact Info</TableHead>
                   <TableHead>Source</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Follow-up</TableHead>
-                  <TableHead className="text-right pr-6">Actions</TableHead>
+                  <TableHead className="text-right pr-5">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {leads.map((lead) => (
                   <TableRow
                     key={lead.id}
-                    className="group hover:bg-slate-50/10 transition-colors cursor-pointer"
+                    className="cursor-pointer"
                     onClick={() => router.push(`/leads/${lead.id}`)}
                   >
                     <TableCell>
                       <Link href={`/leads/${lead.id}`} onClick={(e) => e.stopPropagation()}>
-                        <div className="font-bold text-zinc-900 underline hover:text-zinc-600 transition-colors">
+                        <div className="font-semibold text-[#F0F2FA] hover:text-[#7FA3FF] transition-colors">
                           {lead.name}
                         </div>
                       </Link>
-                      <div className="text-[10px] text-slate-300 font-mono">
+                      <div className="text-xs text-[#5C6080] font-mono mt-0.5">
                         {lead.id.slice(0, 8)}
                       </div>
                     </TableCell>
                     <TableCell>
-                      <div className="text-sm font-semibold text-slate-700">{lead.phone}</div>
+                      <div className="text-sm font-medium text-[#F0F2FA]">{lead.phone}</div>
                       {lead.email && (
-                        <div className="text-[10px] text-slate-400 font-medium">{lead.email}</div>
+                        <div className="text-xs text-[#9498B8] mt-0.5">{lead.email}</div>
                       )}
                     </TableCell>
                     <TableCell>
@@ -160,7 +160,6 @@ export default function LeadsPage() {
                         label={lead.source?.replace("_", " ") || "Referral"}
                         variant="zinc"
                         dot={false}
-                        className="bg-transparent border-slate-100"
                       />
                     </TableCell>
                     <TableCell>
@@ -183,24 +182,22 @@ export default function LeadsPage() {
                       {lead.next_follow_up ? (
                         <div className="flex flex-col">
                           <span
-                            className={`text-xs font-bold ${isOverdue(lead.next_follow_up) ? "text-red-500" : "text-slate-500"}`}
+                            className={`text-sm font-medium ${isOverdue(lead.next_follow_up) ? "text-[#F87171]" : "text-[#F0F2FA]"}`}
                           >
                             {new Date(lead.next_follow_up).toLocaleDateString()}
                           </span>
-                          <span className="text-[10px] text-slate-300 font-bold uppercase tracking-tighter">
-                            Next
-                          </span>
+                          <span className="text-xs text-[#5C6080]">Next</span>
                         </div>
                       ) : (
-                        <span className="text-xs text-slate-300 italic">No task</span>
+                        <span className="text-sm text-[#5C6080] italic">No task</span>
                       )}
                     </TableCell>
-                    <TableCell className="text-right pr-6">
-                      <div className="flex justify-end gap-2">
+                    <TableCell className="text-right pr-5">
+                      <div className="flex justify-end gap-1.5">
                         <Button
                           variant="ghost"
                           size="icon-sm"
-                          className="text-blue-600 bg-blue-50"
+                          className="text-[#5CA8FF] bg-[#1B2F52] hover:bg-[#1B2F52]/80"
                           asChild
                           onClick={(e) => e.stopPropagation()}
                         >
@@ -211,7 +208,7 @@ export default function LeadsPage() {
                         <Button
                           variant="ghost"
                           size="icon-sm"
-                          className="text-green-600 bg-green-50"
+                          className="text-[#4ADE80] bg-[#172E22] hover:bg-[#172E22]/80"
                           asChild
                           onClick={(e) => e.stopPropagation()}
                         >
@@ -226,7 +223,7 @@ export default function LeadsPage() {
                         <Button
                           variant="ghost"
                           size="icon-sm"
-                          className="text-slate-300 hover:text-zinc-900 hover:bg-slate-50"
+                          className="text-[#9498B8] hover:text-[#F0F2FA] hover:bg-[#212436]"
                           asChild
                           onClick={(e) => e.stopPropagation()}
                         >
@@ -269,7 +266,7 @@ export default function LeadsPage() {
                   value: (
                     <span
                       className={cn(
-                        isOverdue(lead.next_follow_up) ? "text-red-500" : "text-slate-900"
+                        isOverdue(lead.next_follow_up) ? "text-[#F87171]" : "text-[#F0F2FA]"
                       )}
                     >
                       {lead.next_follow_up
@@ -283,22 +280,20 @@ export default function LeadsPage() {
               actions={
                 <div className="flex gap-2">
                   <Button
-                    variant="outline"
+                    variant="ghost"
                     size="icon-sm"
-                    className="rounded-full h-8 w-8 text-blue-600 border-blue-100"
+                    className="text-[#5CA8FF] bg-[#1B2F52]"
                     asChild
-                    onClick={(e) => e.stopPropagation()}
                   >
                     <a href={`tel:${lead.phone}`}>
                       <Phone className="w-4 h-4" />
                     </a>
                   </Button>
                   <Button
-                    variant="outline"
+                    variant="ghost"
                     size="icon-sm"
-                    className="rounded-full h-8 w-8 text-green-600 border-green-100"
+                    className="text-[#4ADE80] bg-[#172E22]"
                     asChild
-                    onClick={(e) => e.stopPropagation()}
                   >
                     <a
                       href={`https://wa.me/${(lead.phone || "").replace(/\D/g, "")}`}

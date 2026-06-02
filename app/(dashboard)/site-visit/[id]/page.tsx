@@ -69,14 +69,14 @@ export default function SiteVisitDetailPage() {
     <div className="flex gap-3">
       <Button
         variant="ghost"
-        className="rounded-full px-6 text-slate-500 hover:text-zinc-900"
+        className="rounded-full px-6 text-slate-500 hover:text-[#F0F2FA]"
         onClick={() => router.back()}
       >
         <ArrowLeft className="h-4 w-4 mr-2" /> Back
       </Button>
       <Button
         variant="outline"
-        className="rounded-full border-slate-200 text-zinc-600 hover:bg-slate-50 transition-all px-6"
+        className="rounded-full border-slate-200 text-[#9498B8] hover:bg-slate-50 transition-all px-6"
         asChild
       >
         <Link href={`/site-visit/new?id=${visit.id}`}>
@@ -127,12 +127,12 @@ export default function SiteVisitDetailPage() {
         actions={headerActions}
       >
         <div className="flex items-center gap-6 mt-4">
-          <div className="flex items-center gap-2 px-3 py-1 bg-slate-50 text-[10px] font-bold uppercase tracking-widest text-slate-400 rounded-full border border-slate-100">
+          <div className="flex items-center gap-2 px-3 py-1 bg-slate-50 text-[10px] font-bold uppercase tracking-widest text-slate-400 rounded-full border border-[#2A2D3E]">
             <Calendar className="w-3.5 h-3.5 opacity-70" />
             <span>Recorded on {new Date(visit.createdAt).toLocaleDateString()}</span>
           </div>
           {visit.leadId && (
-            <div className="flex items-center gap-2 px-3 py-1 bg-zinc-900/5 text-[10px] font-bold uppercase tracking-widest text-zinc-600 rounded-full border border-zinc-100">
+            <div className="flex items-center gap-2 px-3 py-1 bg-zinc-900/5 text-[10px] font-bold uppercase tracking-widest text-[#9498B8] rounded-full border border-zinc-100">
               <Target className="w-3.5 h-3.5 opacity-70" />
               <span className="font-mono">SY-{visit.leadId.slice(-6).toUpperCase()}</span>
             </div>
@@ -144,8 +144,8 @@ export default function SiteVisitDetailPage() {
         {/* Main Content Area */}
         <div className="lg:col-span-8 space-y-8">
           {/* Property Summary Section */}
-          <Card className="rounded-[32px] border-slate-100 shadow-sm overflow-hidden bg-white">
-            <CardHeader className="bg-slate-50/50 py-4 px-8 border-b border-slate-100">
+          <Card className="rounded-[32px] border-[#2A2D3E] shadow-sm overflow-hidden bg-[#1A1D2B]">
+            <CardHeader className="bg-slate-50/50 py-4 px-8 border-b border-[#2A2D3E]">
               <CardTitle className="text-zinc-400 text-[10px] font-black uppercase tracking-[0.2em] flex items-center gap-2">
                 <Home className="w-4 h-4 text-zinc-300" />
                 01. Property Intelligence
@@ -156,7 +156,7 @@ export default function SiteVisitDetailPage() {
                 <Label className="text-[10px] uppercase text-slate-400 font-bold tracking-widest block mb-2">
                   Structure
                 </Label>
-                <p className="font-bold text-zinc-900 capitalize text-xl tracking-tight">
+                <p className="font-bold text-[#F0F2FA] capitalize text-xl tracking-tight">
                   {visit.propertyInfo.type}
                 </p>
               </div>
@@ -164,7 +164,7 @@ export default function SiteVisitDetailPage() {
                 <Label className="text-[10px] uppercase text-slate-400 font-bold tracking-widest block mb-2">
                   Config
                 </Label>
-                <p className="font-bold text-zinc-900 text-xl tracking-tight">
+                <p className="font-bold text-[#F0F2FA] text-xl tracking-tight">
                   {visit.propertyInfo.bhk} BHK
                 </p>
               </div>
@@ -172,7 +172,7 @@ export default function SiteVisitDetailPage() {
                 <Label className="text-[10px] uppercase text-slate-400 font-bold tracking-widest block mb-2">
                   Footprint
                 </Label>
-                <p className="font-bold text-zinc-900 text-xl tracking-tight font-mono">
+                <p className="font-bold text-[#F0F2FA] text-xl tracking-tight font-mono">
                   {visit.propertyInfo.area} SQFT
                 </p>
               </div>
@@ -180,20 +180,20 @@ export default function SiteVisitDetailPage() {
                 <Label className="text-[10px] uppercase text-slate-400 font-bold tracking-widest block mb-2">
                   Timeline
                 </Label>
-                <p className="font-bold text-zinc-900 text-xl tracking-tight flex items-center gap-2">
+                <p className="font-bold text-[#F0F2FA] text-xl tracking-tight flex items-center gap-2">
                   <Clock className="w-5 h-5 text-slate-200" /> {visit.timeline}
                 </p>
               </div>
             </CardContent>
-            <div className="p-6 bg-slate-50/30 border-t border-slate-100 flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-white border border-slate-100 flex items-center justify-center">
+            <div className="p-6 bg-slate-50/30 border-t border-[#2A2D3E] flex items-center gap-3">
+              <div className="w-8 h-8 rounded-full bg-[#1A1D2B] border border-[#2A2D3E] flex items-center justify-center">
                 <MapPin className="w-4 h-4 text-slate-400" />
               </div>
               <div>
                 <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-widest">
                   Site Location
                 </span>
-                <span className="text-sm font-bold text-zinc-600">
+                <span className="text-sm font-bold text-[#9498B8]">
                   {visit.propertyInfo.location}
                 </span>
               </div>
@@ -206,7 +206,7 @@ export default function SiteVisitDetailPage() {
               <div className="flex items-center gap-3">
                 <div className="w-2 h-8 bg-zinc-900 rounded-full"></div>
                 <div>
-                  <h3 className="text-lg font-bold text-zinc-900 tracking-tight">
+                  <h3 className="text-lg font-bold text-[#F0F2FA] tracking-tight">
                     Detailed Scope of Work
                   </h3>
                   <p className="text-xs text-slate-400 font-medium tracking-wide">
@@ -226,15 +226,15 @@ export default function SiteVisitDetailPage() {
               {visit.measurements?.map((m, i: number) => (
                 <Card
                   key={i}
-                  className="rounded-[24px] border-slate-100 shadow-sm overflow-hidden bg-white hover:shadow-md transition-all duration-300"
+                  className="rounded-[24px] border-[#2A2D3E] shadow-sm overflow-hidden bg-[#1A1D2B] hover:shadow-md transition-all duration-300"
                 >
-                  <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 p-6 bg-slate-50/30">
+                  <CardHeader className="flex flex-row items-center justify-between border-b border-[#2A2D3E] p-6 bg-slate-50/30">
                     <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 rounded-xl bg-white border border-slate-100 shadow-sm flex items-center justify-center font-bold text-zinc-900 text-sm">
+                      <div className="w-10 h-10 rounded-xl bg-[#1A1D2B] border border-[#2A2D3E] shadow-sm flex items-center justify-center font-bold text-[#F0F2FA] text-sm">
                         {String(i + 1).padStart(2, "0")}
                       </div>
                       <div>
-                        <div className="font-bold text-zinc-900 uppercase text-xs tracking-widest">
+                        <div className="font-bold text-[#F0F2FA] uppercase text-xs tracking-widest">
                           {m.room}
                         </div>
                         <div className="text-[9px] font-black tracking-[0.2em] text-slate-400 uppercase mt-0.5">
@@ -253,24 +253,24 @@ export default function SiteVisitDetailPage() {
                       {m.requirements?.options?.map((opt: string) => (
                         <div
                           key={opt}
-                          className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-100 rounded-xl text-zinc-600 text-[10px] font-bold uppercase tracking-tight shadow-sm hover:border-zinc-200 transition-colors"
+                          className="flex items-center gap-2 px-4 py-2 bg-[#1A1D2B] border border-[#2A2D3E] rounded-xl text-[#9498B8] text-[10px] font-bold uppercase tracking-tight shadow-sm hover:border-zinc-200 transition-colors"
                         >
-                          <CheckCircle className="w-3.5 h-3.5 text-zinc-900" />
+                          <CheckCircle className="w-3.5 h-3.5 text-[#F0F2FA]" />
                           {opt}
                         </div>
                       ))}
                       {(!m.requirements?.options || m.requirements.options.length === 0) && (
-                        <span className="text-[10px] font-bold uppercase text-slate-300 italic">
+                        <span className="text-[10px] font-bold uppercase text-[#5C6080] italic">
                           No specific options mapped
                         </span>
                       )}
                     </div>
                     {m.requirements?.notes && (
-                      <div className="p-6 bg-slate-50 rounded-2xl border border-slate-100 relative group/note overflow-hidden">
-                        <div className="absolute top-0 right-0 p-3 bg-white/50 border-bl rounded-bl-xl text-[8px] font-black uppercase text-slate-300 tracking-[0.2em]">
+                      <div className="p-6 bg-slate-50 rounded-2xl border border-[#2A2D3E] relative group/note overflow-hidden">
+                        <div className="absolute top-0 right-0 p-3 bg-[#1A1D2B]/50 border-bl rounded-bl-xl text-[8px] font-black uppercase text-[#5C6080] tracking-[0.2em]">
                           Technical Note
                         </div>
-                        <p className="text-sm text-zinc-600 leading-relaxed font-medium whitespace-pre-line relative z-10">
+                        <p className="text-sm text-[#9498B8] leading-relaxed font-medium whitespace-pre-line relative z-10">
                           &quot;{m.requirements.notes}&quot;
                         </p>
                       </div>
@@ -285,7 +285,7 @@ export default function SiteVisitDetailPage() {
         {/* Sidebar / Secondary Content Area */}
         <aside className="lg:col-span-4 space-y-8 sticky top-8">
           {/* Field Data Card */}
-          <Card className="rounded-[32px] border-slate-100 shadow-sm overflow-hidden bg-white">
+          <Card className="rounded-[32px] border-[#2A2D3E] shadow-sm overflow-hidden bg-[#1A1D2B]">
             <CardHeader className="p-8 pb-4">
               <CardTitle className="text-slate-400 text-[10px] font-black uppercase tracking-[0.3em] flex items-center gap-2">
                 <Palette className="w-4 h-4 text-indigo-500" />
@@ -299,7 +299,7 @@ export default function SiteVisitDetailPage() {
                 </Label>
                 <div className="relative">
                   <Quote className="absolute -top-4 -left-4 h-12 w-12 text-slate-50" />
-                  <div className="relative text-2xl font-black italic tracking-tighter leading-tight text-zinc-900 uppercase">
+                  <div className="relative text-2xl font-black italic tracking-tighter leading-tight text-[#F0F2FA] uppercase">
                     &quot;{visit.preferences.style}&quot;
                   </div>
                 </div>
@@ -310,7 +310,7 @@ export default function SiteVisitDetailPage() {
                   <Label className="text-[10px] uppercase text-slate-400 font-black tracking-widest block mb-3">
                     Internal Narrative
                   </Label>
-                  <p className="text-zinc-600 leading-relaxed text-xs font-medium italic p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                  <p className="text-[#9498B8] leading-relaxed text-xs font-medium italic p-4 bg-slate-50 rounded-2xl border border-[#2A2D3E]">
                     {visit.notes}
                   </p>
                 </div>
@@ -324,7 +324,7 @@ export default function SiteVisitDetailPage() {
               <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
                 <ImageIcon className="w-4 h-4 text-slate-400" />
               </div>
-              <h3 className="text-xs font-black uppercase tracking-[0.2em] text-zinc-900">
+              <h3 className="text-xs font-black uppercase tracking-[0.2em] text-[#F0F2FA]">
                 Media & Field Uploads
               </h3>
             </div>
@@ -337,7 +337,7 @@ export default function SiteVisitDetailPage() {
             />
           </div>
 
-          <Card className="rounded-[32px] border-slate-100 shadow-sm bg-slate-50/50 p-8 border-dashed">
+          <Card className="rounded-[32px] border-[#2A2D3E] shadow-sm bg-slate-50/50 p-8 border-dashed">
             <div className="flex items-center gap-3 text-slate-400">
               <FileText className="w-5 h-5 opacity-50" />
               <span className="text-[10px] font-bold uppercase tracking-widest">Audit Trails</span>

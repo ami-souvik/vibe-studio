@@ -55,7 +55,7 @@ export default function SiteVisitsPage() {
       description="Log and track on-field property measurements and requirements."
     >
       {loading ? (
-        <div className="py-20 text-center animate-pulse text-slate-400 font-medium tracking-widest uppercase text-xs">
+        <div className="py-20 text-center animate-pulse text-[#9498B8] font-medium tracking-widest uppercase text-xs">
           Surveying archives...
         </div>
       ) : visits.length === 0 ? (
@@ -76,21 +76,21 @@ export default function SiteVisitsPage() {
                 {visits.map((visit) => (
                   <TableRow
                     key={visit.id}
-                    className="hover:bg-slate-50/50 transition-colors group cursor-pointer"
+                    className="hover:bg-[#212436]/50 transition-colors group cursor-pointer"
                     onClick={() => router.push(`/site-visit/${visit.id}`)}
                   >
-                    <TableCell className="py-6 font-bold text-zinc-900 pl-6">
+                    <TableCell className="py-6 font-bold text-[#F0F2FA] pl-6">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center shrink-0 border border-slate-100 text-slate-400">
+                        <div className="w-8 h-8 rounded-lg bg-[#212436] flex items-center justify-center shrink-0 border border-[#2A2D3E] text-[#9498B8]">
                           <MapPin className="w-4 h-4" />
                         </div>
                         <div className="flex flex-col">
                           <Link href={`/site-visit/${visit.id}`}>
-                            <div className="text-sm font-bold text-zinc-900 underline hover:text-zinc-600 transition-colors">
+                            <div className="text-sm font-bold text-[#F0F2FA] underline hover:text-zinc-600 transition-colors">
                               {visit.propertyInfo.location}
                             </div>
                           </Link>
-                          <div className="text-[10px] text-slate-400 font-mono mt-0.5">
+                          <div className="text-[10px] text-[#9498B8] font-mono mt-0.5">
                             {visit.id.slice(0, 12).toUpperCase()}
                           </div>
                         </div>
@@ -102,13 +102,13 @@ export default function SiteVisitsPage() {
                           label={`${visit.propertyInfo.bhk} BHK`}
                           variant="zinc"
                           dot={false}
-                          className="bg-slate-50 text-[10px]"
+                          className="bg-[#212436] text-[10px]"
                         />
                         <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">
                           {visit.propertyInfo.type}
                         </span>
                       </div>
-                      <div className="text-xs text-slate-400 mt-1 font-bold">
+                      <div className="text-xs text-[#9498B8] mt-1 font-bold">
                         {visit.propertyInfo.area} sqft
                       </div>
                     </TableCell>
@@ -123,7 +123,7 @@ export default function SiteVisitsPage() {
                         <Button
                           variant="ghost"
                           size="icon-sm"
-                          className="text-blue-600 bg-blue-50 transition-all rounded-full"
+                          className="text-[#5CA8FF] bg-[#1B2F52] transition-all rounded-full"
                           asChild
                           onClick={(e) => e.stopPropagation()}
                           title="View Details"
@@ -135,7 +135,7 @@ export default function SiteVisitsPage() {
                         <Button
                           variant="ghost"
                           size="icon-sm"
-                          className="text-red-600 bg-red-50 transition-all rounded-full"
+                          className="text-[#F87171] bg-[#2E1A1A] transition-all rounded-full"
                           onClick={(e) => handleDeleteClick(visit, e)}
                           title="Delete Survey"
                         >
@@ -153,7 +153,7 @@ export default function SiteVisitsPage() {
               key={visit.id}
               title={visit.propertyInfo.location}
               subtitle={`${visit.propertyInfo.bhk} BHK • ${visit.propertyInfo.type}`}
-              headerIcon={<Home className="h-5 w-5 text-slate-400" />}
+              headerIcon={<Home className="h-5 w-5 text-[#9498B8]" />}
               status={
                 <StatusBadge
                   label={visit.projectId ? "Project" : "Lead"}
@@ -169,7 +169,7 @@ export default function SiteVisitsPage() {
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    className="h-8 w-8 text-blue-600 bg-blue-50 rounded-full"
+                    className="h-8 w-8 text-[#5CA8FF] bg-[#1B2F52] rounded-full"
                     asChild
                     onClick={(e) => e.stopPropagation()}
                   >
@@ -180,7 +180,7 @@ export default function SiteVisitsPage() {
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    className="h-8 w-8 text-red-600 bg-red-50 rounded-full"
+                    className="h-8 w-8 text-[#F87171] bg-[#2E1A1A] rounded-full"
                     onClick={(e) => handleDeleteClick(visit, e)}
                   >
                     <Trash className="w-4 h-4" />

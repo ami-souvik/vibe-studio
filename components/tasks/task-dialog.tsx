@@ -96,7 +96,7 @@ export function TaskDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl rounded-none border-2 border-slate-900 shadow-none bg-white p-0 overflow-hidden">
+      <DialogContent className="max-w-xl rounded-none border-2 border-slate-900 shadow-none bg-[#1A1D2B] p-0 overflow-hidden">
         <DialogHeader className="p-6 bg-slate-900 text-white">
           <DialogTitle className="text-xl font-bold uppercase tracking-widest flex items-center gap-2">
             <Plus className="w-5 h-5 opacity-50" />
@@ -107,13 +107,13 @@ export function TaskDialog({
         <form onSubmit={handleSubmit(onSubmit)} className="p-8 space-y-6">
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
                 Target Objective
               </Label>
               <Input
                 {...register("title")}
                 placeholder="e.g. Electrical Layout Implementation"
-                className="h-12 rounded-none border-slate-200 focus:border-slate-900 transition-colors"
+                className="h-12 rounded-none border-[#363A52] focus:border-slate-900 transition-colors"
                 required
               />
               {errors.title && (
@@ -125,21 +125,21 @@ export function TaskDialog({
 
             <div className="grid grid-cols-2 gap-6">
               <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
                   Target Completion Date
                 </Label>
                 <Input
                   type="date"
                   {...register("dueDate")}
-                  className="h-12 rounded-none border-slate-200"
+                  className="h-12 rounded-none border-[#363A52]"
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
                   Strategic Monitor
                 </Label>
                 <Select {...register("assigned_to")}>
-                  <SelectTrigger className="pl-10 h-12 rounded-none border-slate-200 focus:border-slate-900 transition-colors bg-slate-50/10">
+                  <SelectTrigger className="pl-10 h-12 rounded-none border-[#363A52] focus:border-slate-900 transition-colors bg-[#212436]/10">
                     <SelectValue placeholder="Select monitor" />
                   </SelectTrigger>
                   <SelectContent>
@@ -150,8 +150,8 @@ export function TaskDialog({
             </div>
 
             <div className="space-y-4 pt-2">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <div className="flex items-center justify-between border-b border-[#2A2D3E] pb-2">
+                <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
                   Operational workflow steps
                 </Label>
                 <Button
@@ -166,7 +166,7 @@ export function TaskDialog({
               </div>
               <div className="space-y-3 max-h-[180px] overflow-y-auto pr-2 styled-scrollbar">
                 {fields.length === 0 && (
-                  <div className="text-center py-4 border border-dashed border-slate-200 text-[10px] text-slate-400 font-bold uppercase tracking-widest bg-slate-50/50">
+                  <div className="text-center py-4 border border-dashed border-[#363A52] text-[10px] text-[#9498B8] font-bold uppercase tracking-widest bg-[#212436]/50">
                     No granular steps defined
                   </div>
                 )}
@@ -178,7 +178,7 @@ export function TaskDialog({
                     <Input
                       {...register(`subtasks.${index}.title` as const)}
                       placeholder={`Step ${index + 1}...`}
-                      className="h-10 rounded-none border-slate-200 focus:border-slate-900 text-sm"
+                      className="h-10 rounded-none border-[#363A52] focus:border-slate-900 text-sm"
                     />
                     <Button
                       type="button"
@@ -195,18 +195,18 @@ export function TaskDialog({
             </div>
 
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
                 Technical Narrative / Constraint
               </Label>
               <Textarea
                 {...register("notes")}
                 placeholder="Documentation regarding methodology or blocking issues..."
-                className="min-h-[100px] rounded-none border-slate-200 focus:border-slate-900 resize-none text-sm"
+                className="min-h-[100px] rounded-none border-[#363A52] focus:border-slate-900 resize-none text-sm"
               />
             </div>
           </div>
 
-          <DialogFooter className="border-t border-slate-100 pt-6">
+          <DialogFooter className="border-t border-[#2A2D3E] pt-6">
             <Button
               type="button"
               variant="ghost"
