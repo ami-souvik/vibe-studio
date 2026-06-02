@@ -1,5 +1,6 @@
 import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
 import { UpdateCommand, DeleteCommand } from "@aws-sdk/lib-dynamodb";
+import { taskUpdateSchema } from "@/lib/validations";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth/auth-options";
 
@@ -11,6 +12,12 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     const resolvedParams = await params;
     const id = resolvedParams.id;
     const body = await req.json();
+
+    const result = taskUpdateSchema.safeParse(body);
+    if (!result.success) {
+      return Response.json({ error: result.error.issues }, { status: 400 });
+    }
+
     const {
       status,
       parentPK,
@@ -21,7 +28,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       taskType,
       subtasks,
       documents,
-    } = body;
+    } = result.data;
 
     const PK =
       parentPK ||
@@ -90,6 +97,9 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     return new Response("Internal Server Error", { status: 500 });
   }
 }
+
+// PATCH is used for simple status toggles from the UI (PUT handles full updates)
+export const PATCH = PUT;
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {

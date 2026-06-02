@@ -8,29 +8,32 @@ export interface User {
   createdAt: string;
 }
 
-export type LeadStatus = "NEW" | "CONTACTED" | "QUALIFIED" | "CONVERTED" | "LOST";
+export type LeadStatus = "new" | "contacted" | "qualified" | "converted" | "rejected";
+
+export type LeadSource = "facebook_ads" | "whatsapp" | "referral" | "other";
 
 export interface Lead {
   id: string;
   name: string;
   phone: string;
-  city: string;
+  email?: string;
+  city?: string;
   budgetRange?: string;
   propertyType?: string;
-  source: "WEBSITE" | "WHATSAPP" | "PHONE";
+  source: LeadSource;
   status: LeadStatus;
   projectId?: string;
+  lead_score?: number;
+  location?: string;
+  notes?: string;
+  last_contacted_at?: string;
+  next_follow_up?: string;
+  rejected_reason?: string;
   createdAt: string;
   updatedAt: string;
 }
 
-export type ProjectStatus =
-  | "LEAD"
-  | "QUOTATION"
-  | "CONFIRMED"
-  | "EXECUTION"
-  | "COMPLETED"
-  | "DROPPED";
+export type ProjectStatus = "planning" | "in_progress" | "completed";
 
 export interface Project {
   id: string;

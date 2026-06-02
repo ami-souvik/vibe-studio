@@ -20,7 +20,7 @@ import {
   SelectItem,
 } from "@/components/ui/core";
 import { Lead } from "@/types";
-import { Plus, Phone, MessageCircle, Search, Edit2 } from "lucide-react";
+import { Leaf, Phone, MessageCircle, Search, Edit2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { LeadDialog } from "@/components/leads/lead-dialog";
@@ -66,7 +66,7 @@ export default function LeadsPage() {
       actions={
         <>
           <Button onClick={() => setIsCreateDialogOpen(true)}>
-            <Plus className="w-4 h-4" />
+            <Leaf className="w-4 h-4" />
             Add Lead
           </Button>
           <LeadDialog

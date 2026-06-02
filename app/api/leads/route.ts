@@ -88,18 +88,19 @@ export async function POST(req: Request) {
     };
 
     const taskItem = {
-      PK: `TASK#${taskId}`,
+      PK: `LEAD#${id}`,
       SK: `TASK#${taskId}`,
       GSI1PK: `USER#${userId}`,
-      GSI1SK: `TASK#pending#${dueDate}`,
+      GSI1SK: `TASK#open#${dueDate}`,
       id: taskId,
       entityType: "lead",
       entityId: id,
       title: "Initial contact",
       dueDate: dueDate,
-      status: "pending",
+      status: "open",
       assigned_to: userId,
       createdAt: now,
+      updatedAt: now,
     };
 
     // Use BatchWrite to ensure both are created (or just two Puts)

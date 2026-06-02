@@ -6,7 +6,7 @@ import { Slot } from "radix-ui";
 import { cn } from "../../lib/utils";
 
 const buttonVariants = cva(
-  "cursor-pointer focus-visible:ring-2 focus-visible:ring-[#3D6FFF]/50 aria-invalid:ring-[#F87171]/20 aria-invalid:border-[#F87171] rounded-xl border border-transparent font-medium text-sm inline-flex items-center justify-center whitespace-nowrap transition-all duration-150 disabled:pointer-events-none disabled:opacity-40 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none shrink-0 [&_svg]:shrink-0 outline-none select-none",
+  "cursor-pointer focus-visible:ring-2 focus-visible:ring-[#3D6FFF]/50 aria-invalid:ring-[#F87171]/20 aria-invalid:border-[#F87171] border border-transparent font-medium text-sm inline-flex items-center justify-center whitespace-nowrap transition-all duration-150 disabled:pointer-events-none disabled:opacity-40 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none shrink-0 [&_svg]:shrink-0 outline-none select-none",
   {
     variants: {
       variant: {
@@ -19,7 +19,7 @@ const buttonVariants = cva(
         link: "text-[#7FA3FF] underline-offset-4 hover:underline border-none",
       },
       size: {
-        default: "h-10 px-5 gap-2",
+        default: "h-8 px-5 gap-2",
         xs: "h-7 px-3 text-xs",
         sm: "h-9 px-4 text-sm",
         lg: "h-11 px-8 text-base",

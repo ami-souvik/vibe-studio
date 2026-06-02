@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button } from "shared";
+import { Button, PageLayout } from "shared";
 import {
   Table,
   TableBody,
@@ -17,8 +17,6 @@ import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/core";
 import { toast } from "sonner";
 
-import { PageHeader } from "@/components/dashboard/page-header";
-import { PageContainer } from "@/components/dashboard/page-container";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { MobileCard } from "@/components/dashboard/mobile-card";
 import { ResponsiveView } from "@/components/dashboard/responsive-view";
@@ -88,20 +86,18 @@ export default function PaymentsPage() {
   });
 
   return (
-    <PageContainer>
-      <PageHeader
-        title="Capital Flow"
-        description="Manage project milestones and financial incoming ledger."
-        actions={
-          <Button asChild className="rounded-full">
-            <Link href="/payments/new">
-              <Plus className="w-4 h-4 mr-2" />
-              Record Payment
-            </Link>
-          </Button>
-        }
-      />
-
+    <PageLayout
+      title="Capital Flow"
+      description="Manage project milestones and financial incoming ledger."
+      actions={
+        <Button asChild className="rounded-full">
+          <Link href="/payments/new">
+            <Plus className="w-4 h-4 mr-2" />
+            Record Payment
+          </Link>
+        </Button>
+      }
+    >
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         <div className="relative col-span-1 md:col-span-2">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -258,6 +254,6 @@ export default function PaymentsPage() {
           ))}
         />
       )}
-    </PageContainer>
+    </PageLayout>
   );
 }

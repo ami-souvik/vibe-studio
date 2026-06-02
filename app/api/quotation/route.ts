@@ -1,5 +1,6 @@
 import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
 import { PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { quotationSchema } from "@/lib/validations";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth/auth-options";
 import crypto from "crypto";
@@ -10,10 +11,22 @@ export async function POST(req: Request) {
     if (!session) return new Response("Unauthorized", { status: 401 });
 
     const body = await req.json();
+    const result = quotationSchema.safeParse(body);
+
+    if (!result.success) {
+      return Response.json({ error: result.error.issues }, { status: 400 });
+    }
+
+    const data = result.data;
+
+    if (!data.projectId && !data.leadId) {
+      return Response.json({ error: "projectId or leadId is required" }, { status: 400 });
+    }
+
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
 
-    const parentId = body.leadId ? `LEAD#${body.leadId}` : `PROJECT#${body.projectId}`;
+    const parentId = data.leadId ? `LEAD#${data.leadId}` : `PROJECT#${data.projectId}`;
     const SK = `QUOTATION#${id}`;
 
     const newQuotation = {
@@ -22,7 +35,7 @@ export async function POST(req: Request) {
       GSI1PK: `QUOTATION`,
       GSI1SK: id,
       id,
-      ...body,
+      ...data,
       createdAt: now,
       updatedAt: now,
     };
