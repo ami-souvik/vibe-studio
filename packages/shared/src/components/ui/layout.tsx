@@ -163,7 +163,7 @@ export function PageLayout({
   headerClassName,
 }: PageLayoutProps) {
   return (
-    <div className={cn("min-h-full bg-[#0C0E14] p-6 font-sans", className)}>
+    <div className={cn("flex-1 overflow-y-auto bg-[#0C0E14] p-6 font-sans", className)}>
       <div className={cn("mx-auto", maxWidth)}>
         {/* Header */}
         <div
