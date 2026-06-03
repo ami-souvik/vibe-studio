@@ -317,7 +317,7 @@ export default function MasterListPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search master items..."
-            className="pl-10 h-12 rounded-xl border-[#363A52] bg-[#1A1D2B] shadow-sm"
+            className="pl-10"
           />
         </div>
 

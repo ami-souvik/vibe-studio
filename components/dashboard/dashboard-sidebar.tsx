@@ -95,7 +95,7 @@ export function DashboardSidebar() {
     <aside className="hidden md:flex w-[220px] shrink-0 bg-[#13161F] border-r border-[#2A2D3E] h-full flex-col">
       {/* Logo */}
       <div className="h-12 flex items-center px-5 border-b border-[#2A2D3E] shrink-0">
-        <Link href="/dashboard" className="flex items-center gap-2.5">
+        <Link href="/tasks" className="flex items-center gap-2.5">
           <div className="size-6 rounded bg-[var(--accent-default)] flex items-center justify-center">
             <span className="text-white font-bold">A</span>
           </div>
@@ -142,17 +142,6 @@ export function DashboardSidebar() {
 
       {/* Footer */}
       <div className="shrink-0 p-3 border-t border-[#2A2D3E] space-y-1">
-        <Link
-          href="/organization"
-          className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#9498B8] hover:bg-[#212436] hover:text-[#F0F2FA] transition-all group"
-        >
-          <Settings
-            className="w-[18px] h-[18px] text-[#5C6080] group-hover:text-[#9498B8]"
-            strokeWidth={1.5}
-          />
-          <span className="text-sm font-medium">Settings</span>
-        </Link>
-
         {/* User chip */}
         <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#212436] transition-all group cursor-pointer">
           <div className="w-7 h-7 rounded-full bg-[#212436] border border-[#363A52] flex items-center justify-center shrink-0">

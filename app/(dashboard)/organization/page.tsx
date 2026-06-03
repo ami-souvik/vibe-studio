@@ -115,8 +115,8 @@ export default function OrganizationPage() {
       title="Organization Settings"
       description="Company info, legal templates, and payment milestones — injected into every quotation."
       actions={
-        <Button onClick={handleSave} disabled={saving} className="rounded-full px-6">
-          {saving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="size-4" />}
+        <Button onClick={handleSave} disabled={saving}>
+          {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
           {saving ? "Saving..." : "Save Changes"}
         </Button>
       }
@@ -134,7 +134,7 @@ export default function OrganizationPage() {
                   : "text-[#5C6080] hover:text-[#9498B8] hover:bg-[#1A1D2B]"
               }`}
             >
-              <item.icon className="w-4 h-4 shrink-0" />
+              <item.icon className="size-4 shrink-0" />
               {item.label}
             </button>
           ))}
@@ -392,7 +392,7 @@ export default function OrganizationPage() {
                           setConfig({ ...config, paymentMilestones: updated });
                         }}
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="size-4" />
                       </Button>
                     </div>
                   ))}
@@ -413,7 +413,7 @@ export default function OrganizationPage() {
                       })
                     }
                   >
-                    <Plus className="w-4 h-4 mr-1.5" /> Add Milestone
+                    <Plus className="size-4 mr-1.5" /> Add Milestone
                   </Button>
 
                   <span
