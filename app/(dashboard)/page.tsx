@@ -12,8 +12,8 @@ import {
   DollarSign,
   Landmark,
   MapPin,
-  Loader2,
 } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "shared";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { PageContainer } from "@/components/dashboard/page-container";
@@ -120,11 +120,7 @@ export default function DashboardPage() {
                 {stat.label}
               </p>
               <h3 className="text-2xl font-bold text-[#F0F2FA] leading-none">
-                {stat.value === null ? (
-                  <Loader2 className="w-5 h-5 animate-spin text-[#5C6080]" />
-                ) : (
-                  stat.value
-                )}
+                {stat.value === null ? <Skeleton className="h-7 w-20 mt-1" /> : stat.value}
               </h3>
               <p className="text-xs text-[#5C6080] pt-1">{stat.trend}</p>
             </div>
@@ -153,8 +149,10 @@ export default function DashboardPage() {
 
           <div className="bg-[#1A1D2B] border border-[#2A2D3E] rounded-2xl overflow-hidden">
             {statsLoading ? (
-              <div className="flex items-center justify-center py-12">
-                <Loader2 className="w-6 h-6 animate-spin text-[#5C6080]" />
+              <div className="p-4 space-y-3">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <Skeleton key={i} className="h-10 w-full rounded-lg" />
+                ))}
               </div>
             ) : (
               [

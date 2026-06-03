@@ -114,14 +114,15 @@ export function DocumentSection({
           <label htmlFor="doc-upload" className="block w-full sm:w-auto">
             <div
               className={cn(
-                "cursor-pointer h-10 px-6 text-[10px] bg-zinc-900 border border-zinc-900 text-white flex items-center justify-center font-bold uppercase tracking-[0.15em] transition-all hover:bg-zinc-800 rounded-full shadow-md active:scale-95",
+                "cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--primary)]/50 aria-invalid:ring-[#F87171]/20 aria-invalid:border-[#F87171] border border-transparent font-medium text-sm inline-flex items-center justify-center whitespace-nowrap transition-all duration-150 disabled:pointer-events-none disabled:opacity-40 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none shrink-0 [&_svg]:shrink-0 outline-none select-none",
+                "px-3 py-1.5 gap-2 bg-[var(--primary)] text-white hover:opacity-90 shadow-none border-none",
                 (uploading || isUpdating) && "opacity-50 pointer-events-none"
               )}
             >
               {uploading ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin mr-2" />
+                <Loader2 className="size-4 animate-spin" />
               ) : (
-                <Plus className="w-3.5 h-3.5 mr-2" />
+                <Plus className="size-4" />
               )}
               {uploading ? "Uploading..." : "Upload New"}
             </div>
@@ -170,7 +171,7 @@ export function DocumentSection({
                   className="flex-1 sm:flex-none h-9 rounded-full border-[#363A52] text-[#9498B8] hover:text-[#F0F2FA] hover:bg-[#1A1D2B] hover:border-slate-300 text-[10px] uppercase font-bold tracking-widest px-5 shadow-sm bg-[#1A1D2B]"
                   onClick={() => handleDownload(d)}
                 >
-                  <Download className="w-3.5 h-3.5 mr-2" /> View
+                  <Download className="size-4 mr-2" /> View
                 </Button>
                 <Button
                   variant="ghost"

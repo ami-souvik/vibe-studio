@@ -6,6 +6,7 @@ import { Button } from "shared";
 import { Card, CardContent, CardHeader, CardTitle, Input } from "@/components/ui/core";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle2, Circle, Clock, Plus, Loader2 } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function TaskList({
   entityId,
@@ -63,7 +64,14 @@ export function TaskList({
     }
   };
 
-  if (loading) return <div>Loading tasks...</div>;
+  if (loading)
+    return (
+      <div className="space-y-2 p-1">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <Skeleton key={i} className="h-10 w-full rounded-xl" />
+        ))}
+      </div>
+    );
 
   return (
     <Card className="border-none shadow-none bg-transparent">

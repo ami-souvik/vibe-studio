@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAccent } from "@/components/accent-provider";
+import { PageSkeleton } from "@/components/ui/skeleton";
 
 interface PaymentMilestone {
   label: string;
@@ -107,13 +108,7 @@ export default function OrganizationPage() {
     { id: "documents", label: "Document Config", icon: FileText },
   ];
 
-  if (loading) {
-    return (
-      <div className="flex-1 flex items-center justify-center bg-black">
-        <Loader2 className="w-6 h-6 animate-spin text-[#5C6080]" />
-      </div>
-    );
-  }
+  if (loading) return <PageSkeleton cards={3} />;
 
   return (
     <PageLayout
@@ -121,11 +116,7 @@ export default function OrganizationPage() {
       description="Company info, legal templates, and payment milestones — injected into every quotation."
       actions={
         <Button onClick={handleSave} disabled={saving} className="rounded-full px-6">
-          {saving ? (
-            <Loader2 className="w-4 h-4 animate-spin mr-2" />
-          ) : (
-            <Save className="w-4 h-4 mr-2" />
-          )}
+          {saving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="size-4" />}
           {saving ? "Saving..." : "Save Changes"}
         </Button>
       }

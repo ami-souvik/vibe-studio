@@ -26,6 +26,7 @@ import { ResponsiveView } from "@/components/dashboard/responsive-view";
 import { InventoryDialog } from "@/components/inventory/inventory-dialog";
 import { useSession } from "next-auth/react";
 import { EmptyTable } from "@/components/layout/empty-table";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -101,7 +102,7 @@ export default function InventoryPage() {
         isAdmin && (
           <>
             <Button onClick={() => setIsCreateDialogOpen(true)}>
-              <Plus className="w-4 h-4 mr-2" />
+              <Plus className="size-4" />
               Add Item
             </Button>
             <InventoryDialog
@@ -139,7 +140,11 @@ export default function InventoryPage() {
       </div>
 
       {loading ? (
-        <div className="py-20 text-center text-[#5C6080] animate-pulse">Syncing stock data...</div>
+        <div className="space-y-2 mt-2">
+          {Array.from({ length: 7 }).map((_, i) => (
+            <Skeleton key={i} className="h-14 w-full rounded-xl" />
+          ))}
+        </div>
       ) : inventory.length === 0 ? (
         <EmptyTable label="Inventory" onAction={() => setIsCreateDialogOpen(true)} />
       ) : (

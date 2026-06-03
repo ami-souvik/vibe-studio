@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { EmptyTable } from "@/components/layout/empty-table";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function TasksPage() {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -197,8 +198,18 @@ export default function TasksPage() {
       {/* ── Kanban area (fills remaining height) ── */}
       <div className="flex-1 overflow-hidden px-6 py-5">
         {loading ? (
-          <div className="flex items-center justify-center h-full text-[#5C6080] animate-pulse">
-            Compiling master schedule...
+          <div className="hidden md:grid grid-cols-3 gap-5 h-full">
+            {["Backlog", "In Progress", "Done"].map((col) => (
+              <div
+                key={col}
+                className="flex flex-col gap-3 bg-[#1A1D2B] border border-[#2A2D3E] rounded-2xl p-4"
+              >
+                <Skeleton className="h-5 w-24" />
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <Skeleton key={i} className="h-20 w-full rounded-xl" />
+                ))}
+              </div>
+            ))}
           </div>
         ) : tasks.length === 0 ? (
           <div className="flex items-center justify-center h-full">

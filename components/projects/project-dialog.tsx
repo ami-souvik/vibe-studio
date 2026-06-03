@@ -245,7 +245,7 @@ export function ProjectDialog({
               {loading ? (
                 <Loader2 className="w-4 h-4 animate-spin mr-2" />
               ) : (
-                <CheckCircle2 className="w-4 h-4 mr-2" />
+                <CheckCircle2 className="size-4" />
               )}
               {project ? "Save Changes" : "Start Project"}
             </Button>

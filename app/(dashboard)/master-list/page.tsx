@@ -212,7 +212,7 @@ export default function MasterListPage() {
       actions={
         <div className="flex gap-3">
           <Button variant="outline" onClick={() => setIsHistoryOpen(true)}>
-            <History className="w-4 h-4 mr-2" /> View Backups
+            <History className="size-4" /> View Backups
           </Button>
           <Button onClick={saveList} disabled={isSaving}>
             {isSaving ? "Saving..." : "Save Prices"}
@@ -630,7 +630,7 @@ export default function MasterListPage() {
                         className="flex-1 font-bold text-xs uppercase tracking-widest text-[#9498B8] hover:text-[#F0F2FA] hover:bg-[#212436]"
                         onClick={() => setPreviewVersion(version.data)}
                       >
-                        <Eye className="w-4 h-4 mr-2" /> Inspect
+                        <Eye className="size-4" /> Inspect
                       </Button>
                       <Button
                         variant="outline"

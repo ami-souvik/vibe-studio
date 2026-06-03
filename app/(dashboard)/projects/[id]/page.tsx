@@ -26,6 +26,7 @@ import {
   Pencil,
   ArrowLeft,
 } from "lucide-react";
+import { DetailPageSkeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { PageContainer } from "@/components/dashboard/page-container";
@@ -236,12 +237,7 @@ export default function ProjectDetailPage() {
     }
   };
 
-  if (loading)
-    return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="h-8 w-8 animate-spin text-[#5C6080]" />
-      </div>
-    );
+  if (loading) return <DetailPageSkeleton />;
 
   if (!project)
     return (

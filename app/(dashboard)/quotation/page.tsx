@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/dialog";
 import { Quotation, Project } from "@/types";
 import { Plus, Search, FileText, Trash, Edit2, Copy, Loader2 } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/core";
@@ -177,8 +178,10 @@ export default function QuotationPage() {
       </div>
 
       {loading ? (
-        <div className="py-20 text-center text-[#5C6080] animate-pulse">
-          Auditing financial projections...
+        <div className="space-y-2 mt-2">
+          {Array.from({ length: 7 }).map((_, i) => (
+            <Skeleton key={i} className="h-14 w-full rounded-xl" />
+          ))}
         </div>
       ) : filteredQuotations.length === 0 ? (
         <EmptyTable label="Quotations" onAction={() => router.push("/quotation/new")} />

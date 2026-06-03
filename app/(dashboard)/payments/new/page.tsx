@@ -123,7 +123,7 @@ export default function NewPaymentPage() {
             {loading ? (
               <Loader2 className="w-4 h-4 animate-spin mr-2" />
             ) : (
-              <DollarSign className="w-4 h-4 mr-2" />
+              <DollarSign className="size-4" />
             )}
             {paymentId ? "Update" : "Record Payment"}
           </Button>

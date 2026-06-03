@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Quotation, Project, Lead, SiteVisitDraft } from "@/types";
 import { ArrowLeft, Loader2, FileText } from "lucide-react";
+import { DetailPageSkeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { PDFDownloadLink, PDFViewer } from "@react-pdf/renderer";
 
@@ -113,15 +114,7 @@ export default function QuotationDetailPage() {
   const [isMounted, setIsMounted] = useState(false);
   useEffect(() => setIsMounted(true), []);
 
-  if (loading)
-    return (
-      <div className="p-20 text-center flex flex-col items-center justify-center gap-4">
-        <Loader2 className="h-8 w-8 animate-spin text-[#5C6080]" />
-        <p className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-          Preparing Quotation...
-        </p>
-      </div>
-    );
+  if (loading) return <DetailPageSkeleton />;
   if (!quotation)
     return (
       <div className="p-20 text-center text-[#9498B8] font-bold uppercase tracking-widest">

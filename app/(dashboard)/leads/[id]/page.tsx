@@ -17,6 +17,7 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/core";
+import { DetailPageSkeleton } from "@/components/ui/skeleton";
 import {
   Phone,
   Mail,
@@ -216,12 +217,7 @@ export default function LeadDetailPage() {
     }
   };
 
-  if (loading)
-    return (
-      <div className="flex-1 flex items-center justify-center bg-black">
-        <Loader2 className="h-8 w-8 animate-spin text-[#5C6080]" />
-      </div>
-    );
+  if (loading) return <DetailPageSkeleton />;
 
   if (!lead)
     return (
@@ -370,11 +366,7 @@ export default function LeadDetailPage() {
                     <CardDescription>Chronology of client touchpoints</CardDescription>
                   </div>
                 </div>
-                <Button
-                  variant="ghost"
-                  className="text-[10px] font-bold uppercase tracking-widest text-[#9498B8] hover:text-[#F0F2FA]"
-                  onClick={() => setShowLogForm(!showLogForm)}
-                >
+                <Button variant="ghost" onClick={() => setShowLogForm(!showLogForm)}>
                   {showLogForm ? "Cancel" : "Record Follow-up"}
                 </Button>
               </CardHeader>
@@ -486,12 +478,11 @@ export default function LeadDetailPage() {
                     <CardDescription>Physical inspections & measurements</CardDescription>
                   </div>
                 </div>
-                <Button
-                  variant="ghost"
-                  className="text-[10px] font-bold uppercase tracking-widest text-[#9498B8] hover:text-[#F0F2FA]"
-                  asChild
-                >
-                  <Link href={`/site-visit/new?leadId=${lead.id}`}>+ Create</Link>
+                <Button variant="ghost" asChild>
+                  <Link href={`/site-visit/new?leadId=${lead.id}`}>
+                    <Plus className="size-4" />
+                    Create
+                  </Link>
                 </Button>
               </CardHeader>
               <CardContent className="p-0">
@@ -553,12 +544,11 @@ export default function LeadDetailPage() {
                     <CardDescription>Financial blueprints for the space</CardDescription>
                   </div>
                 </div>
-                <Button
-                  variant="ghost"
-                  className="text-[10px] font-bold uppercase tracking-widest text-[#9498B8] hover:text-[#F0F2FA]"
-                  asChild
-                >
-                  <Link href={`/quotation/new?leadId=${lead.id}`}>+ Generate</Link>
+                <Button variant="ghost" asChild>
+                  <Link href={`/quotation/new?leadId=${lead.id}`}>
+                    <Plus className="size-4" />
+                    Generate
+                  </Link>
                 </Button>
               </CardHeader>
               <CardContent className="p-0">
