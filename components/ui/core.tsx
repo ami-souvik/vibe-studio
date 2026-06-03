@@ -16,7 +16,7 @@ export function Card({
   return (
     <Comp
       className={cn(
-        "rounded-2xl border border-[#2A2D3E] bg-[#1A1D2B] text-[#F0F2FA] overflow-hidden",
+        "border border-[#2A2D3E] bg-[#1A1D2B] text-[#F0F2FA] overflow-hidden",
         className
       )}
       {...props}

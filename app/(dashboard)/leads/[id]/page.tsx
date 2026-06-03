@@ -316,7 +316,7 @@ export default function LeadDetailPage() {
         }
       >
         {/* Meta row — phone, email, badges */}
-        <div className="flex flex-wrap items-center gap-6 mb-8 pb-6 border-b border-[#2A2D3E]">
+        <div className="flex flex-wrap items-center gap-6 pb-6">
           <div className="flex items-center gap-2 text-[#F0F2FA]">
             <Phone className="size-4 text-[#5C6080]" />
             <span className="text-sm font-bold">{lead.phone}</span>
@@ -358,7 +358,7 @@ export default function LeadDetailPage() {
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-4">
-                  <div className="w-8 h-8 rounded-sm bg-[#1A1D2B] border border-[#2A2D3E] flex items-center justify-center text-[#5C6080]">
+                  <div className="size-8 rounded-sm bg-[#1A1D2B] border border-[#2A2D3E] flex items-center justify-center text-[#5C6080]">
                     <MessageCircle className="size-4" />
                   </div>
                   <div>
@@ -413,7 +413,7 @@ export default function LeadDetailPage() {
                 <div className="divide-y divide-[#2A2D3E]">
                   {callLogs.length === 0 && !showLogForm && (
                     <div className="py-16 text-center">
-                      <MessageCircle className="w-10 h-10 text-[#2A2D3E] mx-auto mb-3" />
+                      <MessageCircle className="size-10 text-[#2A2D3E] mx-auto mb-3" />
                       <p className="text-[10px] font-bold text-[#5C6080] uppercase tracking-widest">
                         No communications recorded
                       </p>
@@ -470,7 +470,7 @@ export default function LeadDetailPage() {
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-4">
-                  <div className="w-8 h-8 rounded-sm bg-[#1A1D2B] border border-[#2A2D3E] flex items-center justify-center text-[#5C6080]">
+                  <div className="size-8 rounded-sm bg-[#1A1D2B] border border-[#2A2D3E] flex items-center justify-center text-[#5C6080]">
                     <MapPin className="size-4" />
                   </div>
                   <div>
@@ -489,7 +489,7 @@ export default function LeadDetailPage() {
                 <div className="divide-y divide-[#2A2D3E]">
                   {siteVisits.length === 0 && (
                     <div className="py-16 text-center">
-                      <MapPin className="w-10 h-10 text-[#2A2D3E] mx-auto mb-3" />
+                      <MapPin className="size-10 text-[#2A2D3E] mx-auto mb-3" />
                       <p className="text-[10px] font-bold text-[#5C6080] uppercase tracking-widest">
                         No spatial logs available
                       </p>
@@ -509,7 +509,7 @@ export default function LeadDetailPage() {
                             {visit.propertyInfo.type} &bull; {visit.propertyInfo.bhk} BHK
                           </h4>
                           <p className="text-xs font-bold text-[#9498B8] uppercase tracking-widest mt-1 flex items-center gap-2">
-                            <MapPin className="w-3.5 h-3.5" /> {visit.propertyInfo.location}
+                            <MapPin className="size-4" /> {visit.propertyInfo.location}
                           </p>
                         </div>
                         <div className="flex gap-2">
@@ -536,7 +536,7 @@ export default function LeadDetailPage() {
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-4">
-                  <div className="w-8 h-8 rounded-sm bg-[#1A1D2B] border border-[#2A2D3E] flex items-center justify-center text-[#5C6080]">
+                  <div className="size-8 rounded-sm bg-[#1A1D2B] border border-[#2A2D3E] flex items-center justify-center text-[#5C6080]">
                     <FileText className="size-4" />
                   </div>
                   <div>
@@ -555,7 +555,7 @@ export default function LeadDetailPage() {
                 <div className="divide-y divide-[#2A2D3E]">
                   {quotations.length === 0 && (
                     <div className="py-16 text-center">
-                      <FileText className="w-10 h-10 text-[#2A2D3E] mx-auto mb-3" />
+                      <FileText className="size-10 text-[#2A2D3E] mx-auto mb-3" />
                       <p className="text-[10px] font-bold text-[#5C6080] uppercase tracking-widest">
                         No estimations released
                       </p>
@@ -633,7 +633,6 @@ export default function LeadDetailPage() {
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  className="rounded-full hover:bg-[#212436]"
                   onClick={() => setShowTaskForm(!showTaskForm)}
                 >
                   <Plus
@@ -706,7 +705,7 @@ export default function LeadDetailPage() {
                               : "border-[#2A2D3E] hover:border-[#5C6080]"
                           )}
                         >
-                          {task.status === "done" && <Check className="w-3 h-3" />}
+                          {task.status === "done" && <Check className="size-3" />}
                         </button>
                         <div className="flex flex-col min-w-0">
                           <span
@@ -729,7 +728,7 @@ export default function LeadDetailPage() {
                                   : "text-[#5C6080]"
                               )}
                             >
-                              <Clock className="w-3 h-3" />
+                              <Clock className="size-3" />
                               {new Date(task.dueDate).toLocaleDateString()}
                             </span>
                           </div>
@@ -739,25 +738,19 @@ export default function LeadDetailPage() {
                         <Button
                           variant="ghost"
                           size="icon-sm"
-                          className="rounded-full text-[#5C6080] hover:text-[#F0F2FA] bg-[#212436]"
                           onClick={() => setActiveTaskDoc(task)}
                         >
-                          <FileText className="w-3.5 h-3.5" />
+                          <FileText className="size-4" />
                         </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          className="rounded-full text-[#5C6080] hover:text-red-400 bg-[#212436]"
-                          onClick={() => deleteTask(task.id)}
-                        >
-                          <Trash className="w-3.5 h-3.5" />
+                        <Button variant="ghost" size="icon-sm" onClick={() => deleteTask(task.id)}>
+                          <Trash className="size-4" />
                         </Button>
                       </div>
                     </div>
                   ))}
                   {tasks.length === 0 && !showTaskForm && (
                     <div className="py-12 text-center">
-                      <ClipboardList className="w-8 h-8 text-[#2A2D3E] mx-auto mb-3" />
+                      <ClipboardList className="size-8 text-[#2A2D3E] mx-auto mb-3" />
                       <p className="text-[9px] font-black uppercase tracking-widest text-[#5C6080]">
                         No pending actions
                       </p>

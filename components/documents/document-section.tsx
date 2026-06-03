@@ -90,16 +90,11 @@ export function DocumentSection({
   };
 
   return (
-    <Card
-      className={cn(
-        "rounded-[24px] border-[#2A2D3E] shadow-sm overflow-hidden bg-[#1A1D2B]",
-        className
-      )}
-    >
+    <Card>
       <CardHeader className="bg-[#212436]/50 border-b border-[#2A2D3E] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 py-5 px-6">
         <CardTitle className="text-sm font-bold flex items-center gap-2.5 text-[#F0F2FA]">
           <div className="p-2 rounded-lg bg-[#1A1D2B] border border-[#2A2D3E] shadow-sm">
-            <FileText className="w-4 h-4 text-[#9498B8]" />
+            <FileText className="size-4 text-[#9498B8]" />
           </div>
           {title}
         </CardTitle>
@@ -133,8 +128,8 @@ export function DocumentSection({
         <div className="divide-y divide-slate-100">
           {documents.length === 0 && (
             <div className="p-12 text-center">
-              <div className="w-16 h-16 rounded-full bg-[#212436] border border-[#2A2D3E] flex items-center justify-center mx-auto mb-4">
-                <FileText className="w-6 h-6 text-[#5C6080]" />
+              <div className="size-16 rounded-lg bg-[#212436] border border-[#2A2D3E] flex items-center justify-center mx-auto mb-4">
+                <FileText className="size-6 text-[#5C6080]" />
               </div>
               <p className="text-sm font-medium text-[#9498B8] font-serif italic">
                 No documents uploaded yet.
@@ -147,15 +142,15 @@ export function DocumentSection({
               className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group hover:bg-[#212436]/50 transition-colors"
             >
               <div className="flex items-center gap-4 min-w-0">
-                <div className="flex-shrink-0 w-12 h-12 rounded-2xl bg-[#1A1D2B] border border-[#2A2D3E] flex items-center justify-center text-[#9498B8] shadow-sm group-hover:border-[#363A52] transition-colors">
-                  <FileText className="w-6 h-6" />
+                <div className="flex-shrink-0 size-12 rounded-2xl bg-[#1A1D2B] border border-[#2A2D3E] flex items-center justify-center text-[#9498B8] shadow-sm group-hover:border-[#363A52] transition-colors">
+                  <FileText className="size-6" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-bold text-slate-900 truncate pr-2" title={d.name}>
                     {d.name}
                   </p>
                   <p className="text-[10px] text-[#9498B8] uppercase font-bold tracking-wider mt-1 flex items-center gap-2">
-                    <span className="w-1 h-1 rounded-full bg-slate-300"></span>
+                    <span className="size-1 rounded-full bg-slate-300"></span>
                     {new Date(d.uploadedAt).toLocaleDateString(undefined, {
                       year: "numeric",
                       month: "short",
@@ -176,10 +171,10 @@ export function DocumentSection({
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  className="h-9 w-9 rounded-full text-[#9498B8] hover:text-red-600 hover:bg-red-50 hover:border-red-100 transition-colors"
+                  className="size-9 rounded-full text-[#9498B8] hover:text-red-600 hover:bg-red-50 hover:border-red-100 transition-colors"
                   onClick={() => handleDelete(d.id)}
                 >
-                  <Trash className="w-4 h-4" />
+                  <Trash className="size-4" />
                 </Button>
               </div>
             </div>
