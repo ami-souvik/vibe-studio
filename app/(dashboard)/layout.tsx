@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { AgenticChatPanel } from "@/components/agentic-chat";
 import { DashboardSidebar } from "@/components/dashboard/dashboard-sidebar";
+import { AccentProvider } from "@/components/accent-provider";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -29,7 +30,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   if (status === "loading") {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-black">
-        <Loader2 className="h-8 w-8 animate-spin text-[#7C6AF7]" />
+        <Loader2 className="h-8 w-8 animate-spin text-[var(--accent-default)]" />
       </div>
     );
   }
@@ -37,22 +38,24 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   if (!session) return null;
 
   return (
-    <div className="flex flex-col md:flex-row h-screen overflow-hidden font-sans">
-      {/* Desktop Sidebar */}
-      <DashboardSidebar />
+    <AccentProvider>
+      <div className="flex flex-col md:flex-row h-screen overflow-hidden font-sans">
+        {/* Desktop Sidebar */}
+        <DashboardSidebar />
 
-      {/* Main Content */}
-      <main className="flex-1 min-h-0 overflow-hidden flex flex-col bg-black">{children}</main>
+        {/* Main Content */}
+        <main className="flex-1 min-h-0 overflow-hidden flex flex-col bg-black">{children}</main>
 
-      <AgenticChatPanel />
+        <AgenticChatPanel />
 
-      {/* Mobile Menu Backdrop */}
-      {isMobileMenuOpen && (
-        <div
-          className="md:hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[190] animate-in fade-in"
-          onClick={() => setIsMobileMenuOpen(false)}
-        />
-      )}
-    </div>
+        {/* Mobile Menu Backdrop */}
+        {isMobileMenuOpen && (
+          <div
+            className="md:hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[190] animate-in fade-in"
+            onClick={() => setIsMobileMenuOpen(false)}
+          />
+        )}
+      </div>
+    </AccentProvider>
   );
 }

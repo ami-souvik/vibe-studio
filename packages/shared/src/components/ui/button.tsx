@@ -6,12 +6,12 @@ import { Slot } from "radix-ui";
 import { cn } from "../../lib/utils";
 
 const buttonVariants = cva(
-  "cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7C6AF7]/50 aria-invalid:ring-[#F87171]/20 aria-invalid:border-[#F87171] border border-transparent font-medium text-sm inline-flex items-center justify-center whitespace-nowrap transition-all duration-150 disabled:pointer-events-none disabled:opacity-40 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none shrink-0 [&_svg]:shrink-0 outline-none select-none",
+  "cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--primary)]/50 aria-invalid:ring-[#F87171]/20 aria-invalid:border-[#F87171] border border-transparent font-medium text-sm inline-flex items-center justify-center whitespace-nowrap transition-all duration-150 disabled:pointer-events-none disabled:opacity-40 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none shrink-0 [&_svg]:shrink-0 outline-none select-none",
   {
     variants: {
       variant: {
-        default: "bg-[#7C6AF7] text-white hover:bg-[#5480FF] shadow-none border-none",
-        solid: "bg-[#7C6AF7] text-white hover:bg-[#5480FF] shadow-none",
+        default: "bg-[var(--primary)] text-white hover:opacity-90 shadow-none border-none",
+        solid: "bg-[var(--primary)] text-white hover:opacity-90 shadow-none",
         outline: "border border-[#363A52] bg-transparent hover:bg-[#212436] text-[#F0F2FA]",
         secondary: "bg-[#212436] text-[#F0F2FA] hover:bg-[#272A3D] border border-[#2A2D3E]",
         ghost: "hover:bg-[#212436] text-[#9498B8] hover:text-[#F0F2FA] border-none",

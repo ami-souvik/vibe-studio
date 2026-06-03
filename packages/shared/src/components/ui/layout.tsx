@@ -281,7 +281,7 @@ export function LayoutTabs({ tabs, activeTab, onTabChange, className }: TabsProp
             {tab.icon && <tab.icon className="w-4 h-4" />}
             {tab.label}
             {activeTab === tab.id && (
-              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#7C6AF7]" />
+              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--primary)]" />
             )}
           </button>
         ))}

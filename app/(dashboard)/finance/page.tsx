@@ -162,8 +162,8 @@ export default function FinancePage() {
       title="Fiscal Intelligence"
       description="Daily fiscal ledger and operational capital tracking."
       actions={
-        <div className="flex gap-3">
-          <div className="hidden md:flex bg-slate-100 p-1 rounded-none border-2 border-slate-900">
+        <div className="flex items-center gap-3">
+          <div className="hidden md:flex gap-1 p-1 rounded-none border-2 border-[#2A2D3E]">
             <Button
               variant={viewMode === "grid" ? "default" : "ghost"}
               onClick={() => setViewMode("grid")}

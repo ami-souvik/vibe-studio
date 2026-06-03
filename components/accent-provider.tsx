@@ -2,28 +2,68 @@
 
 import * as React from "react";
 
-export const ACCENT_COLORS = [
-  { label: "Terracotta", color: "#D97757", accent: "#FFEDD4" },
-  { label: "Ocean", color: "#3B82F6", accent: "#A9CAFF" },
-  { label: "Forest", color: "#10B981", accent: "#AAF4DC" },
-  { label: "Amethyst", color: "#8B5CF6", accent: "#D8C7FE" },
-  { label: "Rose", color: "#F43F5E", accent: "#FFB8C4" },
-];
+const CACHE_KEY = "aos-accent-color";
+const DEFAULT_ACCENT = "#7C6AF7";
+
+interface AccentContextValue {
+  accentColor: string;
+  setAccentColor: (hex: string) => void;
+}
+
+const AccentContext = React.createContext<AccentContextValue>({
+  accentColor: DEFAULT_ACCENT,
+  setAccentColor: () => {},
+});
+
+export function useAccent() {
+  return React.useContext(AccentContext);
+}
+
+function applyAccent(hex: string) {
+  const root = document.documentElement;
+  root.style.setProperty("--primary", hex);
+  root.style.setProperty("--ring", hex);
+  root.style.setProperty("--sidebar-primary", hex);
+  root.style.setProperty("--sidebar-ring", hex);
+  root.style.setProperty("--accent-default", hex);
+}
 
 export function AccentProvider({ children }: { children: React.ReactNode }) {
+  const [accentColor, setAccentColorState] = React.useState(DEFAULT_ACCENT);
+
+  // Apply cached color immediately to avoid a flash on reload
   React.useEffect(() => {
-    const savedColor = localStorage.getItem("ryv-accent-color");
-    if (savedColor) {
-      const color = ACCENT_COLORS.find((c) => c.label === savedColor);
-      if (color) {
-        const root = document.documentElement;
-        root.style.setProperty("--primary", color.color);
-        root.style.setProperty("--accent", color.accent);
-        root.style.setProperty("--sidebar-primary", color.color);
-        root.style.setProperty("--sidebar-accent", color.accent);
-      }
+    const cached = localStorage.getItem(CACHE_KEY);
+    if (cached) {
+      applyAccent(cached);
+      setAccentColorState(cached);
     }
   }, []);
 
-  return <>{children}</>;
+  // Fetch authoritative color from org settings
+  React.useEffect(() => {
+    fetch("/api/organization")
+      .then((r) => r.json())
+      .then((data) => {
+        const color: string = data.accentColor || DEFAULT_ACCENT;
+        applyAccent(color);
+        setAccentColorState(color);
+        localStorage.setItem(CACHE_KEY, color);
+      })
+      .catch(() => {
+        /* fall back to cached / default */
+      });
+  }, []);
+
+  const setAccentColor = React.useCallback((hex: string) => {
+    applyAccent(hex);
+    setAccentColorState(hex);
+    localStorage.setItem(CACHE_KEY, hex);
+  }, []);
+
+  return (
+    <AccentContext.Provider value={{ accentColor, setAccentColor }}>
+      {children}
+    </AccentContext.Provider>
+  );
 }

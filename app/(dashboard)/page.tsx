@@ -254,7 +254,7 @@ export default function DashboardPage() {
             className="bg-[#1E2E6B] border border-[#2A3D7A] rounded-2xl p-6 relative overflow-hidden cursor-pointer"
             onClick={() => router.push("/master-list")}
           >
-            <div className="absolute top-0 right-0 w-32 h-32 bg-[#7C6AF7]/10 blur-3xl -mr-8 -mt-8" />
+            <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--accent-default)]/10 blur-3xl -mr-8 -mt-8" />
             <div className="relative z-10 space-y-3">
               <h4 className="text-base font-bold tracking-tight text-[#F0F2FA]">
                 Manage Pricing Catalog
@@ -265,7 +265,7 @@ export default function DashboardPage() {
               <Button
                 variant="outline"
                 size="sm"
-                className="border-[#7C6AF7]/40 text-[#7FA3FF] hover:bg-[#7C6AF7]/10"
+                className="border-[var(--accent-default)]/40 text-[#7FA3FF] hover:bg-[var(--accent-default)]/10"
               >
                 Open Price List
               </Button>

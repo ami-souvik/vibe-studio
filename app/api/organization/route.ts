@@ -3,7 +3,14 @@ import { GetCommand, PutCommand } from "@aws-sdk/lib-dynamodb";
 import { getSessionWithOrg } from "@/lib/auth/tenant";
 import { z } from "zod";
 
+const hexColor = z
+  .string()
+  .regex(/^#[0-9A-Fa-f]{6}$/, "Must be a valid hex color (e.g. #7C6AF7)")
+  .optional()
+  .default("#7C6AF7");
+
 const orgConfigSchema = z.object({
+  accentColor: hexColor,
   companyName: z.string().min(1, "Company name is required"),
   companyTagline: z.string().optional().default(""),
   companyAddress: z.string().optional().default(""),
@@ -46,6 +53,7 @@ export async function GET() {
     if (!response.Item) {
       // Return sensible defaults for new orgs
       return Response.json({
+        accentColor: "#7C6AF7",
         companyName: "",
         companyTagline: "",
         companyAddress: "",

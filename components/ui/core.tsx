@@ -78,7 +78,7 @@ export const Input = React.forwardRef<
     <input
       type={type}
       className={cn(
-        "flex h-10 w-full border border-gray-400 bg-black px-4 py-2 text-sm text-white font-medium transition-all focus:outline-none focus:border-[#7C6AF7] focus:ring-2 focus:ring-[#7C6AF7]/20 placeholder:text-gray-400 disabled:cursor-not-allowed disabled:opacity-50",
+        "flex h-10 w-full border border-gray-400 bg-black px-4 py-2 text-sm text-white font-medium transition-all focus:outline-none focus:border-[var(--accent-default)] focus:ring-2 focus:ring-[var(--accent-default)]/20 placeholder:text-gray-400 disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
       ref={ref}
@@ -100,7 +100,7 @@ export const Checkbox = React.forwardRef<
     <input
       type="checkbox"
       className={cn(
-        "h-4 w-4 rounded border border-[#363A52] bg-[#212436] text-[#7C6AF7] focus:ring-[#7C6AF7]/20 transition-all cursor-pointer",
+        "h-4 w-4 rounded border border-[#363A52] bg-[#212436] text-[var(--accent-default)] focus:ring-[var(--accent-default)]/20 transition-all cursor-pointer",
         className
       )}
       ref={ref}
@@ -118,7 +118,7 @@ export const Textarea = React.forwardRef<
   return (
     <textarea
       className={cn(
-        "flex min-h-[100px] w-full rounded-xl border border-[#363A52] bg-[#212436] px-4 py-3 text-sm text-[#F0F2FA] font-medium transition-all focus:outline-none focus:border-[#7C6AF7] focus:ring-2 focus:ring-[#7C6AF7]/20 placeholder:text-[#5C6080] disabled:cursor-not-allowed disabled:opacity-50",
+        "flex min-h-[100px] w-full rounded-xl border border-[#363A52] bg-[#212436] px-4 py-3 text-sm text-[#F0F2FA] font-medium transition-all focus:outline-none focus:border-[var(--accent-default)] focus:ring-2 focus:ring-[var(--accent-default)]/20 placeholder:text-[#5C6080] disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
       ref={ref}

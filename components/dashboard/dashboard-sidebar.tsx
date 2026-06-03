@@ -39,7 +39,7 @@ function SidebarItem({ href, icon: Icon, label, active }: SidebarItemProps) {
     >
       {/* Active indicator bar */}
       {active && (
-        <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-6 bg-[#7C6AF7] rounded-r-full" />
+        <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-6 bg-[var(--accent-default)] rounded-r-full" />
       )}
       <Icon
         className={cn(
@@ -96,7 +96,7 @@ export function DashboardSidebar() {
       {/* Logo */}
       <div className="h-12 flex items-center px-5 border-b border-[#2A2D3E] shrink-0">
         <Link href="/dashboard" className="flex items-center gap-2.5">
-          <div className="size-6 rounded bg-[#7C6AF7] flex items-center justify-center">
+          <div className="size-6 rounded bg-[var(--accent-default)] flex items-center justify-center">
             <span className="text-white font-bold">A</span>
           </div>
           <span className="text-[#F0F2FA] font-semibold text-xl tracking-wide">Atelier.</span>

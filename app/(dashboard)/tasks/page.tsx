@@ -314,7 +314,7 @@ function KanbanColumn({
   entityDetails,
 }: KanbanColumnProps) {
   const columnAccent =
-    status === "open" ? "#9498B8" : status === "in_progress" ? "#7C6AF7" : "#4ADE80";
+    status === "open" ? "#9498B8" : status === "in_progress" ? "var(--accent-default)" : "#4ADE80";
 
   return (
     <div className="flex flex-col min-h-0 bg-[#1A1D2B] border border-[#2A2D3E] rounded-2xl overflow-hidden">
