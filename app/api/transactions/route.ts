@@ -5,17 +5,28 @@ import { transactionSchema } from "@/lib/validations";
 import { getSessionWithOrg, orgGsi1pk } from "@/lib/auth/tenant";
 import crypto from "crypto";
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
     const { orgId } = await getSessionWithOrg();
+    const { searchParams } = new URL(req.url);
+    const projectId = searchParams.get("projectId");
 
     const command = new QueryCommand({
       TableName: DYNAMO_TABLE_NAME,
       IndexName: "GSI1",
       KeyConditionExpression: "GSI1PK = :pk",
-      ExpressionAttributeValues: {
-        ":pk": orgGsi1pk(orgId, "TRANSACTION"),
-      },
+      ...(projectId && {
+        FilterExpression: "projectId = :pid",
+        ExpressionAttributeValues: {
+          ":pk": orgGsi1pk(orgId, "TRANSACTION"),
+          ":pid": projectId,
+        },
+      }),
+      ...(!projectId && {
+        ExpressionAttributeValues: {
+          ":pk": orgGsi1pk(orgId, "TRANSACTION"),
+        },
+      }),
       ScanIndexForward: false, // newest first
     });
 

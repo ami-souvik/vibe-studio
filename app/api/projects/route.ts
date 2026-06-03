@@ -4,6 +4,10 @@ import { projectSchema } from "@/lib/validations";
 import { getSessionWithOrg, orgGsi1pk } from "@/lib/auth/tenant";
 import crypto from "crypto";
 
+function taskGsi2pk(orgId: string) {
+  return orgGsi1pk(orgId, "TASK");
+}
+
 export async function GET() {
   try {
     const { session, orgId } = await getSessionWithOrg();
@@ -93,6 +97,8 @@ export async function POST(req: Request) {
               SK: `TASK#${taskId}`,
               GSI1PK: `USER#${supervisor}`,
               GSI1SK: `TASK#open#${taskDueDate.toISOString()}`,
+              GSI2PK: taskGsi2pk(orgId),
+              GSI2SK: `open#${taskDueDate.toISOString()}#${taskId}`,
               id: taskId,
               orgId,
               entityType: "project",

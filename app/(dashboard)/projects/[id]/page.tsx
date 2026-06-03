@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Project, Task, TaskStatus, DocumentItem, Quotation, Payment } from "@/types";
+import { Project, Task, TaskStatus, DocumentItem, Quotation, Payment, Transaction } from "@/types";
 import { Button } from "shared";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/core";
 import {
@@ -42,6 +42,7 @@ export default function ProjectDetailPage() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [quotations, setQuotations] = useState<Quotation[]>([]);
   const [payments, setPayments] = useState<Payment[]>([]);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [taskDialogOpen, setTaskDialogOpen] = useState(false);
   const [activeTaskDoc, setActiveTaskDoc] = useState<Task | null>(null);
@@ -59,18 +60,21 @@ export default function ProjectDetailPage() {
   useEffect(() => {
     const fetchProjectData = async () => {
       try {
-        const [projRes, tasksRes, payRes] = await Promise.all([
+        const [projRes, tasksRes, payRes, txRes] = await Promise.all([
           fetch(`/api/projects/${id}`),
           fetch(`/api/tasks?entityId=${id}&entityType=project`),
           fetch(`/api/payments?projectId=${id}`),
+          fetch(`/api/transactions?projectId=${id}`),
         ]);
         const projectData = await projRes.json();
         const tasksData = await tasksRes.json();
         const payData = await payRes.json();
+        const txData = await txRes.json();
         setProject(projectData);
         if (projectData) setEditName(projectData.name);
         setTasks(Array.isArray(tasksData) ? tasksData : []);
         setPayments(Array.isArray(payData) ? payData : []);
+        setTransactions(Array.isArray(txData) ? txData : []);
 
         if (projectData) {
           const [projQuoteData, leadQuoteData] = await Promise.all([
@@ -696,6 +700,51 @@ export default function ProjectDetailPage() {
                         </Button>
                       </div>
                     </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Project Transactions */}
+          <Card className="rounded-[32px] overflow-hidden border-[#2A2D3E] shadow-sm">
+            <CardHeader>
+              <div className="flex flex-col">
+                <CardTitle className="text-base text-[#F0F2FA]">Project Expenses</CardTitle>
+                <CardDescription>Linked transactions</CardDescription>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-[10px] font-bold uppercase tracking-widest text-[#9498B8] hover:text-[#F0F2FA]"
+                onClick={() => (window.location.href = `/finance?projectId=${project.id}`)}
+              >
+                View All
+              </Button>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="divide-y divide-[#2A2D3E]">
+                {transactions.length === 0 && (
+                  <div className="p-10 text-center text-[#5C6080] text-[10px] font-bold uppercase tracking-widest">
+                    No linked transactions
+                  </div>
+                )}
+                {transactions.slice(0, 5).map((tx) => (
+                  <div
+                    key={tx.id}
+                    className="p-4 flex items-center justify-between hover:bg-[#212436]/50 transition-colors"
+                  >
+                    <div>
+                      <p className="text-sm font-bold text-[#F0F2FA]">{tx.subCategory}</p>
+                      <p className="text-[10px] font-black text-[#9498B8] uppercase tracking-tighter">
+                        {tx.category} &bull; {tx.date}
+                      </p>
+                    </div>
+                    <span
+                      className={`text-sm font-bold ${tx.type === "income" ? "text-emerald-400" : "text-red-400"}`}
+                    >
+                      {tx.type === "income" ? "+" : "-"}₹{tx.amount?.toLocaleString()}
+                    </span>
                   </div>
                 ))}
               </div>

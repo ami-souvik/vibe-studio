@@ -1,8 +1,17 @@
 import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
-import { PutCommand, QueryCommand, ScanCommand } from "@aws-sdk/lib-dynamodb";
+import { PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
 import { taskSchema } from "@/lib/validations";
-import { getSessionWithOrg } from "@/lib/auth/tenant";
+import { getSessionWithOrg, orgGsi1pk } from "@/lib/auth/tenant";
 import crypto from "crypto";
+
+/**
+ * Builds the GSI2PK key used for org-wide task listing.
+ * Pattern: ORG#<orgId>#TASK
+ * GSI2SK: <status>#<dueDate>#<id>  (sortable by status then date)
+ */
+function taskGsi2pk(orgId: string) {
+  return `${orgGsi1pk(orgId, "TASK")}`;
+}
 
 export async function POST(req: Request) {
   try {
@@ -19,18 +28,23 @@ export async function POST(req: Request) {
     const data = result.data;
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
+    const assignee = data.assigned_to === "current-user" ? userId : data.assigned_to;
 
     const PK = data.entityType === "project" ? `PROJECT#${data.entityId}` : `LEAD#${data.entityId}`;
 
     const newTask = {
       PK,
       SK: `TASK#${id}`,
-      GSI1PK: `USER#${data.assigned_to === "current-user" ? userId : data.assigned_to}`,
+      // GSI1: user-scoped task queries ("my tasks")
+      GSI1PK: `USER#${assignee}`,
       GSI1SK: `TASK#${data.status}#${data.dueDate}`,
+      // GSI2: org-scoped global task listing (replaces expensive Scan)
+      GSI2PK: taskGsi2pk(orgId),
+      GSI2SK: `${data.status}#${data.dueDate}#${id}`,
       id,
       orgId,
       ...data,
-      assigned_to: data.assigned_to === "current-user" ? userId : data.assigned_to,
+      assigned_to: assignee,
       createdAt: now,
       updatedAt: now,
     };
@@ -49,14 +63,16 @@ export async function GET(req: Request) {
   try {
     const { session, orgId } = await getSessionWithOrg();
     const userId = session.user.id;
+    void userId;
 
     const { searchParams } = new URL(req.url);
     const entityId = searchParams.get("entityId");
     const entityType = searchParams.get("entityType");
     const assignedTo = searchParams.get("assignedTo");
+    const status = searchParams.get("status");
 
+    // ── User-scoped: tasks assigned to a specific user ──
     if (assignedTo) {
-      // Tasks assigned to a specific user — filter by orgId for tenant isolation
       const command = new QueryCommand({
         TableName: DYNAMO_TABLE_NAME,
         IndexName: "GSI1",
@@ -72,41 +88,45 @@ export async function GET(req: Request) {
       return Response.json(response.Items || []);
     }
 
-    if (!entityId || !entityType) {
-      // Global task list — org-scoped scan by filtering on orgId
-      // Note: a full Scan is expensive; the global tasks view should always
-      // pass an assignedTo or entityId in practice.
-      const command = new ScanCommand({
+    // ── Entity-scoped: tasks for a specific lead or project ──
+    if (entityId && entityType) {
+      const PK = entityType === "project" ? `PROJECT#${entityId}` : `LEAD#${entityId}`;
+
+      const command = new QueryCommand({
         TableName: DYNAMO_TABLE_NAME,
-        FilterExpression: "begins_with(SK, :sk) AND orgId = :orgId",
+        KeyConditionExpression: "PK = :pk AND begins_with(SK, :sk)",
+        FilterExpression: "orgId = :orgId",
         ExpressionAttributeValues: {
+          ":pk": PK,
           ":sk": "TASK#",
           ":orgId": orgId,
         },
       });
+
       const response = await db.send(command);
-      return Response.json(response.Items || []);
+      const items = (response.Items || []).map((item) => ({
+        ...item,
+        id: item.id || (item.SK as string).split("#")[1],
+      }));
+      return Response.json(items);
     }
 
-    const PK = entityType === "project" ? `PROJECT#${entityId}` : `LEAD#${entityId}`;
+    // ── Global task list: org-scoped via GSI2 (no Scan needed) ──
+    const keyCondition = status ? "GSI2PK = :pk AND begins_with(GSI2SK, :sk)" : "GSI2PK = :pk";
+
+    const exprValues: Record<string, string> = { ":pk": taskGsi2pk(orgId) };
+    if (status) exprValues[":sk"] = `${status}#`;
 
     const command = new QueryCommand({
       TableName: DYNAMO_TABLE_NAME,
-      KeyConditionExpression: "PK = :pk AND begins_with(SK, :sk)",
-      FilterExpression: "orgId = :orgId",
-      ExpressionAttributeValues: {
-        ":pk": PK,
-        ":sk": "TASK#",
-        ":orgId": orgId,
-      },
+      IndexName: "GSI2",
+      KeyConditionExpression: keyCondition,
+      ExpressionAttributeValues: exprValues,
+      ScanIndexForward: true,
     });
 
     const response = await db.send(command);
-    const items = (response.Items || []).map((item) => ({
-      ...item,
-      id: item.id || (item.SK as string).split("#")[1],
-    }));
-    return Response.json(items);
+    return Response.json(response.Items || []);
   } catch (error) {
     if (error instanceof Response) return error;
     console.error("GET Tasks error:", error);
