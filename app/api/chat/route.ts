@@ -73,7 +73,7 @@ export async function POST(req: Request) {
     await db.send(new PutCommand({ TableName: DYNAMO_TABLE_NAME, Item: userEntry }));
 
     // 4. Initial OpenAI Call
-    const systemPrompt = `You are the Atelier Assistant for Reflect Your Vibe (RYV), an interior design studio operating system.
+    const systemPrompt = `You are the Atelier Assistant, an interior design studio operating system.
 You help the ops team manage leads, projects, tasks, and quotations via natural language.
 
 Available tools:

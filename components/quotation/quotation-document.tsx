@@ -662,9 +662,7 @@ export const QuotationDocument = ({
 
         <View style={{ flex: 1 }} />
         <View style={styles.closingSection}>
-          <Text style={styles.closingTop}>
-            Thank you for trusting Reflect Your Vibe with your space.
-          </Text>
+          <Text style={styles.closingTop}>Thank you for trusting Atelier with your space.</Text>
           <Text style={styles.closingBottom}>
             Let&apos;s create a space that truly feels like you.
           </Text>

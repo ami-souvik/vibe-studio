@@ -7,7 +7,7 @@ fragmented tools (Excel, WhatsApp, paper-based workflows) with a unified system 
 client lifecycle: Lead → Site Visit → Quotation → Project → Payments.
 
 Target users: Interior design studios with a small ops team (1-5 people) managing 10-50 active
-projects. The primary brand name in-product is **Reflect Your Vibe (RYV)**.
+projects.
 
 ---
 
