@@ -50,7 +50,7 @@ entirely in a **dark theme**. No light/dark toggle — dark is the only mode.
 
 | Token            | Hex       | Usage                                          |
 | ---------------- | --------- | ---------------------------------------------- |
-| `accent-default` | `#3D6FFF` | Primary buttons, active nav indicator, links   |
+| `accent-default` | `#7C6AF7` | Primary buttons, active nav indicator, links   |
 | `accent-hover`   | `#5480FF` | Button hover, link hover                       |
 | `accent-subtle`  | `#1E2E6B` | Subtle accent tints (tab underline bg, badges) |
 | `accent-text`    | `#7FA3FF` | Inline accent text on dark backgrounds         |

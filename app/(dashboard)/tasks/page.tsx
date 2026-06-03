@@ -126,9 +126,9 @@ export default function TasksPage() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#0C0E14] overflow-hidden">
+    <div className="flex flex-col h-full overflow-hidden mx-auto w-6xl">
       {/* ── Sticky page header ── */}
-      <div className="shrink-0 px-6 py-5 border-b border-[#2A2D3E]">
+      <div className="shrink-0 py-6 border-b border-[#2A2D3E]">
         {/* Title row */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
@@ -314,7 +314,7 @@ function KanbanColumn({
   entityDetails,
 }: KanbanColumnProps) {
   const columnAccent =
-    status === "open" ? "#9498B8" : status === "in_progress" ? "#3D6FFF" : "#4ADE80";
+    status === "open" ? "#9498B8" : status === "in_progress" ? "#7C6AF7" : "#4ADE80";
 
   return (
     <div className="flex flex-col min-h-0 bg-[#1A1D2B] border border-[#2A2D3E] rounded-2xl overflow-hidden">

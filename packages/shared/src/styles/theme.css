@@ -50,7 +50,7 @@
   --popover-foreground: #f0f2fa;
 
   /* Primary — blue accent */
-  --primary: #3d6fff;
+  --primary: #7c6af7;
   --primary-foreground: #ffffff;
 
   /* Secondary — elevated surface */
@@ -71,7 +71,7 @@
   /* Borders & Inputs */
   --border: #2a2d3e;
   --input: #212436;
-  --ring: #3d6fff;
+  --ring: #7c6af7;
 
   /* Radius */
   --radius: 12px;
@@ -79,12 +79,12 @@
   /* Sidebar */
   --sidebar: #13161f;
   --sidebar-foreground: #f0f2fa;
-  --sidebar-primary: #3d6fff;
+  --sidebar-primary: #7c6af7;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #212436;
   --sidebar-accent-foreground: #f0f2fa;
   --sidebar-border: #2a2d3e;
-  --sidebar-ring: #3d6fff;
+  --sidebar-ring: #7c6af7;
 
   /* Custom design tokens */
   --bg-base: #0c0e14;
@@ -101,7 +101,7 @@
   --text-secondary: #9498b8;
   --text-muted: #5c6080;
 
-  --accent-default: #3d6fff;
+  --accent-default: #7c6af7;
   --accent-hover: #5480ff;
   --accent-subtle: #1e2e6b;
   --accent-text: #7fa3ff;
@@ -115,7 +115,7 @@
   --card-foreground: #f0f2fa;
   --popover: #272a3d;
   --popover-foreground: #f0f2fa;
-  --primary: #3d6fff;
+  --primary: #7c6af7;
   --primary-foreground: #ffffff;
   --secondary: #212436;
   --secondary-foreground: #f0f2fa;
@@ -126,15 +126,15 @@
   --destructive: #f87171;
   --border: #2a2d3e;
   --input: #212436;
-  --ring: #3d6fff;
+  --ring: #7c6af7;
   --sidebar: #13161f;
   --sidebar-foreground: #f0f2fa;
-  --sidebar-primary: #3d6fff;
+  --sidebar-primary: #7c6af7;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #212436;
   --sidebar-accent-foreground: #f0f2fa;
   --sidebar-border: #2a2d3e;
-  --sidebar-ring: #3d6fff;
+  --sidebar-ring: #7c6af7;
 }
 
 @layer base {

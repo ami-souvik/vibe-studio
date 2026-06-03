@@ -74,7 +74,7 @@ export function SplitLayout({
   const [activePane, setActivePane] = React.useState<"sidebar" | "content">("sidebar");
 
   return (
-    <div className={cn("flex flex-col md:flex-row h-full bg-[#0C0E14] overflow-hidden", className)}>
+    <div className={cn("flex flex-col md:flex-row h-full bg-black overflow-hidden", className)}>
       <MobileViewToggle
         activePane={activePane}
         setActivePane={setActivePane}
@@ -163,7 +163,7 @@ export function PageLayout({
   headerClassName,
 }: PageLayoutProps) {
   return (
-    <div className={cn("flex-1 overflow-y-auto bg-[#0C0E14] p-6 font-sans", className)}>
+    <div className={cn("min-h-full bg-black p-6 font-sans", className)}>
       <div className={cn("mx-auto", maxWidth)}>
         {/* Header */}
         <div
@@ -281,7 +281,7 @@ export function LayoutTabs({ tabs, activeTab, onTabChange, className }: TabsProp
             {tab.icon && <tab.icon className="w-4 h-4" />}
             {tab.label}
             {activeTab === tab.id && (
-              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#3D6FFF]" />
+              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#7C6AF7]" />
             )}
           </button>
         ))}
