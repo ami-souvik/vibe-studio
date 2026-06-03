@@ -1,320 +1,39 @@
-"use client";
-
-import { useEffect, useState } from "react";
-import { PageLayout } from "shared";
-import { Button } from "shared";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
-  Input,
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-} from "@/components/ui/core";
+/**
+ * Server Component — fetches initial leads from DynamoDB on the server,
+ * eliminates the loading spinner on first paint. Filtering/search still
+ * runs client-side via /api/leads in the LeadsClient component.
+ */
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth/auth-options";
+import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
+import { QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { deriveOrgId, orgGsi1pk } from "@/lib/auth/tenant";
+import { LeadsClient } from "@/components/leads/leads-client";
 import { Lead } from "@/types";
-import { Plus, Phone, MessageCircle, Search, Edit2 } from "lucide-react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
-import {} from "sonner";
-import { LeadDialog } from "@/components/leads/lead-dialog";
-import { StatusBadge } from "@/components/dashboard/status-badge";
-import { MobileCard } from "@/components/dashboard/mobile-card";
-import { ResponsiveView } from "@/components/dashboard/responsive-view";
-import { EmptyTable } from "@/components/layout/empty-table";
-import { cn } from "@/lib/utils";
 
-export default function LeadsPage() {
-  const [leads, setLeads] = useState<Lead[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [sourceFilter, setSourceFilter] = useState("all");
-  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+export default async function LeadsPage() {
+  let initialLeads: Lead[] = [];
 
-  const router = useRouter();
+  try {
+    const session = await getServerSession(authOptions);
+    if (session) {
+      const orgId = deriveOrgId(session);
+      const response = await db.send(
+        new QueryCommand({
+          TableName: DYNAMO_TABLE_NAME,
+          IndexName: "GSI1",
+          KeyConditionExpression: "GSI1PK = :pk",
+          ExpressionAttributeValues: { ":pk": orgGsi1pk(orgId, "LEAD") },
+        })
+      );
+      initialLeads = (response.Items || []).map((item) => ({
+        ...(item as Lead),
+        id: (item.id as string) || (item.PK as string)?.split("#")[1],
+      }));
+    }
+  } catch {
+    // Fall through to empty initial state — client will re-fetch
+  }
 
-  useEffect(() => {
-    const query = new URLSearchParams();
-    if (search) query.set("search", search);
-    if (statusFilter !== "all") query.set("status", statusFilter);
-    if (sourceFilter !== "all") query.set("source", sourceFilter);
-
-    fetch(`/api/leads?${query.toString()}`)
-      .then((res) => res.json())
-      .then((data: Lead[]) => {
-        setLeads(data);
-        setLoading(false);
-      });
-  }, [search, statusFilter, sourceFilter]);
-
-  const isOverdue = (date?: string) => {
-    if (!date) return false;
-    return new Date(date) < new Date();
-  };
-
-  return (
-    <PageLayout
-      title="Leads Overview"
-      description="Manage and track your customer conversions."
-      actions={
-        <>
-          <Button onClick={() => setIsCreateDialogOpen(true)}>
-            <Plus className="w-4 h-4 mr-2" />
-            Add Lead
-          </Button>
-          <LeadDialog
-            open={isCreateDialogOpen}
-            onOpenChange={setIsCreateDialogOpen}
-            onSuccess={(newLead) => setLeads([newLead, ...leads])}
-          />
-        </>
-      }
-    >
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="relative col-span-1 md:col-span-2">
-          <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Search by name or phone..."
-            className="pl-10 h-12 md:h-10"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
-        <Select value={statusFilter} onValueChange={(val) => setStatusFilter(val)}>
-          <SelectTrigger className="h-12 md:h-10">
-            <SelectValue placeholder="All Statuses" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Statuses</SelectItem>
-            <SelectItem value="new">New</SelectItem>
-            <SelectItem value="contacted">Contacted</SelectItem>
-            <SelectItem value="qualified">Qualified</SelectItem>
-            <SelectItem value="converted">Converted</SelectItem>
-            <SelectItem value="rejected">Rejected</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select value={sourceFilter} onValueChange={(val) => setSourceFilter(val)}>
-          <SelectTrigger className="h-12 md:h-10">
-            <SelectValue placeholder="All Sources" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Sources</SelectItem>
-            <SelectItem value="facebook_ads">Facebook Ads</SelectItem>
-            <SelectItem value="whatsapp">WhatsApp</SelectItem>
-            <SelectItem value="referral">Referral</SelectItem>
-            <SelectItem value="other">Other</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-      {loading ? (
-        <div className="py-20 text-center animate-pulse text-slate-400">Loading pipeline...</div>
-      ) : leads.length === 0 ? (
-        <EmptyTable label="Leads" onAction={() => setIsCreateDialogOpen(true)} />
-      ) : (
-        <ResponsiveView
-          desktop={
-            <Table>
-              <TableHeader className="bg-slate-50/50 border-b">
-                <TableRow>
-                  <TableHead>Lead Name</TableHead>
-                  <TableHead>Contact Info</TableHead>
-                  <TableHead>Source</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Follow-up</TableHead>
-                  <TableHead className="text-right pr-6">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {leads.map((lead) => (
-                  <TableRow
-                    key={lead.id}
-                    className="group hover:bg-slate-50/10 transition-colors cursor-pointer"
-                    onClick={() => router.push(`/leads/${lead.id}`)}
-                  >
-                    <TableCell>
-                      <Link href={`/leads/${lead.id}`} onClick={(e) => e.stopPropagation()}>
-                        <div className="font-bold text-zinc-900 underline hover:text-zinc-600 transition-colors">
-                          {lead.name}
-                        </div>
-                      </Link>
-                      <div className="text-[10px] text-slate-300 font-mono">
-                        {lead.id.slice(0, 8)}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="text-sm font-semibold text-slate-700">{lead.phone}</div>
-                      {lead.email && (
-                        <div className="text-[10px] text-slate-400 font-medium">{lead.email}</div>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <StatusBadge
-                        label={lead.source?.replace("_", " ") || "Referral"}
-                        variant="zinc"
-                        dot={false}
-                        className="bg-transparent border-slate-100"
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <StatusBadge
-                        label={lead.status}
-                        variant={
-                          lead.status === "converted"
-                            ? "green"
-                            : lead.status === "rejected"
-                              ? "red"
-                              : lead.status === "new"
-                                ? "yellow"
-                                : lead.status === "contacted"
-                                  ? "blue"
-                                  : "purple"
-                        }
-                      />
-                    </TableCell>
-                    <TableCell>
-                      {lead.next_follow_up ? (
-                        <div className="flex flex-col">
-                          <span
-                            className={`text-xs font-bold ${isOverdue(lead.next_follow_up) ? "text-red-500" : "text-slate-500"}`}
-                          >
-                            {new Date(lead.next_follow_up).toLocaleDateString()}
-                          </span>
-                          <span className="text-[10px] text-slate-300 font-bold uppercase tracking-tighter">
-                            Next
-                          </span>
-                        </div>
-                      ) : (
-                        <span className="text-xs text-slate-300 italic">No task</span>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-right pr-6">
-                      <div className="flex justify-end gap-2">
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          className="text-blue-600 bg-blue-50"
-                          asChild
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <a href={`tel:${lead.phone}`}>
-                            <Phone className="w-4 h-4" />
-                          </a>
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          className="text-green-600 bg-green-50"
-                          asChild
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <a
-                            href={`https://wa.me/${(lead.phone || "").replace(/\D/g, "")}`}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            <MessageCircle className="w-4 h-4" />
-                          </a>
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          className="text-slate-300 hover:text-zinc-900 hover:bg-slate-50"
-                          asChild
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <Link href={`/leads/${lead.id}`}>
-                            <Edit2 className="w-4 h-4" />
-                          </Link>
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          }
-          mobile={leads.map((lead) => (
-            <MobileCard
-              key={lead.id}
-              title={lead.name}
-              subtitle={lead.id.slice(0, 8).toUpperCase()}
-              status={
-                <StatusBadge
-                  label={lead.status}
-                  variant={
-                    lead.status === "converted"
-                      ? "green"
-                      : lead.status === "rejected"
-                        ? "red"
-                        : lead.status === "new"
-                          ? "yellow"
-                          : lead.status === "contacted"
-                            ? "blue"
-                            : "purple"
-                  }
-                />
-              }
-              details={[
-                { label: "Contact", value: lead.phone },
-                {
-                  label: "Follow Up",
-                  value: (
-                    <span
-                      className={cn(
-                        isOverdue(lead.next_follow_up) ? "text-red-500" : "text-slate-900"
-                      )}
-                    >
-                      {lead.next_follow_up
-                        ? new Date(lead.next_follow_up).toLocaleDateString()
-                        : "-"}
-                    </span>
-                  ),
-                },
-                { label: "Source", value: lead.source?.replace("_", " ") || "Referral" },
-              ]}
-              actions={
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="icon-sm"
-                    className="rounded-full h-8 w-8 text-blue-600 border-blue-100"
-                    asChild
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <a href={`tel:${lead.phone}`}>
-                      <Phone className="w-4 h-4" />
-                    </a>
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="icon-sm"
-                    className="rounded-full h-8 w-8 text-green-600 border-green-100"
-                    asChild
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <a
-                      href={`https://wa.me/${(lead.phone || "").replace(/\D/g, "")}`}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <MessageCircle className="w-4 h-4" />
-                    </a>
-                  </Button>
-                </div>
-              }
-              onClick={() => router.push(`/leads/${lead.id}`)}
-            />
-          ))}
-        />
-      )}
-    </PageLayout>
-  );
+  return <LeadsClient initialLeads={initialLeads} />;
 }

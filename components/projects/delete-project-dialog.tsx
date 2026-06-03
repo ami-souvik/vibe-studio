@@ -78,13 +78,13 @@ export function DeleteProjectDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md bg-white border border-slate-200 shadow-xl rounded-[24px] p-0 overflow-hidden">
-        <DialogHeader className="p-8 bg-slate-50 border-b border-slate-100">
+      <DialogContent className="max-w-md bg-[#1A1D2B] border border-[#363A52] shadow-xl rounded-[24px] p-0 overflow-hidden">
+        <DialogHeader className="p-8 bg-[#212436] border-b border-[#2A2D3E]">
           <div className="flex items-center gap-3 mb-2 text-red-600">
             <AlertTriangle className="w-5 h-5" />
             <DialogTitle className="text-xl font-bold tracking-tight">Archive Project</DialogTitle>
           </div>
-          <DialogDescription className="text-slate-500">
+          <DialogDescription className="text-[#9498B8]">
             Are you sure you want to permanently archive the project <strong>{project.name}</strong>
             ? This action cannot be undone. Associated site visits and quotations will remain but
             access to this project master will be restricted.
@@ -93,13 +93,13 @@ export function DeleteProjectDialog({
 
         <form onSubmit={handleSubmit(onSubmit)} className="p-8 space-y-6">
           <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+            <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
               Reason for Archiving *
             </Label>
             <Input
               {...register("reason")}
               placeholder="e.g., Project completed, Client cancelled, Duplicate entry..."
-              className="h-12 rounded-xl border-slate-200 focus:border-red-500 transition-colors bg-slate-50/10"
+              className="h-12 rounded-xl border-[#363A52] focus:border-red-500 transition-colors bg-[#212436]/10"
               autoFocus
             />
             {errors.reason && (
@@ -112,7 +112,7 @@ export function DeleteProjectDialog({
               type="button"
               variant="ghost"
               onClick={() => onOpenChange(false)}
-              className="flex-1 rounded-xl text-slate-500 hover:bg-slate-50"
+              className="flex-1 rounded-xl text-[#9498B8] hover:bg-[#212436]"
             >
               Cancel
             </Button>

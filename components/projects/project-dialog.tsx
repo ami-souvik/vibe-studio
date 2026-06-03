@@ -150,11 +150,11 @@ export function ProjectDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl bg-background border-2 border-slate-900 shadow-[12px_12px_0px_0px_rgba(0,0,0,0.1)] rounded-none p-0 overflow-hidden">
-        <DialogHeader className="p-6 bg-white border-b border-border/50">
+        <DialogHeader className="p-6 bg-[#1A1D2B] border-b border-border/50">
           <DialogTitle className="text-2xl font-bold font-serif">
             {project ? "Update Project" : "Initiate Project"}
           </DialogTitle>
-          <DialogDescription className="text-slate-400">
+          <DialogDescription className="text-[#9498B8]">
             {project
               ? "Refine project parameters and operational oversight."
               : "Formal transformation of lead credentials into an operational project."}
@@ -163,26 +163,26 @@ export function ProjectDialog({
 
         <form onSubmit={handleSubmit(onSubmit)} className="px-8 py-6 space-y-6">
           {fetchingVisit ? (
-            <div className="py-10 text-center animate-pulse text-slate-400 font-serif">
+            <div className="py-10 text-center animate-pulse text-[#9498B8] font-serif">
               Mapping survey data...
             </div>
           ) : (
             <>
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
                     {project ? "Project name" : "Project internal name"}
                   </Label>
                   <Input
                     {...register("name")}
                     placeholder="e.g. Bandra Residency - BHK 3"
-                    className="h-12 rounded-none border-slate-200 focus:border-slate-900 transition-colors bg-slate-50/10"
+                    className="h-12 rounded-none border-[#363A52] focus:border-slate-900 transition-colors bg-[#212436]/10"
                     required
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
                     Operations Supervisor
                   </Label>
                   <Controller
@@ -190,7 +190,7 @@ export function ProjectDialog({
                     control={control}
                     render={({ field }) => (
                       <Select value={field.value} onValueChange={field.onChange}>
-                        <SelectTrigger className="h-12 rounded-sm border-slate-200 uppercase text-[11px] font-bold tracking-widest">
+                        <SelectTrigger className="h-12 rounded-sm border-[#363A52] uppercase text-[11px] font-bold tracking-widest">
                           <SelectValue placeholder="Select Supervisor" />
                         </SelectTrigger>
                         <SelectContent>
@@ -203,8 +203,8 @@ export function ProjectDialog({
               </div>
 
               {siteVisit && (
-                <div className="bg-slate-50 border-2 border-slate-900/5 p-4 space-y-3">
-                  <div className="flex items-center gap-2 text-slate-400">
+                <div className="bg-[#212436] border-2 border-slate-900/5 p-4 space-y-3">
+                  <div className="flex items-center gap-2 text-[#9498B8]">
                     <Info className="w-4 h-4" />
                     <span className="text-[9px] font-black uppercase tracking-widest">
                       Baseline Metadata Found
@@ -237,7 +237,7 @@ export function ProjectDialog({
             </>
           )}
 
-          <DialogFooter className="pt-6 flex items-center justify-end gap-3 border-t border-slate-100">
+          <DialogFooter className="pt-6 flex items-center justify-end gap-3 border-t border-[#2A2D3E]">
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
               Discard
             </Button>

@@ -116,15 +116,15 @@ export default function QuotationDetailPage() {
   if (loading)
     return (
       <div className="p-20 text-center flex flex-col items-center justify-center gap-4">
-        <Loader2 className="h-8 w-8 animate-spin text-slate-300" />
-        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+        <Loader2 className="h-8 w-8 animate-spin text-[#5C6080]" />
+        <p className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
           Preparing Quotation...
         </p>
       </div>
     );
   if (!quotation)
     return (
-      <div className="p-20 text-center text-slate-400 font-bold uppercase tracking-widest">
+      <div className="p-20 text-center text-[#9498B8] font-bold uppercase tracking-widest">
         Estimation document not found.
       </div>
     );
@@ -134,7 +134,7 @@ export default function QuotationDetailPage() {
       <div className="flex justify-between items-center no-print mb-6">
         <Button
           variant="ghost"
-          className="rounded-full gap-2 text-slate-400 hover:text-zinc-900 group"
+          className="rounded-full gap-2 text-[#9498B8] hover:text-[#F0F2FA] group"
           onClick={() => router.push("/quotation")}
         >
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
@@ -146,16 +146,16 @@ export default function QuotationDetailPage() {
           <StatusBadge
             label="Finalized Quotation"
             variant="zinc"
-            className="bg-slate-50 border-none"
+            className="bg-[#212436] border-none"
           />
 
-          <div className="flex bg-white rounded-full p-1 border border-slate-100 mr-2">
+          <div className="flex bg-[#1A1D2B] rounded-full p-1 border border-[#2A2D3E] mr-2">
             <Button
               variant="ghost"
               size="sm"
               onClick={() => setViewType("CLIENT")}
               className={`rounded-full text-[10px] font-bold uppercase tracking-widest h-8 px-6 ${
-                viewType === "CLIENT" ? "bg-slate-100 text-zinc-900" : "text-slate-400"
+                viewType === "CLIENT" ? "bg-slate-100 text-[#F0F2FA]" : "text-[#9498B8]"
               }`}
             >
               Client View
@@ -165,7 +165,7 @@ export default function QuotationDetailPage() {
               size="sm"
               onClick={() => setViewType("VENDOR")}
               className={`rounded-full text-[10px] font-bold uppercase tracking-widest h-8 px-6 ${
-                viewType === "VENDOR" ? "bg-slate-100 text-zinc-900" : "text-slate-400"
+                viewType === "VENDOR" ? "bg-slate-100 text-[#F0F2FA]" : "text-[#9498B8]"
               }`}
             >
               Vendor View
@@ -178,7 +178,7 @@ export default function QuotationDetailPage() {
         <PageHeader
           title={
             <div className="flex items-center gap-4">
-              <span className="text-zinc-900">Quotation v{quotation.version}.0</span>
+              <span className="text-[#F0F2FA]">Quotation v{quotation.version}.0</span>
               <StatusBadge
                 label={quotation.status.replace("_", " ")}
                 variant={
@@ -214,11 +214,11 @@ export default function QuotationDetailPage() {
             {({ loading }) => (
               <Button
                 variant="outline"
-                className="rounded-full font-bold uppercase gap-2 px-6 border-slate-200"
+                className="rounded-full font-bold uppercase gap-2 px-6 border-[#363A52]"
                 disabled={loading}
               >
                 {loading ? (
-                  <Loader2 className="w-4 h-4 animate-spin text-slate-400" />
+                  <Loader2 className="w-4 h-4 animate-spin text-[#9498B8]" />
                 ) : (
                   <>
                     <FileText className="w-4 h-4" />
@@ -235,15 +235,15 @@ export default function QuotationDetailPage() {
               value={quotation.status}
               onValueChange={handleStatusUpdate}
             >
-              <SelectTrigger className="rounded-full bg-slate-50 border-slate-200 text-zinc-900 font-bold uppercase h-10 px-6 focus:ring-0">
+              <SelectTrigger className="rounded-full bg-[#212436] border-[#363A52] text-[#F0F2FA] font-bold uppercase h-10 px-6 focus:ring-0">
                 <div className="flex items-center gap-2">
-                  <span className="text-slate-400 text-[10px] uppercase tracking-widest mr-1">
+                  <span className="text-[#9498B8] text-[10px] uppercase tracking-widest mr-1">
                     Actions:
                   </span>
                   <SelectValue placeholder="Update Status" />
                 </div>
               </SelectTrigger>
-              <SelectContent className="rounded-2xl border-slate-100 shadow-xl p-2">
+              <SelectContent className="rounded-2xl border-[#2A2D3E] shadow-xl p-2">
                 <SelectItem value="approved" className="text-emerald-600 font-bold">
                   Approve
                 </SelectItem>
@@ -253,7 +253,7 @@ export default function QuotationDetailPage() {
                 <SelectItem value="on_hold" className="text-amber-600 font-bold">
                   On-Hold
                 </SelectItem>
-                <SelectItem value="discarded" className="text-slate-400 font-bold">
+                <SelectItem value="discarded" className="text-[#9498B8] font-bold">
                   Discard
                 </SelectItem>
               </SelectContent>

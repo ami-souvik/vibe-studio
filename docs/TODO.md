@@ -1,4 +1,4 @@
-# Vibe Studio Strategy & Implementation Roadmap
+# Atelier Studio Strategy & Implementation Roadmap
 
 This document outlines the high-priority technical and operational enhancements required to transition from field survey document to executable delivery.
 

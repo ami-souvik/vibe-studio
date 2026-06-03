@@ -6,7 +6,10 @@ const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn("rounded-xl border bg-card text-card-foreground shadow", className)}
+      className={cn(
+        "rounded-2xl border border-[#2A2D3E] bg-[#1A1D2B] text-[#F0F2FA] p-6",
+        className
+      )}
       {...props}
     />
   )
@@ -15,7 +18,7 @@ Card.displayName = "Card";
 
 const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("flex flex-col space-y-1.5 px-6 py-2", className)} {...props} />
+    <div ref={ref} className={cn("flex flex-col space-y-1.5 mb-4", className)} {...props} />
   )
 );
 CardHeader.displayName = "CardHeader";
@@ -24,7 +27,7 @@ const CardTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HT
   ({ className, ...props }, ref) => (
     <h3
       ref={ref}
-      className={cn("font-semibold leading-none tracking-tight", className)}
+      className={cn("font-semibold leading-none tracking-tight text-[#F0F2FA]", className)}
       {...props}
     />
   )
@@ -35,24 +38,20 @@ const CardDescription = React.forwardRef<
   HTMLParagraphElement,
   React.HTMLAttributes<HTMLParagraphElement>
 >(({ className, ...props }, ref) => (
-  <p ref={ref} className={cn("text-muted-foreground", className)} {...props} />
+  <p ref={ref} className={cn("text-sm text-[#9498B8]", className)} {...props} />
 ));
 CardDescription.displayName = "CardDescription";
 
 const CardContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("flex flex-col space-y-1.5 px-6 py-3", className)} {...props} />
+    <div ref={ref} className={cn("space-y-1.5", className)} {...props} />
   )
 );
 CardContent.displayName = "CardContent";
 
 const CardFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div
-      ref={ref}
-      className={cn("flex justify-end items-center px-6 py-3", className)}
-      {...props}
-    />
+    <div ref={ref} className={cn("flex justify-end items-center pt-4", className)} {...props} />
   )
 );
 CardFooter.displayName = "CardFooter";

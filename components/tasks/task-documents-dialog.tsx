@@ -30,11 +30,11 @@ export function TaskDocumentsDialog({
           <DialogTitle className="text-xl font-serif text-white flex items-center gap-2">
             Task Attachments
           </DialogTitle>
-          <DialogDescription className="text-slate-400 text-xs font-bold uppercase tracking-widest mt-2">
+          <DialogDescription className="text-[#9498B8] text-xs font-bold uppercase tracking-widest mt-2">
             {task.title}
           </DialogDescription>
         </DialogHeader>
-        <div className="bg-white">
+        <div className="bg-[#1A1D2B]">
           <DocumentSection
             documents={task.documents || []}
             onUpdate={async (docs) => await onUpdate(task.id, docs)}

@@ -46,9 +46,6 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-
-import { PageHeader } from "@/components/dashboard/page-header";
-import { PageContainer } from "@/components/dashboard/page-container";
 import { EmptyTable } from "@/components/layout/empty-table";
 
 interface PriceListHistory {
@@ -198,7 +195,7 @@ export default function MasterListPage() {
   if (isLoading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-slate-300" />
+        <Loader2 className="h-8 w-8 animate-spin text-[#5C6080]" />
       </div>
     );
   }
@@ -214,18 +211,10 @@ export default function MasterListPage() {
       description="Manage core rates for materials and standardized items."
       actions={
         <div className="flex gap-3">
-          <Button
-            variant="outline"
-            className="rounded-full px-6 font-bold"
-            onClick={() => setIsHistoryOpen(true)}
-          >
+          <Button variant="outline" onClick={() => setIsHistoryOpen(true)}>
             <History className="w-4 h-4 mr-2" /> View Backups
           </Button>
-          <Button
-            className="rounded-full bg-zinc-900 text-white font-bold px-8"
-            onClick={saveList}
-            disabled={isSaving}
-          >
+          <Button onClick={saveList} disabled={isSaving}>
             {isSaving ? "Saving..." : "Save Prices"}
           </Button>
         </div>
@@ -233,13 +222,13 @@ export default function MasterListPage() {
     >
       {/* Preview Overlay */}
       <Dialog open={!!previewVersion} onOpenChange={(open) => !open && setPreviewVersion(null)}>
-        <DialogContent className="max-w-5xl h-[85vh] p-0 flex flex-col border-none shadow-2xl bg-white overflow-hidden rounded-[32px]">
+        <DialogContent className="max-w-5xl h-[85vh] p-0 flex flex-col border-none shadow-2xl bg-[#1A1D2B] overflow-hidden rounded-[32px]">
           <DialogHeader className="p-8 border-b border-slate-50 flex flex-row items-center justify-between shrink-0">
             <div className="space-y-1">
-              <DialogTitle className="text-2xl font-black text-zinc-900 leading-none">
+              <DialogTitle className="text-2xl font-black text-[#F0F2FA] leading-none">
                 Item Details
               </DialogTitle>
-              <DialogDescription className="text-slate-400 font-bold uppercase text-[10px] tracking-widest mt-1">
+              <DialogDescription className="text-[#9498B8] font-bold uppercase text-[10px] tracking-widest mt-1">
                 Reviewing Point-in-time Snapshot
               </DialogDescription>
             </div>
@@ -262,8 +251,8 @@ export default function MasterListPage() {
               <TableBody>
                 {previewVersion?.map((item) => (
                   <TableRow key={item.id}>
-                    <TableCell className="font-mono text-xs text-slate-400">{item.slNo}</TableCell>
-                    <TableCell className="font-bold text-zinc-900">{item.item}</TableCell>
+                    <TableCell className="font-mono text-xs text-[#9498B8]">{item.slNo}</TableCell>
+                    <TableCell className="font-bold text-[#F0F2FA]">{item.item}</TableCell>
                     <TableCell className="text-center font-mono text-zinc-600">
                       {item.rates.MDF}
                     </TableCell>
@@ -276,10 +265,10 @@ export default function MasterListPage() {
                     <TableCell className="text-center font-mono text-zinc-600">
                       {item.rates.BWP_710}
                     </TableCell>
-                    <TableCell className="text-center font-mono text-zinc-900 font-bold">
+                    <TableCell className="text-center font-mono text-[#F0F2FA] font-bold">
                       {item.rates.BWP_CENTURY}
                     </TableCell>
-                    <TableCell className="text-center font-mono italic text-slate-400">
+                    <TableCell className="text-center font-mono italic text-[#9498B8]">
                       {item.rates.FIXED || "-"}
                     </TableCell>
                     <TableCell className="text-center font-mono text-emerald-600 font-bold">
@@ -290,11 +279,11 @@ export default function MasterListPage() {
               </TableBody>
             </Table>
           </div>
-          <DialogFooter className="p-6 border-t border-slate-100 bg-slate-50/80 backdrop-blur-sm flex justify-end gap-3 shrink-0">
+          <DialogFooter className="p-6 border-t border-[#2A2D3E] bg-[#212436]/80 backdrop-blur-sm flex justify-end gap-3 shrink-0">
             <Button
               variant="ghost"
               onClick={() => setPreviewVersion(null)}
-              className="rounded-full font-bold text-xs uppercase"
+              className="font-bold text-xs uppercase"
             >
               Dismiss
             </Button>
@@ -303,7 +292,7 @@ export default function MasterListPage() {
                 if (previewVersion) restoreVersion(previewVersion);
                 setPreviewVersion(null);
               }}
-              className="rounded-full bg-zinc-900 text-white px-8 font-bold text-xs uppercase"
+              className="font-bold text-xs uppercase"
             >
               Restore Snapshot
             </Button>
@@ -323,16 +312,16 @@ export default function MasterListPage() {
 
       <div className="space-y-6 mt-6">
         <div className="relative max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9498B8]" />
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search master items..."
-            className="pl-10 h-12 rounded-xl border-slate-200 bg-white shadow-sm"
+            className="pl-10 h-12 rounded-xl border-[#363A52] bg-[#1A1D2B] shadow-sm"
           />
         </div>
 
-        <div className="overflow-x-auto border border-slate-200 rounded-2xl bg-white shadow-sm">
+        <div className="overflow-x-auto border border-[#363A52] rounded-2xl bg-[#1A1D2B] shadow-sm">
           <Table className="min-w-[1200px]">
             <TableHeader>
               <TableRow>
@@ -502,7 +491,7 @@ export default function MasterListPage() {
                       variant="ghost"
                       size="icon-sm"
                       onClick={() => deleteItem(item.id)}
-                      className="text-red-500 bg-red-50 hover:bg-red-100 hover:text-red-600 transition-all rounded-full w-8 h-8 flex items-center justify-center mx-auto shadow-sm"
+                      className="text-red-500 bg-red-50 hover:bg-red-100 hover:text-red-600 transition-all"
                     >
                       <Trash className="w-4 h-4" />
                     </Button>
@@ -512,7 +501,7 @@ export default function MasterListPage() {
               {filteredList.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={11} className="p-24 text-center">
-                    <p className="text-slate-400 font-bold uppercase text-[10px] tracking-widest">
+                    <p className="text-[#9498B8] font-bold uppercase text-[10px] tracking-widest">
                       No items found matching your query
                     </p>
                   </TableCell>
@@ -535,10 +524,10 @@ export default function MasterListPage() {
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={!!itemToDelete} onOpenChange={(open) => !open && setItemToDelete(null)}>
-        <DialogContent className="max-w-md bg-white border border-slate-100 shadow-2xl rounded-3xl p-6">
+        <DialogContent className="max-w-md bg-[#1A1D2B] border border-[#2A2D3E] shadow-2xl rounded-3xl p-6">
           <DialogHeader className="mb-4">
-            <DialogTitle className="text-xl font-black text-zinc-900">Remove Entry</DialogTitle>
-            <DialogDescription className="text-sm font-medium text-slate-500 mt-2">
+            <DialogTitle className="text-xl font-black text-[#F0F2FA]">Remove Entry</DialogTitle>
+            <DialogDescription className="text-sm font-medium text-[#9498B8] mt-2">
               Are you sure? This item will be entirely removed from future estimations and options.
             </DialogDescription>
           </DialogHeader>
@@ -546,13 +535,13 @@ export default function MasterListPage() {
             <Button
               variant="ghost"
               onClick={() => setItemToDelete(null)}
-              className="rounded-full font-bold uppercase tracking-widest text-[10px] text-slate-500 hover:text-zinc-900 hover:bg-slate-50"
+              className="font-bold uppercase tracking-widest text-[10px] text-[#9498B8] hover:text-[#F0F2FA] hover:bg-[#212436]"
             >
               Cancel
             </Button>
             <Button
               onClick={confirmDelete}
-              className="rounded-full bg-red-500 hover:bg-red-600 text-white font-bold uppercase tracking-widest text-[10px] shadow-sm ml-2"
+              className="bg-red-500 hover:bg-red-600 text-white font-bold uppercase tracking-widest text-[10px] shadow-sm ml-2"
             >
               Confirm Removal
             </Button>
@@ -561,12 +550,12 @@ export default function MasterListPage() {
       </Dialog>
 
       <Dialog open={isHistoryOpen} onOpenChange={setIsHistoryOpen}>
-        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto bg-white border border-slate-100 shadow-2xl rounded-[32px] p-8">
+        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto bg-[#1A1D2B] border border-[#2A2D3E] shadow-2xl rounded-[32px] p-8">
           <DialogHeader className="mb-6">
-            <DialogTitle className="text-2xl font-black text-zinc-900">
+            <DialogTitle className="text-2xl font-black text-[#F0F2FA]">
               Version History & Backups
             </DialogTitle>
-            <DialogDescription className="text-sm font-medium text-slate-500 mt-2">
+            <DialogDescription className="text-sm font-medium text-[#9498B8] mt-2">
               Restore past pricing snapshots or view changes over time to keep your data safe.
             </DialogDescription>
           </DialogHeader>
@@ -583,23 +572,23 @@ export default function MasterListPage() {
                     <div className="flex justify-between items-start">
                       <div className="space-y-1">
                         <div className="flex items-center gap-3">
-                          <h4 className="text-lg font-bold text-zinc-900 leading-tight">
+                          <h4 className="text-lg font-bold text-[#F0F2FA] leading-tight">
                             {version.versionName || `Snapshot ${history.length - idx}`}
                           </h4>
                           <Button
                             variant="ghost"
                             size="icon-sm"
                             onClick={() => renameVersion(version.SK, version.versionName)}
-                            className="text-slate-300 hover:text-zinc-900 rounded-full h-7 w-7"
+                            className="text-[#5C6080] hover:text-[#F0F2FA]"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </Button>
                         </div>
-                        <p className="text-[10px] font-mono text-slate-300 uppercase tracking-tighter">
+                        <p className="text-[10px] font-mono text-[#5C6080] uppercase tracking-tighter">
                           HASH: {version.SK.split("#")[1].slice(0, 12)}
                         </p>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-slate-50 text-slate-400 border border-slate-100">
+                      <div className="p-2.5 rounded-xl bg-[#212436] text-[#9498B8] border border-[#2A2D3E]">
                         <History className="w-5 h-5" />
                       </div>
                     </div>
@@ -610,23 +599,23 @@ export default function MasterListPage() {
                         <CardTitle className="mt-2 text-white">Activity Stream</CardTitle>
                       </CardHeader>
                       <div className="space-y-1">
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest text-left">
+                        <p className="text-[10px] font-bold text-[#9498B8] uppercase tracking-widest text-left">
                           Curator
                         </p>
                         <p className="text-xs font-bold text-zinc-600">
                           {version.updatedBy || "Architect Admin"}
                         </p>
                       </div>
-                      <div className="space-y-1 border-l border-slate-100 pl-4">
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest text-left">
+                      <div className="space-y-1 border-l border-[#2A2D3E] pl-4">
+                        <p className="text-[10px] font-bold text-[#9498B8] uppercase tracking-widest text-left">
                           Saved
                         </p>
                         <p className="text-xs font-bold text-zinc-600">
                           {new Date(version.updatedAt).toLocaleDateString()}
                         </p>
                       </div>
-                      <div className="space-y-1 border-l border-slate-100 pl-4">
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest text-left">
+                      <div className="space-y-1 border-l border-[#2A2D3E] pl-4">
+                        <p className="text-[10px] font-bold text-[#9498B8] uppercase tracking-widest text-left">
                           Scale
                         </p>
                         <p className="text-xs font-bold text-zinc-600">
@@ -638,14 +627,14 @@ export default function MasterListPage() {
                     <div className="flex gap-2 pt-4">
                       <Button
                         variant="ghost"
-                        className="flex-1 rounded-full font-bold text-xs uppercase tracking-widest text-slate-400 hover:text-zinc-900 hover:bg-slate-50"
+                        className="flex-1 font-bold text-xs uppercase tracking-widest text-[#9498B8] hover:text-[#F0F2FA] hover:bg-[#212436]"
                         onClick={() => setPreviewVersion(version.data)}
                       >
                         <Eye className="w-4 h-4 mr-2" /> Inspect
                       </Button>
                       <Button
                         variant="outline"
-                        className="flex-1 rounded-full border-slate-200 font-bold text-xs uppercase tracking-widest text-zinc-600"
+                        className="flex-1 border-[#363A52] font-bold text-xs uppercase tracking-widest text-zinc-600"
                         onClick={() => restoreVersion(version.data)}
                       >
                         <RotateCcw className="w-3.5 h-3.5 mr-2" /> Rollback
@@ -654,7 +643,7 @@ export default function MasterListPage() {
                         variant="ghost"
                         size="icon"
                         onClick={() => deleteVersion(version.SK)}
-                        className="h-10 w-10 text-slate-200 hover:text-red-500 rounded-full"
+                        className="text-slate-200 hover:text-red-500"
                       >
                         <Trash className="w-4 h-4" />
                       </Button>

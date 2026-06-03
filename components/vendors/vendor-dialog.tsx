@@ -141,11 +141,11 @@ export function VendorDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent className="max-w-2xl bg-background border-2 border-slate-900 shadow-[12px_12px_0px_0px_rgba(0,0,0,0.1)] rounded-none p-0 overflow-hidden">
-        <DialogHeader className="p-6 bg-white border-b border-border/50">
+        <DialogHeader className="p-6 bg-[#1A1D2B] border-b border-border/50">
           <DialogTitle className="text-2xl font-bold font-serif">
             {isEdit ? "Update Vendor Profile" : "Onboard New Vendor"}
           </DialogTitle>
-          <DialogDescription className="text-slate-400">
+          <DialogDescription className="text-[#9498B8]">
             {isEdit
               ? "Modify the operational details for this supplier."
               : "Configure primary contact and category for procurement."}
@@ -157,15 +157,15 @@ export function VendorDialog({
           className="px-8 py-6 space-y-6 max-h-[70vh] overflow-y-auto"
         >
           <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+            <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
               Company Name
             </Label>
             <div className="relative">
-              <Landmark className="absolute left-3 top-3.5 h-4 w-4 text-slate-400" />
+              <Landmark className="absolute left-3 top-3.5 h-4 w-4 text-[#9498B8]" />
               <Input
                 {...register("name")}
                 placeholder="e.g. Paramount Plywoods"
-                className="pl-10 h-12 rounded-none border-slate-200 focus:border-slate-900 transition-colors bg-slate-50/10"
+                className="pl-10 h-12 rounded-none border-[#363A52] focus:border-slate-900 transition-colors bg-[#212436]/10"
                 required
               />
             </div>
@@ -176,15 +176,15 @@ export function VendorDialog({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
                 Contact Person
               </Label>
               <div className="relative">
-                <User className="absolute left-3 top-3.5 h-4 w-4 text-slate-400" />
+                <User className="absolute left-3 top-3.5 h-4 w-4 text-[#9498B8]" />
                 <Input
                   {...register("contactPerson")}
                   placeholder="Enter name"
-                  className="pl-10 h-12 rounded-none border-slate-200 focus:border-slate-900 transition-colors bg-slate-50/10"
+                  className="pl-10 h-12 rounded-none border-[#363A52] focus:border-slate-900 transition-colors bg-[#212436]/10"
                   required
                 />
               </div>
@@ -196,13 +196,13 @@ export function VendorDialog({
             </div>
 
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
                 Category
               </Label>
               <div className="relative">
-                <Tag className="absolute left-3 top-3.5 h-4 w-4 text-slate-400 z-10" />
+                <Tag className="absolute left-3 top-3.5 h-4 w-4 text-[#9498B8] z-10" />
                 <Select {...register("category")}>
-                  <SelectTrigger className="pl-10 h-12 rounded-none border-slate-200 focus:border-slate-900 transition-colors bg-slate-50/10">
+                  <SelectTrigger className="pl-10 h-12 rounded-none border-[#363A52] focus:border-slate-900 transition-colors bg-[#212436]/10">
                     <SelectValue placeholder="Select category" />
                   </SelectTrigger>
                   <SelectContent>
@@ -222,15 +222,15 @@ export function VendorDialog({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
                 Phone number
               </Label>
               <div className="relative">
-                <Phone className="absolute left-3 top-3.5 h-4 w-4 text-slate-400" />
+                <Phone className="absolute left-3 top-3.5 h-4 w-4 text-[#9498B8]" />
                 <Input
                   {...register("phone")}
                   placeholder="9876543210"
-                  className="pl-10 h-12 rounded-none border-slate-200 focus:border-slate-900 transition-colors bg-slate-50/10"
+                  className="pl-10 h-12 rounded-none border-[#363A52] focus:border-slate-900 transition-colors bg-[#212436]/10"
                   required
                 />
               </div>
@@ -240,15 +240,15 @@ export function VendorDialog({
             </div>
 
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
                 Email Address (Optional)
               </Label>
               <div className="relative">
-                <Mail className="absolute left-3 top-3.5 h-4 w-4 text-slate-400" />
+                <Mail className="absolute left-3 top-3.5 h-4 w-4 text-[#9498B8]" />
                 <Input
                   {...register("email")}
                   placeholder="vendor@example.com"
-                  className="pl-10 h-12 rounded-none border-slate-200 focus:border-slate-900 transition-colors bg-slate-50/10"
+                  className="pl-10 h-12 rounded-none border-[#363A52] focus:border-slate-900 transition-colors bg-[#212436]/10"
                 />
               </div>
               {errors.email && (
@@ -259,51 +259,51 @@ export function VendorDialog({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
                 GST Number (Optional)
               </Label>
               <div className="relative">
-                <FileText className="absolute left-3 top-3.5 h-4 w-4 text-slate-400" />
+                <FileText className="absolute left-3 top-3.5 h-4 w-4 text-[#9498B8]" />
                 <Input
                   {...register("gstNumber")}
                   placeholder="22AAAAA0000A1Z5"
-                  className="pl-10 h-12 rounded-none border-slate-200 focus:border-slate-900 transition-colors bg-slate-50/10 uppercase"
+                  className="pl-10 h-12 rounded-none border-[#363A52] focus:border-slate-900 transition-colors bg-[#212436]/10 uppercase"
                 />
               </div>
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+            <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
               Office Address (Optional)
             </Label>
             <div className="relative">
-              <MapPin className="absolute left-3 top-3.5 h-4 w-4 text-slate-400" />
+              <MapPin className="absolute left-3 top-3.5 h-4 w-4 text-[#9498B8]" />
               <Input
                 {...register("address")}
                 placeholder="Enter full address"
-                className="pl-10 h-12 rounded-none border-slate-200 focus:border-slate-900 transition-colors bg-slate-50/10"
+                className="pl-10 h-12 rounded-none border-[#363A52] focus:border-slate-900 transition-colors bg-[#212436]/10"
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+            <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
               Internal Notes
             </Label>
             <textarea
               {...register("notes")}
               placeholder="Additional details about credit terms, delivery speed, etc."
-              className="w-full min-h-[100px] p-4 text-sm rounded-none border border-slate-200 focus:border-slate-900 outline-none transition-colors bg-slate-50/10"
+              className="w-full min-h-[100px] p-4 text-sm rounded-none border border-[#363A52] focus:border-slate-900 outline-none transition-colors bg-[#212436]/10"
             />
           </div>
 
-          <DialogFooter className="pt-6 flex flex-col md:flex-row items-center justify-end gap-3 border-t border-slate-100 mt-6 pt-6">
+          <DialogFooter className="pt-6 flex flex-col md:flex-row items-center justify-end gap-3 border-t border-[#2A2D3E] mt-6 pt-6">
             <Button
               type="button"
               variant="ghost"
               onClick={() => onOpenChange(false)}
-              className="text-slate-400 rounded-none font-bold uppercase tracking-widest text-[10px]"
+              className="text-[#9498B8] rounded-none font-bold uppercase tracking-widest text-[10px]"
             >
               Cancel
             </Button>

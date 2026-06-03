@@ -1,22 +1,41 @@
 import { withAuth } from "next-auth/middleware";
+import { NextResponse } from "next/server";
+import type { NextRequestWithAuth } from "next-auth/middleware";
 
-export default withAuth({
-  pages: {
-    signIn: "/login",
+/**
+ * Routes that require ADMIN role. Non-admin authenticated users get a 403.
+ * Unauthenticated users are redirected to /login by withAuth.
+ */
+const ADMIN_ONLY_ROUTES = ["/organization", "/finance"];
+
+export default withAuth(
+  function middleware(req: NextRequestWithAuth) {
+    const { pathname } = req.nextUrl;
+    const token = req.nextauth.token;
+
+    const isAdminRoute = ADMIN_ONLY_ROUTES.some(
+      (route) => pathname === route || pathname.startsWith(`${route}/`)
+    );
+
+    if (isAdminRoute) {
+      const role = (token?.role as string | undefined)?.toLowerCase();
+      if (role !== "admin") {
+        return new NextResponse(JSON.stringify({ error: "Forbidden: admin access required" }), {
+          status: 403,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+    }
+
+    return NextResponse.next();
   },
-});
+  {
+    pages: {
+      signIn: "/login",
+    },
+  }
+);
 
 export const config = {
-  matcher: [
-    /*
-     * Match all request paths except for the ones starting with:
-     * - api/auth (API routes)
-     * - login (auth pages)
-     * - signup (auth pages)
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     */
-    "/((?!api/auth|login|signup|_next/static|_next/image|favicon.ico).*)",
-  ],
+  matcher: ["/((?!api/auth|login|signup|_next/static|_next/image|favicon.ico).*)"],
 };

@@ -139,11 +139,11 @@ export function TransactionDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl bg-background border-2 border-slate-900 shadow-[12px_12px_0px_0px_rgba(0,0,0,0.1)] rounded-none p-0 overflow-hidden">
-        <DialogHeader className="p-6 bg-white border-b border-border/50">
-          <DialogTitle className="text-2xl font-bold font-serif italic text-zinc-900">
+        <DialogHeader className="p-6 bg-[#1A1D2B] border-b border-border/50">
+          <DialogTitle className="text-2xl font-bold font-serif italic text-[#F0F2FA]">
             {isEdit ? "Adjust Transaction" : "Record Fiscal Entry"}
           </DialogTitle>
-          <DialogDescription className="text-slate-400">
+          <DialogDescription className="text-[#9498B8]">
             Audit and categorize capital flow across your studio operations.
           </DialogDescription>
         </DialogHeader>
@@ -151,7 +151,7 @@ export function TransactionDialog({
         <form onSubmit={handleSubmit(onSubmit)} className="px-8 py-6 space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
                 Transaction Type
               </Label>
               <Controller
@@ -159,7 +159,7 @@ export function TransactionDialog({
                 control={control}
                 render={({ field }) => (
                   <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="h-12 rounded-none border-slate-200 uppercase text-[11px] font-bold tracking-widest">
+                    <SelectTrigger className="h-12 rounded-none border-[#363A52] uppercase text-[11px] font-bold tracking-widest">
                       <SelectValue placeholder="Select type" />
                     </SelectTrigger>
                     <SelectContent>
@@ -171,15 +171,15 @@ export function TransactionDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
                 Date Recorded
               </Label>
               <div className="relative">
-                <Calendar className="absolute left-3 top-4 h-4 w-4 text-slate-400" />
+                <Calendar className="absolute left-3 top-4 h-4 w-4 text-[#9498B8]" />
                 <Input
                   {...register("date")}
                   type="date"
-                  className="pl-10 h-12 rounded-none border-slate-200"
+                  className="pl-10 h-12 rounded-none border-[#363A52]"
                   required
                 />
               </div>
@@ -188,7 +188,7 @@ export function TransactionDialog({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-slate-50">
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
                 Fiscal Category
               </Label>
               <Controller
@@ -196,7 +196,7 @@ export function TransactionDialog({
                 control={control}
                 render={({ field }) => (
                   <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="h-12 rounded-none border-slate-200 uppercase text-[11px] font-bold tracking-widest">
+                    <SelectTrigger className="h-12 rounded-none border-[#363A52] uppercase text-[11px] font-bold tracking-widest">
                       <SelectValue placeholder="Select category" />
                     </SelectTrigger>
                     <SelectContent>
@@ -209,7 +209,7 @@ export function TransactionDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
                 Sub-Category
               </Label>
               <Controller
@@ -217,7 +217,7 @@ export function TransactionDialog({
                 control={control}
                 render={({ field }) => (
                   <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="h-12 rounded-none border-slate-200 uppercase text-[11px] font-bold tracking-widest">
+                    <SelectTrigger className="h-12 rounded-none border-[#363A52] uppercase text-[11px] font-bold tracking-widest">
                       <SelectValue placeholder="Select sub-category" />
                     </SelectTrigger>
                     <SelectContent>
@@ -235,22 +235,22 @@ export function TransactionDialog({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-slate-50">
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
                 Amount (INR)
               </Label>
               <div className="relative">
-                <IndianRupee className="absolute left-3 top-4 h-4 w-4 text-slate-400" />
+                <IndianRupee className="absolute left-3 top-4 h-4 w-4 text-[#9498B8]" />
                 <Input
                   {...register("amount", { valueAsNumber: true })}
                   type="number"
                   placeholder="0.00"
-                  className="pl-10 h-12 rounded-none border-slate-200 font-bold"
+                  className="pl-10 h-12 rounded-none border-[#363A52] font-bold"
                   required
                 />
               </div>
             </div>
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
                 Project Link (Optional)
               </Label>
               <Controller
@@ -261,7 +261,7 @@ export function TransactionDialog({
                     value={field.value || "none"}
                     onValueChange={(val) => field.onChange(val === "none" ? "" : val)}
                   >
-                    <SelectTrigger className="h-12 rounded-none border-slate-200 text-xs">
+                    <SelectTrigger className="h-12 rounded-none border-[#363A52] text-xs">
                       <SelectValue placeholder="No project" />
                     </SelectTrigger>
                     <SelectContent>
@@ -279,22 +279,22 @@ export function TransactionDialog({
           </div>
 
           <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+            <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
               Audit Note
             </Label>
             <textarea
               {...register("description")}
               placeholder="Internal memo for fiscal auditing..."
-              className="w-full min-h-[80px] p-4 text-sm rounded-none border border-slate-200 focus:border-slate-900 outline-none transition-colors bg-slate-50/10 italic"
+              className="w-full min-h-[80px] p-4 text-sm rounded-none border border-[#363A52] focus:border-slate-900 outline-none transition-colors bg-[#212436]/10 italic"
             />
           </div>
 
-          <DialogFooter className="pt-6 flex flex-col md:flex-row items-center justify-end gap-3 border-t border-slate-100">
+          <DialogFooter className="pt-6 flex flex-col md:flex-row items-center justify-end gap-3 border-t border-[#2A2D3E]">
             <Button
               type="button"
               variant="ghost"
               onClick={() => onOpenChange(false)}
-              className="text-slate-400 uppercase tracking-widest text-[10px] font-black"
+              className="text-[#9498B8] uppercase tracking-widest text-[10px] font-black"
             >
               Cancel
             </Button>

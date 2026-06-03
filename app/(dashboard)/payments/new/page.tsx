@@ -2,7 +2,7 @@
 
 import { useSearchParams, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
-import { Button } from "shared";
+import { Button, PageLayout } from "shared";
 import {
   Card,
   CardContent,
@@ -17,42 +17,63 @@ import {
   Label,
 } from "@/components/ui/core";
 import { Project } from "@/types";
-import { CreditCard, DollarSign, Calendar, FileCheck, Loader2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { DollarSign, Loader2, ArrowLeft } from "lucide-react";
+import { toast } from "sonner";
 
-import { PageHeader } from "@/components/dashboard/page-header";
+interface PaymentMilestone {
+  label: string;
+  percentage: number;
+}
 
 export default function NewPaymentPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const projectId = searchParams.get("projectId") || "";
   const paymentId = searchParams.get("id");
+
   const [projects, setProjects] = useState<Project[]>([]);
-  const [selectedProjectId, setSelectedProjectId] = useState(projectId);
+  const [milestones, setMilestones] = useState<PaymentMilestone[]>([]);
   const [loading, setLoading] = useState(false);
-  const [milestone, setMilestone] = useState("10%");
-  const [amount, setAmount] = useState(50000);
+
+  const [selectedProjectId, setSelectedProjectId] = useState(projectId);
+  const [milestone, setMilestone] = useState("");
+  const [customMilestone, setCustomMilestone] = useState("");
+  const [amount, setAmount] = useState<number>(0);
   const [status, setStatus] = useState("paid");
+  const [notes, setNotes] = useState("");
 
   useEffect(() => {
-    fetch("/api/projects")
-      .then((res) => res.json())
-      .then((data) => setProjects(data));
+    Promise.all([
+      fetch("/api/projects").then((r) => r.json()),
+      fetch("/api/organization").then((r) => r.json()),
+    ]).then(([projectsData, orgData]) => {
+      setProjects(Array.isArray(projectsData) ? projectsData : []);
+      const m: PaymentMilestone[] = orgData?.paymentMilestones || [];
+      setMilestones(m);
+      if (m.length > 0 && !paymentId) setMilestone(m[0].label);
+    });
 
     if (paymentId) {
       fetch(`/api/payments/${paymentId}`)
-        .then((res) => res.json())
+        .then((r) => r.json())
         .then((data) => {
-          setSelectedProjectId(data.projectId);
-          setMilestone(data.milestone);
-          setAmount(data.amount);
-          setStatus(data.status);
+          setSelectedProjectId(data.projectId || "");
+          setMilestone(data.milestone || "");
+          setAmount(data.amount || 0);
+          setStatus(data.status || "paid");
+          setNotes(data.notes || "");
         });
     }
   }, [paymentId]);
 
+  const effectiveMilestone = milestone === "__custom__" ? customMilestone : milestone;
+
   const savePayment = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!selectedProjectId) return toast.error("Please select a project");
+    if (!effectiveMilestone) return toast.error("Please select or enter a milestone");
+    if (!amount || amount <= 0) return toast.error("Please enter a valid amount");
+
     setLoading(true);
     try {
       const url = paymentId ? `/api/payments/${paymentId}` : "/api/payments";
@@ -63,116 +84,112 @@ export default function NewPaymentPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           projectId: selectedProjectId,
-          milestone,
+          milestone: effectiveMilestone,
           amount,
           status,
-          recordedAt: new Date().toISOString(),
+          notes,
         }),
       });
+
       if (res.ok) {
+        toast.success(paymentId ? "Payment updated" : "Payment recorded");
         router.push("/payments");
+      } else {
+        const err = await res.json();
+        toast.error(err?.error?.[0]?.message || "Failed to save payment");
       }
-    } catch (e) {
-      console.error(e);
+    } catch {
+      toast.error("Network error");
     } finally {
       setLoading(false);
     }
   };
 
-  const headerActions = (
-    <div className="flex gap-3">
-      <Button
-        variant="outline"
-        className="rounded-none border-2 border-slate-900 font-bold uppercase px-6"
-        onClick={() => router.back()}
-      >
-        Cancel
-      </Button>
-      <Button
-        onClick={savePayment}
-        disabled={loading}
-        className="rounded-none bg-slate-900 text-white font-bold uppercase px-8 hover:bg-slate-800"
-      >
-        {loading ? (
-          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-        ) : (
-          <DollarSign className="w-4 h-4 mr-2" />
-        )}
-        {paymentId ? "Update Payment" : "Record Payment"}
-      </Button>
-    </div>
-  );
-
   return (
-    <div className="max-w-4xl mx-auto space-y-8 pb-32">
-      <PageHeader
-        title={paymentId ? "Edit Ledger Entry" : "New Ledger Entry"}
-        description="Manage transaction history and project receivables."
-        actions={headerActions}
-      >
-        <div className="flex items-center gap-6 text-sm text-slate-500 border-t border-slate-100">
-          <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4" />
-            <span className="font-medium">
-              {new Date().toLocaleDateString("en-IN", {
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-              })}
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-slate-900 uppercase text-[10px] tracking-widest leading-none">
-              Associate Project:
-            </span>
-            <Select
-              value={selectedProjectId === "" ? undefined : selectedProjectId}
-              onValueChange={(val) => setSelectedProjectId(val === "_none" ? "" : val)}
-            >
-              <SelectTrigger className="h-8 py-0 px-2 rounded-none border-slate-200 w-64 bg-white">
-                <SelectValue placeholder="Select Target Project..." />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="_none">None</SelectItem>
-                {projects.map((p) => (
-                  <SelectItem key={p.id} value={p.id}>
-                    {p.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+    <PageLayout
+      title={paymentId ? "Edit Payment" : "Record Payment"}
+      description="Log a payment milestone against a project."
+      actions={
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            className="rounded-full px-4"
+            onClick={() => router.back()}
+          >
+            <ArrowLeft className="w-4 h-4 mr-1.5" /> Cancel
+          </Button>
+          <Button size="sm" onClick={savePayment} disabled={loading} className="rounded-full px-6">
+            {loading ? (
+              <Loader2 className="w-4 h-4 animate-spin mr-2" />
+            ) : (
+              <DollarSign className="w-4 h-4 mr-2" />
+            )}
+            {paymentId ? "Update" : "Record Payment"}
+          </Button>
         </div>
-      </PageHeader>
-
-      <form onSubmit={savePayment} className="space-y-6">
+      }
+    >
+      <form onSubmit={savePayment} className="max-w-2xl space-y-6">
         <Card>
-          <CardHeader className="flex flex-row items-center gap-2">
-            <CreditCard className="w-5 h-5 text-primary" />
-            <CardTitle className="text-lg">Payment Details</CardTitle>
+          <CardHeader>
+            <CardTitle>Payment Details</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-6">
+          <CardContent className="space-y-5">
+            {/* Project */}
+            <div className="space-y-2">
+              <Label>Project *</Label>
+              <Select
+                value={selectedProjectId || "_none"}
+                onValueChange={(v) => setSelectedProjectId(v === "_none" ? "" : v)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select project..." />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="_none">— Select project —</SelectItem>
+                  {projects.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>
+                      {p.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
             <div className="grid grid-cols-2 gap-4">
+              {/* Milestone */}
               <div className="space-y-2">
-                <Label>Payment Milestone</Label>
-                <Select value={milestone} onValueChange={(val) => setMilestone(val)}>
+                <Label>Milestone *</Label>
+                <Select value={milestone} onValueChange={setMilestone}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Milestone" />
+                    <SelectValue placeholder="Select milestone..." />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="10%">10% - Booking</SelectItem>
-                    <SelectItem value="30%">30% - Project Start</SelectItem>
-                    <SelectItem value="20%">20% - Material Procured</SelectItem>
-                    <SelectItem value="20%">20% - Woodwork Complete</SelectItem>
-                    <SelectItem value="20%">20% - Final Handover</SelectItem>
+                    {milestones.map((m) => (
+                      <SelectItem key={m.label} value={m.label}>
+                        {m.label} ({m.percentage}%)
+                      </SelectItem>
+                    ))}
+                    <SelectItem value="__custom__">Custom…</SelectItem>
                   </SelectContent>
                 </Select>
+                {milestone === "__custom__" && (
+                  <Input
+                    placeholder="e.g. Mid-execution top-up"
+                    value={customMilestone}
+                    onChange={(e) => setCustomMilestone(e.target.value)}
+                    className="mt-2"
+                  />
+                )}
               </div>
+
+              {/* Status */}
               <div className="space-y-2">
-                <Label>Payment Status</Label>
-                <Select value={status} onValueChange={(val) => setStatus(val)}>
+                <Label>Status *</Label>
+                <Select value={status} onValueChange={setStatus}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Status" />
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="pending">Pending</SelectItem>
@@ -182,56 +199,36 @@ export default function NewPaymentPage() {
               </div>
             </div>
 
+            {/* Amount */}
             <div className="space-y-2">
-              <Label>Transaction Amount ($)</Label>
+              <Label>Amount (₹) *</Label>
               <div className="relative">
-                <DollarSign className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 font-bold" />
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#5C6080] font-bold text-sm">
+                  ₹
+                </span>
                 <Input
                   type="number"
-                  value={amount}
+                  min={0}
+                  value={amount || ""}
                   onChange={(e) => setAmount(Number(e.target.value))}
-                  className="pl-9 font-bold text-lg"
-                  required
+                  className="pl-7 font-bold text-base"
+                  placeholder="0"
                 />
               </div>
             </div>
 
-            <div className="pt-4 border-t flex flex-col gap-3">
-              <PaymentAudit
-                label="Project Link"
-                value={selectedProjectId || "None"}
-                icon={<FileCheck className="w-4 h-4" />}
-              />
-              <PaymentAudit
-                label="Calculated Percentage"
-                value={milestone}
-                icon={<DollarSign className="w-4 h-4" />}
+            {/* Notes */}
+            <div className="space-y-2">
+              <Label>Notes</Label>
+              <Input
+                placeholder="e.g. Cheque no. 123456 / NEFT ref..."
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
               />
             </div>
           </CardContent>
         </Card>
       </form>
-    </div>
-  );
-}
-
-function PaymentAudit({
-  label,
-  value,
-  icon,
-}: {
-  label: string;
-  value: string;
-  icon: React.ReactNode;
-}) {
-  return (
-    <div className="flex justify-between items-center text-xs">
-      <div className="flex items-center gap-2 text-slate-500 font-bold uppercase tracking-tight">
-        {icon} <span>{label}</span>
-      </div>
-      <Badge variant="secondary" className="font-mono">
-        {value}
-      </Badge>
-    </div>
+    </PageLayout>
   );
 }

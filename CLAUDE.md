@@ -194,12 +194,19 @@ Defined in `GEMINI.md`:
 
 ---
 
-## Authentication
+## Authentication & Tenant Isolation
 
 - **Provider**: AWS Cognito via NextAuth.js
 - **Session**: Server-side, all dashboard routes require valid session
 - **Role check**: `session.user.id` is used as `userId` / GSI2 owner for data scoping
-- **Roles**: `ADMIN` | `OPERATIONS` (defined in types, not yet enforced at route level)
+- **Roles**: `ADMIN` | `OPERATIONS` (defined in types; admin-only routes enforce it)
+- **Tenant isolation**: `lib/auth/tenant.ts` — `getSessionWithOrg()` extracts `orgId` from
+  `custom:org_id` (falls back to slugified `custom:org_name`). Throws 401/403 if missing.
+- **GSI1PK scoping**: All entity-type GSI1 keys are prefixed `ORG#<orgId>#ENTITY_TYPE`
+  (e.g. `ORG#acme#LEAD`). Cross-org leakage at the query level is impossible.
+- **orgId stored on all items**: Every write sets `orgId` attribute. PK-based child queries
+  (tasks/payments/quotations by projectId) use `FilterExpression: orgId = :orgId` for
+  defense-in-depth. Singleton GET/PUT/DELETE routes verify `orgId` ownership and return 403.
 
 ---
 

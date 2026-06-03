@@ -11,12 +11,12 @@ const buttonVariants = cva(
       variant: {
         default: "bg-zinc-900 text-white shadow hover:bg-zinc-800",
         solid: "bg-zinc-900 text-white hover:bg-zinc-800",
-        outline: "border border-slate-200 bg-white hover:bg-slate-50 text-zinc-900",
-        secondary: "bg-slate-100 text-zinc-900 hover:bg-slate-200",
-        ghost: "hover:bg-slate-50 text-slate-500 hover:text-zinc-900",
+        outline: "border border-[#363A52] bg-[#1A1D2B] hover:bg-[#212436] text-[#F0F2FA]",
+        secondary: "bg-slate-100 text-[#F0F2FA] hover:bg-slate-200",
+        ghost: "hover:bg-[#212436] text-[#9498B8] hover:text-[#F0F2FA]",
         destructive: "bg-red-50 text-red-600 hover:bg-red-100",
-        link: "text-zinc-900 underline-offset-4 hover:underline",
-        "zinc-ghost": "bg-slate-50/50 text-zinc-600 hover:bg-slate-100 hover:text-zinc-900",
+        link: "text-[#F0F2FA] underline-offset-4 hover:underline",
+        "zinc-ghost": "bg-[#212436]/50 text-zinc-600 hover:bg-slate-100 hover:text-[#F0F2FA]",
       },
       size: {
         default: "h-11 px-8",

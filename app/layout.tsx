@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Outfit, Libre_Baskerville } from "next/font/google";
+import { Geist, Geist_Mono, Outfit } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "sonner";
 import AuthContext from "@/context/AuthContext";
 import { ThemeProvider } from "@/components/theme-provider";
-import { AccentProvider } from "@/components/accent-provider";
 
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-sans" });
-const libreBaskerville = Libre_Baskerville({ subsets: ["latin"], variable: "--font-serif-normal" });
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -21,7 +19,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Atelier",
-  description: "Atelier - Interior Design Mangement Studio",
+  description: "Atelier - Interior Design Management Studio",
 };
 
 export default function RootLayout({
@@ -30,21 +28,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${outfit.variable} ${libreBaskerville.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="en" className={`${outfit.variable} dark`} suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased bg-[#FBFBFB] text-[#1A1A1A]`}
+        className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased bg-[#0C0E14] text-[#F0F2FA]`}
       >
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
-          <AccentProvider>
-            <AuthContext>
-              <Toaster position="top-center" richColors />
-              {children}
-            </AuthContext>
-          </AccentProvider>
+        <ThemeProvider attribute="class" forcedTheme="dark" enableSystem={false}>
+          <AuthContext>
+            <Toaster position="top-center" richColors theme="dark" />
+            {children}
+          </AuthContext>
         </ThemeProvider>
       </body>
     </html>

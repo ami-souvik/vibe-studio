@@ -52,6 +52,26 @@ export const taskSchema = z.object({
   documents: z.array(documentSchema).optional().default([]),
 });
 
+export const taskUpdateSchema = z.object({
+  status: z.enum(["open", "done"]).optional(),
+  title: z.string().min(1).optional(),
+  dueDate: z.string().optional(),
+  taskType: z.string().optional(),
+  subtasks: z
+    .array(
+      z.object({
+        id: z.string().optional(),
+        title: z.string().min(1),
+        status: z.enum(["open", "done"]).default("open"),
+      })
+    )
+    .optional(),
+  documents: z.array(documentSchema).optional(),
+  entityId: z.string().optional(),
+  entityType: z.enum(["lead", "project"]).optional(),
+  parentPK: z.string().optional(),
+});
+
 export const projectSchema = z.object({
   name: z.string().min(1, "Project name is required"),
   leadId: z.string().optional(),
@@ -95,25 +115,38 @@ export const siteVisitSchema = z.object({
   documents: z.array(documentSchema).optional().default([]),
 });
 
+const quotationLineItemSchema = z.object({
+  id: z.string(),
+  roomName: z.string().min(1, "Room name is required"),
+  item: z.string().min(1, "Item is required"),
+  size: z.string(),
+  material: z.string().optional(),
+  details: z.string().optional(),
+  quantity: z.number().min(0),
+  amount: z.number().min(0),
+  profitAmount: z.number().optional(),
+});
+
 export const quotationSchema = z.object({
-  projectId: z.string(),
-  version: z.number(),
-  lineItems: z.array(
-    z.object({
-      room: z.string(),
-      item: z.string(),
-      material: z.string(),
-      cost: z.number(),
-    })
-  ),
-  total: z.number(),
+  projectId: z.string().optional(),
+  leadId: z.string().optional(),
+  version: z.number().min(1).default(1),
+  lineItems: z.array(quotationLineItemSchema),
+  total: z.number().min(0),
+  discount: z.number().min(0).default(0),
+  finalPrice: z.number().min(0),
+  status: z
+    .enum(["draft", "sent", "approved", "rejected", "on_hold", "discarded"])
+    .default("draft"),
+  validUntil: z.string(),
 });
 
 export const paymentSchema = z.object({
   projectId: z.string(),
-  milestone: z.enum(["10%", "30%", "20%"]),
-  amount: z.number(),
+  milestone: z.string().min(1, "Milestone is required"),
+  amount: z.number().min(0),
   status: z.enum(["pending", "paid"]),
+  notes: z.string().optional(),
 });
 
 export const vendorSchema = z.object({

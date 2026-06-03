@@ -74,13 +74,13 @@ export function RevertLeadDialog({ open, onOpenChange, lead, onSuccess }: Revert
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md bg-white border border-slate-200 shadow-xl rounded-[24px] p-0 overflow-hidden">
+      <DialogContent className="max-w-md bg-[#1A1D2B] border border-[#363A52] shadow-xl rounded-[24px] p-0 overflow-hidden">
         <DialogHeader className="p-8 bg-zinc-50 border-b border-zinc-100">
-          <div className="flex items-center gap-3 mb-2 text-zinc-900">
+          <div className="flex items-center gap-3 mb-2 text-[#F0F2FA]">
             <RotateCcw className="w-5 h-5" />
             <DialogTitle className="text-xl font-bold tracking-tight">Revert Status</DialogTitle>
           </div>
-          <DialogDescription className="text-slate-500">
+          <DialogDescription className="text-[#9498B8]">
             Are you sure you want to restore <strong>{lead.name}</strong> to active status? This
             will move the lead back to the pipeline.
           </DialogDescription>
@@ -88,13 +88,13 @@ export function RevertLeadDialog({ open, onOpenChange, lead, onSuccess }: Revert
 
         <form onSubmit={handleSubmit(onSubmit)} className="p-8 space-y-6">
           <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+            <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
               Internal Note / Reason (Optional)
             </Label>
             <Input
               {...register("revert_reason")}
               placeholder="e.g., Client reconsidered, Data error..."
-              className="h-12 rounded-xl border-slate-200 focus:border-zinc-900 transition-colors bg-slate-50/10"
+              className="h-12 rounded-xl border-[#363A52] focus:border-zinc-900 transition-colors bg-[#212436]/10"
               autoFocus
             />
           </div>
@@ -104,7 +104,7 @@ export function RevertLeadDialog({ open, onOpenChange, lead, onSuccess }: Revert
               type="button"
               variant="ghost"
               onClick={() => onOpenChange(false)}
-              className="flex-1 rounded-xl text-slate-500 hover:bg-slate-50"
+              className="flex-1 rounded-xl text-[#9498B8] hover:bg-[#212436]"
             >
               Cancel
             </Button>
