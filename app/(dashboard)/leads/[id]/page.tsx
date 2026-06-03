@@ -17,6 +17,7 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/core";
+import { DetailPageSkeleton } from "@/components/ui/skeleton";
 import {
   Phone,
   Mail,
@@ -216,16 +217,11 @@ export default function LeadDetailPage() {
     }
   };
 
-  if (loading)
-    return (
-      <div className="flex-1 flex items-center justify-center bg-[#0C0E14]">
-        <Loader2 className="h-8 w-8 animate-spin text-[#5C6080]" />
-      </div>
-    );
+  if (loading) return <DetailPageSkeleton />;
 
   if (!lead)
     return (
-      <div className="flex-1 flex items-center justify-center bg-[#0C0E14]">
+      <div className="flex-1 flex items-center justify-center bg-black">
         <p className="text-[#9498B8] font-bold uppercase tracking-widest text-sm">
           Lead not found.
         </p>
@@ -271,22 +267,12 @@ export default function LeadDetailPage() {
         description={`Recorded on ${new Date(lead.createdAt || "").toLocaleDateString()}`}
         actions={
           <div className="flex flex-wrap gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              className="rounded-full px-4"
-              onClick={() => router.back()}
-            >
-              <ArrowLeft className="w-4 h-4 mr-1.5" /> Back
+            <Button variant="outline" size="sm" onClick={() => router.back()}>
+              <ArrowLeft className="size-4" /> Back
             </Button>
             {lead.status !== "rejected" && (
-              <Button
-                variant="outline"
-                size="sm"
-                className="rounded-full px-4"
-                onClick={() => setIsEditDialogOpen(true)}
-              >
-                <Edit2 className="w-4 h-4 mr-1.5" /> Edit
+              <Button variant="outline" size="sm" onClick={() => setIsEditDialogOpen(true)}>
+                <Edit2 className="size-4" /> Edit
               </Button>
             )}
             {lead.status === "rejected" && (
@@ -297,7 +283,7 @@ export default function LeadDetailPage() {
                 onClick={() => setIsRevertDialogOpen(true)}
                 disabled={isUpdating}
               >
-                <ArrowRightCircle className="w-4 h-4 mr-1.5 rotate-180" /> Revert
+                <ArrowRightCircle className="size-4 rotate-180" /> Revert
               </Button>
             )}
             {lead.status === "converted" && lead.projectId && (
@@ -311,20 +297,15 @@ export default function LeadDetailPage() {
               </Button>
             )}
             {lead.status !== "converted" && lead.status !== "rejected" && (
-              <Button
-                size="sm"
-                onClick={() => setIsProjectDialogOpen(true)}
-                disabled={isUpdating}
-                className="rounded-full px-6"
-              >
+              <Button size="sm" onClick={() => setIsProjectDialogOpen(true)} disabled={isUpdating}>
                 Initiate Project
               </Button>
             )}
             {lead.status !== "rejected" && lead.status !== "converted" && (
               <Button
-                variant="outline"
+                variant="destructive"
                 size="sm"
-                className="rounded-full px-4 text-red-400 border-red-800 hover:text-red-300 hover:bg-red-950"
+                // className="text-red-400 border-red-800 hover:text-red-300 hover:bg-red-950"
                 onClick={() => setIsRejectDialogOpen(true)}
                 disabled={isUpdating}
               >
@@ -335,20 +316,20 @@ export default function LeadDetailPage() {
         }
       >
         {/* Meta row — phone, email, badges */}
-        <div className="flex flex-wrap items-center gap-6 mb-8 pb-6 border-b border-[#2A2D3E]">
+        <div className="flex flex-wrap items-center gap-6 pb-6">
           <div className="flex items-center gap-2 text-[#F0F2FA]">
-            <Phone className="w-4 h-4 text-[#5C6080]" />
+            <Phone className="size-4 text-[#5C6080]" />
             <span className="text-sm font-bold">{lead.phone}</span>
           </div>
           {lead.email && (
             <div className="flex items-center gap-2 text-[#F0F2FA]">
-              <Mail className="w-4 h-4 text-[#5C6080]" />
+              <Mail className="size-4 text-[#5C6080]" />
               <span className="text-sm">{lead.email}</span>
             </div>
           )}
           {lead.location && (
             <div className="flex items-center gap-2 text-[#9498B8]">
-              <MapPin className="w-4 h-4 text-[#5C6080]" />
+              <MapPin className="size-4 text-[#5C6080]" />
               <span className="text-sm">{lead.location}</span>
             </div>
           )}
@@ -377,19 +358,15 @@ export default function LeadDetailPage() {
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-4">
-                  <div className="w-8 h-8 rounded-sm bg-[#1A1D2B] border border-[#2A2D3E] flex items-center justify-center text-[#5C6080]">
-                    <MessageCircle className="w-4 h-4" />
+                  <div className="size-8 rounded-sm bg-[#1A1D2B] border border-[#2A2D3E] flex items-center justify-center text-[#5C6080]">
+                    <MessageCircle className="size-4" />
                   </div>
                   <div>
                     <CardTitle>Interaction Archive</CardTitle>
                     <CardDescription>Chronology of client touchpoints</CardDescription>
                   </div>
                 </div>
-                <Button
-                  variant="ghost"
-                  className="text-[10px] font-bold uppercase tracking-widest text-[#9498B8] hover:text-[#F0F2FA]"
-                  onClick={() => setShowLogForm(!showLogForm)}
-                >
+                <Button variant="ghost" onClick={() => setShowLogForm(!showLogForm)}>
                   {showLogForm ? "Cancel" : "Record Follow-up"}
                 </Button>
               </CardHeader>
@@ -425,7 +402,7 @@ export default function LeadDetailPage() {
                       </div>
                       <Button onClick={addCallLog} disabled={isUpdating}>
                         {isUpdating ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <Loader2 className="size-4 animate-spin" />
                         ) : (
                           "Create interaction"
                         )}
@@ -436,7 +413,7 @@ export default function LeadDetailPage() {
                 <div className="divide-y divide-[#2A2D3E]">
                   {callLogs.length === 0 && !showLogForm && (
                     <div className="py-16 text-center">
-                      <MessageCircle className="w-10 h-10 text-[#2A2D3E] mx-auto mb-3" />
+                      <MessageCircle className="size-10 text-[#2A2D3E] mx-auto mb-3" />
                       <p className="text-[10px] font-bold text-[#5C6080] uppercase tracking-widest">
                         No communications recorded
                       </p>
@@ -467,7 +444,7 @@ export default function LeadDetailPage() {
                             Agreed Trajectory
                           </p>
                           <div className="flex items-center gap-2 text-sm font-bold text-[#F0F2FA]">
-                            <ArrowRightCircle className="w-4 h-4 text-[#9498B8]" />
+                            <ArrowRightCircle className="size-4 text-[#9498B8]" />
                             {log.next_step}
                           </div>
                         </div>
@@ -477,7 +454,7 @@ export default function LeadDetailPage() {
                               Scheduled Date
                             </p>
                             <div className="flex items-center gap-2 text-sm font-bold text-[#9498B8]">
-                              <Calendar className="w-4 h-4 text-[#5C6080]" />
+                              <Calendar className="size-4 text-[#5C6080]" />
                               {new Date(log.follow_up_date).toLocaleDateString()}
                             </div>
                           </div>
@@ -493,27 +470,26 @@ export default function LeadDetailPage() {
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-4">
-                  <div className="w-8 h-8 rounded-sm bg-[#1A1D2B] border border-[#2A2D3E] flex items-center justify-center text-[#5C6080]">
-                    <MapPin className="w-4 h-4" />
+                  <div className="size-8 rounded-sm bg-[#1A1D2B] border border-[#2A2D3E] flex items-center justify-center text-[#5C6080]">
+                    <MapPin className="size-4" />
                   </div>
                   <div>
                     <CardTitle>Property Surveys</CardTitle>
                     <CardDescription>Physical inspections & measurements</CardDescription>
                   </div>
                 </div>
-                <Button
-                  variant="ghost"
-                  className="text-[10px] font-bold uppercase tracking-widest text-[#9498B8] hover:text-[#F0F2FA]"
-                  asChild
-                >
-                  <Link href={`/site-visit/new?leadId=${lead.id}`}>+ Create</Link>
+                <Button variant="ghost" asChild>
+                  <Link href={`/site-visit/new?leadId=${lead.id}`}>
+                    <Plus className="size-4" />
+                    Create
+                  </Link>
                 </Button>
               </CardHeader>
               <CardContent className="p-0">
                 <div className="divide-y divide-[#2A2D3E]">
                   {siteVisits.length === 0 && (
                     <div className="py-16 text-center">
-                      <MapPin className="w-10 h-10 text-[#2A2D3E] mx-auto mb-3" />
+                      <MapPin className="size-10 text-[#2A2D3E] mx-auto mb-3" />
                       <p className="text-[10px] font-bold text-[#5C6080] uppercase tracking-widest">
                         No spatial logs available
                       </p>
@@ -533,7 +509,7 @@ export default function LeadDetailPage() {
                             {visit.propertyInfo.type} &bull; {visit.propertyInfo.bhk} BHK
                           </h4>
                           <p className="text-xs font-bold text-[#9498B8] uppercase tracking-widest mt-1 flex items-center gap-2">
-                            <MapPin className="w-3.5 h-3.5" /> {visit.propertyInfo.location}
+                            <MapPin className="size-4" /> {visit.propertyInfo.location}
                           </p>
                         </div>
                         <div className="flex gap-2">
@@ -545,7 +521,7 @@ export default function LeadDetailPage() {
                             className="rounded-full text-[#5C6080] hover:text-[#F0F2FA] bg-[#1A1D2B]"
                           >
                             <Link href={`/site-visit/${visit.id}`}>
-                              <Eye className="w-4 h-4" />
+                              <Eye className="size-4" />
                             </Link>
                           </Button>
                         </div>
@@ -560,27 +536,26 @@ export default function LeadDetailPage() {
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-4">
-                  <div className="w-8 h-8 rounded-sm bg-[#1A1D2B] border border-[#2A2D3E] flex items-center justify-center text-[#5C6080]">
-                    <FileText className="w-4 h-4" />
+                  <div className="size-8 rounded-sm bg-[#1A1D2B] border border-[#2A2D3E] flex items-center justify-center text-[#5C6080]">
+                    <FileText className="size-4" />
                   </div>
                   <div>
                     <CardTitle>Estimations & Quotes</CardTitle>
                     <CardDescription>Financial blueprints for the space</CardDescription>
                   </div>
                 </div>
-                <Button
-                  variant="ghost"
-                  className="text-[10px] font-bold uppercase tracking-widest text-[#9498B8] hover:text-[#F0F2FA]"
-                  asChild
-                >
-                  <Link href={`/quotation/new?leadId=${lead.id}`}>+ Generate</Link>
+                <Button variant="ghost" asChild>
+                  <Link href={`/quotation/new?leadId=${lead.id}`}>
+                    <Plus className="size-4" />
+                    Generate
+                  </Link>
                 </Button>
               </CardHeader>
               <CardContent className="p-0">
                 <div className="divide-y divide-[#2A2D3E]">
                   {quotations.length === 0 && (
                     <div className="py-16 text-center">
-                      <FileText className="w-10 h-10 text-[#2A2D3E] mx-auto mb-3" />
+                      <FileText className="size-10 text-[#2A2D3E] mx-auto mb-3" />
                       <p className="text-[10px] font-bold text-[#5C6080] uppercase tracking-widest">
                         No estimations released
                       </p>
@@ -622,7 +597,7 @@ export default function LeadDetailPage() {
                             onClick={(e: React.MouseEvent) => e.stopPropagation()}
                           >
                             <Link href={`/quotation/new?id=${quote.id}`}>
-                              <Pencil className="w-4 h-4" />
+                              <Pencil className="size-4" />
                             </Link>
                           </Button>
                           <Button
@@ -632,7 +607,7 @@ export default function LeadDetailPage() {
                             className="rounded-full text-[#5C6080] hover:text-[#F0F2FA] bg-[#1A1D2B]"
                           >
                             <Link href={`/quotation/${quote.id}`}>
-                              <Eye className="w-4 h-4" />
+                              <Eye className="size-4" />
                             </Link>
                           </Button>
                         </div>
@@ -658,11 +633,10 @@ export default function LeadDetailPage() {
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  className="rounded-full hover:bg-[#212436]"
                   onClick={() => setShowTaskForm(!showTaskForm)}
                 >
                   <Plus
-                    className={cn("w-4 h-4 transition-transform", showTaskForm && "rotate-45")}
+                    className={cn("size-4 transition-transform", showTaskForm && "rotate-45")}
                   />
                 </Button>
               </CardHeader>
@@ -706,7 +680,7 @@ export default function LeadDetailPage() {
                       onChange={(e) => setNewTask({ ...newTask, title: e.target.value })}
                     />
                     <Button className="w-full" size="sm" onClick={addTask} disabled={isUpdating}>
-                      {isUpdating ? <Loader2 className="w-4 h-4 animate-spin" /> : "Add Action"}
+                      {isUpdating ? <Loader2 className="size-4 animate-spin" /> : "Add Action"}
                     </Button>
                   </div>
                 )}
@@ -731,7 +705,7 @@ export default function LeadDetailPage() {
                               : "border-[#2A2D3E] hover:border-[#5C6080]"
                           )}
                         >
-                          {task.status === "done" && <Check className="w-3 h-3" />}
+                          {task.status === "done" && <Check className="size-3" />}
                         </button>
                         <div className="flex flex-col min-w-0">
                           <span
@@ -754,7 +728,7 @@ export default function LeadDetailPage() {
                                   : "text-[#5C6080]"
                               )}
                             >
-                              <Clock className="w-3 h-3" />
+                              <Clock className="size-3" />
                               {new Date(task.dueDate).toLocaleDateString()}
                             </span>
                           </div>
@@ -764,25 +738,19 @@ export default function LeadDetailPage() {
                         <Button
                           variant="ghost"
                           size="icon-sm"
-                          className="rounded-full text-[#5C6080] hover:text-[#F0F2FA] bg-[#212436]"
                           onClick={() => setActiveTaskDoc(task)}
                         >
-                          <FileText className="w-3.5 h-3.5" />
+                          <FileText className="size-4" />
                         </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          className="rounded-full text-[#5C6080] hover:text-red-400 bg-[#212436]"
-                          onClick={() => deleteTask(task.id)}
-                        >
-                          <Trash className="w-3.5 h-3.5" />
+                        <Button variant="ghost" size="icon-sm" onClick={() => deleteTask(task.id)}>
+                          <Trash className="size-4" />
                         </Button>
                       </div>
                     </div>
                   ))}
                   {tasks.length === 0 && !showTaskForm && (
                     <div className="py-12 text-center">
-                      <ClipboardList className="w-8 h-8 text-[#2A2D3E] mx-auto mb-3" />
+                      <ClipboardList className="size-8 text-[#2A2D3E] mx-auto mb-3" />
                       <p className="text-[9px] font-black uppercase tracking-widest text-[#5C6080]">
                         No pending actions
                       </p>

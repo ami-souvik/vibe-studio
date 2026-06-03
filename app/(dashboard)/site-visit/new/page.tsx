@@ -64,13 +64,13 @@ export default function NewSiteVisitPage() {
               className="rounded-full px-6 text-[#9498B8] border-[#363A52]"
               onClick={() => router.back()}
             >
-              <ArrowLeft className="w-4 h-4 mr-2" /> Back
+              <ArrowLeft className="size-4" /> Back
             </Button>
             <Button
               className="rounded-full px-8 bg-zinc-900 text-white shadow-xl shadow-zinc-200"
               onClick={() => formRef.current?.submit()}
             >
-              <Save className="w-4 h-4 mr-2" />
+              <Save className="size-4" />
               {initialData ? "Update Survey" : "Save Survey"}
             </Button>
           </div>

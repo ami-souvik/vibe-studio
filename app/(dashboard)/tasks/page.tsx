@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { EmptyTable } from "@/components/layout/empty-table";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function TasksPage() {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -126,9 +127,9 @@ export default function TasksPage() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#0C0E14] overflow-hidden">
+    <div className="flex flex-col h-full overflow-hidden mx-auto w-6xl">
       {/* ── Sticky page header ── */}
-      <div className="shrink-0 px-6 py-5 border-b border-[#2A2D3E]">
+      <div className="shrink-0 py-6 border-b border-[#2A2D3E]">
         {/* Title row */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
@@ -197,8 +198,18 @@ export default function TasksPage() {
       {/* ── Kanban area (fills remaining height) ── */}
       <div className="flex-1 overflow-hidden px-6 py-5">
         {loading ? (
-          <div className="flex items-center justify-center h-full text-[#5C6080] animate-pulse">
-            Compiling master schedule...
+          <div className="hidden md:grid grid-cols-3 gap-5 h-full">
+            {["Backlog", "In Progress", "Done"].map((col) => (
+              <div
+                key={col}
+                className="flex flex-col gap-3 bg-[#1A1D2B] border border-[#2A2D3E] rounded-2xl p-4"
+              >
+                <Skeleton className="h-5 w-24" />
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <Skeleton key={i} className="h-20 w-full rounded-xl" />
+                ))}
+              </div>
+            ))}
           </div>
         ) : tasks.length === 0 ? (
           <div className="flex items-center justify-center h-full">
@@ -314,7 +325,7 @@ function KanbanColumn({
   entityDetails,
 }: KanbanColumnProps) {
   const columnAccent =
-    status === "open" ? "#9498B8" : status === "in_progress" ? "#3D6FFF" : "#4ADE80";
+    status === "open" ? "#9498B8" : status === "in_progress" ? "var(--accent-default)" : "#4ADE80";
 
   return (
     <div className="flex flex-col min-h-0 bg-[#1A1D2B] border border-[#2A2D3E] rounded-2xl overflow-hidden">

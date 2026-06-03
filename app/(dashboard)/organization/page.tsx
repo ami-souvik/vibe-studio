@@ -13,8 +13,11 @@ import {
   Loader2,
   Plus,
   Trash2,
+  Palette,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useAccent } from "@/components/accent-provider";
+import { PageSkeleton } from "@/components/ui/skeleton";
 
 interface PaymentMilestone {
   label: string;
@@ -22,6 +25,7 @@ interface PaymentMilestone {
 }
 
 interface OrgConfig {
+  accentColor: string;
   companyName: string;
   companyTagline: string;
   companyAddress: string;
@@ -36,6 +40,7 @@ interface OrgConfig {
 }
 
 const DEFAULT_CONFIG: OrgConfig = {
+  accentColor: "#7C6AF7",
   companyName: "",
   companyTagline: "",
   companyAddress: "",
@@ -54,13 +59,14 @@ const DEFAULT_CONFIG: OrgConfig = {
   ],
 };
 
-type Section = "company" | "legal" | "payments" | "documents";
+type Section = "branding" | "company" | "legal" | "payments" | "documents";
 
 export default function OrganizationPage() {
   const [config, setConfig] = useState<OrgConfig>(DEFAULT_CONFIG);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [activeSection, setActiveSection] = useState<Section>("company");
+  const [activeSection, setActiveSection] = useState<Section>("branding");
+  const { setAccentColor } = useAccent();
 
   useEffect(() => {
     fetch("/api/organization")
@@ -79,6 +85,7 @@ export default function OrganizationPage() {
         body: JSON.stringify(config),
       });
       if (res.ok) {
+        setAccentColor(config.accentColor);
         toast.success("Organization settings saved");
       } else {
         const err = await res.json();
@@ -94,31 +101,22 @@ export default function OrganizationPage() {
   const totalMilestonePct = config.paymentMilestones.reduce((s, m) => s + m.percentage, 0);
 
   const navItems: { id: Section; label: string; icon: React.ElementType }[] = [
+    { id: "branding", label: "Branding", icon: Palette },
     { id: "company", label: "Company Info", icon: Building2 },
     { id: "legal", label: "Legal & Terms", icon: ShieldCheck },
     { id: "payments", label: "Payment Milestones", icon: CreditCard },
     { id: "documents", label: "Document Config", icon: FileText },
   ];
 
-  if (loading) {
-    return (
-      <div className="flex-1 flex items-center justify-center bg-[#0C0E14]">
-        <Loader2 className="w-6 h-6 animate-spin text-[#5C6080]" />
-      </div>
-    );
-  }
+  if (loading) return <PageSkeleton cards={3} />;
 
   return (
     <PageLayout
       title="Organization Settings"
       description="Company info, legal templates, and payment milestones — injected into every quotation."
       actions={
-        <Button onClick={handleSave} disabled={saving} className="rounded-full px-6">
-          {saving ? (
-            <Loader2 className="w-4 h-4 animate-spin mr-2" />
-          ) : (
-            <Save className="w-4 h-4 mr-2" />
-          )}
+        <Button onClick={handleSave} disabled={saving}>
+          {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
           {saving ? "Saving..." : "Save Changes"}
         </Button>
       }
@@ -136,7 +134,7 @@ export default function OrganizationPage() {
                   : "text-[#5C6080] hover:text-[#9498B8] hover:bg-[#1A1D2B]"
               }`}
             >
-              <item.icon className="w-4 h-4 shrink-0" />
+              <item.icon className="size-4 shrink-0" />
               {item.label}
             </button>
           ))}
@@ -144,6 +142,107 @@ export default function OrganizationPage() {
 
         {/* Content */}
         <div className="lg:col-span-3 space-y-6">
+          {activeSection === "branding" && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Brand Color</CardTitle>
+                <CardDescription>
+                  Your accent color appears on buttons, active nav indicators, and focus rings
+                  throughout the app. Changes apply instantly after saving.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="flex items-center gap-6">
+                  {/* Color swatch + native picker */}
+                  <div className="relative">
+                    <div
+                      className="w-16 h-16 rounded-2xl border border-[#2A2D3E] shadow-inner cursor-pointer"
+                      style={{ background: config.accentColor }}
+                    />
+                    <input
+                      type="color"
+                      value={config.accentColor}
+                      onChange={(e) => {
+                        setConfig({ ...config, accentColor: e.target.value });
+                        setAccentColor(e.target.value);
+                      }}
+                      className="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
+                      title="Pick brand color"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <p className="text-sm font-bold text-[#F0F2FA]">
+                      {config.accentColor.toUpperCase()}
+                    </p>
+                    <p className="text-xs text-[#5C6080]">
+                      Click the swatch to open the color picker
+                    </p>
+                  </div>
+                </div>
+
+                {/* Preset swatches */}
+                <div className="space-y-2">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#5C6080]">
+                    Presets
+                  </p>
+                  <div className="flex flex-wrap gap-3">
+                    {[
+                      { label: "Atelier Purple", hex: "#7C6AF7" },
+                      { label: "Ocean Blue", hex: "#3B82F6" },
+                      { label: "Forest Green", hex: "#10B981" },
+                      { label: "Rose", hex: "#F43F5E" },
+                      { label: "Amber", hex: "#F59E0B" },
+                      { label: "Slate", hex: "#64748B" },
+                    ].map(({ label, hex }) => (
+                      <button
+                        key={hex}
+                        title={label}
+                        onClick={() => {
+                          setConfig({ ...config, accentColor: hex });
+                          setAccentColor(hex);
+                        }}
+                        className="w-8 h-8 rounded-xl border-2 transition-all hover:scale-110"
+                        style={{
+                          background: hex,
+                          borderColor: config.accentColor === hex ? "#fff" : "transparent",
+                        }}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                {/* Live preview */}
+                <div className="space-y-2">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#5C6080]">
+                    Preview
+                  </p>
+                  <div className="flex flex-wrap items-center gap-3 p-4 rounded-xl bg-[#1A1D2B] border border-[#2A2D3E]">
+                    <button
+                      className="px-4 py-2 rounded-xl text-sm font-semibold text-white"
+                      style={{ background: config.accentColor }}
+                    >
+                      Primary Button
+                    </button>
+                    <div
+                      className="w-1 h-6 rounded-full"
+                      style={{ background: config.accentColor }}
+                    />
+                    <span className="text-sm" style={{ color: config.accentColor }}>
+                      Active link
+                    </span>
+                    <div
+                      className="flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium text-[#F0F2FA]"
+                      style={{ borderColor: config.accentColor }}
+                    >
+                      Focused input
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
           {activeSection === "company" && (
             <Card>
               <CardHeader>
@@ -293,7 +392,7 @@ export default function OrganizationPage() {
                           setConfig({ ...config, paymentMilestones: updated });
                         }}
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="size-4" />
                       </Button>
                     </div>
                   ))}
@@ -314,7 +413,7 @@ export default function OrganizationPage() {
                       })
                     }
                   >
-                    <Plus className="w-4 h-4 mr-1.5" /> Add Milestone
+                    <Plus className="size-4 mr-1.5" /> Add Milestone
                   </Button>
 
                   <span

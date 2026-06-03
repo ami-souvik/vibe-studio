@@ -21,6 +21,7 @@ import { StatusBadge } from "@/components/dashboard/status-badge";
 import { MobileCard } from "@/components/dashboard/mobile-card";
 import { ResponsiveView } from "@/components/dashboard/responsive-view";
 import { EmptyTable } from "@/components/layout/empty-table";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function PaymentsPage() {
   const [payments, setPayments] = useState<Payment[]>([]);
@@ -111,8 +112,10 @@ export default function PaymentsPage() {
       </div>
 
       {loading ? (
-        <div className="py-20 text-center text-[#5C6080] animate-pulse">
-          Auditing capital archives...
+        <div className="space-y-2 mt-2">
+          {Array.from({ length: 7 }).map((_, i) => (
+            <Skeleton key={i} className="h-14 w-full rounded-xl" />
+          ))}
         </div>
       ) : filteredPayments.length === 0 ? (
         <EmptyTable label="Payments" onAction={() => router.push("/payments/new")} />

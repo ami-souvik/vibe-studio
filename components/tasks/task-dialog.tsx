@@ -220,11 +220,7 @@ export function TaskDialog({
               disabled={loading}
               className="rounded-none bg-slate-900 text-white font-bold uppercase px-10 hover:bg-slate-800 transition-all h-12 shadow-md"
             >
-              {loading ? (
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              ) : (
-                <Plus className="w-4 h-4 mr-2" />
-              )}
+              {loading ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}
               Commit Execution Task
             </Button>
           </DialogFooter>

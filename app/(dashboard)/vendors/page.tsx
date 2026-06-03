@@ -27,6 +27,7 @@ import { ResponsiveView } from "@/components/dashboard/responsive-view";
 import { VendorDialog } from "@/components/vendors/vendor-dialog";
 import { useSession } from "next-auth/react";
 import { EmptyTable } from "@/components/layout/empty-table";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function VendorsPage() {
   const [vendors, setVendors] = useState<Vendor[]>([]);
@@ -93,7 +94,7 @@ export default function VendorsPage() {
         isAdmin && (
           <>
             <Button onClick={() => setIsCreateDialogOpen(true)}>
-              <Plus className="w-4 h-4 mr-2" />
+              <Plus className="size-4" />
               Add Vendor
             </Button>
             <VendorDialog
@@ -131,7 +132,11 @@ export default function VendorsPage() {
       </div>
 
       {loading ? (
-        <div className="py-20 text-center text-[#5C6080] animate-pulse">Loading vendors...</div>
+        <div className="space-y-2 mt-2">
+          {Array.from({ length: 7 }).map((_, i) => (
+            <Skeleton key={i} className="h-14 w-full rounded-xl" />
+          ))}
+        </div>
       ) : vendors.length === 0 ? (
         <EmptyTable label="Vendors" onAction={() => setIsCreateDialogOpen(true)} />
       ) : (

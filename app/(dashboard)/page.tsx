@@ -12,8 +12,8 @@ import {
   DollarSign,
   Landmark,
   MapPin,
-  Loader2,
 } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "shared";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { PageContainer } from "@/components/dashboard/page-container";
@@ -120,11 +120,7 @@ export default function DashboardPage() {
                 {stat.label}
               </p>
               <h3 className="text-2xl font-bold text-[#F0F2FA] leading-none">
-                {stat.value === null ? (
-                  <Loader2 className="w-5 h-5 animate-spin text-[#5C6080]" />
-                ) : (
-                  stat.value
-                )}
+                {stat.value === null ? <Skeleton className="h-7 w-20 mt-1" /> : stat.value}
               </h3>
               <p className="text-xs text-[#5C6080] pt-1">{stat.trend}</p>
             </div>
@@ -153,8 +149,10 @@ export default function DashboardPage() {
 
           <div className="bg-[#1A1D2B] border border-[#2A2D3E] rounded-2xl overflow-hidden">
             {statsLoading ? (
-              <div className="flex items-center justify-center py-12">
-                <Loader2 className="w-6 h-6 animate-spin text-[#5C6080]" />
+              <div className="p-4 space-y-3">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <Skeleton key={i} className="h-10 w-full rounded-lg" />
+                ))}
               </div>
             ) : (
               [
@@ -254,7 +252,7 @@ export default function DashboardPage() {
             className="bg-[#1E2E6B] border border-[#2A3D7A] rounded-2xl p-6 relative overflow-hidden cursor-pointer"
             onClick={() => router.push("/master-list")}
           >
-            <div className="absolute top-0 right-0 w-32 h-32 bg-[#3D6FFF]/10 blur-3xl -mr-8 -mt-8" />
+            <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--accent-default)]/10 blur-3xl -mr-8 -mt-8" />
             <div className="relative z-10 space-y-3">
               <h4 className="text-base font-bold tracking-tight text-[#F0F2FA]">
                 Manage Pricing Catalog
@@ -265,7 +263,7 @@ export default function DashboardPage() {
               <Button
                 variant="outline"
                 size="sm"
-                className="border-[#3D6FFF]/40 text-[#7FA3FF] hover:bg-[#3D6FFF]/10"
+                className="border-[var(--accent-default)]/40 text-[#7FA3FF] hover:bg-[var(--accent-default)]/10"
               >
                 Open Price List
               </Button>

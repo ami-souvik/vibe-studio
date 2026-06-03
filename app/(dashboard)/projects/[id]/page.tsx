@@ -26,6 +26,7 @@ import {
   Pencil,
   ArrowLeft,
 } from "lucide-react";
+import { DetailPageSkeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { PageContainer } from "@/components/dashboard/page-container";
@@ -236,12 +237,7 @@ export default function ProjectDetailPage() {
     }
   };
 
-  if (loading)
-    return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="h-8 w-8 animate-spin text-[#5C6080]" />
-      </div>
-    );
+  if (loading) return <DetailPageSkeleton />;
 
   if (!project)
     return (
@@ -284,7 +280,7 @@ export default function ProjectDetailPage() {
           onClick={() => router.push("/projects")}
           className="rounded-full text-[#9498B8] hover:text-[#F0F2FA] gap-2 mb-4 group"
         >
-          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-all" />
+          <ArrowLeft className="size-4 group-hover:-translate-x-1 transition-all" />
           <span className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
             Back to master
           </span>
@@ -307,7 +303,7 @@ export default function ProjectDetailPage() {
                 onClick={() => setIsEditingName(true)}
               >
                 <span>{project.name}</span>
-                <Pencil className="w-4 h-4 text-[#5C6080] opacity-0 group-hover:opacity-100 transition-opacity" />
+                <Pencil className="size-4 text-[#5C6080] opacity-0 group-hover:opacity-100 transition-opacity" />
               </div>
             )
           }
@@ -331,14 +327,14 @@ export default function ProjectDetailPage() {
                     disabled={isUpdating}
                     className="rounded-full px-8 bg-zinc-900 shadow-lg shadow-zinc-200"
                   >
-                    {isUpdating ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save Changes"}
+                    {isUpdating ? <Loader2 className="size-4 animate-spin" /> : "Save Changes"}
                   </Button>
                 </>
               ) : (
                 <>
                   <Button variant="outline" asChild className="rounded-full px-6">
                     <Link href={`/payments/new?projectId=${project.id}`}>
-                      <CreditCard className="w-4 h-4 mr-2" /> Process Payment
+                      <CreditCard className="size-4" /> Process Payment
                     </Link>
                   </Button>
                   <Button
@@ -346,7 +342,7 @@ export default function ProjectDetailPage() {
                     className="rounded-full px-8 bg-zinc-900 shadow-lg shadow-zinc-200"
                   >
                     <Link href={`/quotation/new?projectId=${project.id}`}>
-                      <Plus className="w-4 h-4 mr-2" /> Create Quotation
+                      <Plus className="size-4" /> Create Quotation
                     </Link>
                   </Button>
                 </>
@@ -407,7 +403,7 @@ export default function ProjectDetailPage() {
               <div className={cn("p-3 rounded-2xl shadow-sm", stat.color)}>
                 <stat.icon className="w-5 h-5" />
               </div>
-              <ArrowUpRight className="w-4 h-4 text-slate-200 opacity-0 group-hover:opacity-100 transition-all translate-x-2 -translate-y-2" />
+              <ArrowUpRight className="size-4 text-slate-200 opacity-0 group-hover:opacity-100 transition-all translate-x-2 -translate-y-2" />
             </div>
             <div className="space-y-1 relative z-10">
               <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#9498B8]">
@@ -433,11 +429,11 @@ export default function ProjectDetailPage() {
         <div className="lg:col-span-2 space-y-8">
           <div className="flex items-center justify-between px-2">
             <h3 className="text-xs font-black uppercase tracking-[0.2em] text-[#F0F2FA] flex items-center gap-2">
-              <Activity className="w-4 h-4 text-zinc-400" />
+              <Activity className="size-4 text-zinc-400" />
               Project Stages
             </h3>
             <Button size="icon-sm" onClick={() => setTaskDialogOpen(true)}>
-              <Plus className="w-4 h-4" />
+              <Plus className="size-4" />
             </Button>
           </div>
 
@@ -482,7 +478,7 @@ export default function ProjectDetailPage() {
                     className="bg-[#1A1D2B] shadow-sm"
                     onClick={() => setActiveTaskDoc(task)}
                   >
-                    <FileText className="w-4 h-4" />
+                    <FileText className="size-4" />
                   </Button>
                 </CardHeader>
                 <CardContent className="p-0">
@@ -509,7 +505,7 @@ export default function ProjectDetailPage() {
                             )}
                           >
                             {sub.status === "done" ? (
-                              <CheckCircle className="w-4 h-4" />
+                              <CheckCircle className="size-4" />
                             ) : (
                               <div className="w-1.5 h-1.5 rounded-full bg-slate-100" />
                             )}
@@ -530,7 +526,7 @@ export default function ProjectDetailPage() {
                           size="icon-sm"
                           className="rounded-full opacity-0 group-hover:opacity-100 transition-all text-[#5C6080] hover:text-[#F0F2FA] shrink-0"
                         >
-                          <ChevronRight className="w-4 h-4" />
+                          <ChevronRight className="size-4" />
                         </Button>
                       </li>
                     ))}
@@ -605,7 +601,7 @@ export default function ProjectDetailPage() {
                   >
                     <div className="flex items-center gap-3">
                       <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 shadow-sm">
-                        <ShieldCheck className="w-4 h-4" />
+                        <ShieldCheck className="size-4" />
                       </div>
                       <div>
                         <p className="text-sm font-bold text-[#F0F2FA]">{p.milestone} Unit</p>
@@ -614,7 +610,7 @@ export default function ProjectDetailPage() {
                         </p>
                       </div>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-slate-200" />
+                    <ChevronRight className="size-4 text-slate-200" />
                   </div>
                 ))}
               </div>

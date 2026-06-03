@@ -11,24 +11,10 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-import { ACCENT_COLORS } from "@/components/accent-provider";
 import { signOut } from "next-auth/react";
 
 export function SettingsDialog({ trigger }: { trigger: React.ReactNode }) {
   const [activeTab, setActiveTab] = React.useState("General");
-  const accentColor = React.useState(localStorage.getItem("ryv-accent-color") || "Ocean")[0];
-
-  React.useEffect(() => {
-    const root = document.documentElement;
-    const color = ACCENT_COLORS.find((c) => c.label === accentColor);
-    if (color) {
-      root.style.setProperty("--primary", color.color);
-      root.style.setProperty("--accent", color.accent);
-      root.style.setProperty("--sidebar-primary", color.color);
-      root.style.setProperty("--sidebar-accent", color.accent);
-      localStorage.setItem("ryv-accent-color", accentColor);
-    }
-  }, [accentColor]);
 
   const tabs = [
     { id: "General", label: "General", icon: Settings },

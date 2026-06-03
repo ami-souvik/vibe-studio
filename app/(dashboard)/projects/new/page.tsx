@@ -4,6 +4,7 @@ import { useEffect, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { ProjectDialog } from "@/components/projects/project-dialog";
 import { Lead } from "@/types";
+import { Skeleton } from "@/components/ui/skeleton";
 
 function CreateProjectContent() {
   const searchParams = useSearchParams();
@@ -34,8 +35,12 @@ function CreateProjectContent() {
 
   if (loading)
     return (
-      <div className="flex items-center justify-center p-20 font-serif animate-pulse text-[#9498B8]">
-        Fetching context metadata...
+      <div className="p-8 space-y-4 max-w-lg mx-auto mt-16">
+        <Skeleton className="h-7 w-48" />
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-10 w-32 rounded-full" />
       </div>
     );
 
