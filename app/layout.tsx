@@ -30,7 +30,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${outfit.variable} dark`} suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased bg-[#0C0E14] text-[#F0F2FA]`}
+        className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased bg-black text-[#F0F2FA]`}
       >
         <ThemeProvider attribute="class" forcedTheme="dark" enableSystem={false}>
           <AuthContext>

@@ -28,8 +28,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
   if (status === "loading") {
     return (
-      <div className="flex h-screen w-full items-center justify-center bg-[#0C0E14]">
-        <Loader2 className="h-8 w-8 animate-spin text-[#3D6FFF]" />
+      <div className="flex h-screen w-full items-center justify-center bg-black">
+        <Loader2 className="h-8 w-8 animate-spin text-[#7C6AF7]" />
       </div>
     );
   }
@@ -37,12 +37,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   if (!session) return null;
 
   return (
-    <div className="flex flex-col md:flex-row h-screen bg-[#0C0E14] overflow-hidden font-sans">
+    <div className="flex flex-col md:flex-row h-screen overflow-hidden font-sans">
       {/* Desktop Sidebar */}
       <DashboardSidebar />
 
       {/* Main Content */}
-      <main className="flex-1 min-h-0 overflow-hidden flex flex-col bg-[#0C0E14]">{children}</main>
+      <main className="flex-1 min-h-0 overflow-hidden flex flex-col bg-black">{children}</main>
 
       <AgenticChatPanel />
 

@@ -102,7 +102,7 @@ export default function OrganizationPage() {
 
   if (loading) {
     return (
-      <div className="flex-1 flex items-center justify-center bg-[#0C0E14]">
+      <div className="flex-1 flex items-center justify-center bg-black">
         <Loader2 className="w-6 h-6 animate-spin text-[#5C6080]" />
       </div>
     );

@@ -158,7 +158,7 @@ export default function QuotationPage() {
       actions={
         <Button asChild>
           <Link href="/quotation/new">
-            <Plus className="w-4 h-4 mr-2" />
+            <Plus className="size-4" />
             Create Quotation
           </Link>
         </Button>
