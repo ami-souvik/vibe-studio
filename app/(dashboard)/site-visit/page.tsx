@@ -15,8 +15,6 @@ import { MapPin, Trash, Home, Eye } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { PageHeader } from "@/components/dashboard/page-header";
-import { PageContainer } from "@/components/dashboard/page-container";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { MobileCard } from "@/components/dashboard/mobile-card";
 import { ResponsiveView } from "@/components/dashboard/responsive-view";
@@ -55,9 +53,7 @@ export default function SiteVisitsPage() {
       description="Log and track on-field property measurements and requirements."
     >
       {loading ? (
-        <div className="py-20 text-center animate-pulse text-[#9498B8] font-medium tracking-widest uppercase text-xs">
-          Surveying archives...
-        </div>
+        <div className="py-20 text-center text-[#5C6080] animate-pulse">Surveying archives...</div>
       ) : visits.length === 0 ? (
         <EmptyTable label="Surveys" onAction={() => router.push("/leads")} />
       ) : (
@@ -123,7 +119,7 @@ export default function SiteVisitsPage() {
                         <Button
                           variant="ghost"
                           size="icon-sm"
-                          className="text-[#5CA8FF] bg-[#1B2F52] transition-all rounded-full"
+                          className="text-[#5CA8FF] bg-[#1B2F52] transition-all"
                           asChild
                           onClick={(e) => e.stopPropagation()}
                           title="View Details"
@@ -135,7 +131,7 @@ export default function SiteVisitsPage() {
                         <Button
                           variant="ghost"
                           size="icon-sm"
-                          className="text-[#F87171] bg-[#2E1A1A] transition-all rounded-full"
+                          className="text-[#F87171] bg-[#2E1A1A] transition-all"
                           onClick={(e) => handleDeleteClick(visit, e)}
                           title="Delete Survey"
                         >
@@ -169,7 +165,7 @@ export default function SiteVisitsPage() {
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    className="h-8 w-8 text-[#5CA8FF] bg-[#1B2F52] rounded-full"
+                    className="text-[#5CA8FF] bg-[#1B2F52]"
                     asChild
                     onClick={(e) => e.stopPropagation()}
                   >
@@ -180,7 +176,7 @@ export default function SiteVisitsPage() {
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    className="h-8 w-8 text-[#F87171] bg-[#2E1A1A] rounded-full"
+                    className="text-[#F87171] bg-[#2E1A1A]"
                     onClick={(e) => handleDeleteClick(visit, e)}
                   >
                     <Trash className="w-4 h-4" />

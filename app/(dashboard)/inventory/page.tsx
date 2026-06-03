@@ -20,8 +20,6 @@ import {
 } from "@/components/ui/core";
 import { InventoryItem } from "@/types";
 import { Plus, Search, Trash, History, Box, ArrowRightLeft } from "lucide-react";
-import { PageHeader } from "@/components/dashboard/page-header";
-import { PageContainer } from "@/components/dashboard/page-container";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { MobileCard } from "@/components/dashboard/mobile-card";
 import { ResponsiveView } from "@/components/dashboard/responsive-view";
@@ -115,18 +113,18 @@ export default function InventoryPage() {
         )
       }
     >
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5">
         <div className="relative col-span-1 md:col-span-2">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#5C6080]" />
           <Input
             placeholder="Search by item name..."
-            className="pl-10 h-10"
+            className="pl-10"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
         <Select value={categoryFilter} onValueChange={(val) => setCategoryFilter(val)}>
-          <SelectTrigger className="h-10">
+          <SelectTrigger>
             <SelectValue placeholder="All Categories" />
           </SelectTrigger>
           <SelectContent>
@@ -141,23 +139,21 @@ export default function InventoryPage() {
       </div>
 
       {loading ? (
-        <div className="py-20 text-center animate-pulse text-[#9498B8] font-medium tracking-widest uppercase text-xs">
-          Syncing stock data...
-        </div>
+        <div className="py-20 text-center text-[#5C6080] animate-pulse">Syncing stock data...</div>
       ) : inventory.length === 0 ? (
         <EmptyTable label="Inventory" onAction={() => setIsCreateDialogOpen(true)} />
       ) : (
         <ResponsiveView
           desktop={
             <Table>
-              <TableHeader className="bg-[#212436]/50 border-b">
+              <TableHeader>
                 <TableRow>
-                  <TableHead className="font-bold pl-6">Item Details</TableHead>
-                  <TableHead className="font-bold">Quantity</TableHead>
-                  <TableHead className="font-bold">Status</TableHead>
-                  <TableHead className="font-bold">Unit Price</TableHead>
-                  <TableHead className="font-bold">Last Restock</TableHead>
-                  {isAdmin && <TableHead className="text-right pr-6 font-bold">Actions</TableHead>}
+                  <TableHead className="pl-6">Item Details</TableHead>
+                  <TableHead>Quantity</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Unit Price</TableHead>
+                  <TableHead>Last Restock</TableHead>
+                  {isAdmin && <TableHead className="text-right pr-6">Actions</TableHead>}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -227,7 +223,7 @@ export default function InventoryPage() {
                                 <Button
                                   variant="ghost"
                                   size="icon-sm"
-                                  className="text-indigo-600 bg-indigo-50 rounded-full"
+                                  className="text-indigo-600 bg-indigo-50"
                                 >
                                   <ArrowRightLeft className="w-4 h-4" />
                                 </Button>
@@ -236,7 +232,7 @@ export default function InventoryPage() {
                             <Button
                               variant="ghost"
                               size="icon-sm"
-                              className="text-[#5C6080] hover:text-red-600 hover:bg-red-50 rounded-full"
+                              className="text-[#5C6080] hover:text-red-600 hover:bg-red-50"
                               onClick={() => handleDelete(item.id)}
                             >
                               <Trash className="w-4 h-4" />
@@ -280,7 +276,7 @@ export default function InventoryPage() {
                           <Button
                             variant="outline"
                             size="sm"
-                            className="text-xs h-8 px-3 border-indigo-100 text-indigo-600 rounded-full"
+                            className="text-xs border-indigo-100 text-indigo-600"
                           >
                             Adjust Stock
                           </Button>
@@ -289,7 +285,7 @@ export default function InventoryPage() {
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        className="h-8 w-8 text-[#5C6080] rounded-full"
+                        className="text-[#5C6080]"
                         onClick={() => handleDelete(item.id)}
                       >
                         <Trash className="w-4 h-4" />

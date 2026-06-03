@@ -23,8 +23,6 @@ import {
   Trash,
 } from "lucide-react";
 
-import { PageHeader } from "@/components/dashboard/page-header";
-import { PageContainer } from "@/components/dashboard/page-container";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { TransactionDialog } from "@/components/finance/transaction-dialog";
 import { Card, CardContent, CardHeader } from "@/components/ui/core";
@@ -168,18 +166,16 @@ export default function FinancePage() {
           <div className="hidden md:flex bg-slate-100 p-1 rounded-none border-2 border-slate-900">
             <Button
               variant={viewMode === "grid" ? "default" : "ghost"}
-              size="sm"
               onClick={() => setViewMode("grid")}
             >
-              <LayoutGrid className="size-4 mr-2" />
+              <LayoutGrid className="size-4" />
               Streamline
             </Button>
             <Button
               variant={viewMode === "list" ? "default" : "ghost"}
-              size="sm"
               onClick={() => setViewMode("list")}
             >
-              <List className="size-4 mr-2" />
+              <List className="size-4" />
               Ledger
             </Button>
           </div>
@@ -189,7 +185,7 @@ export default function FinancePage() {
               setIsDialogOpen(true);
             }}
           >
-            <Plus className="size-4 mr-2" />
+            <Plus className="size-4" />
             Add Billing Record
           </Button>
         </div>
@@ -259,23 +255,13 @@ export default function FinancePage() {
       {/* Month Selector */}
       <div className="flex items-center justify-between mb-6 bg-[#1A1D2B] border border-[#2A2D3E] p-4 rounded-xl shadow-sm">
         <div className="flex items-center gap-4">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => handleMonthChange(-1)}
-            className="rounded-full"
-          >
+          <Button variant="ghost" size="icon" onClick={() => handleMonthChange(-1)}>
             <ChevronLeft className="w-4 h-4" />
           </Button>
           <div className="text-sm font-black uppercase tracking-[0.2em] text-[#F0F2FA]">
             {selectedMonth.toLocaleString("default", { month: "long", year: "numeric" })}
           </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => handleMonthChange(1)}
-            className="rounded-full"
-          >
+          <Button variant="ghost" size="icon" onClick={() => handleMonthChange(1)}>
             <ChevronRight className="w-4 h-4" />
           </Button>
         </div>
@@ -297,7 +283,7 @@ export default function FinancePage() {
         </div>
       ) : viewMode === "grid" ? (
         <Table>
-          <TableHeader className="bg-[#212436]">
+          <TableHeader>
             <TableRow className="hover:bg-transparent">
               <TableHead className="sticky left-0 z-20 bg-[#212436] min-w-[200px] font-black uppercase text-[10px] tracking-widest">
                 Category / Day
@@ -406,7 +392,7 @@ export default function FinancePage() {
       ) : (
         <div className="bg-[#1A1D2B] overflow-hidden">
           <Table>
-            <TableHeader className="bg-[#212436]/50">
+            <TableHeader>
               <TableRow>
                 <TableHead className="font-black text-[10px] uppercase tracking-widest py-4 px-6">
                   Entry Context
@@ -491,7 +477,7 @@ export default function FinancePage() {
                           <Button
                             variant="ghost"
                             size="icon-sm"
-                            className="text-[#5C6080] hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all rounded-full"
+                            className="text-[#5C6080] hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all"
                             onClick={(e) => handleDelete(t.id, e)}
                           >
                             <Trash className="w-4 h-4" />

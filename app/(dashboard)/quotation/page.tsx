@@ -27,8 +27,6 @@ import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/core";
 import { toast } from "sonner";
 
-import { PageHeader } from "@/components/dashboard/page-header";
-import { PageContainer } from "@/components/dashboard/page-container";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { MobileCard } from "@/components/dashboard/mobile-card";
 import { ResponsiveView } from "@/components/dashboard/responsive-view";
@@ -166,12 +164,12 @@ export default function QuotationPage() {
         </Button>
       }
     >
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-5">
         <div className="relative col-span-1 md:col-span-2">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#5C6080]" />
           <Input
             placeholder="Search by project or ID..."
-            className="pl-10 h-10"
+            className="pl-10"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -179,7 +177,7 @@ export default function QuotationPage() {
       </div>
 
       {loading ? (
-        <div className="py-20 text-center animate-pulse text-[#9498B8] font-medium tracking-widest uppercase text-xs">
+        <div className="py-20 text-center text-[#5C6080] animate-pulse">
           Auditing financial projections...
         </div>
       ) : filteredQuotations.length === 0 ? (
@@ -188,7 +186,7 @@ export default function QuotationPage() {
         <ResponsiveView
           desktop={
             <Table>
-              <TableHeader className="bg-[#212436]/50 border-b border-[#2A2D3E]">
+              <TableHeader>
                 <TableRow>
                   <TableHead>Project Archive</TableHead>
                   <TableHead>Version</TableHead>
@@ -263,7 +261,7 @@ export default function QuotationPage() {
                             size="icon-sm"
                             title="Clone Projection"
                             disabled={isCloning === quote.id}
-                            className="text-zinc-400 bg-zinc-50 hover:text-[#F0F2FA] hover:bg-zinc-100 rounded-lg transition-colors"
+                            className="text-zinc-400 bg-zinc-50 hover:text-[#F0F2FA] hover:bg-zinc-100 transition-colors"
                             onClick={(e) => handleClone(quote, e)}
                           >
                             {isCloning === quote.id ? (
@@ -276,7 +274,7 @@ export default function QuotationPage() {
                             variant="ghost"
                             size="icon-sm"
                             title="Edit Draft"
-                            className="text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors"
+                            className="text-indigo-600 bg-indigo-50 hover:bg-indigo-100 transition-colors"
                             asChild
                             onClick={(e) => e.stopPropagation()}
                           >
@@ -289,7 +287,7 @@ export default function QuotationPage() {
                             size="icon-sm"
                             title="Delete Permanently"
                             disabled={isDeleting === quote.id}
-                            className="text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition-colors"
+                            className="text-rose-600 bg-rose-50 hover:bg-rose-100 transition-colors"
                             onClick={(e) => handleDelete(quote.id, e, quote)}
                           >
                             {isDeleting === quote.id ? (
@@ -339,7 +337,7 @@ export default function QuotationPage() {
                     variant="ghost"
                     size="icon-sm"
                     disabled={isCloning === quote.id}
-                    className="h-8 w-8 text-zinc-400 bg-zinc-50 rounded-lg"
+                    className="text-zinc-400 bg-zinc-50"
                     onClick={(e) => handleClone(quote, e)}
                   >
                     {isCloning === quote.id ? (
@@ -351,7 +349,7 @@ export default function QuotationPage() {
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    className="h-8 w-8 text-indigo-600 bg-indigo-50 rounded-lg"
+                    className="text-indigo-600 bg-indigo-50"
                     asChild
                     onClick={(e) => e.stopPropagation()}
                   >
@@ -363,7 +361,7 @@ export default function QuotationPage() {
                     variant="ghost"
                     size="icon-sm"
                     disabled={isDeleting === quote.id}
-                    className="h-8 w-8 text-rose-600 bg-rose-50 rounded-lg"
+                    className="text-rose-600 bg-rose-50"
                     onClick={(e) => handleDelete(quote.id, e, quote)}
                   >
                     {isDeleting === quote.id ? (
@@ -405,16 +403,11 @@ export default function QuotationPage() {
             </div>
           </div>
           <DialogFooter>
-            <Button
-              variant="ghost"
-              className="rounded-full px-6"
-              onClick={() => setActiveAction(null)}
-            >
+            <Button variant="ghost" onClick={() => setActiveAction(null)}>
               Cancel
             </Button>
             <Button
               className={cn(
-                "rounded-full px-8",
                 activeAction?.type === "delete" ? "bg-rose-600 hover:bg-rose-700" : "bg-zinc-900"
               )}
               onClick={handleExecuteAction}

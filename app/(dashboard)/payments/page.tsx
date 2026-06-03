@@ -90,20 +90,20 @@ export default function PaymentsPage() {
       title="Capital Flow"
       description="Manage project milestones and financial incoming ledger."
       actions={
-        <Button asChild className="rounded-full">
+        <Button asChild>
           <Link href="/payments/new">
-            <Plus className="w-4 h-4 mr-2" />
+            <Plus className="size-4" />
             Record Payment
           </Link>
         </Button>
       }
     >
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-5">
         <div className="relative col-span-1 md:col-span-2">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#5C6080]" />
           <Input
             placeholder="Search by project or ID..."
-            className="pl-10 h-10 rounded-xl"
+            className="pl-10"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -111,7 +111,7 @@ export default function PaymentsPage() {
       </div>
 
       {loading ? (
-        <div className="py-20 text-center animate-pulse text-[#9498B8] font-medium tracking-widest uppercase text-xs">
+        <div className="py-20 text-center text-[#5C6080] animate-pulse">
           Auditing capital archives...
         </div>
       ) : filteredPayments.length === 0 ? (
@@ -119,98 +119,87 @@ export default function PaymentsPage() {
       ) : (
         <ResponsiveView
           desktop={
-            <div className="bg-[#1A1D2B] border border-[#2A2D3E] rounded-2xl overflow-hidden shadow-sm">
-              <Table>
-                <TableHeader className="bg-[#212436]/50 border-b border-[#2A2D3E]">
-                  <TableRow>
-                    <TableHead className="font-bold py-4 px-6 text-[#F0F2FA]">
-                      Project Archive
-                    </TableHead>
-                    <TableHead className="font-bold text-center text-[#F0F2FA]">
-                      Milestone
-                    </TableHead>
-                    <TableHead className="font-bold text-right px-6 text-[#F0F2FA]">
-                      Amount (INR)
-                    </TableHead>
-                    <TableHead className="font-bold text-center text-[#F0F2FA]">Status</TableHead>
-                    <TableHead className="font-bold px-6 text-[#F0F2FA]">Recorded</TableHead>
-                    <TableHead className="text-right pr-6 font-bold text-[#F0F2FA]">
-                      Actions
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredPayments
-                    .sort(
-                      (a, b) =>
-                        new Date(b.recordedAt || 0).getTime() -
-                        new Date(a.recordedAt || 0).getTime()
-                    )
-                    .map((p) => (
-                      <TableRow
-                        key={p.id}
-                        className="group hover:bg-[#212436]/50 transition-colors cursor-pointer"
-                        onClick={() => router.push(`/projects/${p.projectId}`)}
-                      >
-                        <TableCell className="px-6 py-5">
-                          <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-lg bg-[#212436] flex items-center justify-center shrink-0 border border-[#2A2D3E] text-[#9498B8]">
-                              <Landmark className="w-4 h-4" />
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="py-4 px-6">Project Archive</TableHead>
+                  <TableHead className="text-center">Milestone</TableHead>
+                  <TableHead className="text-right px-6">Amount (INR)</TableHead>
+                  <TableHead className="text-center">Status</TableHead>
+                  <TableHead className="px-6">Recorded</TableHead>
+                  <TableHead className="text-right pr-6">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredPayments
+                  .sort(
+                    (a, b) =>
+                      new Date(b.recordedAt || 0).getTime() - new Date(a.recordedAt || 0).getTime()
+                  )
+                  .map((p) => (
+                    <TableRow
+                      key={p.id}
+                      className="group hover:bg-[#212436]/50 transition-colors cursor-pointer"
+                      onClick={() => router.push(`/projects/${p.projectId}`)}
+                    >
+                      <TableCell className="px-6 py-5">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 rounded-lg bg-[#212436] flex items-center justify-center shrink-0 border border-[#2A2D3E] text-[#9498B8]">
+                            <Landmark className="w-4 h-4" />
+                          </div>
+                          <div>
+                            <div className="font-bold text-[#F0F2FA] leading-tight">
+                              {projects[p.projectId] || "Unknown Client"}
                             </div>
-                            <div>
-                              <div className="font-bold text-[#F0F2FA] leading-tight">
-                                {projects[p.projectId] || "Unknown Client"}
-                              </div>
-                              <div className="text-[10px] text-[#9498B8] font-mono mt-0.5">
-                                {p.id.slice(0, 12).toUpperCase()}
-                              </div>
+                            <div className="text-[10px] text-[#9498B8] font-mono mt-0.5">
+                              {p.id.slice(0, 12).toUpperCase()}
                             </div>
                           </div>
-                        </TableCell>
-                        <TableCell className="text-center">
-                          <StatusBadge
-                            label={p.milestone}
-                            variant="zinc"
-                            className="bg-[#212436] border-none"
-                          />
-                        </TableCell>
-                        <TableCell className="font-bold text-[#F0F2FA] tabular-nums text-right px-6">
-                          ₹{p.amount.toLocaleString()}
-                        </TableCell>
-                        <TableCell className="text-center">
-                          <StatusBadge label={p.status} variant="green" />
-                        </TableCell>
-                        <TableCell className="px-6 text-[10px] text-[#9498B8] font-bold uppercase tracking-widest">
-                          {p.recordedAt ? new Date(p.recordedAt).toLocaleDateString() : "--"}
-                        </TableCell>
-                        <TableCell className="text-right pr-6">
-                          <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-all">
-                            <Button
-                              variant="ghost"
-                              size="icon-sm"
-                              className="text-[#5C6080] hover:text-[#F0F2FA] rounded-full"
-                              asChild
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <Link href={`/payments/new?id=${p.id}`}>
-                                <Edit2 className="w-4 h-4" />
-                              </Link>
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon-sm"
-                              className="text-[#5C6080] hover:text-red-600 hover:bg-red-50 rounded-full"
-                              onClick={(e) => handleDelete(p.id, e)}
-                            >
-                              <Trash className="w-4 h-4" />
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                </TableBody>
-              </Table>
-            </div>
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-center">
+                        <StatusBadge
+                          label={p.milestone}
+                          variant="zinc"
+                          className="bg-[#212436] border-none"
+                        />
+                      </TableCell>
+                      <TableCell className="font-bold text-[#F0F2FA] tabular-nums text-right px-6">
+                        ₹{p.amount.toLocaleString()}
+                      </TableCell>
+                      <TableCell className="text-center">
+                        <StatusBadge label={p.status} variant="green" />
+                      </TableCell>
+                      <TableCell className="px-6 text-[10px] text-[#9498B8] font-bold uppercase tracking-widest">
+                        {p.recordedAt ? new Date(p.recordedAt).toLocaleDateString() : "--"}
+                      </TableCell>
+                      <TableCell className="text-right pr-6">
+                        <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-all">
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            className="text-[#5C6080] hover:text-[#F0F2FA]"
+                            asChild
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <Link href={`/payments/new?id=${p.id}`}>
+                              <Edit2 className="w-4 h-4" />
+                            </Link>
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            className="text-[#5C6080] hover:text-red-600 hover:bg-red-50"
+                            onClick={(e) => handleDelete(p.id, e)}
+                          >
+                            <Trash className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+              </TableBody>
+            </Table>
           }
           mobile={filteredPayments.map((p) => (
             <MobileCard
@@ -231,7 +220,7 @@ export default function PaymentsPage() {
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    className="h-8 w-8 text-[#5C6080] rounded-full"
+                    className="text-[#5C6080]"
                     asChild
                     onClick={(e) => e.stopPropagation()}
                   >
@@ -242,7 +231,7 @@ export default function PaymentsPage() {
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    className="h-8 w-8 text-[#5C6080] rounded-full"
+                    className="text-[#5C6080]"
                     onClick={(e) => handleDelete(p.id, e)}
                   >
                     <Trash className="w-4 h-4" />

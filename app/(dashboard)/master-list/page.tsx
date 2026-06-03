@@ -46,9 +46,6 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-
-import { PageHeader } from "@/components/dashboard/page-header";
-import { PageContainer } from "@/components/dashboard/page-container";
 import { EmptyTable } from "@/components/layout/empty-table";
 
 interface PriceListHistory {
@@ -214,18 +211,10 @@ export default function MasterListPage() {
       description="Manage core rates for materials and standardized items."
       actions={
         <div className="flex gap-3">
-          <Button
-            variant="outline"
-            className="rounded-full px-6 font-bold"
-            onClick={() => setIsHistoryOpen(true)}
-          >
+          <Button variant="outline" onClick={() => setIsHistoryOpen(true)}>
             <History className="w-4 h-4 mr-2" /> View Backups
           </Button>
-          <Button
-            className="rounded-full bg-zinc-900 text-white font-bold px-8"
-            onClick={saveList}
-            disabled={isSaving}
-          >
+          <Button onClick={saveList} disabled={isSaving}>
             {isSaving ? "Saving..." : "Save Prices"}
           </Button>
         </div>
@@ -294,7 +283,7 @@ export default function MasterListPage() {
             <Button
               variant="ghost"
               onClick={() => setPreviewVersion(null)}
-              className="rounded-full font-bold text-xs uppercase"
+              className="font-bold text-xs uppercase"
             >
               Dismiss
             </Button>
@@ -303,7 +292,7 @@ export default function MasterListPage() {
                 if (previewVersion) restoreVersion(previewVersion);
                 setPreviewVersion(null);
               }}
-              className="rounded-full bg-zinc-900 text-white px-8 font-bold text-xs uppercase"
+              className="font-bold text-xs uppercase"
             >
               Restore Snapshot
             </Button>
@@ -502,7 +491,7 @@ export default function MasterListPage() {
                       variant="ghost"
                       size="icon-sm"
                       onClick={() => deleteItem(item.id)}
-                      className="text-red-500 bg-red-50 hover:bg-red-100 hover:text-red-600 transition-all rounded-full w-8 h-8 flex items-center justify-center mx-auto shadow-sm"
+                      className="text-red-500 bg-red-50 hover:bg-red-100 hover:text-red-600 transition-all"
                     >
                       <Trash className="w-4 h-4" />
                     </Button>
@@ -546,13 +535,13 @@ export default function MasterListPage() {
             <Button
               variant="ghost"
               onClick={() => setItemToDelete(null)}
-              className="rounded-full font-bold uppercase tracking-widest text-[10px] text-[#9498B8] hover:text-[#F0F2FA] hover:bg-[#212436]"
+              className="font-bold uppercase tracking-widest text-[10px] text-[#9498B8] hover:text-[#F0F2FA] hover:bg-[#212436]"
             >
               Cancel
             </Button>
             <Button
               onClick={confirmDelete}
-              className="rounded-full bg-red-500 hover:bg-red-600 text-white font-bold uppercase tracking-widest text-[10px] shadow-sm ml-2"
+              className="bg-red-500 hover:bg-red-600 text-white font-bold uppercase tracking-widest text-[10px] shadow-sm ml-2"
             >
               Confirm Removal
             </Button>
@@ -590,7 +579,7 @@ export default function MasterListPage() {
                             variant="ghost"
                             size="icon-sm"
                             onClick={() => renameVersion(version.SK, version.versionName)}
-                            className="text-[#5C6080] hover:text-[#F0F2FA] rounded-full h-7 w-7"
+                            className="text-[#5C6080] hover:text-[#F0F2FA]"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </Button>
@@ -638,14 +627,14 @@ export default function MasterListPage() {
                     <div className="flex gap-2 pt-4">
                       <Button
                         variant="ghost"
-                        className="flex-1 rounded-full font-bold text-xs uppercase tracking-widest text-[#9498B8] hover:text-[#F0F2FA] hover:bg-[#212436]"
+                        className="flex-1 font-bold text-xs uppercase tracking-widest text-[#9498B8] hover:text-[#F0F2FA] hover:bg-[#212436]"
                         onClick={() => setPreviewVersion(version.data)}
                       >
                         <Eye className="w-4 h-4 mr-2" /> Inspect
                       </Button>
                       <Button
                         variant="outline"
-                        className="flex-1 rounded-full border-[#363A52] font-bold text-xs uppercase tracking-widest text-zinc-600"
+                        className="flex-1 border-[#363A52] font-bold text-xs uppercase tracking-widest text-zinc-600"
                         onClick={() => restoreVersion(version.data)}
                       >
                         <RotateCcw className="w-3.5 h-3.5 mr-2" /> Rollback
@@ -654,7 +643,7 @@ export default function MasterListPage() {
                         variant="ghost"
                         size="icon"
                         onClick={() => deleteVersion(version.SK)}
-                        className="h-10 w-10 text-slate-200 hover:text-red-500 rounded-full"
+                        className="text-slate-200 hover:text-red-500"
                       >
                         <Trash className="w-4 h-4" />
                       </Button>
