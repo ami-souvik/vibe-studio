@@ -300,6 +300,16 @@ export default function LeadDetailPage() {
                 <ArrowRightCircle className="w-4 h-4 mr-1.5 rotate-180" /> Revert
               </Button>
             )}
+            {lead.status === "converted" && lead.projectId && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="rounded-full px-6 text-emerald-400 border-emerald-800 hover:bg-emerald-950"
+                onClick={() => router.push(`/projects/${lead.projectId}`)}
+              >
+                View Project →
+              </Button>
+            )}
             {lead.status !== "converted" && lead.status !== "rejected" && (
               <Button
                 size="sm"

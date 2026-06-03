@@ -34,6 +34,7 @@ export interface Lead {
   notes?: string;
   last_contacted_at?: string;
   next_follow_up?: string;
+  projectId?: string; // set when lead is converted to a project
   createdAt: string;
   updatedAt?: string;
   documents?: DocumentItem[];

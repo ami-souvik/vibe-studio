@@ -1,9 +1,8 @@
 "use client";
 
 import { useSession } from "next-auth/react";
+import { useEffect, useState } from "react";
 import {
-  Bookmark,
-  MoreHorizontal,
   Activity,
   Plus,
   ArrowUpRight,
@@ -13,106 +12,102 @@ import {
   DollarSign,
   Landmark,
   MapPin,
+  Loader2,
 } from "lucide-react";
 import { Button } from "shared";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { PageContainer } from "@/components/dashboard/page-container";
-import { StatusBadge } from "@/components/dashboard/status-badge";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 
-const ATELIER_ACTIVITY = [
-  {
-    name: "Luxury Penthouse Renovation",
-    lastEdited: "2 hours ago",
-    category: "Project",
-    color: "blue",
-    dot: true,
-    bookmarked: true,
-  },
-  {
-    name: "New Quotation: Sky Garden Villa",
-    lastEdited: "5 hours ago",
-    category: "Quotation",
-    color: "zinc",
-    dot: false,
-    bookmarked: false,
-  },
-  {
-    name: "Lead Inquiry: Minimalist Studio",
-    lastEdited: "1 day ago",
-    category: "Lead",
-    color: "purple",
-    dot: true,
-    bookmarked: false,
-  },
-  {
-    name: "Site Survey: Riverside Loft",
-    lastEdited: "2 days ago",
-    category: "Survey",
-    color: "yellow",
-    dot: true,
-    bookmarked: false,
-  },
-];
+interface DashboardStats {
+  leads: { total: number; new: number; contacted: number; qualified: number; converted: number };
+  projects: { total: number; active: number };
+  quotations: { total: number; pending: number };
+  payments: { paidThisMonth: number };
+}
+
+function formatCurrency(n: number) {
+  if (n >= 100000) return `₹${(n / 100000).toFixed(1)}L`;
+  if (n >= 1000) return `₹${(n / 1000).toFixed(0)}K`;
+  return `₹${n}`;
+}
 
 export default function DashboardPage() {
   const { data: session } = useSession();
   const router = useRouter();
   const firstName = session?.user?.name?.split(" ")[0] || "Artist";
 
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [statsLoading, setStatsLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/dashboard/stats")
+      .then((r) => r.json())
+      .then((data) => setStats(data))
+      .catch(console.error)
+      .finally(() => setStatsLoading(false));
+  }, []);
+
+  const statCards = [
+    {
+      label: "Active Projects",
+      value: statsLoading ? null : (stats?.projects.active ?? 0),
+      icon: Layout,
+      iconBg: "bg-[#1B2F52]",
+      iconColor: "text-[#5CA8FF]",
+      trend: statsLoading ? "—" : `${stats?.projects.total ?? 0} total`,
+      route: "/projects",
+    },
+    {
+      label: "New Leads",
+      value: statsLoading ? null : (stats?.leads.new ?? 0),
+      icon: Target,
+      iconBg: "bg-[#2A1E52]",
+      iconColor: "text-[#A78BFA]",
+      trend: statsLoading ? "—" : `${stats?.leads.total ?? 0} total`,
+      route: "/leads",
+    },
+    {
+      label: "Pending Quotes",
+      value: statsLoading ? null : (stats?.quotations.pending ?? 0),
+      icon: FileText,
+      iconBg: "bg-[#212436]",
+      iconColor: "text-[#9498B8]",
+      trend: statsLoading ? "—" : `${stats?.quotations.total ?? 0} total`,
+      route: "/quotation",
+    },
+    {
+      label: "Paid This Month",
+      value: statsLoading ? null : formatCurrency(stats?.payments.paidThisMonth ?? 0),
+      icon: DollarSign,
+      iconBg: "bg-[#172E22]",
+      iconColor: "text-[#4ADE80]",
+      trend: "Collected revenue",
+      route: "/payments",
+    },
+  ];
+
   return (
-    <PageContainer className="p-6 md:p-8">
+    <PageContainer className="flex-1 overflow-y-auto p-6 md:p-8">
       <PageHeader
         title={`Bonjour, ${firstName}!`}
         description="Your atelier's master command for the day."
         actions={
           <Button onClick={() => router.push("/leads")}>
-            <Plus className="size-4" />
+            <Plus className="size-4 mr-1.5" />
             Add Lead
           </Button>
         }
       />
 
-      {/* Stats */}
+      {/* Live Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-2">
-        {[
-          {
-            label: "Active Projects",
-            value: "12",
-            icon: Layout,
-            iconBg: "bg-[#1B2F52]",
-            iconColor: "text-[#5CA8FF]",
-            trend: "+2 this month",
-          },
-          {
-            label: "New Leads",
-            value: "08",
-            icon: Target,
-            iconBg: "bg-[#2A1E52]",
-            iconColor: "text-[#A78BFA]",
-            trend: "+12% velocity",
-          },
-          {
-            label: "Pending Quotes",
-            value: "05",
-            icon: FileText,
-            iconBg: "bg-[#212436]",
-            iconColor: "text-[#9498B8]",
-            trend: "₹12L pipeline",
-          },
-          {
-            label: "Accounts In",
-            value: "₹4.2L",
-            icon: DollarSign,
-            iconBg: "bg-[#172E22]",
-            iconColor: "text-[#4ADE80]",
-            trend: "Paid this week",
-          },
-        ].map((stat, i) => (
+        {statCards.map((stat, i) => (
           <div
             key={i}
             className="group cursor-pointer bg-[#1A1D2B] border border-[#2A2D3E] rounded-2xl p-5 hover:border-[#363A52] transition-all"
+            onClick={() => router.push(stat.route)}
           >
             <div className="flex items-center justify-between mb-4">
               <div className={cn("p-2.5 rounded-xl", stat.iconBg)}>
@@ -124,7 +119,13 @@ export default function DashboardPage() {
               <p className="text-xs font-semibold uppercase tracking-wider text-[#9498B8]">
                 {stat.label}
               </p>
-              <h3 className="text-2xl font-bold text-[#F0F2FA] leading-none">{stat.value}</h3>
+              <h3 className="text-2xl font-bold text-[#F0F2FA] leading-none">
+                {stat.value === null ? (
+                  <Loader2 className="w-5 h-5 animate-spin text-[#5C6080]" />
+                ) : (
+                  stat.value
+                )}
+              </h3>
               <p className="text-xs text-[#5C6080] pt-1">{stat.trend}</p>
             </div>
           </div>
@@ -133,79 +134,63 @@ export default function DashboardPage() {
 
       {/* Content Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
-        {/* Recent Activity */}
+        {/* Lead Pipeline Summary */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#9498B8] flex items-center gap-2">
               <Activity className="w-4 h-4" />
-              Recent Activity
+              Lead Pipeline
             </h3>
             <Button
               variant="ghost"
               size="sm"
               className="text-xs text-[#5C6080]"
-              onClick={() => router.push("/projects")}
+              onClick={() => router.push("/leads")}
             >
-              View Archive
+              View All
             </Button>
           </div>
 
           <div className="bg-[#1A1D2B] border border-[#2A2D3E] rounded-2xl overflow-hidden">
-            {ATELIER_ACTIVITY.map((item, i) => (
-              <div
-                key={i}
-                className="group flex items-center justify-between px-4 py-3.5 border-b border-[#2A2D3E] last:border-0 hover:bg-[#212436] transition-colors cursor-pointer"
-                onClick={() => router.push("/projects")}
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-[#212436] flex items-center justify-center shrink-0 border border-[#2A2D3E]">
-                    <Layout className="w-4 h-4 text-[#5C6080]" />
-                  </div>
-                  <div className="flex flex-col min-w-0">
-                    <span className="text-sm font-medium text-[#F0F2FA] truncate">{item.name}</span>
-                    <span className="text-xs text-[#5C6080]">{item.lastEdited}</span>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3 ml-3 shrink-0">
-                  <StatusBadge
-                    label={item.category}
-                    variant={
-                      item.color === "blue" ||
-                      item.color === "purple" ||
-                      item.color === "pink" ||
-                      item.color === "green" ||
-                      item.color === "zinc" ||
-                      item.color === "red" ||
-                      item.color === "yellow"
-                        ? (item.color as
-                            | "blue"
-                            | "purple"
-                            | "pink"
-                            | "green"
-                            | "zinc"
-                            | "red"
-                            | "yellow")
-                        : "zinc"
-                    }
-                    dot={item.dot}
-                  />
-                  <div className="hidden md:flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <button className="p-1.5 rounded-lg hover:bg-[#272A3D] transition-colors">
-                      <Bookmark
-                        className={cn(
-                          "h-3.5 w-3.5 text-[#5C6080]",
-                          item.bookmarked ? "fill-[#3D6FFF] text-[#3D6FFF]" : ""
-                        )}
-                      />
-                    </button>
-                    <button className="p-1.5 rounded-lg hover:bg-[#272A3D] transition-colors">
-                      <MoreHorizontal className="h-3.5 w-3.5 text-[#5C6080]" />
-                    </button>
-                  </div>
-                </div>
+            {statsLoading ? (
+              <div className="flex items-center justify-center py-12">
+                <Loader2 className="w-6 h-6 animate-spin text-[#5C6080]" />
               </div>
-            ))}
+            ) : (
+              [
+                { label: "New", key: "new", color: "bg-yellow-500" },
+                { label: "Contacted", key: "contacted", color: "bg-blue-500" },
+                { label: "Qualified", key: "qualified", color: "bg-purple-500" },
+                { label: "Converted", key: "converted", color: "bg-emerald-500" },
+              ].map((row) => {
+                const count = stats?.leads[row.key as keyof typeof stats.leads] ?? 0;
+                const total = stats?.leads.total || 1;
+                const pct = Math.round((count / total) * 100);
+                return (
+                  <div
+                    key={row.key}
+                    className="flex items-center justify-between px-5 py-3.5 border-b border-[#2A2D3E] last:border-0 hover:bg-[#212436] transition-colors cursor-pointer"
+                    onClick={() => router.push(`/leads?status=${row.key}`)}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className={cn("w-2 h-2 rounded-full", row.color)} />
+                      <span className="text-sm text-[#F0F2FA] font-medium">{row.label}</span>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <div className="w-24 h-1.5 bg-[#2A2D3E] rounded-full overflow-hidden">
+                        <div
+                          className={cn("h-full rounded-full", row.color)}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                      <span className="text-sm font-bold text-[#F0F2FA] w-6 text-right">
+                        {count}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </div>
         </div>
 
@@ -231,7 +216,7 @@ export default function DashboardPage() {
                 iconColor: "text-[#A78BFA]",
               },
               {
-                label: "Inventory Check",
+                label: "Inventory",
                 route: "/inventory",
                 icon: Landmark,
                 iconBg: "bg-[#212436]",
@@ -265,9 +250,8 @@ export default function DashboardPage() {
             ))}
           </div>
 
-          {/* CTA Card */}
           <div
-            className="bg-[#1E2E6B] border border-[#2A3D7A] rounded-2xl p-6 relative overflow-hidden group cursor-pointer"
+            className="bg-[#1E2E6B] border border-[#2A3D7A] rounded-2xl p-6 relative overflow-hidden cursor-pointer"
             onClick={() => router.push("/master-list")}
           >
             <div className="absolute top-0 right-0 w-32 h-32 bg-[#3D6FFF]/10 blur-3xl -mr-8 -mt-8" />

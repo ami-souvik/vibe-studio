@@ -143,9 +143,10 @@ export const quotationSchema = z.object({
 
 export const paymentSchema = z.object({
   projectId: z.string(),
-  milestone: z.enum(["10%", "30%", "20%"]),
-  amount: z.number(),
+  milestone: z.string().min(1, "Milestone is required"),
+  amount: z.number().min(0),
   status: z.enum(["pending", "paid"]),
+  notes: z.string().optional(),
 });
 
 export const vendorSchema = z.object({

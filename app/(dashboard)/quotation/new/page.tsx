@@ -52,6 +52,7 @@ export default function NewQuotationPage() {
   const leadId = searchParams.get("leadId");
   const quotationIdParam = searchParams.get("id");
   const quotationIdRef = useRef<string | null>(quotationIdParam);
+  const currentVersionRef = useRef<number>(1); // tracks the last saved version
   const [autoSaveStatus, setAutoSaveStatus] = useState<"idle" | "saving" | "saved">("idle");
 
   const [projects, setProjects] = useState<Project[]>([]);
@@ -113,6 +114,8 @@ export default function NewQuotationPage() {
           setLineItems(data.lineItems);
           setDiscount(data.discount);
           setValidUntil(data.validUntil);
+          // Track the loaded version so saves can bump it
+          currentVersionRef.current = data.version ?? 1;
 
           const existingRooms = Array.from(
             new Set(data.lineItems.map((li: QuotationLineItem) => li.roomName))
@@ -324,6 +327,7 @@ export default function NewQuotationPage() {
       const url = qId ? `/api/quotation/${qId}` : "/api/quotation";
       const method = qId ? "PUT" : "POST";
 
+      const nextVersion = qId ? currentVersionRef.current + 1 : 1;
       const res = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
@@ -336,7 +340,7 @@ export default function NewQuotationPage() {
           finalPrice,
           validUntil,
           status: "draft",
-          version: 1,
+          version: nextVersion,
         }),
       });
       if (res.ok) {
@@ -345,7 +349,8 @@ export default function NewQuotationPage() {
           quotationIdRef.current = data.id;
           window.history.replaceState(null, "", `/quotation/new?id=${data.id}`);
         }
-        toast.success("Quotation saved.");
+        currentVersionRef.current = nextVersion;
+        toast.success(`Quotation saved (v${nextVersion}).`);
         const redirectPath = selectedProjectId
           ? `/projects/${selectedProjectId}`
           : `/leads/${selectedLeadId}`;
@@ -372,6 +377,7 @@ export default function NewQuotationPage() {
           const url = qId ? `/api/quotation/${qId}` : "/api/quotation";
           const method = qId ? "PUT" : "POST";
 
+          const nextVersion = qId ? currentVersionRef.current + 1 : 1;
           const res = await fetch(url, {
             method,
             headers: { "Content-Type": "application/json" },
@@ -384,7 +390,7 @@ export default function NewQuotationPage() {
               finalPrice,
               validUntil,
               status: "draft",
-              version: 1,
+              version: nextVersion,
             }),
           });
 
@@ -394,6 +400,7 @@ export default function NewQuotationPage() {
               quotationIdRef.current = data.id;
               window.history.replaceState(null, "", `/quotation/new?id=${data.id}`);
             }
+            currentVersionRef.current = nextVersion;
             setAutoSaveStatus("saved");
             setTimeout(() => setAutoSaveStatus("idle"), 2000);
           }
