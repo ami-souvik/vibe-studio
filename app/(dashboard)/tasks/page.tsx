@@ -129,7 +129,7 @@ export default function TasksPage() {
   return (
     <div className="flex flex-col h-full overflow-hidden mx-auto w-6xl">
       {/* ── Sticky page header ── */}
-      <div className="shrink-0 py-6 border-b border-[#2A2D3E]">
+      <div className="shrink-0 px-4 md:px-6 py-4 md:py-6 border-b border-[#2A2D3E]">
         {/* Title row */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
@@ -196,21 +196,28 @@ export default function TasksPage() {
       </div>
 
       {/* ── Kanban area (fills remaining height) ── */}
-      <div className="flex-1 overflow-hidden px-6 py-5">
+      <div className="flex-1 overflow-hidden px-4 md:px-6 py-4 md:py-5">
         {loading ? (
-          <div className="hidden md:grid grid-cols-3 gap-5 h-full">
-            {["Backlog", "In Progress", "Done"].map((col) => (
-              <div
-                key={col}
-                className="flex flex-col gap-3 bg-[#1A1D2B] border border-[#2A2D3E] rounded-2xl p-4"
-              >
-                <Skeleton className="h-5 w-24" />
-                {Array.from({ length: 4 }).map((_, i) => (
-                  <Skeleton key={i} className="h-20 w-full rounded-xl" />
-                ))}
-              </div>
-            ))}
-          </div>
+          <>
+            <div className="hidden md:grid grid-cols-3 gap-5 h-full">
+              {["Backlog", "In Progress", "Done"].map((col) => (
+                <div
+                  key={col}
+                  className="flex flex-col gap-3 bg-[#1A1D2B] border border-[#2A2D3E] rounded-2xl p-4"
+                >
+                  <Skeleton className="h-5 w-24" />
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <Skeleton key={i} className="h-20 w-full rounded-xl" />
+                  ))}
+                </div>
+              ))}
+            </div>
+            <div className="md:hidden space-y-3">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <Skeleton key={i} className="h-24 w-full rounded-2xl" />
+              ))}
+            </div>
+          </>
         ) : tasks.length === 0 ? (
           <div className="flex items-center justify-center h-full">
             <EmptyTable label="Tasks" onAction={() => router.push("/leads")} />

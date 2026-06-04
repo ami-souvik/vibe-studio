@@ -28,7 +28,6 @@ import {
   Search,
   Plus,
   Trash,
-  Loader2,
   CheckCircle2,
   History,
   Database,
@@ -47,6 +46,7 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { EmptyTable } from "@/components/layout/empty-table";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface PriceListHistory {
   SK: string;
@@ -194,8 +194,11 @@ export default function MasterListPage() {
 
   if (isLoading) {
     return (
-      <div className="flex h-64 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-[#5C6080]" />
+      <div className="p-4 md:p-6 space-y-3">
+        <Skeleton className="h-10 w-64" />
+        {Array.from({ length: 8 }).map((_, i) => (
+          <Skeleton key={i} className="h-12 w-full rounded-xl" />
+        ))}
       </div>
     );
   }
