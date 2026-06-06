@@ -4,9 +4,6 @@ import { useEffect, useState } from "react";
 import { PriceListItem } from "@/lib/prices";
 import {
   Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
   Input,
   Select,
   SelectTrigger,
@@ -24,18 +21,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  Search,
-  Plus,
-  Trash,
-  CheckCircle2,
-  History,
-  Database,
-  RotateCcw,
-  Eye,
-  Edit2,
-  X,
-} from "lucide-react";
+import { Search, Plus, Trash, CheckCircle2, History, RotateCcw, Eye, Edit2, X } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -93,21 +79,15 @@ export default function MasterListPage() {
     setPriceList(priceList.map((item) => (item.id === id ? { ...item, ...updates } : item)));
     setChangedRows((prev) => new Set(prev).add(id));
     const newCells = new Set(changedCells);
-    Object.keys(updates).forEach((key) => {
-      newCells.add(`${id}-${key}`);
-    });
+    Object.keys(updates).forEach((key) => newCells.add(`${id}-${key}`));
     setChangedCells(newCells);
   };
 
   const updateRate = (id: string, material: string, rate: number) => {
     setPriceList(
-      priceList.map((item) => {
-        if (item.id !== id) return item;
-        return {
-          ...item,
-          rates: { ...item.rates, [material]: rate },
-        };
-      })
+      priceList.map((item) =>
+        item.id !== id ? item : { ...item, rates: { ...item.rates, [material]: rate } }
+      )
     );
     setChangedRows((prev) => new Set(prev).add(id));
     setChangedCells((prev) => new Set(prev).add(`${id}-rate-${material}`));
@@ -127,9 +107,7 @@ export default function MasterListPage() {
     setAddedRows((prev) => new Set(prev).add(newItem.id));
   };
 
-  const deleteItem = (id: string) => {
-    setItemToDelete(id);
-  };
+  const deleteItem = (id: string) => setItemToDelete(id);
 
   const confirmDelete = () => {
     if (itemToDelete) {
@@ -148,7 +126,7 @@ export default function MasterListPage() {
         body: JSON.stringify(priceList),
       });
       if (res.ok) {
-        setMessage("Master Price List updated and versioned.");
+        setMessage("Master price list saved and versioned.");
         fetchData();
         setTimeout(() => setMessage(""), 3000);
       }
@@ -175,7 +153,7 @@ export default function MasterListPage() {
   };
 
   const deleteVersion = async (sk: string) => {
-    if (!confirm("Are you sure you want to permanentely delete this archive record?")) return;
+    if (!confirm("Permanently delete this version?")) return;
     try {
       await fetch(`/api/prices?sk=${encodeURIComponent(sk)}`, { method: "DELETE" });
       fetchData();
@@ -210,33 +188,27 @@ export default function MasterListPage() {
 
   return (
     <PageLayout
-      title="Global Master Data"
-      description="Manage core rates for materials and standardized items."
+      title="Master Price List"
+      description="Manage core material rates and item pricing."
       actions={
-        <div className="flex gap-3">
-          <Button variant="outline" onClick={() => setIsHistoryOpen(true)}>
-            <History className="size-4" /> View Backups
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" onClick={() => setIsHistoryOpen(true)}>
+            <History className="size-4" /> History
           </Button>
-          <Button onClick={saveList} disabled={isSaving}>
+          <Button size="sm" onClick={saveList} disabled={isSaving}>
             {isSaving ? "Saving..." : "Save Prices"}
           </Button>
         </div>
       }
     >
-      {/* Preview Overlay */}
+      {/* Version preview dialog */}
       <Dialog open={!!previewVersion} onOpenChange={(open) => !open && setPreviewVersion(null)}>
-        <DialogContent className="max-w-5xl h-[85vh] p-0 flex flex-col border-none shadow-2xl bg-[#1A1D2B] overflow-hidden rounded-[32px]">
-          <DialogHeader className="p-8 border-b border-slate-50 flex flex-row items-center justify-between shrink-0">
-            <div className="space-y-1">
-              <DialogTitle className="text-2xl font-black text-[#F0F2FA] leading-none">
-                Item Details
-              </DialogTitle>
-              <DialogDescription className="text-[#9498B8] font-bold uppercase text-[10px] tracking-widest mt-1">
-                Reviewing Point-in-time Snapshot
-              </DialogDescription>
-            </div>
+        <DialogContent className="max-w-5xl h-[85vh] p-0 flex flex-col overflow-hidden">
+          <DialogHeader className="p-6 border-b border-slate-100 shrink-0">
+            <DialogTitle>Version Preview</DialogTitle>
+            <DialogDescription>Point-in-time snapshot — read only</DialogDescription>
           </DialogHeader>
-          <div className="flex-1 overflow-auto p-0">
+          <div className="flex-1 overflow-auto">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -248,88 +220,84 @@ export default function MasterListPage() {
                   <TableHead className="text-center">BWP 710</TableHead>
                   <TableHead className="text-center">Century</TableHead>
                   <TableHead className="text-center">Fixed</TableHead>
-                  <TableHead className="text-center text-emerald-600">Profit (₹)</TableHead>
+                  <TableHead className="text-center text-green-600">Profit (₹)</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {previewVersion?.map((item) => (
                   <TableRow key={item.id}>
-                    <TableCell className="font-mono text-xs text-[#9498B8]">{item.slNo}</TableCell>
-                    <TableCell className="font-bold text-[#F0F2FA]">{item.item}</TableCell>
-                    <TableCell className="text-center font-mono text-zinc-600">
+                    <TableCell className="font-mono text-xs text-slate-400">{item.slNo}</TableCell>
+                    <TableCell className="font-medium text-zinc-800">{item.item}</TableCell>
+                    <TableCell className="text-center font-mono text-sm text-slate-600">
                       {item.rates.MDF}
                     </TableCell>
-                    <TableCell className="text-center font-mono text-zinc-600 font-bold">
+                    <TableCell className="text-center font-mono text-sm text-slate-600">
                       {item.rates.MR}
                     </TableCell>
-                    <TableCell className="text-center font-mono text-zinc-600">
+                    <TableCell className="text-center font-mono text-sm text-slate-600">
                       {item.rates.BWR_303}
                     </TableCell>
-                    <TableCell className="text-center font-mono text-zinc-600">
+                    <TableCell className="text-center font-mono text-sm text-slate-600">
                       {item.rates.BWP_710}
                     </TableCell>
-                    <TableCell className="text-center font-mono text-[#F0F2FA] font-bold">
+                    <TableCell className="text-center font-mono text-sm text-slate-600">
                       {item.rates.BWP_CENTURY}
                     </TableCell>
-                    <TableCell className="text-center font-mono italic text-[#9498B8]">
-                      {item.rates.FIXED || "-"}
+                    <TableCell className="text-center font-mono text-sm text-slate-400 italic">
+                      {item.rates.FIXED || "—"}
                     </TableCell>
-                    <TableCell className="text-center font-mono text-emerald-600 font-bold">
-                      {item.profitAmount || "-"}
+                    <TableCell className="text-center font-mono text-sm text-green-600 font-semibold">
+                      {item.profitAmount || "—"}
                     </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
           </div>
-          <DialogFooter className="p-6 border-t border-[#2A2D3E] bg-[#212436]/80 backdrop-blur-sm flex justify-end gap-3 shrink-0">
-            <Button
-              variant="ghost"
-              onClick={() => setPreviewVersion(null)}
-              className="font-bold text-xs uppercase"
-            >
-              Dismiss
+          <DialogFooter className="p-4 border-t border-slate-100 shrink-0">
+            <Button variant="outline" onClick={() => setPreviewVersion(null)}>
+              Close
             </Button>
             <Button
               onClick={() => {
                 if (previewVersion) restoreVersion(previewVersion);
                 setPreviewVersion(null);
               }}
-              className="font-bold text-xs uppercase"
             >
-              Restore Snapshot
+              Restore This Version
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
+      {/* Toast message */}
       {message && (
         <div className="fixed bottom-12 left-1/2 -translate-x-1/2 z-[110] bg-zinc-900 text-white px-6 py-4 rounded-2xl flex items-center gap-4 shadow-2xl animate-in slide-in-from-bottom-8">
-          <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-          <p className="text-sm font-bold uppercase tracking-widest">{message}</p>
+          <CheckCircle2 className="w-5 h-5 text-green-400" />
+          <p className="text-sm font-medium">{message}</p>
           <button onClick={() => setMessage("")} className="ml-4 hover:opacity-70">
             <X className="w-4 h-4" />
           </button>
         </div>
       )}
 
-      <div className="space-y-6 mt-6">
-        <div className="relative max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9498B8]" />
+      <div className="space-y-4 mt-4">
+        <div className="relative max-w-sm">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search master items..."
+            placeholder="Search items..."
             className="pl-10"
           />
         </div>
 
-        <div className="overflow-x-auto border border-[#363A52] rounded-2xl bg-[#1A1D2B] shadow-sm">
+        <div className="overflow-x-auto">
           <Table className="min-w-[1200px]">
             <TableHeader>
-              <TableRow>
+              <tr>
                 <TableHead className="text-center w-20">SL</TableHead>
-                <TableHead>Item Name / Particulars</TableHead>
+                <TableHead>Item Name</TableHead>
                 <TableHead className="w-32">Type</TableHead>
                 <TableHead className="text-center">MDF</TableHead>
                 <TableHead className="text-center">MR</TableHead>
@@ -337,19 +305,19 @@ export default function MasterListPage() {
                 <TableHead className="text-center">BWP 710</TableHead>
                 <TableHead className="text-center">Century</TableHead>
                 <TableHead className="text-center">Fixed</TableHead>
-                <TableHead className="w-24 text-center text-emerald-600">Profit(₹)</TableHead>
-                <TableHead className="w-20"></TableHead>
-              </TableRow>
+                <TableHead className="w-24 text-center text-green-600">Profit (₹)</TableHead>
+                <TableHead className="w-20" />
+              </tr>
             </TableHeader>
             <TableBody>
               {filteredList.map((item) => (
                 <TableRow
                   key={item.id}
                   className={cn(
-                    addedRows.has(item.id) && "bg-emerald-50/30 hover:bg-emerald-50/50",
+                    addedRows.has(item.id) && "bg-green-200/20 hover:bg-green-200/30",
                     !addedRows.has(item.id) &&
                       changedRows.has(item.id) &&
-                      "bg-yellow-50/30 hover:bg-yellow-50/50"
+                      "bg-yellow-50/60 hover:bg-yellow-50"
                   )}
                 >
                   <TableCell className="relative">
@@ -357,7 +325,7 @@ export default function MasterListPage() {
                       <div
                         className={cn(
                           "absolute left-0 top-3 bottom-3 w-1 rounded-r-full",
-                          addedRows.has(item.id) ? "bg-emerald-500" : "bg-yellow-500"
+                          addedRows.has(item.id) ? "bg-green-500" : "bg-yellow-400"
                         )}
                       />
                     )}
@@ -375,9 +343,9 @@ export default function MasterListPage() {
                       value={item.item}
                       onChange={(e) => updateItem(item.id, { item: e.target.value })}
                       className={cn(
-                        "font-bold border-none p-0 focus-visible:ring-0 bg-transparent",
+                        "font-medium border-none p-0 focus-visible:ring-0 bg-transparent",
                         changedCells.has(`${item.id}-item`) &&
-                          "text-yellow-600 bg-yellow-50/50 px-2 -ml-2 rounded-lg"
+                          "text-yellow-700 bg-yellow-50 px-2 -ml-2 rounded-lg"
                       )}
                     />
                   </TableCell>
@@ -390,91 +358,35 @@ export default function MasterListPage() {
                     >
                       <SelectTrigger
                         className={cn(
-                          "h-8 py-0 px-2 rounded-lg text-[10px] font-black uppercase",
-                          changedCells.has(`${item.id}-type`) && "border-yellow-400 bg-yellow-50/50"
+                          "h-8 py-0 px-2 rounded-lg text-[10px] font-semibold uppercase",
+                          changedCells.has(`${item.id}-type`) && "border-yellow-400 bg-yellow-50"
                         )}
                       >
                         <SelectValue placeholder="Type" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="PER_SQFT">PER SQFT</SelectItem>
-                        <SelectItem value="PER_PC">PER PC</SelectItem>
-                        <SelectItem value="FIXED">FIXED</SelectItem>
+                        <SelectItem value="PER_SQFT">Per Sqft</SelectItem>
+                        <SelectItem value="PER_PC">Per Pc</SelectItem>
+                        <SelectItem value="FIXED">Fixed</SelectItem>
                       </SelectContent>
                     </Select>
                   </TableCell>
-                  <TableCell>
-                    <Input
-                      type="number"
-                      value={item.rates.MDF || 0}
-                      onChange={(e) => updateRate(item.id, "MDF", parseFloat(e.target.value))}
-                      className={cn(
-                        "w-20 mx-auto text-center font-mono text-xs",
-                        changedCells.has(`${item.id}-rate-MDF`) && "border-yellow-300 bg-yellow-50"
-                      )}
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <Input
-                      type="number"
-                      value={item.rates.MR || 0}
-                      onChange={(e) => updateRate(item.id, "MR", parseFloat(e.target.value))}
-                      className={cn(
-                        "w-20 mx-auto text-center font-mono text-xs font-bold",
-                        changedCells.has(`${item.id}-rate-MR`) && "border-yellow-300 bg-yellow-50"
-                      )}
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <Input
-                      type="number"
-                      value={item.rates.BWR_303 || 0}
-                      onChange={(e) => updateRate(item.id, "BWR_303", parseFloat(e.target.value))}
-                      className={cn(
-                        "w-20 mx-auto text-center font-mono text-xs",
-                        changedCells.has(`${item.id}-rate-BWR_303`) &&
-                          "border-yellow-300 bg-yellow-50"
-                      )}
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <Input
-                      type="number"
-                      value={item.rates.BWP_710 || 0}
-                      onChange={(e) => updateRate(item.id, "BWP_710", parseFloat(e.target.value))}
-                      className={cn(
-                        "w-20 mx-auto text-center font-mono text-xs",
-                        changedCells.has(`${item.id}-rate-BWP_710`) &&
-                          "border-yellow-300 bg-yellow-50"
-                      )}
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <Input
-                      type="number"
-                      value={item.rates.BWP_CENTURY || 0}
-                      onChange={(e) =>
-                        updateRate(item.id, "BWP_CENTURY", parseFloat(e.target.value))
-                      }
-                      className={cn(
-                        "w-20 mx-auto text-center font-mono text-xs",
-                        changedCells.has(`${item.id}-rate-BWP_CENTURY`) &&
-                          "border-yellow-300 bg-yellow-50"
-                      )}
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <Input
-                      type="number"
-                      value={item.rates.FIXED || 0}
-                      onChange={(e) => updateRate(item.id, "FIXED", parseFloat(e.target.value))}
-                      className={cn(
-                        "w-20 mx-auto text-center font-mono text-xs italic",
-                        changedCells.has(`${item.id}-rate-FIXED`) &&
-                          "border-yellow-300 bg-yellow-50 font-bold"
-                      )}
-                    />
-                  </TableCell>
+                  {(["MDF", "MR", "BWR_303", "BWP_710", "BWP_CENTURY", "FIXED"] as const).map(
+                    (mat) => (
+                      <TableCell key={mat}>
+                        <Input
+                          type="number"
+                          value={item.rates[mat] || 0}
+                          onChange={(e) => updateRate(item.id, mat, parseFloat(e.target.value))}
+                          className={cn(
+                            "w-20 mx-auto text-center font-mono text-xs",
+                            changedCells.has(`${item.id}-rate-${mat}`) &&
+                              "border-yellow-300 bg-yellow-50"
+                          )}
+                        />
+                      </TableCell>
+                    )
+                  )}
                   <TableCell>
                     <Input
                       type="number"
@@ -483,7 +395,7 @@ export default function MasterListPage() {
                         updateItem(item.id, { profitAmount: parseFloat(e.target.value) || 0 })
                       }
                       className={cn(
-                        "w-20 mx-auto text-center font-mono text-xs font-bold text-emerald-600",
+                        "w-20 mx-auto text-center font-mono text-xs font-semibold text-green-600",
                         changedCells.has(`${item.id}-profitAmount`) &&
                           "border-yellow-300 bg-yellow-50"
                       )}
@@ -494,7 +406,7 @@ export default function MasterListPage() {
                       variant="ghost"
                       size="icon-sm"
                       onClick={() => deleteItem(item.id)}
-                      className="text-red-500 bg-red-50 hover:bg-red-100 hover:text-red-600 transition-all"
+                      className="text-red-500 hover:bg-red-50 hover:text-red-600"
                     >
                       <Trash className="w-4 h-4" />
                     </Button>
@@ -503,10 +415,8 @@ export default function MasterListPage() {
               ))}
               {filteredList.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={11} className="p-24 text-center">
-                    <p className="text-[#9498B8] font-bold uppercase text-[10px] tracking-widest">
-                      No items found matching your query
-                    </p>
+                  <TableCell colSpan={11} className="py-20 text-center text-slate-400 text-sm">
+                    No items match your search.
                   </TableCell>
                 </TableRow>
               )}
@@ -514,143 +424,133 @@ export default function MasterListPage() {
           </Table>
         </div>
 
-        <div className="fixed bottom-12 left-1/2 -translate-x-1/2 z-[100] animate-in slide-in-from-bottom-8">
-          <Button
-            onClick={addItem}
-            className="h-14 px-8 rounded-full bg-zinc-900 shadow-[0_8px_30px_rgb(0,0,0,0.12)] text-white font-black uppercase tracking-widest text-xs hover:scale-105 active:scale-95 transition-all flex items-center gap-3"
-          >
-            <Plus className="w-5 h-5" />
-            Append Blank Row
+        {/* Floating add button */}
+        <div className="fixed bottom-10 left-1/2 -translate-x-1/2 z-[100]">
+          <Button onClick={addItem} className="h-12 px-8">
+            <Plus className="w-4 h-4" />
+            Add Row
           </Button>
         </div>
       </div>
 
-      {/* Delete Confirmation Dialog */}
+      {/* Delete confirmation dialog */}
       <Dialog open={!!itemToDelete} onOpenChange={(open) => !open && setItemToDelete(null)}>
-        <DialogContent className="max-w-md bg-[#1A1D2B] border border-[#2A2D3E] shadow-2xl rounded-3xl p-6">
-          <DialogHeader className="mb-4">
-            <DialogTitle className="text-xl font-black text-[#F0F2FA]">Remove Entry</DialogTitle>
-            <DialogDescription className="text-sm font-medium text-[#9498B8] mt-2">
-              Are you sure? This item will be entirely removed from future estimations and options.
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Remove Item</DialogTitle>
+            <DialogDescription className="mt-1">
+              This item will be removed from future estimations. This cannot be undone.
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter className="gap-2 sm:gap-0 mt-4">
-            <Button
-              variant="ghost"
-              onClick={() => setItemToDelete(null)}
-              className="font-bold uppercase tracking-widest text-[10px] text-[#9498B8] hover:text-[#F0F2FA] hover:bg-[#212436]"
-            >
+          <DialogFooter className="gap-2 mt-2">
+            <Button variant="outline" onClick={() => setItemToDelete(null)}>
               Cancel
             </Button>
-            <Button
-              onClick={confirmDelete}
-              className="bg-red-500 hover:bg-red-600 text-white font-bold uppercase tracking-widest text-[10px] shadow-sm ml-2"
-            >
-              Confirm Removal
+            <Button variant="destructive" onClick={confirmDelete}>
+              Delete
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
+      {/* Version history dialog */}
       <Dialog open={isHistoryOpen} onOpenChange={setIsHistoryOpen}>
-        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto bg-[#1A1D2B] border border-[#2A2D3E] shadow-2xl rounded-[32px] p-8">
-          <DialogHeader className="mb-6">
-            <DialogTitle className="text-2xl font-black text-[#F0F2FA]">
-              Version History & Backups
-            </DialogTitle>
-            <DialogDescription className="text-sm font-medium text-[#9498B8] mt-2">
-              Restore past pricing snapshots or view changes over time to keep your data safe.
+        <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader className="mb-4">
+            <DialogTitle>Version History</DialogTitle>
+            <DialogDescription>
+              Restore past pricing snapshots to roll back changes.
             </DialogDescription>
           </DialogHeader>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {history.length === 0 && (
               <div className="col-span-full">
-                <EmptyTable label="Archived Versions" onAction={() => setIsHistoryOpen(false)} />
+                <EmptyTable label="Saved Versions" onAction={() => setIsHistoryOpen(false)} />
               </div>
             )}
             {history.map((version, idx) => (
-              <Card key={version.SK} className="group">
-                <CardContent>
-                  <div className="flex flex-col h-full space-y-6">
-                    <div className="flex justify-between items-start">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-3">
-                          <h4 className="text-lg font-bold text-[#F0F2FA] leading-tight">
-                            {version.versionName || `Snapshot ${history.length - idx}`}
-                          </h4>
-                          <Button
-                            variant="ghost"
-                            size="icon-sm"
-                            onClick={() => renameVersion(version.SK, version.versionName)}
-                            className="text-[#5C6080] hover:text-[#F0F2FA]"
-                          >
-                            <Edit2 className="w-3.5 h-3.5" />
-                          </Button>
-                        </div>
-                        <p className="text-[10px] font-mono text-[#5C6080] uppercase tracking-tighter">
-                          HASH: {version.SK.split("#")[1].slice(0, 12)}
-                        </p>
+              <Card key={version.SK}>
+                <CardContent className="pt-4">
+                  <div className="flex items-start justify-between mb-3">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h4 className="text-sm font-semibold text-zinc-800">
+                          {version.versionName || `Snapshot ${history.length - idx}`}
+                        </h4>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          onClick={() => renameVersion(version.SK, version.versionName)}
+                          className="text-slate-400 hover:text-zinc-700"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" />
+                        </Button>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-[#212436] text-[#9498B8] border border-[#2A2D3E]">
-                        <History className="w-5 h-5" />
-                      </div>
+                      <p className="text-[10px] font-mono text-slate-400 mt-0.5">
+                        {version.SK.split("#")[1].slice(0, 12)}
+                      </p>
                     </div>
+                    <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center">
+                      <History className="w-4 h-4 text-slate-500" />
+                    </div>
+                  </div>
 
-                    <div className="flex flex-wrap gap-4 border-y border-slate-50 py-4">
-                      <CardHeader className="p-0 mb-8">
-                        <CardDescription>Atelier Flux</CardDescription>
-                        <CardTitle className="mt-2 text-white">Activity Stream</CardTitle>
-                      </CardHeader>
-                      <div className="space-y-1">
-                        <p className="text-[10px] font-bold text-[#9498B8] uppercase tracking-widest text-left">
-                          Curator
-                        </p>
-                        <p className="text-xs font-bold text-zinc-600">
-                          {version.updatedBy || "Architect Admin"}
-                        </p>
-                      </div>
-                      <div className="space-y-1 border-l border-[#2A2D3E] pl-4">
-                        <p className="text-[10px] font-bold text-[#9498B8] uppercase tracking-widest text-left">
-                          Saved
-                        </p>
-                        <p className="text-xs font-bold text-zinc-600">
-                          {new Date(version.updatedAt).toLocaleDateString()}
-                        </p>
-                      </div>
-                      <div className="space-y-1 border-l border-[#2A2D3E] pl-4">
-                        <p className="text-[10px] font-bold text-[#9498B8] uppercase tracking-widest text-left">
-                          Scale
-                        </p>
-                        <p className="text-xs font-bold text-zinc-600">
-                          {version.data?.length || 0} Data Points
-                        </p>
-                      </div>
+                  <div className="flex gap-4 border-y border-slate-100 py-3 mb-3">
+                    <div>
+                      <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest">
+                        Saved by
+                      </p>
+                      <p className="text-xs font-medium text-zinc-700 mt-0.5">
+                        {version.updatedBy || "Admin"}
+                      </p>
                     </div>
+                    <div className="border-l border-slate-100 pl-4">
+                      <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest">
+                        Date
+                      </p>
+                      <p className="text-xs font-medium text-zinc-700 mt-0.5">
+                        {new Date(version.updatedAt).toLocaleDateString("en-IN", {
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
+                        })}
+                      </p>
+                    </div>
+                    <div className="border-l border-slate-100 pl-4">
+                      <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest">
+                        Items
+                      </p>
+                      <p className="text-xs font-medium text-zinc-700 mt-0.5">
+                        {version.data?.length || 0}
+                      </p>
+                    </div>
+                  </div>
 
-                    <div className="flex gap-2 pt-4">
-                      <Button
-                        variant="ghost"
-                        className="flex-1 font-bold text-xs uppercase tracking-widest text-[#9498B8] hover:text-[#F0F2FA] hover:bg-[#212436]"
-                        onClick={() => setPreviewVersion(version.data)}
-                      >
-                        <Eye className="size-4" /> Inspect
-                      </Button>
-                      <Button
-                        variant="outline"
-                        className="flex-1 border-[#363A52] font-bold text-xs uppercase tracking-widest text-zinc-600"
-                        onClick={() => restoreVersion(version.data)}
-                      >
-                        <RotateCcw className="w-3.5 h-3.5 mr-2" /> Rollback
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => deleteVersion(version.SK)}
-                        className="text-slate-200 hover:text-red-500"
-                      >
-                        <Trash className="w-4 h-4" />
-                      </Button>
-                    </div>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="flex-1"
+                      onClick={() => setPreviewVersion(version.data)}
+                    >
+                      <Eye className="size-3.5" /> Preview
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="flex-1"
+                      onClick={() => restoreVersion(version.data)}
+                    >
+                      <RotateCcw className="size-3.5" /> Restore
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={() => deleteVersion(version.SK)}
+                      className="text-slate-400 hover:text-red-500"
+                    >
+                      <Trash className="w-4 h-4" />
+                    </Button>
                   </div>
                 </CardContent>
               </Card>
