@@ -148,7 +148,6 @@ interface PageLayoutProps {
   description?: string | React.ReactNode;
   children: React.ReactNode;
   actions?: React.ReactNode;
-  maxWidth?: string;
   className?: string;
   headerClassName?: string;
 }
@@ -158,13 +157,12 @@ export function PageLayout({
   description,
   children,
   actions,
-  maxWidth = "max-w-6xl",
   className,
   headerClassName,
 }: PageLayoutProps) {
   return (
     <div className={cn("min-h-full bg-black p-4 md:p-6 font-sans", className)}>
-      <div className={cn("mx-auto", maxWidth)}>
+      <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div
           className={cn(
