@@ -80,6 +80,7 @@ export interface SiteVisitDraft {
     sqft?: number;
     requirements: {
       options: string[];
+      optionDimensions?: Record<string, { width?: number; height?: number; length?: number }>;
       notes: string;
     };
   }[];
