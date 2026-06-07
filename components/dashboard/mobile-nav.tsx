@@ -32,8 +32,8 @@ export function MobileNav() {
 
   return (
     <>
-      {/* Bottom nav bar */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#13161F] border-t border-[#2A2D3E] flex items-stretch h-16 safe-area-pb">
+      {/* Bottom nav bar — z-[80] keeps it above the drawer sheet (z-[70]) at all times */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-[80] bg-[#13161F] border-t border-[#2A2D3E] flex items-stretch h-16 safe-area-pb">
         {PRIMARY_NAV.map(({ label, icon: Icon, href }) => {
           const active = pathname.startsWith(href);
           return (
@@ -72,10 +72,10 @@ export function MobileNav() {
         />
       )}
 
-      {/* Drawer sheet */}
+      {/* Drawer sheet — anchored to bottom-0 so translate-y-full pushes it fully off screen */}
       <div
         className={cn(
-          "md:hidden fixed bottom-16 left-0 right-0 z-[70] bg-[#13161F] border-t border-[#2A2D3E] rounded-t-3xl transition-transform duration-300",
+          "md:hidden fixed bottom-0 left-0 right-0 z-[70] bg-[#13161F] border-t border-[#2A2D3E] rounded-t-3xl transition-transform duration-300",
           drawerOpen ? "translate-y-0" : "translate-y-full"
         )}
       >
@@ -119,7 +119,7 @@ export function MobileNav() {
           })}
         </div>
 
-        <div className="px-4 pb-4 pt-1">
+        <div className="px-4 pt-1 pb-4">
           <button
             onClick={() => signOut({ callbackUrl: "/" })}
             className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-[#F87171] bg-[#2E1A1A]/50 hover:bg-[#2E1A1A] transition-colors"
@@ -128,6 +128,9 @@ export function MobileNav() {
             <span className="text-sm font-semibold">Sign out</span>
           </button>
         </div>
+
+        {/* Spacer so content clears the bottom nav bar */}
+        <div className="h-16" />
       </div>
     </>
   );
