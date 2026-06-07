@@ -68,7 +68,7 @@ export function QuotationPreviewDialog({
             </span>
           </div>
           <div className="flex gap-2">
-            <div className="flex bg-slate-100 rounded-full p-1 mr-4">
+            <div className="flex bg-[#212436] border border-[#363A52] rounded-full p-1 mr-4">
               <Button
                 variant="ghost"
                 size="sm"
@@ -104,7 +104,7 @@ export function QuotationPreviewDialog({
               variant="ghost"
               size="icon"
               onClick={() => onOpenChange(false)}
-              className="rounded-full text-[#9498B8] hover:bg-slate-200 hover:text-[#F0F2FA]"
+              className="rounded-full text-[#9498B8] hover:bg-[#2A2D3E] hover:text-[#F0F2FA]"
             >
               <X className="w-4 h-4" />
             </Button>
@@ -123,7 +123,7 @@ export function QuotationPreviewDialog({
               </p>
             </div>
             <div className="text-right space-y-1">
-              <div className="bg-slate-100 text-[#F0F2FA] inline-block px-4 py-1 text-xs font-bold uppercase tracking-widest mb-2 rounded-[8px]">
+              <div className="bg-[#212436] border border-[#363A52] text-[#9498B8] inline-block px-4 py-1 text-xs font-bold uppercase tracking-widest mb-2 rounded-[8px]">
                 DRAFT QUOTATION ({viewType})
               </div>
               <p className="text-[10px] font-bold text-[#9498B8] uppercase">

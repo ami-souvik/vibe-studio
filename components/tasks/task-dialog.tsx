@@ -96,11 +96,11 @@ export function TaskDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl rounded-none border-2 border-slate-900 shadow-none bg-[#1A1D2B] p-0 overflow-hidden">
-        <DialogHeader className="p-6 bg-slate-900 text-white">
-          <DialogTitle className="text-xl font-bold uppercase tracking-widest flex items-center gap-2">
+      <DialogContent className="max-w-xl rounded-2xl border-[#2A2D3E] bg-[#1A1D2B] p-0 overflow-hidden">
+        <DialogHeader className="p-6 bg-[#212436] border-b border-[#2A2D3E]">
+          <DialogTitle className="flex items-center gap-2">
             <Plus className="w-5 h-5 opacity-50" />
-            Initialize Execution Task
+            New Task
           </DialogTitle>
         </DialogHeader>
 
@@ -215,13 +215,9 @@ export function TaskDialog({
             >
               Cancel
             </Button>
-            <Button
-              type="submit"
-              disabled={loading}
-              className="rounded-none bg-slate-900 text-white font-bold uppercase px-10 hover:bg-slate-800 transition-all h-12 shadow-md"
-            >
+            <Button type="submit" disabled={loading} className="rounded-xl px-8">
               {loading ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}
-              Commit Execution Task
+              Save Task
             </Button>
           </DialogFooter>
         </form>

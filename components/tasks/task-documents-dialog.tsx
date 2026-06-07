@@ -25,14 +25,10 @@ export function TaskDocumentsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[600px] border-none rounded-none p-0 overflow-hidden">
-        <DialogHeader className="bg-slate-900 px-6 py-6 border-b border-slate-800">
-          <DialogTitle className="text-xl font-serif text-white flex items-center gap-2">
-            Task Attachments
-          </DialogTitle>
-          <DialogDescription className="text-[#9498B8] text-xs font-bold uppercase tracking-widest mt-2">
-            {task.title}
-          </DialogDescription>
+      <DialogContent className="sm:max-w-[600px] p-0 overflow-hidden">
+        <DialogHeader className="px-6 py-5 border-b border-[#2A2D3E] bg-[#212436]">
+          <DialogTitle>Task Attachments</DialogTitle>
+          <DialogDescription>{task.title}</DialogDescription>
         </DialogHeader>
         <div className="bg-[#1A1D2B]">
           <DocumentSection
