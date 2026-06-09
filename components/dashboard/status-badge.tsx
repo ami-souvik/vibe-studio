@@ -13,7 +13,7 @@ interface StatusBadgeProps {
 
 export function StatusBadge({ label, variant = "zinc", className, dot = true }: StatusBadgeProps) {
   const variants: Record<BadgeVariant, string> = {
-    purple: "bg-[#2A1E52] text-[#A78BFA] border-[#3D2D6B]/40",
+    purple: "bg-[#2A1A12] text-[#F05722] border-[#F05722]/20",
     yellow: "bg-[#2A2218] text-[#FBBF24] border-[#5C4A20]/40",
     blue: "bg-[#1B2F52] text-[#5CA8FF] border-[#2A4A7A]/40",
     pink: "bg-[#2E1A2A] text-[#F472B6] border-[#5C2A4A]/40",
@@ -23,7 +23,7 @@ export function StatusBadge({ label, variant = "zinc", className, dot = true }: 
   };
 
   const dotColors: Record<BadgeVariant, string> = {
-    purple: "bg-[#A78BFA]",
+    purple: "bg-[#F05722]",
     yellow: "bg-[#FBBF24]",
     blue: "bg-[#5CA8FF]",
     pink: "bg-[#F472B6]",
@@ -35,7 +35,7 @@ export function StatusBadge({ label, variant = "zinc", className, dot = true }: 
   return (
     <div
       className={cn(
-        "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-sm font-medium border",
+        "inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] border",
         variants[variant],
         className
       )}

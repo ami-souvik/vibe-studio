@@ -162,7 +162,7 @@ export function LeadsClient({ initialLeads }: LeadsClientProps) {
                   >
                     <TableCell>
                       <Link href={`/leads/${lead.id}`} onClick={(e) => e.stopPropagation()}>
-                        <div className="font-semibold text-[#F0F2FA] hover:text-[#7FA3FF] transition-colors">
+                        <div className="font-semibold text-[#F0F2FA] hover:text-[#F05722] transition-colors">
                           {lead.name}
                         </div>
                       </Link>

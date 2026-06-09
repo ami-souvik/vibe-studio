@@ -87,7 +87,7 @@ function FilterDropdown({
       <button
         onClick={() => setOpen(!open)}
         className={cn(
-          "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors",
+          "flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.1em] border transition-colors",
           isActive
             ? "bg-[var(--accent-default)]/15 text-[var(--accent-default)] border-[var(--accent-default)]/30"
             : "bg-[#1A1D2B] text-[#9498B8] border-[#2A2D3E] hover:border-[#363A52] hover:text-[#F0F2FA]"
@@ -99,7 +99,7 @@ function FilterDropdown({
       {open && (
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-          <div className="absolute top-full mt-1 left-0 z-20 bg-[#1A1D2B] border border-[#2A2D3E] rounded-xl shadow-xl overflow-hidden min-w-[140px]">
+          <div className="absolute top-full mt-1 left-0 z-20 bg-[#1A1D2B] border border-[#2A2D3E] shadow-xl overflow-hidden min-w-[140px]">
             {options.map((opt) => (
               <button
                 key={opt.value}
@@ -237,8 +237,10 @@ export default function TasksPage() {
       <div className="shrink-0 px-4 md:px-6 py-4 md:py-5 border-b border-[#2A2D3E]">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-[#F0F2FA]">Operation Board</h1>
-            <p className="text-sm text-[#9498B8] mt-0.5">
+            <h1 className="text-2xl font-black tracking-[-0.02em] text-[#F0F2FA]">
+              Operation Board
+            </h1>
+            <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#5C6080] mt-1">
               {pendingCount} pending · {tasks.length} total
             </p>
           </div>
@@ -258,7 +260,7 @@ export default function TasksPage() {
             ).map(({ label, status, color }) => (
               <div
                 key={status}
-                className="flex flex-col items-center bg-[#1A1D2B] border border-[#2A2D3E] rounded-xl px-4 py-2"
+                className="flex flex-col items-center bg-[#1A1D2B] border border-[#2A2D3E] px-4 py-2"
               >
                 <span className={cn("text-lg font-bold", color)}>
                   {tasks.filter((t) => t.status === status).length}
@@ -281,7 +283,7 @@ export default function TasksPage() {
               placeholder="Search tasks…"
               value={filters.search}
               onChange={(e) => setFilters((f) => ({ ...f, search: e.target.value }))}
-              className="w-full bg-[#1A1D2B] border border-[#2A2D3E] rounded-lg pl-8 pr-3 py-1.5 text-xs text-[#F0F2FA] placeholder-[#5C6080] focus:outline-none focus:border-[#363A52]"
+              className="w-full bg-[#1A1D2B] border border-[#2A2D3E] pl-8 pr-3 py-1.5 text-xs text-[#F0F2FA] placeholder-[#5C6080] focus:outline-none focus:border-[#F05722]"
             />
           </div>
 
@@ -455,7 +457,7 @@ function KanbanColumn({
     status === "open" ? "#9498B8" : status === "in_progress" ? "var(--accent-default)" : "#4ADE80";
 
   return (
-    <div className="flex flex-col min-h-0 border border-[#2A2D3E] overflow-hidden">
+    <div className="flex flex-col min-h-0 border border-[#2A2D3E] overflow-hidden bg-[#0D0F1A]">
       {/* Column header */}
       <div className="shrink-0 px-4 py-3 flex items-center gap-2">
         <div className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: columnAccent }} />
@@ -486,14 +488,14 @@ function KanbanColumn({
           return (
             <div
               key={task.id}
-              className="group bg-[#212436] p-3.5 cursor-pointer transition-all"
+              className="group bg-[#1A1D2B] border border-[#2A2D3E] p-3.5 cursor-pointer transition-all hover:border-[#363A52] hover:bg-[#212436]"
               onClick={() => onNavigate(task)}
             >
               {/* Top row: type badge + delete */}
               <div className="flex items-start justify-between gap-2 mb-2.5">
                 <span
                   className={cn(
-                    "inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold border uppercase tracking-wide",
+                    "inline-flex items-center px-2 py-0.5 text-[9px] font-black border uppercase tracking-[0.15em]",
                     typeColor
                   )}
                 >
@@ -521,7 +523,7 @@ function KanbanColumn({
               </h4>
 
               {/* Entity label */}
-              <div className="flex items-center gap-1.5 text-xs text-[#9498B8] bg-[#1A1D2B] px-2.5 py-1.5 rounded-lg border border-[#2A2D3E] mb-2.5">
+              <div className="flex items-center gap-1.5 text-[10px] text-[#5C6080] bg-[#0D0F1A] px-2.5 py-1.5 border border-[#2A2D3E] mb-2.5">
                 {task.entityType === "lead" ? (
                   <User className="w-3 h-3 text-[#5C6080] shrink-0" />
                 ) : (

@@ -258,7 +258,7 @@ export default function FinancePage() {
                     >
                       <TableCell className="px-6 py-4">
                         <div className="flex flex-col gap-0.5">
-                          <span className="font-semibold text-[#F0F2FA] hover:text-[#7FA3FF] transition-colors">
+                          <span className="font-semibold text-[#F0F2FA] hover:text-[#F05722] transition-colors">
                             {t.subCategory}
                           </span>
                           <span className="text-xs text-[#5C6080] font-mono mt-0.5">

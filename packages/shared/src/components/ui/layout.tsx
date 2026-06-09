@@ -136,7 +136,7 @@ export function SplitSidebarHeader({
       )}
 
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-lg font-semibold text-[#F0F2FA] truncate">{title}</h1>
+        <h1 className="text-lg font-black tracking-[-0.02em] text-[#F0F2FA] truncate">{title}</h1>
         {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
       </div>
     </div>
@@ -172,12 +172,14 @@ export function PageLayout({
         >
           <div className="space-y-1">
             {typeof title === "string" ? (
-              <h1 className="text-2xl font-bold tracking-tight text-[#F0F2FA]">{title}</h1>
+              <h1 className="text-2xl font-black tracking-[-0.02em] text-[#F0F2FA]">{title}</h1>
             ) : (
               title
             )}
             {typeof description === "string" ? (
-              <p className="text-sm text-[#9498B8]">{description}</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#5C6080] mt-1">
+                {description}
+              </p>
             ) : (
               description
             )}
