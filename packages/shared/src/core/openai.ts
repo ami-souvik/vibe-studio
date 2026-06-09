@@ -14,9 +14,11 @@ export const getOpenAI = () => {
       });
     }
 
-    const apiKey = process.env.OPENAI_API_KEY;
+    const apiKey = process.env.GOOGLE_AI_API_KEY;
     if (!apiKey && !_warned) {
-      console.warn("[Shared] OPENAI_API_KEY is missing. Backend features using OpenAI will fail.");
+      console.warn(
+        "[Shared] GOOGLE_AI_API_KEY is missing. Backend features using the AI model will fail."
+      );
       _warned = true;
     }
     _openai = new OpenAI({

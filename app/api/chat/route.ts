@@ -8,7 +8,7 @@ import { toolDefinitions } from "@/lib/agent/tool-schemas";
 import type { ChatCompletionMessageParam } from "openai/resources/chat/completions";
 
 const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
+  apiKey: process.env.GOOGLE_AI_API_KEY,
 });
 
 export async function POST(req: Request) {
