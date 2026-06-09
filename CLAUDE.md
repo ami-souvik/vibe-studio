@@ -184,13 +184,54 @@ Defined in `GEMINI.md`:
 
 ## Design System
 
-- **Canvas bg**: `#F8F9FB` | **Card surface**: `#FFFFFF`
-- **Card style**: `bg-white rounded-[24px] shadow-sm border border-slate-100/50`
-- **Sidebar**: Fixed `260px`, white background, `bg-zinc-100` active state
-- **Primary button**: `bg-zinc-900 text-white rounded-xl`
-- **Status badge variants**: `green`, `red`, `yellow`, `blue`, `purple`, `zinc`
-- **Typography**: Inter/Geist Sans; headings `text-2xl font-bold tracking-tight`
-- **Main inner card**: `m-6 p-10 min-h-[calc(100vh-48px)]`
+### Color Tokens
+
+| Token               | Value                    | Usage                                       |
+| ------------------- | ------------------------ | ------------------------------------------- |
+| `--color-bg`        | `#000000`                | Page and layout backgrounds                 |
+| `--color-surface`   | `#0d0d0d` / `#1A1D2B`    | Cards, panels, table rows                   |
+| `--color-surface-2` | `#212436`                | Hover states, active rows                   |
+| `--color-border`    | `rgba(255,255,255,0.12)` | All borders and dividers                    |
+| `--color-text`      | `#F0F2FA`                | Primary text                                |
+| `--color-muted`     | `rgba(255,255,255,0.5)`  | Secondary / descriptive text                |
+| `--color-faint`     | `rgba(255,255,255,0.2)`  | Placeholder text, disabled                  |
+| `--accent-default`  | `#F05722`                | Primary CTA, active indicators, accent dots |
+| `--accent-hover`    | `rgba(240,87,34,0.15)`   | Accent tinted backgrounds                   |
+
+### Typography
+
+- **Font**: Geist Sans (system-ui fallback)
+- **Display headings**: `font-black tracking-[-0.02em] leading-[1.0]`, size via `clamp()`
+- **Section labels**: `text-[10px] font-black uppercase tracking-[0.3em]` in accent color
+- **Body**: `text-sm` or `text-base`, `leading-relaxed`, muted color
+- **Table headers**: `text-[10px] font-bold uppercase tracking-widest text-[#9498B8]`
+
+### Layout (Dashboard app)
+
+- **Sidebar**: Fixed `260px`, `bg-[#12141F]` background, `bg-[#212436]` active state, `border-r border-[rgba(255,255,255,0.07)]`
+- **Page bg**: `bg-[#0D0F1A]`
+- **Card surface**: `bg-[#1A1D2B] border border-[#2A2D3E] rounded-2xl`
+- **Card hover**: `hover:border-[#363A52]`
+- **Main inner card**: `m-6 p-8 md:p-10`
+- **Page header gap**: `mb-6`
+
+### Components
+
+- **Primary button**: `bg-[#F05722] text-white font-black uppercase tracking-[0.15em]` (no border-radius — sharp edges on landing; `rounded-xl` inside dashboard)
+- **Ghost button**: `border border-[rgba(255,255,255,0.12)] text-white hover:bg-white hover:text-black`
+- **Status badge variants**: `green`, `red`, `yellow`, `blue`, `purple`, `zinc` — always dark tinted bg with matching text
+- **Active nav item**: `bg-[#212436] text-[#F0F2FA]` with `border-l-2 border-[#F05722]`
+
+### Landing page vs. Dashboard
+
+- Landing page (`app/page.tsx`): pure black `#000`, sharp corners, editorial typography, no border-radius on CTAs
+- Dashboard (`app/(dashboard)/`): dark navy `#0D0F1A` bg, `rounded-2xl` cards, same color tokens above
+
+### Do not use
+
+- `bg-white`, `bg-slate-*`, `bg-zinc-100`, or any light surface color anywhere in the app
+- `text-gray-*` — use `text-[#9498B8]` or `rgba(255,255,255,0.5)` instead
+- Purple accent `#7C6AF7` — replaced by orange `#F05722`
 
 ---
 
