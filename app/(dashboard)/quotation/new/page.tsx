@@ -20,7 +20,14 @@ import {
   X,
   Calendar,
 } from "lucide-react";
-import { INITIAL_PRICE_LIST, PriceListItem } from "@/lib/prices";
+import {
+  INITIAL_PRICE_LIST,
+  PriceListItem,
+  MATERIAL_GRADES,
+  UNIT_LABELS,
+  getDisplayRate,
+  getRateForMaterial,
+} from "@/lib/prices";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { PageContainer } from "@/components/dashboard/page-container";
@@ -92,7 +99,9 @@ function ItemNameInput({
                   {item.item}
                 </p>
                 <p className="text-[9px] text-[#5C6080] font-bold uppercase tracking-widest mt-0.5">
-                  {item.type.replace("_", " ")} · Rs.{item.rates.MR || item.rates.FIXED || 0}
+                  {UNIT_LABELS[item.unit as keyof typeof UNIT_LABELS] || item.unit} · ₹
+                  {getDisplayRate(item).toLocaleString("en-IN")}
+                  {item.materialRates ? " (MR Ply)" : ""}
                 </p>
               </div>
               <Plus className="w-3.5 h-3.5 text-[#F05722] opacity-0 group-hover:opacity-100" />
@@ -242,12 +251,11 @@ export default function NewQuotationPage() {
       prev.map((item) => {
         if (item.id !== id) return item;
         const updated = { ...item, ...updates };
-        if (updates.material || (updates.item && priceList.find((p) => p.item === updates.item))) {
+        // Re-calculate rate when material grade changes for a master-list item
+        if (updates.material !== undefined) {
           const master = priceList.find((p) => p.item === updated.item);
-          if (master) {
-            const mat = (updated.material || "MR") as keyof typeof master.rates;
-            updated.amount = master.rates[mat] || master.rates.FIXED || 0;
-            if (updates.item) updated.profitAmount = master.profitAmount || 0;
+          if (master?.materialRates) {
+            updated.amount = getRateForMaterial(master, updates.material);
           }
         }
         return updated;
@@ -260,15 +268,20 @@ export default function NewQuotationPage() {
   };
 
   const selectMasterForItem = (id: string, master: PriceListItem) => {
+    // Default to MR_PLY for carpentry items, otherwise use baseRate
+    const defaultGrade = master.materialRates ? "MR_PLY" : undefined;
+    const rate = getRateForMaterial(master, defaultGrade);
     setLineItems((prev) =>
       prev.map((it) =>
         it.id === id
           ? {
               ...it,
               item: master.item,
-              material: "MR",
-              amount: master.rates.MR || master.rates.FIXED || 0,
-              profitAmount: master.profitAmount || 0,
+              material: defaultGrade || "",
+              amount: rate,
+              profitAmount: master.profitMargin
+                ? Math.round(rate * (master.profitMargin / 100))
+                : 0,
             }
           : it
       )
@@ -729,15 +742,28 @@ export default function NewQuotationPage() {
                         onSelectMaster={(master) => selectMasterForItem(item.id, master)}
                       />
                     </td>
-                    {/* Material */}
+                    {/* Material — dropdown if from master list, free text otherwise */}
                     <td className="px-4 py-3">
-                      <input
-                        value={item.material || ""}
-                        onChange={(e) => updateItem(item.id, { material: e.target.value })}
-                        className="w-full bg-transparent border-none text-xs font-black uppercase text-[#9498B8] placeholder:text-[#3A3D52] focus:outline-none"
-                        placeholder="MR"
-                        list="material-options"
-                      />
+                      {priceList.find((p) => p.item === item.item)?.materialRates ? (
+                        <select
+                          value={item.material || "MR_PLY"}
+                          onChange={(e) => updateItem(item.id, { material: e.target.value })}
+                          className="w-full bg-transparent border-none text-xs font-black uppercase text-[#9498B8] focus:outline-none cursor-pointer"
+                        >
+                          {MATERIAL_GRADES.map((g) => (
+                            <option key={g.value} value={g.value} className="bg-[#1A1D2B]">
+                              {g.shortLabel}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input
+                          value={item.material || ""}
+                          onChange={(e) => updateItem(item.id, { material: e.target.value })}
+                          className="w-full bg-transparent border-none text-xs font-black uppercase text-[#9498B8] placeholder:text-[#3A3D52] focus:outline-none"
+                          placeholder="Material"
+                        />
+                      )}
                     </td>
                     {/* Qty */}
                     <td className="px-4 py-3">
