@@ -49,8 +49,8 @@
   --popover: #272a3d;
   --popover-foreground: #f0f2fa;
 
-  /* Primary — blue accent */
-  --primary: #7c6af7;
+  /* Primary — orange accent */
+  --primary: #f05722;
   --primary-foreground: #ffffff;
 
   /* Secondary — elevated surface */
@@ -62,8 +62,8 @@
   --muted-foreground: #9498b8;
 
   /* Accent */
-  --accent: #1e2e6b;
-  --accent-foreground: #7fa3ff;
+  --accent: #2a1a12;
+  --accent-foreground: #f05722;
 
   /* Destructive */
   --destructive: #f87171;
@@ -71,7 +71,7 @@
   /* Borders & Inputs */
   --border: #2a2d3e;
   --input: #212436;
-  --ring: #7c6af7;
+  --ring: #f05722;
 
   /* Radius */
   --radius: 12px;
@@ -79,12 +79,12 @@
   /* Sidebar */
   --sidebar: #13161f;
   --sidebar-foreground: #f0f2fa;
-  --sidebar-primary: #7c6af7;
+  --sidebar-primary: #f05722;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #212436;
   --sidebar-accent-foreground: #f0f2fa;
   --sidebar-border: #2a2d3e;
-  --sidebar-ring: #7c6af7;
+  --sidebar-ring: #f05722;
 
   /* Custom design tokens */
   --bg-base: #0c0e14;
@@ -101,10 +101,10 @@
   --text-secondary: #9498b8;
   --text-muted: #5c6080;
 
-  --accent-default: #7c6af7;
-  --accent-hover: #5480ff;
-  --accent-subtle: #1e2e6b;
-  --accent-text: #7fa3ff;
+  --accent-default: #f05722;
+  --accent-hover: #d94a1a;
+  --accent-subtle: #2a1a12;
+  --accent-text: #f05722;
 }
 
 /* Keep .dark identical so ThemeProvider class doesn't break anything */
@@ -115,26 +115,26 @@
   --card-foreground: #f0f2fa;
   --popover: #272a3d;
   --popover-foreground: #f0f2fa;
-  --primary: #7c6af7;
+  --primary: #f05722;
   --primary-foreground: #ffffff;
   --secondary: #212436;
   --secondary-foreground: #f0f2fa;
   --muted: #212436;
   --muted-foreground: #9498b8;
-  --accent: #1e2e6b;
-  --accent-foreground: #7fa3ff;
+  --accent: #2a1a12;
+  --accent-foreground: #f05722;
   --destructive: #f87171;
   --border: #2a2d3e;
   --input: #212436;
-  --ring: #7c6af7;
+  --ring: #f05722;
   --sidebar: #13161f;
   --sidebar-foreground: #f0f2fa;
-  --sidebar-primary: #7c6af7;
+  --sidebar-primary: #f05722;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #212436;
   --sidebar-accent-foreground: #f0f2fa;
   --sidebar-border: #2a2d3e;
-  --sidebar-ring: #7c6af7;
+  --sidebar-ring: #f05722;
 }
 
 @layer base {
