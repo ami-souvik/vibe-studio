@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AgenticChatPanel } from "@/components/agentic-chat";
 import { DashboardSidebar } from "@/components/dashboard/dashboard-sidebar";
+import { MobileNav } from "@/components/dashboard/mobile-nav";
 import { AccentProvider } from "@/components/accent-provider";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
@@ -65,10 +66,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         {/* Desktop Sidebar */}
         <DashboardSidebar />
 
-        {/* Main Content */}
-        <main className="flex-1 min-h-0 overflow-y-auto bg-black">{children}</main>
+        {/* Main Content — pb-16 keeps content above the mobile bottom nav */}
+        <main className="flex-1 min-h-0 overflow-y-auto bg-black pb-16 md:pb-0">{children}</main>
 
         <AgenticChatPanel />
+        <MobileNav />
 
         {/* Mobile Menu Backdrop */}
         {isMobileMenuOpen && (

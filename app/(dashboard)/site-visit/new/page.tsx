@@ -3,8 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { SiteVisitForm, SiteVisitFormHandle } from "@/components/site-visit/form";
-import { PageHeader } from "@/components/dashboard/page-header";
-import { Button } from "shared";
+import { Button, PageLayout } from "shared";
 import { SiteVisitDraft } from "@/types";
 import { Loader2, Save, ArrowLeft } from "lucide-react";
 
@@ -39,50 +38,40 @@ export default function NewSiteVisitPage() {
 
   if (!leadId && !editId) {
     return (
-      <div className="flex flex-col items-center justify-center p-20 border-2 border-dashed rounded-xl bg-[#212436]/50">
-        <h2 className="text-xl font-bold text-slate-800 mb-2">Identification Required</h2>
-        <p className="text-[#9498B8]">
-          Please access this form through the appropriate Lead or Site Visit dashboard.
+      <div className="flex flex-col items-center justify-center p-20 border-2 border-dashed border-[#363A52] rounded-2xl bg-[#212436]/50 m-6">
+        <h2 className="text-xl font-bold text-[#F0F2FA] mb-2">No Lead Selected</h2>
+        <p className="text-sm text-[#9498B8]">
+          Please access this form through a Lead or Site Visit.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 pb-20">
-      <PageHeader
-        title={initialData ? "Edit Site Survey" : "Schedule Site Visit"}
-        description={
-          initialData
-            ? `Updating technical survey records for ${initialData.propertyInfo.location}.`
-            : "Initialize a new on-site consultation and capture technical site data."
-        }
-        actions={
-          <div className="flex gap-3">
-            <Button
-              variant="outline"
-              className="rounded-full px-6 text-[#9498B8] border-[#363A52]"
-              onClick={() => router.back()}
-            >
-              <ArrowLeft className="size-4" /> Back
-            </Button>
-            <Button
-              className="rounded-full px-8 bg-zinc-900 text-white shadow-xl shadow-zinc-200"
-              onClick={() => formRef.current?.submit()}
-            >
-              <Save className="size-4" />
-              {initialData ? "Update Survey" : "Save Survey"}
-            </Button>
-          </div>
-        }
+    <PageLayout
+      title={initialData ? "Edit Site Visit" : "New Site Visit"}
+      description={
+        initialData
+          ? `Editing survey for ${initialData.propertyInfo?.location || "property"}.`
+          : "Record site measurements, scope, and design preferences."
+      }
+      actions={
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" onClick={() => router.back()}>
+            <ArrowLeft className="size-4" /> Back
+          </Button>
+          <Button size="sm" onClick={() => formRef.current?.submit()}>
+            <Save className="size-4" />
+            {initialData ? "Update" : "Save"}
+          </Button>
+        </div>
+      }
+    >
+      <SiteVisitForm
+        ref={formRef}
+        leadId={leadId || initialData?.leadId || ""}
+        initialData={initialData || undefined}
       />
-      <div className="bg-[#212436]/30 rounded-[32px] p-8 min-h-[calc(100vh-200px)]">
-        <SiteVisitForm
-          ref={formRef}
-          leadId={leadId || initialData?.leadId || ""}
-          initialData={initialData || undefined}
-        />
-      </div>
-    </div>
+    </PageLayout>
   );
 }

@@ -99,7 +99,7 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
                           <Layout className="w-4 h-4 text-[#5C6080]" />
                         </div>
                         <div>
-                          <div className="font-semibold text-[#F0F2FA] hover:text-[#7FA3FF] transition-colors">
+                          <div className="font-semibold text-[#F0F2FA] hover:text-[#F05722] transition-colors">
                             {project.name}
                           </div>
                           <div className="text-xs text-[#5C6080] font-mono mt-0.5">
@@ -153,7 +153,7 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
                         <Button
                           variant="ghost"
                           size="icon-sm"
-                          className="text-[#A78BFA] bg-[#2A1E52] hover:bg-[#2A1E52]/80"
+                          className="text-[#F05722] bg-[#2A1A12] hover:bg-[#2A1A12]/80"
                           onClick={(e) => handleEdit(project, e)}
                         >
                           <UserPlus className="w-4 h-4" />
@@ -208,7 +208,7 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    className="text-[#A78BFA] bg-[#2A1E52]"
+                    className="text-[#F05722] bg-[#2A1A12]"
                     onClick={(e) => handleEdit(project, e)}
                   >
                     <UserPlus className="w-4 h-4" />

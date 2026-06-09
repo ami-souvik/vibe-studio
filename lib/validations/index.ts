@@ -100,6 +100,16 @@ export const siteVisitSchema = z.object({
       sqft: z.number().optional(),
       requirements: z.object({
         options: z.array(z.string()),
+        optionDimensions: z
+          .record(
+            z.string(),
+            z.object({
+              width: z.number().optional(),
+              height: z.number().optional(),
+              length: z.number().optional(),
+            })
+          )
+          .optional(),
         notes: z.string().optional(),
       }),
     })

@@ -1,40 +1,30 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-
 import { useSearchParams, useRouter } from "next/navigation";
 import { QuotationLineItem, Project, Quotation, Lead, SiteVisitDraft } from "@/types";
-
 import { Button } from "shared";
 import { Input, Label } from "@/components/ui/core";
 import {
   Plus,
   Trash,
-  Calculator,
-  ChevronDown,
-  Search,
-  Calendar,
-  Database,
   Eye,
-  Package,
   Layers,
-  ArrowRightCircle,
   ChevronRight,
   Copy,
   Pencil,
   Briefcase,
   Star,
   FolderRoot,
+  ChevronDown,
+  X,
+  Calendar,
 } from "lucide-react";
 import { INITIAL_PRICE_LIST, PriceListItem } from "@/lib/prices";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { PageContainer } from "@/components/dashboard/page-container";
-import {
-  getItemComputedTotal,
-  getVendorComputedTotal,
-  getClientComputedTotal,
-} from "@/lib/quotation-utils";
+import { getClientComputedTotal } from "@/lib/quotation-utils";
 import { QuotationPreviewDialog } from "@/components/quotations/quotation-preview-dialog";
 import {
   Dialog,
@@ -45,6 +35,76 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 
+// ─── Inline typeahead for item name ──────────────────────────────────────────
+function ItemNameInput({
+  value,
+  onChange,
+  priceList,
+  onSelectMaster,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  priceList: PriceListItem[];
+  onSelectMaster: (item: PriceListItem) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  const suggestions =
+    value.length > 0
+      ? priceList.filter((p) => p.item.toLowerCase().includes(value.toLowerCase())).slice(0, 7)
+      : [];
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  return (
+    <div ref={ref} className="relative w-full min-w-[180px]">
+      <input
+        value={value}
+        onChange={(e) => {
+          onChange(e.target.value);
+          setOpen(true);
+        }}
+        onFocus={() => value.length > 0 && setOpen(true)}
+        className="w-full bg-transparent border-none text-sm font-bold text-[#F0F2FA] placeholder:text-[#5C6080] focus:outline-none py-1"
+        placeholder="Item name…"
+      />
+      {open && suggestions.length > 0 && (
+        <div className="absolute top-full left-0 z-50 w-72 bg-[#13161F] border border-[#2A2D3E] shadow-2xl mt-1">
+          {suggestions.map((item) => (
+            <div
+              key={item.id}
+              className="px-4 py-3 hover:bg-[#212436] cursor-pointer flex items-center justify-between group"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                onSelectMaster(item);
+                setOpen(false);
+              }}
+            >
+              <div>
+                <p className="text-[11px] font-black text-[#F0F2FA] uppercase tracking-tight">
+                  {item.item}
+                </p>
+                <p className="text-[9px] text-[#5C6080] font-bold uppercase tracking-widest mt-0.5">
+                  {item.type.replace("_", " ")} · Rs.{item.rates.MR || item.rates.FIXED || 0}
+                </p>
+              </div>
+              <Plus className="w-3.5 h-3.5 text-[#F05722] opacity-0 group-hover:opacity-100" />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Main page ────────────────────────────────────────────────────────────────
 export default function NewQuotationPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -52,7 +112,7 @@ export default function NewQuotationPage() {
   const leadId = searchParams.get("leadId");
   const quotationIdParam = searchParams.get("id");
   const quotationIdRef = useRef<string | null>(quotationIdParam);
-  const currentVersionRef = useRef<number>(1); // tracks the last saved version
+  const currentVersionRef = useRef<number>(1);
   const [autoSaveStatus, setAutoSaveStatus] = useState<"idle" | "saving" | "saved">("idle");
 
   const [projects, setProjects] = useState<Project[]>([]);
@@ -61,17 +121,8 @@ export default function NewQuotationPage() {
   const [selectedLeadId, setSelectedLeadId] = useState(leadId || "");
   const [projectSearch, setProjectSearch] = useState("");
   const [isProjectMenuOpen, setIsProjectMenuOpen] = useState(false);
-  const [showProjectHighlight, setShowProjectHighlight] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
 
-  useEffect(() => {
-    setIsMounted(true);
-    // Trigger highlight on landing if project is not selected
-    if (!selectedProjectId && !selectedLeadId) {
-      const timer = setTimeout(() => setShowProjectHighlight(true), 500);
-      return () => clearTimeout(timer);
-    }
-  }, [selectedProjectId, selectedLeadId]);
   const [project, setProject] = useState<Project | null>(null);
   const [lead, setLead] = useState<Lead | null>(null);
   const [siteVisit, setSiteVisit] = useState<SiteVisitDraft | null>(null);
@@ -82,43 +133,43 @@ export default function NewQuotationPage() {
   const [isCloneDialogOpen, setIsCloneDialogOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
-  const [rooms, setRooms] = useState<string[]>(["LIVING ROOM", "KITCHEN"]);
+  const [rooms, setRooms] = useState<string[]>(["LIVING ROOM"]);
   const [activeRoom, setActiveRoom] = useState("LIVING ROOM");
   const [priceList, setPriceList] = useState<PriceListItem[]>(INITIAL_PRICE_LIST);
-  const [masterSearch, setMasterSearch] = useState("");
 
   useEffect(() => {
-    const loadBaseData = async () => {
+    setIsMounted(true);
+  }, []);
+
+  useEffect(() => {
+    const load = async () => {
       try {
         const [projRes, leadsRes, pricesRes] = await Promise.all([
-          fetch("/api/projects").then((res) => res.json()),
-          fetch("/api/leads").then((res) => res.json()),
-          fetch("/api/prices").then((res) => res.json()),
+          fetch("/api/projects").then((r) => r.json()),
+          fetch("/api/leads").then((r) => r.json()),
+          fetch("/api/prices").then((r) => r.json()),
         ]);
         setProjects(projRes);
         setLeads(leadsRes);
         setPriceList(pricesRes);
       } catch (e) {
-        console.error("Error loading builder data:", e);
+        console.error(e);
       }
     };
-
-    loadBaseData();
+    load();
 
     if (quotationIdParam) {
       fetch(`/api/quotation/${quotationIdParam}`)
-        .then((res) => res.json())
+        .then((r) => r.json())
         .then((data: Quotation) => {
           setSelectedProjectId(data.projectId || "");
           setSelectedLeadId(data.leadId || "");
           setLineItems(data.lineItems);
           setDiscount(data.discount);
           setValidUntil(data.validUntil);
-          // Track the loaded version so saves can bump it
           currentVersionRef.current = data.version ?? 1;
-
           const existingRooms = Array.from(
-            new Set(data.lineItems.map((li: QuotationLineItem) => li.roomName))
+            new Set(data.lineItems.map((li) => li.roomName))
           ) as string[];
           if (existingRooms.length > 0) {
             setRooms(existingRooms);
@@ -129,204 +180,169 @@ export default function NewQuotationPage() {
   }, [quotationIdParam]);
 
   useEffect(() => {
-    if (selectedProjectId) {
-      fetch(`/api/projects/${selectedProjectId}`)
-        .then((res) => res.json())
-        .then((data) => {
-          setProject(data);
-          const date = new Date();
-          date.setDate(date.getDate() + 30);
-          setValidUntil(date.toISOString().split("T")[0]);
-
-          // Fetch the lead connected to this project for PDF client details
-          if (data?.leadId) {
-            fetch(`/api/leads/${data.leadId}`)
-              .then((res) => res.json())
-              .then((leadData) => {
-                setLead(leadData);
-                // Fetch site visit for this lead
-                fetch(`/api/site-visit?leadId=${data.leadId}`)
-                  .then((r) => r.json())
-                  .then((svData) => {
-                    if (Array.isArray(svData) && svData.length > 0) {
-                      setSiteVisit(svData[svData.length - 1]);
-                    }
-                  });
-              });
-          }
-        });
-    }
+    if (!selectedProjectId) return;
+    fetch(`/api/projects/${selectedProjectId}`)
+      .then((r) => r.json())
+      .then((data) => {
+        setProject(data);
+        const d = new Date();
+        d.setDate(d.getDate() + 30);
+        setValidUntil(d.toISOString().split("T")[0]);
+        if (data?.leadId) {
+          fetch(`/api/leads/${data.leadId}`)
+            .then((r) => r.json())
+            .then((ld) => {
+              setLead(ld);
+              fetch(`/api/site-visit?leadId=${data.leadId}`)
+                .then((r) => r.json())
+                .then((sv) => {
+                  if (Array.isArray(sv) && sv.length > 0) setSiteVisit(sv[sv.length - 1]);
+                });
+            });
+        }
+      });
   }, [selectedProjectId]);
 
   useEffect(() => {
-    if (selectedLeadId) {
-      fetch(`/api/leads/${selectedLeadId}`)
-        .then((res) => res.json())
-        .then((data) => {
-          setLead(data);
-          const date = new Date();
-          date.setDate(date.getDate() + 30);
-          setValidUntil(date.toISOString().split("T")[0]);
-
-          // Fetch site visit for this lead
-          fetch(`/api/site-visit?leadId=${selectedLeadId}`)
-            .then((r) => r.json())
-            .then((svData) => {
-              if (Array.isArray(svData) && svData.length > 0) {
-                setSiteVisit(svData[svData.length - 1]);
-              }
-            });
-        });
-    }
+    if (!selectedLeadId) return;
+    fetch(`/api/leads/${selectedLeadId}`)
+      .then((r) => r.json())
+      .then((data) => {
+        setLead(data);
+        const d = new Date();
+        d.setDate(d.getDate() + 30);
+        setValidUntil(d.toISOString().split("T")[0]);
+        fetch(`/api/site-visit?leadId=${selectedLeadId}`)
+          .then((r) => r.json())
+          .then((sv) => {
+            if (Array.isArray(sv) && sv.length > 0) setSiteVisit(sv[sv.length - 1]);
+          });
+      });
   }, [selectedLeadId]);
 
-  const addItem = (item: PriceListItem) => {
-    const newItem: QuotationLineItem = {
-      id: Math.random().toString(36).substr(2, 9),
-      roomName: activeRoom,
-      item: item.item,
-      size: "",
-      material: "MR",
-      quantity: 1,
-      amount: item.rates.MR || item.rates.FIXED || 0,
-      profitAmount: item.profitAmount || 0,
-    };
-    setLineItems([...lineItems, newItem]);
-    toast.success(`${item.item} appended to ${activeRoom}`);
-  };
+  // ── handlers ──────────────────────────────────────────────────────────────
 
-  const addRoom = () => {
-    const name = prompt("Enter Unit Identity (e.g. Master Suite, Gallery):");
-    if (name && !rooms.includes(name.toUpperCase())) {
-      const upName = name.toUpperCase();
-      setRooms([...rooms, upName]);
-      setActiveRoom(upName);
-    }
-  };
-
-  const removeRoom = (roomName: string) => {
-    if (!confirm(`Confirm terminal removal of ${roomName}?`)) return;
-    setLineItems(lineItems.filter((li) => li.roomName !== roomName));
-    setRooms(rooms.filter((r) => r !== roomName));
-    if (activeRoom === roomName) setActiveRoom(rooms[0] || "");
-  };
-
-  const renameRoom = (oldName: string) => {
-    const newName = prompt(`Rename "${oldName}" to:`, oldName);
-    if (!newName) return;
-    const upNewName = newName.toUpperCase();
-    if (upNewName === oldName) return;
-
-    if (rooms.includes(upNewName)) {
-      toast.error("A room with this name already exists.");
-      return;
-    }
-
-    setRooms(rooms.map((r) => (r === oldName ? upNewName : r)));
-    setLineItems(
-      lineItems.map((li) => (li.roomName === oldName ? { ...li, roomName: upNewName } : li))
-    );
-    if (activeRoom === oldName) setActiveRoom(upNewName);
-    toast.success(`Renamed ${oldName} to ${upNewName}`);
-  };
-
-  const moveRoom = (index: number, direction: "up" | "down") => {
-    const newRooms = [...rooms];
-    const targetIndex = direction === "up" ? index - 1 : index + 1;
-    if (targetIndex < 0 || targetIndex >= rooms.length) return;
-    [newRooms[index], newRooms[targetIndex]] = [newRooms[targetIndex], newRooms[index]];
-    setRooms(newRooms);
+  const addCustomItem = (roomName?: string) => {
+    setLineItems((prev) => [
+      ...prev,
+      {
+        id: Math.random().toString(36).substr(2, 9),
+        roomName: roomName || activeRoom,
+        item: "",
+        size: "",
+        material: "",
+        quantity: 1,
+        amount: 0,
+      },
+    ]);
   };
 
   const updateItem = (id: string, updates: Partial<QuotationLineItem>) => {
-    const newItems = lineItems.map((item) => {
-      if (item.id !== id) return item;
-      const updated = { ...item, ...updates };
-
-      if (updates.material || (updates.item && priceList.find((p) => p.item === updates.item))) {
-        const masterItem = priceList.find((p) => p.item === updated.item);
-        if (masterItem) {
-          const material = (updated.material || "MR") as keyof typeof masterItem.rates;
-          const newRate = masterItem.rates[material] || masterItem.rates.FIXED || 0;
-          updated.amount = newRate;
-          if (updates.item) {
-            updated.profitAmount = masterItem.profitAmount || 0;
+    setLineItems((prev) =>
+      prev.map((item) => {
+        if (item.id !== id) return item;
+        const updated = { ...item, ...updates };
+        if (updates.material || (updates.item && priceList.find((p) => p.item === updates.item))) {
+          const master = priceList.find((p) => p.item === updated.item);
+          if (master) {
+            const mat = (updated.material || "MR") as keyof typeof master.rates;
+            updated.amount = master.rates[mat] || master.rates.FIXED || 0;
+            if (updates.item) updated.profitAmount = master.profitAmount || 0;
           }
         }
-      }
-      return updated;
-    });
-    setLineItems(newItems);
+        return updated;
+      })
+    );
   };
 
-  const removeItem = (id: string) => {
-    setLineItems(lineItems.filter((item) => item.id !== id));
+  const updateItemName = (id: string, name: string) => {
+    setLineItems((prev) => prev.map((it) => (it.id === id ? { ...it, item: name } : it)));
   };
+
+  const selectMasterForItem = (id: string, master: PriceListItem) => {
+    setLineItems((prev) =>
+      prev.map((it) =>
+        it.id === id
+          ? {
+              ...it,
+              item: master.item,
+              material: "MR",
+              amount: master.rates.MR || master.rates.FIXED || 0,
+              profitAmount: master.profitAmount || 0,
+            }
+          : it
+      )
+    );
+  };
+
+  const removeItem = (id: string) => setLineItems((prev) => prev.filter((it) => it.id !== id));
 
   const cloneItem = (item: QuotationLineItem, targetRoom?: string) => {
-    const cloned: QuotationLineItem = {
-      ...item,
-      id: Math.random().toString(36).substr(2, 9),
-      roomName: targetRoom || item.roomName,
-    };
-    setLineItems([...lineItems, cloned]);
-    toast.success(`Copied to ${cloned.roomName}`);
+    setLineItems((prev) => [
+      ...prev,
+      {
+        ...item,
+        id: Math.random().toString(36).substr(2, 9),
+        roomName: targetRoom || item.roomName,
+      },
+    ]);
+    toast.success(`Copied to ${targetRoom || item.roomName}`);
     setIsCloneDialogOpen(false);
     setItemToClone(null);
   };
 
-  const addCustomItem = (roomName?: string) => {
-    const newItem: QuotationLineItem = {
-      id: Math.random().toString(36).substr(2, 9),
-      roomName: roomName || activeRoom,
-      item: "",
-      size: "",
-      material: "",
-      quantity: 1,
-      amount: 0,
-    };
-    setLineItems([...lineItems, newItem]);
+  const addRoom = () => {
+    const name = prompt("Enter room name (e.g. Master Bedroom):");
+    if (name && !rooms.includes(name.toUpperCase())) {
+      const up = name.toUpperCase();
+      setRooms((prev) => [...prev, up]);
+      setActiveRoom(up);
+    }
   };
 
-  const calculateRoomTotal = (roomName: string) => {
-    return lineItems
-      .filter((item) => item.roomName === roomName)
-      .reduce((sum, item) => sum + getItemComputedTotal(item), 0);
+  const renameRoom = (old: string) => {
+    const next = prompt(`Rename "${old}" to:`, old);
+    if (!next) return;
+    const up = next.toUpperCase();
+    if (up === old) return;
+    if (rooms.includes(up)) {
+      toast.error("A room with this name already exists.");
+      return;
+    }
+    setRooms((prev) => prev.map((r) => (r === old ? up : r)));
+    setLineItems((prev) => prev.map((li) => (li.roomName === old ? { ...li, roomName: up } : li)));
+    if (activeRoom === old) setActiveRoom(up);
+    toast.success(`Renamed to ${up}`);
   };
 
-  const isItemInvalid = (item: QuotationLineItem) => {
-    return (
-      !item.item ||
-      (item.amount || 0) <= 0 ||
-      (String(item.quantity) !== "" && (item.quantity || 0) <= 0)
-    );
+  const removeRoom = (roomName: string) => {
+    if (!confirm(`Remove ${roomName} and all its items?`)) return;
+    setLineItems((prev) => prev.filter((li) => li.roomName !== roomName));
+    const next = rooms.filter((r) => r !== roomName);
+    setRooms(next);
+    if (activeRoom === roomName) setActiveRoom(next[0] || "");
   };
 
-  const subtotal = lineItems.reduce((sum, item) => sum + getClientComputedTotal(item), 0);
-  const vendorSubtotal = lineItems.reduce((sum, item) => sum + getVendorComputedTotal(item), 0);
-  const totalProfit = subtotal - vendorSubtotal;
+  // ── totals ─────────────────────────────────────────────────────────────────
+  const subtotal = lineItems.reduce((s, it) => s + getClientComputedTotal(it), 0);
   const finalPrice = Math.max(0, subtotal - discount);
 
+  // ── save ───────────────────────────────────────────────────────────────────
   const saveQuotation = async () => {
     if (!selectedProjectId && !selectedLeadId) {
       toast.error("Select a project or lead first.");
-      setShowProjectHighlight(true);
       setIsProjectMenuOpen(true);
-      setTimeout(() => setShowProjectHighlight(false), 3000);
       return;
     }
-
     if (lineItems.length === 0) {
       toast.error("Add at least one line item.");
       return;
     }
-
     setIsSaving(true);
     try {
       const qId = quotationIdRef.current;
       const url = qId ? `/api/quotation/${qId}` : "/api/quotation";
       const method = qId ? "PUT" : "POST";
-
       const nextVersion = qId ? currentVersionRef.current + 1 : 1;
       const res = await fetch(url, {
         method,
@@ -351,10 +367,9 @@ export default function NewQuotationPage() {
         }
         currentVersionRef.current = nextVersion;
         toast.success(`Quotation saved (v${nextVersion}).`);
-        const redirectPath = selectedProjectId
-          ? `/projects/${selectedProjectId}`
-          : `/leads/${selectedLeadId}`;
-        router.push(redirectPath);
+        router.push(
+          selectedProjectId ? `/projects/${selectedProjectId}` : `/leads/${selectedLeadId}`
+        );
       }
     } catch (e) {
       console.error(e);
@@ -364,647 +379,458 @@ export default function NewQuotationPage() {
     }
   };
 
-  // Auto-save effect — works for both new and existing quotations
+  // auto-save
   useEffect(() => {
-    if (lineItems.length === 0) return;
-    if (!selectedProjectId && !selectedLeadId) return;
-
-    const timer = setTimeout(() => {
-      const autoSave = async () => {
-        setAutoSaveStatus("saving");
-        try {
-          const qId = quotationIdRef.current;
-          const url = qId ? `/api/quotation/${qId}` : "/api/quotation";
-          const method = qId ? "PUT" : "POST";
-
-          const nextVersion = qId ? currentVersionRef.current + 1 : 1;
-          const res = await fetch(url, {
-            method,
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              projectId: selectedProjectId || undefined,
-              leadId: selectedLeadId || undefined,
-              lineItems,
-              total: subtotal,
-              discount,
-              finalPrice,
-              validUntil,
-              status: "draft",
-              version: nextVersion,
-            }),
-          });
-
-          if (res.ok) {
-            const data = await res.json();
-            if (!qId && data?.id) {
-              quotationIdRef.current = data.id;
-              window.history.replaceState(null, "", `/quotation/new?id=${data.id}`);
-            }
-            currentVersionRef.current = nextVersion;
-            setAutoSaveStatus("saved");
-            setTimeout(() => setAutoSaveStatus("idle"), 2000);
+    if (lineItems.length === 0 || (!selectedProjectId && !selectedLeadId)) return;
+    const timer = setTimeout(async () => {
+      setAutoSaveStatus("saving");
+      try {
+        const qId = quotationIdRef.current;
+        const url = qId ? `/api/quotation/${qId}` : "/api/quotation";
+        const method = qId ? "PUT" : "POST";
+        const nextVersion = qId ? currentVersionRef.current + 1 : 1;
+        const res = await fetch(url, {
+          method,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            projectId: selectedProjectId || undefined,
+            leadId: selectedLeadId || undefined,
+            lineItems,
+            total: subtotal,
+            discount,
+            finalPrice,
+            validUntil,
+            status: "draft",
+            version: nextVersion,
+          }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (!qId && data?.id) {
+            quotationIdRef.current = data.id;
+            window.history.replaceState(null, "", `/quotation/new?id=${data.id}`);
           }
-        } catch (e) {
-          console.error("Auto-save failed", e);
-          setAutoSaveStatus("idle");
+          currentVersionRef.current = nextVersion;
+          setAutoSaveStatus("saved");
+          setTimeout(() => setAutoSaveStatus("idle"), 2000);
         }
-      };
-      autoSave();
+      } catch {
+        setAutoSaveStatus("idle");
+      }
     }, 2500);
-
     return () => clearTimeout(timer);
   }, [lineItems, discount, validUntil, selectedProjectId, selectedLeadId, subtotal, finalPrice]);
 
-  const filteredMasterItems = priceList.filter((item) =>
-    item.item.toLowerCase().includes(masterSearch.toLowerCase())
+  // ── derived ────────────────────────────────────────────────────────────────
+  const activeItems = lineItems.filter((li) => li.roomName === activeRoom);
+  const selectedLabel =
+    projects.find((p) => p.id === selectedProjectId)?.name ||
+    leads.find((l) => l.id === selectedLeadId)?.name ||
+    null;
+
+  const filteredProjects = projects.filter((p) =>
+    p.name.toLowerCase().includes(projectSearch.toLowerCase())
+  );
+  const filteredLeads = leads.filter((l) =>
+    l.name.toLowerCase().includes(projectSearch.toLowerCase())
   );
 
+  // ── render ─────────────────────────────────────────────────────────────────
   return (
-    <PageContainer className="pb-32">
+    <PageContainer className="px-4 md:px-8 py-8 md:py-10 pb-40">
+      {/* ── Page header ── */}
       <PageHeader
         title="Create Quotation"
-        description="Build and manage estimates for your projects."
+        description="Build itemised estimates for your projects."
         actions={
           <div className="flex items-center gap-3">
             {autoSaveStatus === "saving" && (
               <span className="text-[10px] font-bold uppercase tracking-widest text-[#9498B8] animate-pulse">
-                Auto-saving...
+                Saving…
               </span>
             )}
             {autoSaveStatus === "saved" && (
-              <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-500">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[#4ADE80]">
                 ✓ Saved
               </span>
             )}
-            <Button
-              variant="outline"
-              className="rounded-full px-6 font-bold"
-              onClick={() => router.back()}
-            >
+            <Button variant="outline" className="px-6 font-bold" onClick={() => router.back()}>
               Cancel
             </Button>
             <Button
               variant="outline"
-              className="rounded-full px-6 font-bold gap-2"
+              className="px-6 font-bold gap-2"
               onClick={() => setIsPreviewOpen(true)}
               disabled={lineItems.length === 0}
             >
-              <Eye className="w-4 h-4" /> Preview Document
+              <Eye className="w-4 h-4" /> Preview
             </Button>
             <Button
-              className="rounded-full bg-zinc-900 text-white font-bold px-8"
+              className="bg-[#F05722] text-white font-black uppercase tracking-[0.12em] px-8"
               onClick={saveQuotation}
               disabled={isSaving}
             >
-              {isSaving ? "Saving..." : "Save & Close"}
+              {isSaving ? "Saving…" : "Save & Close"}
             </Button>
           </div>
         }
-      >
-        <div className="flex flex-wrap items-center gap-8 mt-6">
-          <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-[#5C6080]" />
-            <span className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-              {new Date().toLocaleDateString("en-IN", {
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-              })}
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-900 leading-none">
-              Project:
-            </span>
-            <div className="flex gap-10 items-center mt-1">
-              <div className="group relative">
-                <div
-                  className={cn(
-                    "h-12 w-80 bg-[#1A1D2B] border border-slate-50 flex items-center justify-between px-6 cursor-pointer transition-all rounded-[20px] hover:border-[#363A52]",
-                    isProjectMenuOpen && "border-zinc-900 shadow-xl",
-                    showProjectHighlight &&
-                      !selectedProjectId &&
-                      !selectedLeadId &&
-                      "ring-4 ring-rose-500/30 border-rose-500 shadow-[0_0_20px_rgba(244,63,94,0.1)]"
-                  )}
-                  onClick={() => {
-                    setIsProjectMenuOpen(!isProjectMenuOpen);
-                    setShowProjectHighlight(false);
-                  }}
-                >
-                  <div className="flex items-center gap-3">
-                    <FolderRoot className="w-4 h-4 text-[#5C6080]" />
-                    <span
-                      className={cn(
-                        "text-[10px] font-black uppercase tracking-widest truncate",
-                        !selectedProjectId && !selectedLeadId ? "text-[#9498B8]" : "text-[#F0F2FA]"
-                      )}
-                    >
-                      {projects.find((p) => p.id === selectedProjectId)?.name ||
-                        leads.find((l) => l.id === selectedLeadId)?.name ||
-                        "Select Project or Lead..."}
-                    </span>
-                    <ChevronDown
-                      className={cn(
-                        "w-3 h-3 transition-transform text-[#5C6080]",
-                        isProjectMenuOpen && "rotate-180"
-                      )}
-                    />
-                  </div>
-                </div>
+      />
 
-                {isProjectMenuOpen && (
-                  <div className="absolute top-12 left-0 w-full bg-[#1A1D2B] border border-slate-50 z-50 shadow-2xl rounded-[24px] animate-in fade-in slide-in-from-top-2 duration-300">
-                    <div className="p-4 border-b border-slate-50">
-                      <Input
-                        placeholder="Search Projects or Leads..."
-                        value={projectSearch}
-                        onChange={(e) => setProjectSearch(e.target.value)}
-                        className="h-10 rounded-xl border-[#2A2D3E] bg-[#212436] text-xs font-bold"
-                      />
-                    </div>
-                    <div className="max-h-[300px] overflow-y-auto scrollbar-hide py-3">
-                      {projects
-                        .filter((p) => p.name.toLowerCase().includes(projectSearch.toLowerCase()))
-                        .map((p) => (
-                          <div
-                            key={p.id}
-                            onClick={() => {
-                              setSelectedProjectId(p.id);
-                              setSelectedLeadId("");
-                              setIsProjectMenuOpen(false);
-                            }}
-                            className="px-6 py-4 hover:bg-[#212436] cursor-pointer flex items-center justify-between group"
-                          >
-                            <div className="flex items-center gap-4">
-                              <div className="w-8 h-8 rounded-full bg-[#212436] flex items-center justify-center">
-                                <Briefcase className="w-3.5 h-3.5 text-[#9498B8] group-hover:text-[#F0F2FA]" />
-                              </div>
-                              <div>
-                                <p className="text-xs font-black uppercase tracking-tight text-[#F0F2FA]">
-                                  {p.name}
-                                </p>
-                                <p className="text-[9px] font-bold text-[#9498B8] uppercase tracking-widest mt-1">
-                                  Project Identity
-                                </p>
-                              </div>
-                            </div>
-                            <ArrowRightCircle className="w-4 h-4 text-slate-100 group-hover:text-[#F0F2FA] transition-colors" />
+      {/* ── Step 1: Project / Lead selector ── */}
+      <div className="mb-8">
+        <p className="text-[9px] font-black uppercase tracking-[0.3em] text-[#F05722] mb-3">
+          Step 1 — Select Project or Lead
+        </p>
+        <div className="relative">
+          {selectedLabel ? (
+            /* Selected state */
+            <div className="flex items-center justify-between bg-[#1A1D2B] border border-[#F05722]/40 px-6 py-4">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 bg-[#F05722]/10 border border-[#F05722]/30 flex items-center justify-center">
+                  <FolderRoot className="w-4 h-4 text-[#F05722]" />
+                </div>
+                <div>
+                  <p className="text-sm font-black uppercase tracking-[0.1em] text-[#F0F2FA]">
+                    {selectedLabel}
+                  </p>
+                  <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#5C6080] mt-0.5">
+                    {selectedProjectId ? "Project" : "Lead"}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => {
+                  setSelectedProjectId("");
+                  setSelectedLeadId("");
+                  setIsProjectMenuOpen(true);
+                }}
+                className="text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] hover:text-[#F05722] transition-colors flex items-center gap-1.5"
+              >
+                Change <X className="w-3 h-3" />
+              </button>
+            </div>
+          ) : (
+            /* Unselected — prominent CTA */
+            <button
+              onClick={() => setIsProjectMenuOpen(true)}
+              className="w-full flex items-center gap-4 bg-[#1A1D2B] border-2 border-dashed border-[#F05722]/30 hover:border-[#F05722]/60 px-6 py-5 transition-all group"
+            >
+              <div className="w-10 h-10 bg-[#F05722]/10 border border-[#F05722]/20 flex items-center justify-center shrink-0">
+                <FolderRoot className="w-5 h-5 text-[#F05722]" />
+              </div>
+              <div className="text-left">
+                <p className="text-sm font-black text-[#F0F2FA]">Select a Project or Lead</p>
+                <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#5C6080] mt-0.5">
+                  Required before adding items
+                </p>
+              </div>
+              <ChevronDown className="w-4 h-4 text-[#5C6080] ml-auto group-hover:text-[#F05722] transition-colors" />
+            </button>
+          )}
+
+          {/* Dropdown */}
+          {isProjectMenuOpen && (
+            <div className="absolute top-full left-0 w-full md:w-[480px] bg-[#13161F] border border-[#2A2D3E] z-50 shadow-2xl mt-1">
+              <div className="p-4 border-b border-[#2A2D3E] flex items-center gap-3">
+                <Input
+                  placeholder="Search projects or leads…"
+                  value={projectSearch}
+                  onChange={(e) => setProjectSearch(e.target.value)}
+                  autoFocus
+                  className="h-9 text-xs"
+                />
+                <button
+                  onClick={() => setIsProjectMenuOpen(false)}
+                  className="text-[#5C6080] hover:text-[#F0F2FA] shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="max-h-[320px] overflow-y-auto">
+                {filteredProjects.length > 0 && (
+                  <div>
+                    <p className="px-4 py-2 text-[9px] font-black uppercase tracking-[0.25em] text-[#5C6080] border-b border-[#2A2D3E]">
+                      Projects
+                    </p>
+                    {filteredProjects.map((p) => (
+                      <div
+                        key={p.id}
+                        onClick={() => {
+                          setSelectedProjectId(p.id);
+                          setSelectedLeadId("");
+                          setIsProjectMenuOpen(false);
+                          setProjectSearch("");
+                        }}
+                        className="px-5 py-3.5 hover:bg-[#212436] cursor-pointer flex items-center justify-between group border-b border-[#2A2D3E]/50"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className="w-7 h-7 bg-[#212436] flex items-center justify-center shrink-0">
+                            <Briefcase className="w-3.5 h-3.5 text-[#9498B8]" />
                           </div>
-                        ))}
-                      {leads
-                        .filter((l) => l.name.toLowerCase().includes(projectSearch.toLowerCase()))
-                        .map((l) => (
-                          <div
-                            key={l.id}
-                            onClick={() => {
-                              setSelectedLeadId(l.id);
-                              setSelectedProjectId("");
-                              setIsProjectMenuOpen(false);
-                            }}
-                            className="px-6 py-4 hover:bg-[#212436] cursor-pointer flex items-center justify-between group"
-                          >
-                            <div className="flex items-center gap-4">
-                              <div className="w-8 h-8 rounded-full bg-emerald-50 flex items-center justify-center">
-                                <Star className="w-3.5 h-3.5 text-emerald-400 group-hover:text-emerald-600" />
-                              </div>
-                              <div>
-                                <p className="text-xs font-black uppercase tracking-tight text-[#F0F2FA] group-hover:translate-x-1 transition-transform">
-                                  {l.name}
-                                </p>
-                                <p className="text-[9px] font-bold text-[#9498B8] uppercase tracking-widest mt-1">
-                                  Opportunity Lead
-                                </p>
-                              </div>
-                            </div>
-                            <ArrowRightCircle className="w-4 h-4 text-slate-100 group-hover:text-[#F0F2FA] transition-colors" />
-                          </div>
-                        ))}
-                    </div>
+                          <p className="text-xs font-black uppercase tracking-tight text-[#F0F2FA]">
+                            {p.name}
+                          </p>
+                        </div>
+                        <ChevronRight className="w-4 h-4 text-[#5C6080] opacity-0 group-hover:opacity-100" />
+                      </div>
+                    ))}
                   </div>
                 )}
-              </div>
-            </div>
-          </div>
-        </div>
-      </PageHeader>
-
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-10 mt-12 relative">
-        <div className="lg:col-span-1 sticky top-6 self-start max-h-[calc(100vh-2rem)] scrollbar-hide pb-10">
-          <div className="space-y-6">
-            <div className="bg-[#1A1D2B] border border-[#2A2D3E] rounded-[24px] shadow-sm overflow-hidden group">
-              <div className="px-6 py-4 border-b border-slate-50 relative z-10">
-                <div className="flex items-center justify-between">
-                  <div className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">
-                    Master Inventory
-                  </div>
-                  <Database className="w-4 h-4 text-[#5C6080]" />
-                </div>
-              </div>
-              <div className="relative z-10">
-                <div className="p-3 border-b border-slate-50 bg-[#212436]/50">
-                  <div className="relative">
-                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9498B8]" />
-                    <Input
-                      placeholder="Search archived items..."
-                      value={masterSearch}
-                      onChange={(e) => setMasterSearch(e.target.value)}
-                      className="h-10 pl-10 border-[#2A2D3E] bg-[#1A1D2B] text-[#F0F2FA] text-[11px] font-bold rounded-xl focus-visible:ring-1 focus-visible:ring-slate-200"
-                    />
-                  </div>
-                </div>
-                <div className="max-h-[500px] overflow-y-auto scrollbar-hide py-2">
-                  {filteredMasterItems.map((item) => (
-                    <div
-                      key={item.id}
-                      className="p-5 hover:bg-[#1A1D2B]/5 transition-colors group/item cursor-pointer border-b border-white/[0.02] last:border-0"
-                      onClick={() => addItem(item)}
-                    >
-                      <div className="flex justify-between items-start">
-                        <div>
-                          <p className="text-[11px] font-black uppercase tracking-tight text-[#F0F2FA] group-hover/item:translate-x-1 transition-transform">
-                            {item.item}
-                          </p>
-                          <div className="flex items-center gap-2 mt-1.5 text-[9px] font-bold uppercase tracking-widest text-[#9498B8]">
-                            <Package className="w-3 h-3 text-[#5C6080]" />
-                            <span>{item.type.replace("_", " ")}</span>
-                            <span>&bull;</span>
-                            <span className="text-zinc-600">
-                              Rs.{item.rates.MR || item.rates.FIXED || 0}
-                            </span>
-                          </div>
-                        </div>
-                        <Button
-                          size="icon-sm"
-                          variant="ghost"
-                          className="rounded-full bg-[#212436] text-[#9498B8] group-hover/item:bg-indigo-600 group-hover/item:text-white shadow-sm transition-all"
-                        >
-                          <Plus className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <div className="px-6 py-2">
-                <div className="flex items-center justify-between w-full">
-                  <div className="text-[10px] font-bold uppercase tracking-widest text-zinc-800">
-                    Rooms
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    onClick={addRoom}
-                    className="rounded-full hover:bg-zinc-900 hover:text-white transition-all shadow-sm border border-slate-50"
-                  >
-                    <Plus className="w-4 h-4" />
-                  </Button>
-                </div>
-              </div>
-              <div className="space-y-1.5">
-                {rooms.map((room) => (
-                  <div
-                    key={room}
-                    className={cn(
-                      "px-6 py-4 flex items-center justify-between cursor-pointer transition-all border rounded-2xl group",
-                      activeRoom === room
-                        ? "bg-indigo-50/50 border-indigo-200 text-indigo-700 shadow-sm"
-                        : "bg-[#1A1D2B] border-slate-50 hover:border-[#2A2D3E]"
-                    )}
-                    onClick={() => setActiveRoom(room)}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="flex flex-col gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            moveRoom(rooms.indexOf(room), "up");
-                          }}
-                          disabled={rooms.indexOf(room) === 0}
-                          className="p-0.5 hover:bg-zinc-700 rounded text-xs disabled:opacity-20"
-                        >
-                          <ChevronDown className="w-3 h-3 rotate-180" />
-                        </button>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            moveRoom(rooms.indexOf(room), "down");
-                          }}
-                          disabled={rooms.indexOf(room) === rooms.length - 1}
-                          className="p-0.5 hover:bg-zinc-700 rounded text-xs disabled:opacity-20"
-                        >
-                          <ChevronDown className="w-3 h-3" />
-                        </button>
-                      </div>
-                      <Layers
-                        className={cn(
-                          "w-4 h-4",
-                          activeRoom === room ? "text-white" : "text-slate-200"
-                        )}
-                      />
-                      <span className="text-[10px] font-black uppercase tracking-[0.2em]">
-                        {room}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          renameRoom(room);
+                {filteredLeads.length > 0 && (
+                  <div>
+                    <p className="px-4 py-2 text-[9px] font-black uppercase tracking-[0.25em] text-[#5C6080] border-b border-[#2A2D3E]">
+                      Leads
+                    </p>
+                    {filteredLeads.map((l) => (
+                      <div
+                        key={l.id}
+                        onClick={() => {
+                          setSelectedLeadId(l.id);
+                          setSelectedProjectId("");
+                          setIsProjectMenuOpen(false);
+                          setProjectSearch("");
                         }}
-                        className={cn(
-                          "p-2 rounded-full transition-all",
-                          activeRoom === room
-                            ? "text-white/40 hover:text-white hover:bg-[#1A1D2B]/10"
-                            : "text-slate-200 hover:text-[#F0F2FA] hover:bg-slate-100"
-                        )}
-                        title="Rename Room"
+                        className="px-5 py-3.5 hover:bg-[#212436] cursor-pointer flex items-center justify-between group border-b border-[#2A2D3E]/50"
                       >
-                        <Pencil className="w-3.5 h-3.5" />
-                      </button>
-                      <ChevronRight
-                        className={cn(
-                          "w-4 h-4 opacity-0 transition-opacity",
-                          activeRoom === room ? "opacity-100" : "group-hover:opacity-100"
-                        )}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="space-y-6">
-              <div className="space-y-4">
-                <div className="px-4 flex justify-between items-center text-[#F0F2FA]">
-                  <span className="text-[10px] font-black uppercase tracking-widest opacity-40">
-                    Subtotal
-                  </span>
-                  <span className="text-sm font-black font-mono">
-                    Rs.{subtotal.toLocaleString()}
-                  </span>
-                </div>
-                <div className="px-4 flex justify-between items-center gap-4">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-[#F0F2FA]">
-                    Additional Discount
-                  </span>
-                  <Input
-                    type="number"
-                    value={discount === 0 ? 0 : discount || ""}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setDiscount(val === "" ? ("" as unknown as number) : parseFloat(val));
-                    }}
-                    onBlur={(e) => {
-                      if (e.target.value === "") {
-                        setDiscount(0);
-                      }
-                    }}
-                    className="h-10 w-28 text-right rounded-xl border-[#2A2D3E] font-bold font-mono text-xs bg-[#212436]"
-                  />
-                </div>
-              </div>
-              <div className="bg-[#212436] p-10 text-end rounded-[32px] border border-[#2A2D3E]/50 space-y-1 group">
-                <p className="text-[10px] text-[#9498B8] uppercase tracking-[0.4em] font-black">
-                  Final Valuation
-                </p>
-                <h4 className="text-3xl font-black text-[#F0F2FA] tracking-tighter leading-tight mt-2">
-                  Rs.{finalPrice.toLocaleString()}
-                </h4>
-                <div className="pt-6 flex justify-end items-center">
-                  <div className="h-1 w-12 bg-indigo-100 rounded-full group-hover:w-full transition-all duration-1000" />
-                </div>
-              </div>
-              <div className="space-y-4">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8] ml-1">
-                  Valid Until
-                </Label>
-                <Input
-                  type="date"
-                  value={validUntil}
-                  onChange={(e) => setValidUntil(e.target.value)}
-                  className="h-11 rounded-xl border-[#2A2D3E] font-bold text-xs shadow-sm"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="lg:col-span-3 space-y-12">
-          {rooms.map((room) => {
-            const items = lineItems.filter((li) => li.roomName === room);
-            if (items.length === 0 && room !== activeRoom) return null;
-
-            return (
-              <div key={room} className="animate-in fade-in duration-700 space-y-6">
-                <div className="flex items-center justify-between px-6">
-                  <div className="flex items-center gap-4">
-                    <div className="w-6 h-6 rounded-lg bg-slate-100 flex items-center justify-center text-zinc-500 text-[10px] font-black">
-                      {rooms.indexOf(room) + 1}
-                    </div>
-                    <h4 className="text-[11px] font-black uppercase tracking-[0.4em] text-zinc-400">
-                      {room}
-                    </h4>
-                  </div>
-                  <div className="flex items-center gap-4">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => addCustomItem(room)}
-                      className="text-[9px] font-black uppercase tracking-widest text-[#9498B8] hover:text-[#F0F2FA] border border-dashed border-[#363A52] rounded-xl px-4"
-                    >
-                      <Plus className="w-3 h-3 mr-2" /> Add Custom Item
-                    </Button>
-                    <div className="flex items-center gap-8">
-                      <p className="text-[9px] font-black uppercase tracking-widest text-[#5C6080]">
-                        Area Total:{" "}
-                        <span className="text-[#F0F2FA]">
-                          Rs.{calculateRoomTotal(room).toLocaleString()}
-                        </span>
-                      </p>
-                      <button
-                        onClick={() => removeRoom(room)}
-                        className="p-2 text-slate-200 hover:text-rose-500 hover:bg-rose-50 rounded-full transition-all"
-                      >
-                        <Trash className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="bg-[#212436]/50 border-b border-[#2A2D3E]">
-                      <th className="px-8 py-6 text-[9px] font-black uppercase tracking-[0.2em] text-[#9498B8]">
-                        Item Name
-                      </th>
-                      <th className="px-8 py-6 text-[9px] font-black uppercase tracking-[0.2em] text-[#9498B8]">
-                        Material
-                      </th>
-                      <th className="px-8 py-6 text-[9px] font-black uppercase tracking-[0.2em] text-[#9498B8]">
-                        Size (L x W)
-                      </th>
-                      <th className="px-8 py-6 text-[9px] font-black uppercase tracking-[0.2em] text-[#9498B8] text-center">
-                        QTY
-                      </th>
-                      <th className="px-8 py-6 text-[9px] font-black uppercase tracking-[0.2em] text-[#9498B8] text-right">
-                        Rate (Rs.)
-                      </th>
-                      <th className="px-8 py-6 text-[9px] font-black uppercase tracking-[0.2em] text-[#9498B8] text-right">
-                        Total (Rs.)
-                      </th>
-                      <th className="px-4 py-6 w-10"></th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-50">
-                    {items.map((item) => (
-                      <tr
-                        key={item.id}
-                        className={cn(
-                          "group hover:bg-[#212436]/30 transition-all",
-                          isItemInvalid(item) && "bg-rose-50/20"
-                        )}
-                      >
-                        <td className="px-8 py-6">
-                          <textarea
-                            value={item.item || ""}
-                            onChange={(e) => updateItem(item.id, { item: e.target.value })}
-                            className="w-full min-h-[40px] border-none p-0 focus:ring-0 font-bold text-sm tracking-tight bg-transparent resize-none overflow-hidden"
-                            placeholder="Item Name"
-                            rows={1}
-                            onInput={(e) => {
-                              const target = e.target as HTMLTextAreaElement;
-                              target.style.height = "auto";
-                              target.style.height = target.scrollHeight + "px";
-                            }}
-                          />
-                        </td>
-                        <td className="px-8 py-6">
-                          <Input
-                            value={item.material || ""}
-                            onChange={(e) => updateItem(item.id, { material: e.target.value })}
-                            className="h-8 rounded-lg border-[#2A2D3E] text-[10px] font-black uppercase px-2 bg-[#212436]/50"
-                            placeholder="Material"
-                            list="material-options"
-                          />
-                        </td>
-                        <td className="px-8 py-6">
-                          <Input
-                            value={item.size || ""}
-                            placeholder="Size"
-                            onChange={(e) => updateItem(item.id, { size: e.target.value })}
-                            className="h-8 border-none p-0 focus-visible:ring-0 text-xs font-mono font-bold bg-transparent"
-                          />
-                        </td>
-                        <td className="px-8 py-6">
-                          <Input
-                            type="number"
-                            value={item.quantity === 0 ? 0 : item.quantity || ""}
-                            onChange={(e) => {
-                              const val = e.target.value;
-                              updateItem(item.id, {
-                                quantity: val === "" ? ("" as unknown as number) : parseInt(val),
-                              });
-                            }}
-                            className="h-8 w-12 border-none p-0 focus-visible:ring-0 text-center font-black text-sm bg-transparent"
-                          />
-                        </td>
-                        <td className="px-8 py-6 text-right">
-                          <div className="flex items-center justify-end gap-1">
-                            <span className="text-[9px] font-black text-[#5C6080]">Rs.</span>
-                            <Input
-                              type="number"
-                              value={item.amount === 0 ? 0 : item.amount || ""}
-                              onChange={(e) => {
-                                const val = e.target.value;
-                                updateItem(item.id, {
-                                  amount: val === "" ? ("" as unknown as number) : parseFloat(val),
-                                });
-                              }}
-                              onBlur={(e) => {
-                                if (e.target.value === "") {
-                                  updateItem(item.id, { amount: 0 });
-                                }
-                              }}
-                              className="h-8 w-24 border-none p-0 focus-visible:ring-0 text-right font-mono font-bold text-xs bg-transparent"
-                            />
+                        <div className="flex items-center gap-3">
+                          <div className="w-7 h-7 bg-[#212436] flex items-center justify-center shrink-0">
+                            <Star className="w-3.5 h-3.5 text-[#F05722]" />
                           </div>
-                        </td>
-                        <td className="px-8 py-6 text-right bg-[#212436]/30">
-                          <span className="text-sm font-black font-mono text-[#F0F2FA] tracking-tight block">
-                            Rs.{getClientComputedTotal(item).toLocaleString()}
-                          </span>
-                        </td>
-                        <td className="px-6 py-6 text-right">
-                          <div className="flex items-center justify-end gap-2">
-                            <button
-                              onClick={() => {
-                                setItemToClone(item);
-                                setIsCloneDialogOpen(true);
-                              }}
-                              className="text-[#F0F2FA] opacity-30 hover:opacity-100 transition-all"
-                              title="Clone to Room"
-                            >
-                              <Copy className="w-4 h-4" />
-                            </button>
-                            <button
-                              onClick={() => removeItem(item.id)}
-                              className="text-rose-500 opacity-30 hover:opacity-100 transition-all"
-                              title="Delete"
-                            >
-                              <Trash className="w-4 h-4" />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
+                          <p className="text-xs font-black uppercase tracking-tight text-[#F0F2FA]">
+                            {l.name}
+                          </p>
+                        </div>
+                        <ChevronRight className="w-4 h-4 text-[#5C6080] opacity-0 group-hover:opacity-100" />
+                      </div>
                     ))}
-                    {items.length === 0 && (
-                      <tr>
-                        <td colSpan={7} className="px-8 py-20 text-center">
-                          <div className="flex flex-col items-center gap-4">
-                            <div className="w-12 h-12 rounded-2xl bg-[#212436] border border-[#2A2D3E] flex items-center justify-center">
-                              <Plus className="w-6 h-6 text-slate-200" />
-                            </div>
-                            <p className="text-[9px] font-black uppercase tracking-[0.3em] text-[#5C6080]">
-                              Add Selected Items
-                            </p>
-                          </div>
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
+                  </div>
+                )}
+                {filteredProjects.length === 0 && filteredLeads.length === 0 && (
+                  <p className="text-center text-sm text-[#5C6080] py-10">No results found</p>
+                )}
               </div>
-            );
-          })}
-
-          {lineItems.length === 0 && (
-            <div className="h-[600px] border-2 border-dashed border-[#2A2D3E] rounded-[64px] flex flex-col items-center justify-center bg-[#1A1D2B]/50 backdrop-blur-sm px-20 text-center space-y-8">
-              <div className="w-24 h-24 bg-[#1A1D2B] shadow-2xl flex items-center justify-center animate-bounce duration-[3000ms]">
-                <Calculator className="w-10 h-10 text-slate-200" />
-              </div>
-              <div className="space-y-2">
-                <h3 className="text-2xl font-bold tracking-tight text-[#F0F2FA]">
-                  Start Your Estimate
-                </h3>
-                <p className="text-sm font-medium text-[#9498B8] max-w-md mx-auto leading-relaxed">
-                  Populate your workspace by adding rooms and adding items from the master list.
-                </p>
-              </div>
-              <Button
-                onClick={addRoom}
-                className="h-12 px-10 rounded-full bg-zinc-900 text-white font-black uppercase text-[10px] tracking-widest shadow-xl hover:scale-105 active:scale-95 transition-all"
-              >
-                Add Room
-              </Button>
             </div>
           )}
         </div>
       </div>
 
+      {/* ── Step 2: Rooms + line items ── */}
+      <div>
+        <p className="text-[9px] font-black uppercase tracking-[0.3em] text-[#F05722] mb-3">
+          Step 2 — Add Items by Room
+        </p>
+
+        {/* Room tabs */}
+        <div className="flex items-center gap-0 border-b border-[#2A2D3E] mb-0 overflow-x-auto">
+          {rooms.map((room) => (
+            <div
+              key={room}
+              className={cn(
+                "group flex items-center gap-2 px-5 py-3 cursor-pointer border-b-2 transition-all whitespace-nowrap shrink-0",
+                activeRoom === room
+                  ? "border-b-[#F05722] text-[#F0F2FA]"
+                  : "border-b-transparent text-[#5C6080] hover:text-[#9498B8]"
+              )}
+              onClick={() => setActiveRoom(room)}
+            >
+              <Layers
+                className={cn(
+                  "w-3.5 h-3.5 shrink-0",
+                  activeRoom === room ? "text-[#F05722]" : "text-[#5C6080]"
+                )}
+              />
+              <span className="text-[10px] font-black uppercase tracking-[0.2em]">{room}</span>
+              <span
+                className={cn(
+                  "text-[9px] font-bold ml-1",
+                  activeRoom === room ? "text-[#9498B8]" : "text-[#2A2D3E]"
+                )}
+              >
+                {lineItems.filter((li) => li.roomName === room).length}
+              </span>
+              {/* rename / remove on hover */}
+              <div className="hidden group-hover:flex items-center gap-1 ml-1">
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    renameRoom(room);
+                  }}
+                  className="text-[#5C6080] hover:text-[#F0F2FA] transition-colors"
+                >
+                  <Pencil className="w-2.5 h-2.5" />
+                </button>
+                {rooms.length > 1 && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      removeRoom(room);
+                    }}
+                    className="text-[#5C6080] hover:text-rose-500 transition-colors"
+                  >
+                    <X className="w-2.5 h-2.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+          <button
+            onClick={addRoom}
+            className="flex items-center gap-1.5 px-5 py-3 text-[10px] font-black uppercase tracking-[0.2em] text-[#5C6080] hover:text-[#F05722] transition-colors shrink-0 border-b-2 border-b-transparent"
+          >
+            <Plus className="w-3.5 h-3.5" /> Add Room
+          </button>
+        </div>
+
+        {/* Line items table */}
+        <div className="border border-t-0 border-[#2A2D3E] bg-[#0D0F1A]">
+          {activeItems.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-20 gap-4">
+              <div className="w-16 h-16 border border-dashed border-[#2A2D3E] flex items-center justify-center">
+                <Plus className="w-6 h-6 text-[#2A2D3E]" />
+              </div>
+              <div className="text-center">
+                <p className="text-sm font-black text-[#5C6080]">No items in {activeRoom}</p>
+                <p className="text-xs text-[#3A3D52] mt-1">
+                  Start typing below or click &quot;Add Item&quot; to begin
+                </p>
+              </div>
+            </div>
+          ) : (
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-[#2A2D3E] bg-[#13161F]">
+                  <th className="px-6 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[40%]">
+                    Item Description
+                  </th>
+                  <th className="px-4 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[12%]">
+                    Material
+                  </th>
+                  <th className="px-4 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[10%] text-center">
+                    Qty
+                  </th>
+                  <th className="px-4 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[14%] text-right">
+                    Unit Rate
+                  </th>
+                  <th className="px-4 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[14%] text-right">
+                    Total
+                  </th>
+                  <th className="w-[10%]" />
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#1A1D2B]">
+                {activeItems.map((item) => (
+                  <tr key={item.id} className="group hover:bg-[#1A1D2B]/60 transition-colors">
+                    {/* Item name with typeahead */}
+                    <td className="px-6 py-3">
+                      <ItemNameInput
+                        value={item.item || ""}
+                        onChange={(v) => updateItemName(item.id, v)}
+                        priceList={priceList}
+                        onSelectMaster={(master) => selectMasterForItem(item.id, master)}
+                      />
+                    </td>
+                    {/* Material */}
+                    <td className="px-4 py-3">
+                      <input
+                        value={item.material || ""}
+                        onChange={(e) => updateItem(item.id, { material: e.target.value })}
+                        className="w-full bg-transparent border-none text-xs font-black uppercase text-[#9498B8] placeholder:text-[#3A3D52] focus:outline-none"
+                        placeholder="MR"
+                        list="material-options"
+                      />
+                    </td>
+                    {/* Qty */}
+                    <td className="px-4 py-3">
+                      <input
+                        type="number"
+                        value={item.quantity === 0 ? 0 : item.quantity || ""}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          updateItem(item.id, {
+                            quantity: v === "" ? ("" as unknown as number) : parseInt(v),
+                          });
+                        }}
+                        className="w-full bg-transparent border-none text-sm font-black text-center text-[#F0F2FA] placeholder:text-[#3A3D52] focus:outline-none"
+                      />
+                    </td>
+                    {/* Rate */}
+                    <td className="px-4 py-3 text-right">
+                      <div className="flex items-center justify-end gap-1">
+                        <span className="text-[9px] text-[#5C6080] font-bold">Rs.</span>
+                        <input
+                          type="number"
+                          value={item.amount === 0 ? 0 : item.amount || ""}
+                          onChange={(e) => {
+                            const v = e.target.value;
+                            updateItem(item.id, {
+                              amount: v === "" ? ("" as unknown as number) : parseFloat(v),
+                            });
+                          }}
+                          onBlur={(e) => {
+                            if (e.target.value === "") updateItem(item.id, { amount: 0 });
+                          }}
+                          className="w-20 bg-transparent border-none text-xs font-mono font-black text-right text-[#F0F2FA] focus:outline-none"
+                        />
+                      </div>
+                    </td>
+                    {/* Total */}
+                    <td className="px-4 py-3 text-right">
+                      <span className="text-sm font-black font-mono text-[#F0F2FA]">
+                        Rs.{getClientComputedTotal(item).toLocaleString()}
+                      </span>
+                    </td>
+                    {/* Actions */}
+                    <td className="px-4 py-3">
+                      <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button
+                          onClick={() => {
+                            setItemToClone(item);
+                            setIsCloneDialogOpen(true);
+                          }}
+                          className="text-[#5C6080] hover:text-[#F0F2FA] transition-colors"
+                          title="Copy to another room"
+                        >
+                          <Copy className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          onClick={() => removeItem(item.id)}
+                          className="text-[#5C6080] hover:text-rose-500 transition-colors"
+                          title="Delete"
+                        >
+                          <Trash className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+
+          {/* Add item row */}
+          <div className="border-t border-[#2A2D3E] px-6 py-3 flex items-center gap-3">
+            <button
+              onClick={() => addCustomItem(activeRoom)}
+              className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-[#5C6080] hover:text-[#F05722] transition-colors"
+            >
+              <Plus className="w-3.5 h-3.5" /> Add Item to {activeRoom}
+            </button>
+            {activeItems.length > 0 && (
+              <span className="ml-auto text-[10px] font-black uppercase tracking-[0.1em] text-[#5C6080]">
+                Room total:{" "}
+                <span className="text-[#F0F2FA]">
+                  Rs.
+                  {activeItems
+                    .reduce((s, it) => s + getClientComputedTotal(it), 0)
+                    .toLocaleString()}
+                </span>
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* ── Preview dialog ── */}
       {isMounted && (
         <QuotationPreviewDialog
           open={isPreviewOpen}
@@ -1020,26 +846,29 @@ export default function NewQuotationPage() {
         />
       )}
 
+      {/* ── Clone dialog ── */}
       <Dialog open={isCloneDialogOpen} onOpenChange={setIsCloneDialogOpen}>
-        <DialogContent className="max-w-md rounded-[32px] p-8">
+        <DialogContent className="max-w-md p-8">
           <DialogHeader>
-            <DialogTitle className="text-xl font-bold tracking-tight">Clone to Room</DialogTitle>
+            <DialogTitle className="text-xl font-black tracking-[-0.02em]">
+              Copy to Room
+            </DialogTitle>
             <DialogDescription className="text-xs font-bold uppercase tracking-widest text-[#9498B8]">
-              Select destination unit for the duplicated item
+              Select the destination room
             </DialogDescription>
           </DialogHeader>
-          <div className="grid gap-3 mt-6">
+          <div className="grid gap-2 mt-6">
             {rooms.map((room) => (
               <button
                 key={room}
                 onClick={() => itemToClone && cloneItem(itemToClone, room)}
-                className="flex items-center justify-between p-5 rounded-2xl border border-[#2A2D3E] bg-[#1A1D2B] hover:bg-zinc-900 hover:text-white transition-all group"
+                className="flex items-center justify-between px-5 py-4 border border-[#2A2D3E] bg-[#1A1D2B] hover:bg-[#212436] hover:border-[#F05722] transition-all group"
               >
                 <div className="flex items-center gap-3">
-                  <Layers className="w-4 h-4 text-slate-200 group-hover:text-white" />
+                  <Layers className="w-4 h-4 text-[#5C6080] group-hover:text-[#F05722]" />
                   <span className="text-[10px] font-black uppercase tracking-widest">{room}</span>
                 </div>
-                <ChevronRight className="w-4 h-4 opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all" />
+                <ChevronRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-all" />
               </button>
             ))}
           </div>
@@ -1054,6 +883,79 @@ export default function NewQuotationPage() {
         <option value="BWP_CENTURY" />
         <option value="FIXED" />
       </datalist>
+
+      {/* ── Sticky summary footer ── */}
+      <div className="fixed bottom-0 left-0 right-0 z-40 bg-[#0D0F1A] border-t-2 border-[#F05722]/20">
+        <div className="max-w-7xl mx-auto px-4 md:px-8 py-4 flex flex-wrap items-center gap-6">
+          {/* Valid until */}
+          <div className="flex items-center gap-2.5">
+            <Calendar className="w-4 h-4 text-[#5C6080]" />
+            <Label className="text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080]">
+              Valid Until
+            </Label>
+            <Input
+              type="date"
+              value={validUntil}
+              onChange={(e) => setValidUntil(e.target.value)}
+              className="h-8 w-36 text-xs border-[#2A2D3E] bg-[#1A1D2B]"
+            />
+          </div>
+
+          <div className="h-6 w-px bg-[#2A2D3E]" />
+
+          {/* Subtotal */}
+          <div className="flex items-center gap-2">
+            <span className="text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080]">
+              Subtotal
+            </span>
+            <span className="text-sm font-black font-mono text-[#F0F2FA]">
+              Rs.{subtotal.toLocaleString()}
+            </span>
+          </div>
+
+          {/* Discount */}
+          <div className="flex items-center gap-2">
+            <span className="text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080]">
+              Discount
+            </span>
+            <div className="flex items-center gap-1">
+              <span className="text-[9px] text-[#5C6080] font-bold">Rs.</span>
+              <Input
+                type="number"
+                value={discount === 0 ? 0 : discount || ""}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setDiscount(v === "" ? ("" as unknown as number) : parseFloat(v));
+                }}
+                onBlur={(e) => {
+                  if (e.target.value === "") setDiscount(0);
+                }}
+                className="h-8 w-24 text-right text-xs font-mono font-bold border-[#2A2D3E] bg-[#1A1D2B]"
+              />
+            </div>
+          </div>
+
+          {/* Final price */}
+          <div className="flex items-center gap-3 ml-auto">
+            <div className="text-right">
+              <p className="text-[9px] font-black uppercase tracking-[0.25em] text-[#5C6080]">
+                Final Price
+              </p>
+              <p className="text-2xl font-black font-mono tracking-tighter text-[#F0F2FA] leading-tight">
+                Rs.{finalPrice.toLocaleString()}
+              </p>
+            </div>
+            <div className="h-10 w-px bg-[#2A2D3E]" />
+            <Button
+              className="bg-[#F05722] text-white font-black uppercase tracking-[0.12em] h-12 px-8"
+              onClick={saveQuotation}
+              disabled={isSaving}
+            >
+              {isSaving ? "Saving…" : "Save & Close"}
+            </Button>
+          </div>
+        </div>
+      </div>
     </PageContainer>
   );
 }

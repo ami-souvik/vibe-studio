@@ -154,7 +154,7 @@ export default function QuotationPage() {
 
   return (
     <PageLayout
-      title="Estimation Archives"
+      title="Quotations"
       description="Manage project quotations and financial drafts."
       actions={
         <Button asChild>

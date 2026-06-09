@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { DocumentItem } from "@/types";
 import { Button } from "shared";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/core";
+import { Section, SectionHeader, SectionContent } from "@/components/ui/core";
 import { FileText, Download, Plus, Loader2, Trash } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -90,42 +90,40 @@ export function DocumentSection({
   };
 
   return (
-    <Card>
-      <CardHeader className="bg-[#212436]/50 border-b border-[#2A2D3E] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 py-5 px-6">
-        <CardTitle className="text-sm font-bold flex items-center gap-2.5 text-[#F0F2FA]">
-          <div className="p-2 rounded-lg bg-[#1A1D2B] border border-[#2A2D3E] shadow-sm">
-            <FileText className="size-4 text-[#9498B8]" />
+    <Section className={className}>
+      <SectionHeader
+        icon={<FileText className="size-4 text-[#9498B8]" />}
+        title={title}
+        actions={
+          <div className="w-full sm:w-auto">
+            <input
+              type="file"
+              id="doc-upload"
+              className="hidden"
+              onChange={handleUploadTemp}
+              disabled={uploading || isUpdating}
+            />
+            <label htmlFor="doc-upload" className="block w-full sm:w-auto">
+              <div
+                className={cn(
+                  "cursor-pointer border border-transparent font-black text-xs inline-flex items-center justify-center whitespace-nowrap transition-all duration-150 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none shrink-0 outline-none select-none uppercase tracking-[0.12em]",
+                  "px-3 py-1.5 gap-2 bg-[#F05722] text-white hover:opacity-90",
+                  (uploading || isUpdating) && "opacity-50 pointer-events-none"
+                )}
+              >
+                {uploading ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <Plus className="size-4" />
+                )}
+                {uploading ? "Uploading..." : "Upload"}
+              </div>
+            </label>
           </div>
-          {title}
-        </CardTitle>
-        <div className="w-full sm:w-auto">
-          <input
-            type="file"
-            id="doc-upload"
-            className="hidden"
-            onChange={handleUploadTemp}
-            disabled={uploading || isUpdating}
-          />
-          <label htmlFor="doc-upload" className="block w-full sm:w-auto">
-            <div
-              className={cn(
-                "cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--primary)]/50 aria-invalid:ring-[#F87171]/20 aria-invalid:border-[#F87171] border border-transparent font-medium text-sm inline-flex items-center justify-center whitespace-nowrap transition-all duration-150 disabled:pointer-events-none disabled:opacity-40 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none shrink-0 [&_svg]:shrink-0 outline-none select-none",
-                "px-3 py-1.5 gap-2 bg-[var(--primary)] text-white hover:opacity-90 shadow-none border-none",
-                (uploading || isUpdating) && "opacity-50 pointer-events-none"
-              )}
-            >
-              {uploading ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : (
-                <Plus className="size-4" />
-              )}
-              {uploading ? "Uploading..." : "Upload New"}
-            </div>
-          </label>
-        </div>
-      </CardHeader>
-      <CardContent className="p-0">
-        <div className="divide-y divide-slate-100">
+        }
+      />
+      <SectionContent className="p-0">
+        <div className="divide-y divide-[#2A2D3E]">
           {documents.length === 0 && (
             <div className="p-12 text-center">
               <div className="size-16 rounded-lg bg-[#212436] border border-[#2A2D3E] flex items-center justify-center mx-auto mb-4">
@@ -146,11 +144,11 @@ export function DocumentSection({
                   <FileText className="size-6" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-bold text-slate-900 truncate pr-2" title={d.name}>
+                  <p className="text-sm font-bold text-[#F0F2FA] truncate pr-2" title={d.name}>
                     {d.name}
                   </p>
                   <p className="text-[10px] text-[#9498B8] uppercase font-bold tracking-wider mt-1 flex items-center gap-2">
-                    <span className="size-1 rounded-full bg-slate-300"></span>
+                    <span className="size-1 bg-[#5C6080]"></span>
                     {new Date(d.uploadedAt).toLocaleDateString(undefined, {
                       year: "numeric",
                       month: "short",
@@ -163,7 +161,7 @@ export function DocumentSection({
                 <Button
                   variant="outline"
                   size="sm"
-                  className="flex-1 sm:flex-none h-9 rounded-full border-[#363A52] text-[#9498B8] hover:text-[#F0F2FA] hover:bg-[#1A1D2B] hover:border-slate-300 text-[10px] uppercase font-bold tracking-widest px-5 shadow-sm bg-[#1A1D2B]"
+                  className="flex-1 sm:flex-none h-9 border-[#363A52] text-[#9498B8] hover:text-[#F0F2FA] hover:bg-[#1A1D2B] text-[10px] uppercase font-bold tracking-widest px-5 bg-[#1A1D2B]"
                   onClick={() => handleDownload(d)}
                 >
                   <Download className="size-4 mr-2" /> View
@@ -180,7 +178,7 @@ export function DocumentSection({
             </div>
           ))}
         </div>
-      </CardContent>
-    </Card>
+      </SectionContent>
+    </Section>
   );
 }

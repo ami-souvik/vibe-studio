@@ -132,7 +132,7 @@ export default function QuotationDetailPage() {
         >
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
           <span className="text-[10px] font-black uppercase tracking-widest">
-            Back to Estimation Archives
+            Back to Quotations
           </span>
         </Button>
         <div className="flex gap-4">
@@ -148,7 +148,7 @@ export default function QuotationDetailPage() {
               size="sm"
               onClick={() => setViewType("CLIENT")}
               className={`rounded-full text-[10px] font-bold uppercase tracking-widest h-8 px-6 ${
-                viewType === "CLIENT" ? "bg-slate-100 text-[#F0F2FA]" : "text-[#9498B8]"
+                viewType === "CLIENT" ? "bg-[#212436] text-[#F0F2FA]" : "text-[#9498B8]"
               }`}
             >
               Client View
@@ -158,7 +158,7 @@ export default function QuotationDetailPage() {
               size="sm"
               onClick={() => setViewType("VENDOR")}
               className={`rounded-full text-[10px] font-bold uppercase tracking-widest h-8 px-6 ${
-                viewType === "VENDOR" ? "bg-slate-100 text-[#F0F2FA]" : "text-[#9498B8]"
+                viewType === "VENDOR" ? "bg-[#212436] text-[#F0F2FA]" : "text-[#9498B8]"
               }`}
             >
               Vendor View

@@ -43,12 +43,12 @@ function SidebarItem({ href, icon: Icon, label, active }: SidebarItemProps) {
       )}
       <Icon
         className={cn(
-          "w-[18px] h-[18px] shrink-0",
+          "w-[16px] h-[16px] shrink-0",
           active ? "text-[#F0F2FA]" : "text-[#5C6080] group-hover:text-[#9498B8]"
         )}
-        strokeWidth={1.5}
+        strokeWidth={active ? 2 : 1.5}
       />
-      <span className="text-sm font-medium">{label}</span>
+      <span className="text-xs font-bold uppercase tracking-[0.08em]">{label}</span>
     </Link>
   );
 }
@@ -95,18 +95,21 @@ export function DashboardSidebar() {
     <aside className="hidden md:flex w-[220px] shrink-0 bg-[#13161F] border-r border-[#2A2D3E] h-full flex-col">
       {/* Logo */}
       <div className="h-12 flex items-center px-5 border-b border-[#2A2D3E] shrink-0">
-        <Link href="/tasks" className="flex items-center gap-2.5">
-          <div className="size-6 rounded bg-[var(--accent-default)] flex items-center justify-center">
-            <span className="text-white font-bold">A</span>
-          </div>
-          <span className="text-[#F0F2FA] font-semibold text-xl tracking-wide">Atelier.</span>
+        <Link href="/tasks" className="flex items-center gap-2">
+          <span className="text-[#F0F2FA] font-black text-base tracking-tight uppercase">
+            Atelier
+          </span>
+          <span
+            className="w-1.5 h-1.5 rounded-sm shrink-0"
+            style={{ background: "var(--accent-default)" }}
+          />
         </Link>
       </div>
 
       {/* Navigation */}
       <nav className="flex-1 overflow-y-auto custom-scrollbar px-3 py-4 space-y-1">
         {/* Main section */}
-        <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#5C6080]">
+        <p className="px-3 mb-2 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080]">
           Main
         </p>
         {visibleMain.map((item) => (
@@ -123,7 +126,7 @@ export function DashboardSidebar() {
         {visibleAdmin.length > 0 && (
           <>
             <div className="pt-4 pb-2">
-              <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#5C6080]">
+              <p className="px-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080]">
                 Admin
               </p>
             </div>

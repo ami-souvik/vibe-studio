@@ -1,24 +1,21 @@
 import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
 import { QueryCommand, DeleteCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { siteVisitSchema } from "@/lib/validations";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth/auth-options";
+import { getSessionWithOrg, orgGsi1pk } from "@/lib/auth/tenant";
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session) return new Response("Unauthorized", { status: 401 });
+    const { orgId } = await getSessionWithOrg();
 
     const resolvedParams = await params;
     const id = resolvedParams.id;
 
-    // Direct lookup via GSI1
     const command = new QueryCommand({
       TableName: DYNAMO_TABLE_NAME,
       IndexName: "GSI1",
       KeyConditionExpression: "GSI1PK = :pk AND GSI1SK = :sk",
       ExpressionAttributeValues: {
-        ":pk": "SITEVISIT",
+        ":pk": orgGsi1pk(orgId, "SITEVISIT"),
         ":sk": id,
       },
     });
@@ -38,8 +35,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session) return new Response("Unauthorized", { status: 401 });
+    const { orgId } = await getSessionWithOrg();
 
     const resolvedParams = await params;
     const id = resolvedParams.id;
@@ -49,7 +45,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       TableName: DYNAMO_TABLE_NAME,
       IndexName: "GSI1",
       KeyConditionExpression: "GSI1PK = :pk AND GSI1SK = :sk",
-      ExpressionAttributeValues: { ":pk": "SITEVISIT", ":sk": id },
+      ExpressionAttributeValues: { ":pk": orgGsi1pk(orgId, "SITEVISIT"), ":sk": id },
     });
     const getRes = await db.send(getCommand);
     if (!getRes.Items?.[0]) return new Response("Not Found", { status: 404 });
@@ -113,18 +109,16 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
 
 export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session) return new Response("Unauthorized", { status: 401 });
+    const { orgId } = await getSessionWithOrg();
 
     const resolvedParams = await params;
     const id = resolvedParams.id;
 
-    // Lookup to find PK/SK
     const getCommand = new QueryCommand({
       TableName: DYNAMO_TABLE_NAME,
       IndexName: "GSI1",
       KeyConditionExpression: "GSI1PK = :pk AND GSI1SK = :sk",
-      ExpressionAttributeValues: { ":pk": "SITEVISIT", ":sk": id },
+      ExpressionAttributeValues: { ":pk": orgGsi1pk(orgId, "SITEVISIT"), ":sk": id },
     });
     const getRes = await db.send(getCommand);
     if (!getRes.Items?.[0]) return new Response("Not Found", { status: 404 });

@@ -40,7 +40,7 @@ interface OrgConfig {
 }
 
 const DEFAULT_CONFIG: OrgConfig = {
-  accentColor: "#7C6AF7",
+  accentColor: "#F05722",
   companyName: "",
   companyTagline: "",
   companyAddress: "",
@@ -144,7 +144,7 @@ export default function OrganizationPage() {
         <div className="lg:col-span-3 space-y-6">
           {activeSection === "branding" && (
             <Card>
-              <CardHeader>
+              <CardHeader className="flex-col items-start">
                 <CardTitle>Brand Color</CardTitle>
                 <CardDescription>
                   Your accent color appears on buttons, active nav indicators, and focus rings

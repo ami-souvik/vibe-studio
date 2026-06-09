@@ -40,7 +40,7 @@ export function CardTitle({ className, ...props }: React.HTMLAttributes<HTMLHead
   return (
     <h3
       className={cn(
-        "text-base font-semibold text-[#F0F2FA] tracking-tight leading-none",
+        "text-base font-black tracking-[-0.02em] text-[#F0F2FA] leading-none",
         className
       )}
       {...props}
@@ -78,7 +78,7 @@ export const Input = React.forwardRef<
     <input
       type={type}
       className={cn(
-        "flex h-10 w-full border border-gray-400 bg-black px-4 py-2 text-sm text-white font-medium transition-all focus:outline-none focus:border-[var(--accent-default)] focus:ring-2 focus:ring-[var(--accent-default)]/20 placeholder:text-gray-400 disabled:cursor-not-allowed disabled:opacity-50",
+        "flex h-10 w-full border border-[#2A2D3E] bg-[#0D0F1A] px-4 py-2 text-sm text-[#F0F2FA] font-medium transition-all focus:outline-none focus:border-[var(--accent-default)] placeholder:text-[#5C6080] disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
       ref={ref}
@@ -118,7 +118,7 @@ export const Textarea = React.forwardRef<
   return (
     <textarea
       className={cn(
-        "flex min-h-[100px] w-full rounded-xl border border-[#363A52] bg-[#212436] px-4 py-3 text-sm text-[#F0F2FA] font-medium transition-all focus:outline-none focus:border-[var(--accent-default)] focus:ring-2 focus:ring-[var(--accent-default)]/20 placeholder:text-[#5C6080] disabled:cursor-not-allowed disabled:opacity-50",
+        "flex min-h-[100px] w-full border border-[#2A2D3E] bg-[#0D0F1A] px-4 py-3 text-sm text-[#F0F2FA] font-medium transition-all focus:outline-none focus:border-[var(--accent-default)] placeholder:text-[#5C6080] disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
       ref={ref}
@@ -127,3 +127,72 @@ export const Textarea = React.forwardRef<
   );
 });
 Textarea.displayName = "Textarea";
+
+// ─── Section ────────────────────────────────────────────────────────────────
+// Editorial Sanity-inspired replacement for Card
+
+export function Section({ children, className }: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={cn("border border-[#2A2D3E] bg-[#0D0F1A] overflow-hidden", className)}>
+      {children}
+    </div>
+  );
+}
+
+interface SectionHeaderProps {
+  icon?: React.ReactNode;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  actions?: React.ReactNode;
+  className?: string;
+}
+
+export function SectionHeader({
+  icon,
+  title,
+  description,
+  actions,
+  className,
+}: SectionHeaderProps) {
+  return (
+    <div
+      className={cn(
+        "flex items-center justify-between px-4 py-2 border-b border-[#2A2D3E] border-l-[3px] border-l-[#F05722]",
+        className
+      )}
+    >
+      <div className="flex items-center gap-3">
+        {icon && (
+          <div className="size-7 bg-[#1A1D2B] border border-[#2A2D3E] flex items-center justify-center text-[#5C6080] shrink-0">
+            {icon}
+          </div>
+        )}
+        <div>
+          {typeof title === "string" ? (
+            <h3 className="text-sm font-black tracking-[-0.01em] text-[#F0F2FA]">{title}</h3>
+          ) : (
+            title
+          )}
+          {description && (
+            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#5C6080] mt-0.5">
+              {description}
+            </p>
+          )}
+        </div>
+      </div>
+      {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
+    </div>
+  );
+}
+
+export function SectionContent({
+  children,
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={cn("px-6 py-5", className)} {...props}>
+      {children}
+    </div>
+  );
+}

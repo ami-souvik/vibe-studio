@@ -144,14 +144,14 @@ export function LeadsClient({ initialLeads }: LeadsClientProps) {
           desktop={
             <Table>
               <TableHeader>
-                <TableRow>
+                <tr>
                   <TableHead>Lead Name</TableHead>
                   <TableHead>Contact Info</TableHead>
                   <TableHead>Source</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Follow-up</TableHead>
                   <TableHead className="text-right pr-5">Actions</TableHead>
-                </TableRow>
+                </tr>
               </TableHeader>
               <TableBody>
                 {leads.map((lead) => (
@@ -162,7 +162,7 @@ export function LeadsClient({ initialLeads }: LeadsClientProps) {
                   >
                     <TableCell>
                       <Link href={`/leads/${lead.id}`} onClick={(e) => e.stopPropagation()}>
-                        <div className="font-semibold text-[#F0F2FA] hover:text-[#7FA3FF] transition-colors">
+                        <div className="font-semibold text-[#F0F2FA] hover:text-[#F05722] transition-colors">
                           {lead.name}
                         </div>
                       </Link>

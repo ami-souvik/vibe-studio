@@ -80,6 +80,7 @@ export interface SiteVisitDraft {
     sqft?: number;
     requirements: {
       options: string[];
+      optionDimensions?: Record<string, { width?: number; height?: number; length?: number }>;
       notes: string;
     };
   }[];
@@ -148,6 +149,7 @@ export interface Payment {
   status: "pending" | "paid";
   invoiceUrl?: string;
   recordedAt?: string;
+  notes?: string;
 }
 
 export interface Vendor {

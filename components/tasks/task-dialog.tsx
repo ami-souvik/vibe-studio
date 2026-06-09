@@ -21,8 +21,8 @@ import {
   SelectTrigger,
   SelectValue,
   Textarea,
+  Label,
 } from "@/components/ui/core";
-import { Label } from "@/components/ui/label";
 import { Plus, Trash, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -96,132 +96,130 @@ export function TaskDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl rounded-none border-2 border-slate-900 shadow-none bg-[#1A1D2B] p-0 overflow-hidden">
-        <DialogHeader className="p-6 bg-slate-900 text-white">
-          <DialogTitle className="text-xl font-bold uppercase tracking-widest flex items-center gap-2">
-            <Plus className="w-5 h-5 opacity-50" />
-            Initialize Execution Task
+      <DialogContent className="max-w-xl bg-background border border-[#2A2D3E] rounded-none p-0 overflow-hidden">
+        <DialogHeader className="px-6 py-5 bg-[#1A1D2B] border-b border-[#2A2D3E] border-l-[3px] border-l-[#F05722]">
+          <DialogTitle className="text-xl font-black tracking-[-0.02em] text-[#F0F2FA]">
+            New Task
           </DialogTitle>
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#5C6080] mt-1">
+            Define an execution objective for this project.
+          </p>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="p-8 space-y-6">
-          <div className="space-y-4">
+        <form onSubmit={handleSubmit(onSubmit)} className="px-6 py-5 space-y-5">
+          <div className="space-y-2">
+            <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
+              Task Title *
+            </Label>
+            <Input
+              {...register("title")}
+              placeholder="e.g. Electrical Layout Implementation"
+              className="h-12 border-[#363A52] focus:border-[#F05722] transition-colors bg-[#212436]/30"
+              required
+            />
+            {errors.title && (
+              <p className="text-[10px] text-red-500 font-bold">{errors.title.message as string}</p>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-                Target Objective
+                Due Date
               </Label>
               <Input
-                {...register("title")}
-                placeholder="e.g. Electrical Layout Implementation"
-                className="h-12 rounded-none border-[#363A52] focus:border-slate-900 transition-colors"
-                required
+                type="date"
+                {...register("dueDate")}
+                className="h-11 border-[#363A52] focus:border-[#F05722] transition-colors bg-[#212436]/30"
               />
-              {errors.title && (
-                <p className="text-[10px] text-red-500 font-bold">
-                  {errors.title.message as string}
-                </p>
-              )}
             </div>
-
-            <div className="grid grid-cols-2 gap-6">
-              <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-                  Target Completion Date
-                </Label>
-                <Input
-                  type="date"
-                  {...register("dueDate")}
-                  className="h-12 rounded-none border-[#363A52]"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-                  Strategic Monitor
-                </Label>
-                <Select {...register("assigned_to")}>
-                  <SelectTrigger className="pl-10 h-12 rounded-none border-[#363A52] focus:border-slate-900 transition-colors bg-[#212436]/10">
-                    <SelectValue placeholder="Select monitor" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="current-user">Self (Current Supervisor)</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            <div className="space-y-4 pt-2">
-              <div className="flex items-center justify-between border-b border-[#2A2D3E] pb-2">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-                  Operational workflow steps
-                </Label>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => append({ title: "", status: "open" })}
-                  className="h-6 text-[9px] font-black uppercase tracking-widest text-primary px-2"
-                >
-                  <Plus className="w-3 h-3 mr-1" /> Add Phase
-                </Button>
-              </div>
-              <div className="space-y-3 max-h-[180px] overflow-y-auto pr-2 styled-scrollbar">
-                {fields.length === 0 && (
-                  <div className="text-center py-4 border border-dashed border-[#363A52] text-[10px] text-[#9498B8] font-bold uppercase tracking-widest bg-[#212436]/50">
-                    No granular steps defined
-                  </div>
-                )}
-                {fields.map((field, index: number) => (
-                  <div
-                    key={field.id}
-                    className="flex gap-2 group animate-in fade-in slide-in-from-top-2 duration-300"
-                  >
-                    <Input
-                      {...register(`subtasks.${index}.title` as const)}
-                      placeholder={`Step ${index + 1}...`}
-                      className="h-10 rounded-none border-[#363A52] focus:border-slate-900 text-sm"
-                    />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => remove(index)}
-                      className="h-10 w-10 text-slate-200 hover:text-red-500 hover:bg-red-50 transition-colors"
-                    >
-                      <Trash className="w-4 h-4" />
-                    </Button>
-                  </div>
-                ))}
-              </div>
-            </div>
-
             <div className="space-y-2">
               <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-                Technical Narrative / Constraint
+                Assigned To
               </Label>
-              <Textarea
-                {...register("notes")}
-                placeholder="Documentation regarding methodology or blocking issues..."
-                className="min-h-[100px] rounded-none border-[#363A52] focus:border-slate-900 resize-none text-sm"
-              />
+              <Select {...register("assigned_to")}>
+                <SelectTrigger className="h-11 border-[#363A52] bg-[#212436]/30 text-xs font-bold uppercase tracking-wide">
+                  <SelectValue placeholder="Select assignee" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="current-user">Self (Current User)</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
 
-          <DialogFooter className="border-t border-[#2A2D3E] pt-6">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
+                Subtasks
+              </Label>
+              <button
+                type="button"
+                onClick={() => append({ title: "", status: "open" })}
+                className="flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-[#F05722] hover:opacity-70 transition-opacity"
+              >
+                <Plus className="w-3 h-3" /> Add Step
+              </button>
+            </div>
+            <div className="space-y-2 max-h-[160px] overflow-y-auto">
+              {fields.length === 0 && (
+                <div className="text-center py-4 border border-dashed border-[#363A52] text-[10px] text-[#5C6080] font-bold uppercase tracking-widest bg-[#212436]/30">
+                  No subtasks — click &quot;Add Step&quot; to break this down
+                </div>
+              )}
+              {fields.map((field, index: number) => (
+                <div key={field.id} className="flex gap-2">
+                  <Input
+                    {...register(`subtasks.${index}.title` as const)}
+                    placeholder={`Step ${index + 1}…`}
+                    className="h-10 border-[#363A52] focus:border-[#F05722] bg-[#212436]/30 text-sm"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => remove(index)}
+                    className="h-10 w-10 flex items-center justify-center text-[#5C6080] hover:text-red-400 transition-colors shrink-0"
+                  >
+                    <Trash className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
+              Notes{" "}
+              <span className="text-[#5C6080] italic normal-case font-normal tracking-normal">
+                (optional)
+              </span>
+            </Label>
+            <Textarea
+              {...register("notes")}
+              placeholder="Methodology, blockers, or context…"
+              className="min-h-[80px] border-[#363A52] focus:border-[#F05722] bg-[#212436]/30 resize-none text-sm"
+            />
+          </div>
+
+          <DialogFooter className="pt-5 border-t border-[#2A2D3E] flex items-center justify-end gap-3">
             <Button
               type="button"
               variant="ghost"
               onClick={() => onOpenChange(false)}
-              className="rounded-none border-2 border-transparent"
+              className="text-[#9498B8]"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={loading}
-              className="rounded-none bg-slate-900 text-white font-bold uppercase px-10 hover:bg-slate-800 transition-all h-12 shadow-md"
+              className="bg-[#F05722] text-white font-black uppercase tracking-[0.12em] min-w-[140px]"
             >
-              {loading ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}
-              Commit Execution Task
+              {loading ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Plus className="w-4 h-4" />
+              )}
+              Save Task
             </Button>
           </DialogFooter>
         </form>
