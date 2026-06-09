@@ -830,6 +830,60 @@ export default function NewQuotationPage() {
         </div>
       </div>
 
+      {/* ── Preview dialog ── */}
+      {isMounted && (
+        <QuotationPreviewDialog
+          open={isPreviewOpen}
+          onOpenChange={setIsPreviewOpen}
+          project={project}
+          lead={lead}
+          siteVisit={siteVisit}
+          lineItems={lineItems}
+          subtotal={subtotal}
+          discount={discount}
+          finalPrice={finalPrice}
+          validUntil={validUntil}
+        />
+      )}
+
+      {/* ── Clone dialog ── */}
+      <Dialog open={isCloneDialogOpen} onOpenChange={setIsCloneDialogOpen}>
+        <DialogContent className="max-w-md p-8">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-black tracking-[-0.02em]">
+              Copy to Room
+            </DialogTitle>
+            <DialogDescription className="text-xs font-bold uppercase tracking-widest text-[#9498B8]">
+              Select the destination room
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-2 mt-6">
+            {rooms.map((room) => (
+              <button
+                key={room}
+                onClick={() => itemToClone && cloneItem(itemToClone, room)}
+                className="flex items-center justify-between px-5 py-4 border border-[#2A2D3E] bg-[#1A1D2B] hover:bg-[#212436] hover:border-[#F05722] transition-all group"
+              >
+                <div className="flex items-center gap-3">
+                  <Layers className="w-4 h-4 text-[#5C6080] group-hover:text-[#F05722]" />
+                  <span className="text-[10px] font-black uppercase tracking-widest">{room}</span>
+                </div>
+                <ChevronRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-all" />
+              </button>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <datalist id="material-options">
+        <option value="MDF" />
+        <option value="MR" />
+        <option value="BWR_303" />
+        <option value="BWP_710" />
+        <option value="BWP_CENTURY" />
+        <option value="FIXED" />
+      </datalist>
+
       {/* ── Sticky summary footer ── */}
       <div className="fixed bottom-0 left-0 right-0 z-40 bg-[#0D0F1A] border-t-2 border-[#F05722]/20">
         <div className="max-w-7xl mx-auto px-4 md:px-8 py-4 flex flex-wrap items-center gap-6">
@@ -902,60 +956,6 @@ export default function NewQuotationPage() {
           </div>
         </div>
       </div>
-
-      {/* ── Preview dialog ── */}
-      {isMounted && (
-        <QuotationPreviewDialog
-          open={isPreviewOpen}
-          onOpenChange={setIsPreviewOpen}
-          project={project}
-          lead={lead}
-          siteVisit={siteVisit}
-          lineItems={lineItems}
-          subtotal={subtotal}
-          discount={discount}
-          finalPrice={finalPrice}
-          validUntil={validUntil}
-        />
-      )}
-
-      {/* ── Clone dialog ── */}
-      <Dialog open={isCloneDialogOpen} onOpenChange={setIsCloneDialogOpen}>
-        <DialogContent className="max-w-md p-8">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-black tracking-[-0.02em]">
-              Copy to Room
-            </DialogTitle>
-            <DialogDescription className="text-xs font-bold uppercase tracking-widest text-[#9498B8]">
-              Select the destination room
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-2 mt-6">
-            {rooms.map((room) => (
-              <button
-                key={room}
-                onClick={() => itemToClone && cloneItem(itemToClone, room)}
-                className="flex items-center justify-between px-5 py-4 border border-[#2A2D3E] bg-[#1A1D2B] hover:bg-[#212436] hover:border-[#F05722] transition-all group"
-              >
-                <div className="flex items-center gap-3">
-                  <Layers className="w-4 h-4 text-[#5C6080] group-hover:text-[#F05722]" />
-                  <span className="text-[10px] font-black uppercase tracking-widest">{room}</span>
-                </div>
-                <ChevronRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-all" />
-              </button>
-            ))}
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      <datalist id="material-options">
-        <option value="MDF" />
-        <option value="MR" />
-        <option value="BWR_303" />
-        <option value="BWP_710" />
-        <option value="BWP_CENTURY" />
-        <option value="FIXED" />
-      </datalist>
     </PageContainer>
   );
 }
