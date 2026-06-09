@@ -38,7 +38,9 @@ import {
   Edit2,
   X,
   Gift,
+  Upload,
 } from "lucide-react";
+import { ImportDialog } from "@/components/master-list/import-dialog";
 import {
   Dialog,
   DialogContent,
@@ -74,6 +76,7 @@ export default function MasterListPage() {
   const [changedRows, setChangedRows] = useState<Set<string>>(new Set());
   const [addedRows, setAddedRows] = useState<Set<string>>(new Set());
   const [itemToDelete, setItemToDelete] = useState<string | null>(null);
+  const [isImportOpen, setIsImportOpen] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -171,6 +174,33 @@ export default function MasterListPage() {
     }
   };
 
+  const handleImport = (items: PriceListItem[], mode: "replace" | "merge") => {
+    if (mode === "replace") {
+      setPriceList(items);
+      setChangedRows(new Set(items.map((i) => i.id)));
+      setAddedRows(new Set(items.map((i) => i.id)));
+    } else {
+      setPriceList((prev) => {
+        const merged = [...prev];
+        for (const incoming of items) {
+          const existingIdx = merged.findIndex(
+            (e) => e.item.toLowerCase() === incoming.item.toLowerCase()
+          );
+          if (existingIdx >= 0) {
+            merged[existingIdx] = { ...incoming, id: merged[existingIdx].id };
+            setChangedRows((prev2) => new Set(prev2).add(merged[existingIdx].id));
+          } else {
+            merged.push(incoming);
+            setChangedRows((prev2) => new Set(prev2).add(incoming.id));
+            setAddedRows((prev2) => new Set(prev2).add(incoming.id));
+          }
+        }
+        return merged;
+      });
+    }
+    setMessage(`${items.length} items imported. Review and save to persist.`);
+  };
+
   const restoreVersion = (versionData: PriceListItem[]) => {
     if (!confirm("Overwrite current list with this version?")) return;
     setPriceList(versionData);
@@ -208,6 +238,14 @@ export default function MasterListPage() {
       description="Central BOQ catalog — rates auto-populate quotations."
       actions={
         <div className="flex gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setIsImportOpen(true)}
+            className="border-[#2A2D3E] text-[#9498B8] hover:text-[#F0F2FA]"
+          >
+            <Upload className="size-4" /> Import
+          </Button>
           <Button
             variant="outline"
             size="sm"
@@ -707,6 +745,9 @@ export default function MasterListPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Import dialog */}
+      <ImportDialog open={isImportOpen} onOpenChange={setIsImportOpen} onImport={handleImport} />
     </PageLayout>
   );
 }
