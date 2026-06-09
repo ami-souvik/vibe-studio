@@ -4,8 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { SiteVisitDraft } from "@/types";
 import { Button, PageLayout } from "shared";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/core";
-import { Label } from "@/components/ui/label";
+import { Section, SectionHeader, SectionContent } from "@/components/ui/core";
 import {
   ArrowLeft,
   Home,
@@ -16,7 +15,6 @@ import {
   Calendar,
   Edit,
   FileText,
-  Image as ImageIcon,
   Palette,
 } from "lucide-react";
 import Link from "next/link";
@@ -69,11 +67,10 @@ export default function SiteVisitDetailPage() {
 
   if (!visit)
     return (
-      <div className="p-20 text-center border-2 border-dashed rounded-[32px] bg-slate-50 m-6">
-        <h2 className="text-xl font-bold text-slate-400">Site visit not found</h2>
-        <Button variant="link" onClick={() => router.back()} className="mt-4">
-          Go Back
-        </Button>
+      <div className="flex-1 flex items-center justify-center bg-black">
+        <p className="text-[#9498B8] font-bold uppercase tracking-widest text-sm">
+          Site visit not found.
+        </p>
       </div>
     );
 
@@ -104,8 +101,8 @@ export default function SiteVisitDetailPage() {
     >
       {/* Meta row */}
       <div className="flex flex-wrap items-center gap-3 pb-6">
-        <div className="flex items-center gap-1.5 text-slate-500 text-sm">
-          <Calendar className="size-4 text-slate-400" />
+        <div className="flex items-center gap-1.5 text-[#9498B8] text-sm">
+          <Calendar className="size-4 text-[#5C6080]" />
           <span>
             {new Date(visit.createdAt).toLocaleDateString("en-IN", {
               day: "2-digit",
@@ -115,8 +112,8 @@ export default function SiteVisitDetailPage() {
           </span>
         </div>
         {visit.timeline && (
-          <div className="flex items-center gap-1.5 text-slate-500 text-sm">
-            <Clock className="size-4 text-slate-400" />
+          <div className="flex items-center gap-1.5 text-[#9498B8] text-sm">
+            <Clock className="size-4 text-[#5C6080]" />
             <span>{visit.timeline}</span>
           </div>
         )}
@@ -134,183 +131,150 @@ export default function SiteVisitDetailPage() {
         {/* Main Content */}
         <div className="lg:col-span-8 space-y-6">
           {/* Property Summary */}
-          <Card>
-            <CardHeader className="pb-0">
-              <CardTitle className="text-xs font-semibold uppercase tracking-widest text-slate-400 flex items-center gap-2">
-                <Home className="w-4 h-4" />
-                Property Details
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="pt-4">
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4">
-                <div className="bg-slate-50 rounded-xl p-4">
-                  <Label className="text-[10px] uppercase text-slate-400 font-semibold tracking-widest block mb-1">
-                    Type
-                  </Label>
-                  <p className="font-bold text-zinc-800 capitalize">
-                    {visit.propertyInfo?.type || "—"}
-                  </p>
-                </div>
-                <div className="bg-slate-50 rounded-xl p-4">
-                  <Label className="text-[10px] uppercase text-slate-400 font-semibold tracking-widest block mb-1">
-                    Config
-                  </Label>
-                  <p className="font-bold text-zinc-800">
-                    {visit.propertyInfo?.bhk ? `${visit.propertyInfo.bhk} BHK` : "—"}
-                  </p>
-                </div>
-                <div className="bg-slate-50 rounded-xl p-4">
-                  <Label className="text-[10px] uppercase text-slate-400 font-semibold tracking-widest block mb-1">
-                    Area
-                  </Label>
-                  <p className="font-bold text-zinc-800 font-mono">
-                    {visit.propertyInfo?.area ? `${visit.propertyInfo.area} sqft` : "—"}
-                  </p>
-                </div>
-                <div className="bg-slate-50 rounded-xl p-4">
-                  <Label className="text-[10px] uppercase text-slate-400 font-semibold tracking-widest block mb-1">
-                    Timeline
-                  </Label>
-                  <p className="font-bold text-zinc-800">{visit.timeline || "—"}</p>
-                </div>
+          <Section>
+            <SectionHeader icon={<Home className="size-4" />} title="Property Details" />
+            <SectionContent>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+                {[
+                  { label: "Type", value: visit.propertyInfo?.type || "—" },
+                  {
+                    label: "Config",
+                    value: visit.propertyInfo?.bhk ? `${visit.propertyInfo.bhk} BHK` : "—",
+                  },
+                  {
+                    label: "Area",
+                    value: visit.propertyInfo?.area ? `${visit.propertyInfo.area} sqft` : "—",
+                  },
+                  { label: "Timeline", value: visit.timeline || "—" },
+                ].map((item) => (
+                  <div key={item.label} className="bg-[#1A1D2B] border border-[#2A2D3E] p-4">
+                    <p className="text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] mb-1.5">
+                      {item.label}
+                    </p>
+                    <p className="font-bold text-[#F0F2FA] text-sm">{item.value}</p>
+                  </div>
+                ))}
               </div>
               {visit.propertyInfo?.location && (
-                <div className="flex items-center gap-2 text-sm text-slate-500 pt-2 border-t border-slate-100">
-                  <MapPin className="w-4 h-4 text-slate-400 shrink-0" />
+                <div className="flex items-center gap-2 text-sm text-[#9498B8] pt-4 border-t border-[#2A2D3E]">
+                  <MapPin className="w-4 h-4 text-[#5C6080] shrink-0" />
                   <span>{visit.propertyInfo.location}</span>
                 </div>
               )}
-            </CardContent>
-          </Card>
+            </SectionContent>
+          </Section>
 
           {/* Scope of Work */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between px-1">
-              <h3 className="text-sm font-semibold text-zinc-700">Scope of Work</h3>
-              <span className="text-xs text-slate-400 font-medium">
-                {visit.measurements?.length || 0} areas
-              </span>
-            </div>
-
-            {visit.measurements?.map((m, i: number) => (
-              <Card key={i}>
-                <CardHeader className="pb-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-zinc-900 text-white flex items-center justify-center text-xs font-bold">
-                        {String(i + 1).padStart(2, "0")}
+          <Section>
+            <SectionHeader
+              title="Scope of Work"
+              actions={
+                <span className="text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080]">
+                  {visit.measurements?.length || 0} areas
+                </span>
+              }
+            />
+            {!visit.measurements || visit.measurements.length === 0 ? (
+              <SectionContent>
+                <p className="text-sm text-[#5C6080] text-center py-8">No areas recorded.</p>
+              </SectionContent>
+            ) : (
+              <div className="divide-y divide-[#2A2D3E]">
+                {visit.measurements.map((m, i: number) => (
+                  <div key={i} className="px-6 py-4 hover:bg-[#212436]/30 transition-colors">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-3">
+                        <div className="w-7 h-7 bg-[#F05722] flex items-center justify-center text-white text-[10px] font-black shrink-0">
+                          {String(i + 1).padStart(2, "0")}
+                        </div>
+                        <div>
+                          <p className="font-bold text-[#F0F2FA] text-sm">{m.room}</p>
+                          <p className="text-[9px] font-black uppercase tracking-[0.15em] text-[#5C6080] mt-0.5">
+                            {m.category}
+                            {m.sqft ? ` · ${m.sqft} sqft` : ""}
+                          </p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="font-semibold text-zinc-800 text-sm">{m.room}</p>
-                        <p className="text-[11px] text-slate-400 font-medium uppercase tracking-wide">
-                          {m.category}
-                          {m.sqft ? ` · ${m.sqft} sqft` : ""}
-                        </p>
-                      </div>
+                      {m.dimFtIn && (
+                        <span className="text-xs font-mono font-bold bg-[#1A1D2B] border border-[#2A2D3E] text-[#9498B8] px-3 py-1">
+                          {m.dimFtIn}
+                        </span>
+                      )}
                     </div>
-                    {m.dimFtIn && (
-                      <span className="text-xs font-mono font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-lg">
-                        {m.dimFtIn}
-                      </span>
+                    {m.requirements?.options && m.requirements.options.length > 0 && (
+                      <div className="flex flex-wrap gap-2 mt-2">
+                        {m.requirements.options.map((opt: string) => (
+                          <div
+                            key={opt}
+                            className="flex items-center gap-1.5 px-2.5 py-1 bg-[#1A1D2B] border border-[#2A2D3E] text-[10px] font-bold text-[#9498B8] uppercase tracking-[0.1em]"
+                          >
+                            <CheckCircle className="w-3 h-3 text-[#4ADE80]" />
+                            {opt}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {m.requirements?.notes && (
+                      <div className="mt-3 p-3 bg-[#2A1A12] border border-[#F05722]/20 text-xs text-[#F0F2FA] leading-relaxed italic">
+                        &quot;{m.requirements.notes}&quot;
+                      </div>
                     )}
                   </div>
-                </CardHeader>
-                <CardContent className="pt-0 space-y-3">
-                  {m.requirements?.options && m.requirements.options.length > 0 && (
-                    <div className="flex flex-wrap gap-2">
-                      {m.requirements.options.map((opt: string) => (
-                        <div
-                          key={opt}
-                          className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-600"
-                        >
-                          <CheckCircle className="w-3.5 h-3.5 text-green-500" />
-                          {opt}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  {m.requirements?.notes && (
-                    <div className="p-3 bg-amber-50 border border-amber-100 rounded-xl text-xs text-amber-800 leading-relaxed italic">
-                      &quot;{m.requirements.notes}&quot;
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            ))}
-
-            {(!visit.measurements || visit.measurements.length === 0) && (
-              <p className="text-sm text-slate-400 text-center py-10 border-2 border-dashed rounded-2xl">
-                No areas recorded.
-              </p>
+                ))}
+              </div>
             )}
-          </div>
+          </Section>
         </div>
 
         {/* Sidebar */}
         <aside className="lg:col-span-4 space-y-6 sticky top-8">
           {/* Design Preferences */}
-          <Card>
-            <CardHeader className="pb-0">
-              <CardTitle className="text-xs font-semibold uppercase tracking-widest text-slate-400 flex items-center gap-2">
-                <Palette className="w-4 h-4" />
-                Design Preferences
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="pt-4 space-y-4">
+          <Section>
+            <SectionHeader icon={<Palette className="size-4" />} title="Design Preferences" />
+            <SectionContent className="space-y-4">
               {visit.preferences?.style && (
                 <div>
-                  <Label className="text-[10px] uppercase text-slate-400 font-semibold tracking-widest block mb-1">
+                  <p className="text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] mb-1.5">
                     Style
-                  </Label>
-                  <p className="font-bold text-zinc-800 text-lg capitalize italic">
+                  </p>
+                  <p className="font-bold text-[#F0F2FA] text-lg capitalize italic">
                     &quot;{visit.preferences.style}&quot;
                   </p>
                 </div>
               )}
               {visit.notes && (
                 <div>
-                  <Label className="text-[10px] uppercase text-slate-400 font-semibold tracking-widest block mb-1">
+                  <p className="text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] mb-1.5">
                     Notes
-                  </Label>
-                  <p className="text-sm text-slate-600 leading-relaxed bg-slate-50 rounded-xl p-3 border border-slate-100">
+                  </p>
+                  <p className="text-sm text-[#9498B8] leading-relaxed bg-[#1A1D2B] border border-[#2A2D3E] p-3">
                     {visit.notes}
                   </p>
                 </div>
               )}
               {!visit.preferences?.style && !visit.notes && (
-                <p className="text-sm text-slate-400 italic">No preferences recorded.</p>
+                <p className="text-sm text-[#5C6080] italic">No preferences recorded.</p>
               )}
-            </CardContent>
-          </Card>
+            </SectionContent>
+          </Section>
 
-          {/* Documents */}
-          <div className="space-y-3">
-            <div className="flex items-center gap-2 px-1">
-              <ImageIcon className="w-4 h-4 text-slate-400" />
-              <h3 className="text-xs font-semibold uppercase tracking-widest text-slate-500">
-                Media & Uploads
-              </h3>
-            </div>
-            <DocumentSection
-              documents={visit.documents || []}
-              onUpdate={updateSiteVisitDocs}
-              title="Files"
-              isUpdating={isUpdating}
-            />
-          </div>
+          {/* Media & Uploads */}
+          <DocumentSection
+            documents={visit.documents || []}
+            onUpdate={updateSiteVisitDocs}
+            title="Files"
+            isUpdating={isUpdating}
+          />
 
           {/* Audit */}
-          <Card>
-            <CardHeader className="pb-0">
-              <CardTitle className="text-xs font-semibold uppercase tracking-widest text-slate-400 flex items-center gap-2">
-                <FileText className="w-4 h-4" />
-                Audit
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="pt-4 space-y-2">
-              <div className="flex justify-between text-xs text-slate-500">
-                <span>Created</span>
-                <span className="font-medium text-zinc-700">
+          <Section>
+            <SectionHeader icon={<FileText className="size-4" />} title="Audit" />
+            <SectionContent className="space-y-3">
+              <div className="flex justify-between items-center">
+                <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#5C6080]">
+                  Created
+                </span>
+                <span className="text-sm font-bold text-[#F0F2FA]">
                   {new Date(visit.createdAt).toLocaleDateString("en-IN", {
                     day: "2-digit",
                     month: "short",
@@ -318,9 +282,11 @@ export default function SiteVisitDetailPage() {
                   })}
                 </span>
               </div>
-              <div className="flex justify-between text-xs text-slate-500">
-                <span>Last Modified</span>
-                <span className="font-medium text-zinc-700">
+              <div className="flex justify-between items-center pt-3 border-t border-[#2A2D3E]">
+                <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#5C6080]">
+                  Last Modified
+                </span>
+                <span className="text-sm font-bold text-[#F0F2FA]">
                   {new Date(visit.createdAt).toLocaleDateString("en-IN", {
                     day: "2-digit",
                     month: "short",
@@ -328,8 +294,8 @@ export default function SiteVisitDetailPage() {
                   })}
                 </span>
               </div>
-            </CardContent>
-          </Card>
+            </SectionContent>
+          </Section>
         </aside>
       </div>
     </PageLayout>

@@ -140,12 +140,12 @@ export function VendorDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-      <DialogContent className="max-w-2xl bg-background border-2 border-slate-900 shadow-[12px_12px_0px_0px_rgba(0,0,0,0.1)] rounded-none p-0 overflow-hidden">
-        <DialogHeader className="p-6 bg-[#1A1D2B] border-b border-border/50">
-          <DialogTitle className="text-2xl font-bold font-serif">
+      <DialogContent className="max-w-2xl bg-background border border-[#2A2D3E] rounded-none p-0 overflow-hidden">
+        <DialogHeader className="px-6 py-5 bg-[#1A1D2B] border-b border-[#2A2D3E] border-l-[3px] border-l-[#F05722]">
+          <DialogTitle className="text-xl font-black tracking-[-0.02em] text-[#F0F2FA]">
             {isEdit ? "Update Vendor Profile" : "Onboard New Vendor"}
           </DialogTitle>
-          <DialogDescription className="text-[#9498B8]">
+          <DialogDescription className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#5C6080] mt-1">
             {isEdit
               ? "Modify the operational details for this supplier."
               : "Configure primary contact and category for procurement."}
@@ -165,7 +165,7 @@ export function VendorDialog({
               <Input
                 {...register("name")}
                 placeholder="e.g. Paramount Plywoods"
-                className="pl-10 h-12 rounded-none border-[#363A52] focus:border-slate-900 transition-colors bg-[#212436]/10"
+                className="pl-10 h-12 border-[#363A52] focus:border-[#F05722] transition-colors bg-[#212436]/30"
                 required
               />
             </div>
@@ -184,7 +184,7 @@ export function VendorDialog({
                 <Input
                   {...register("contactPerson")}
                   placeholder="Enter name"
-                  className="pl-10 h-12 rounded-none border-[#363A52] focus:border-slate-900 transition-colors bg-[#212436]/10"
+                  className="pl-10 h-12 border-[#363A52] focus:border-[#F05722] transition-colors bg-[#212436]/30"
                   required
                 />
               </div>
@@ -202,7 +202,7 @@ export function VendorDialog({
               <div className="relative">
                 <Tag className="absolute left-3 top-3.5 h-4 w-4 text-[#9498B8] z-10" />
                 <Select {...register("category")}>
-                  <SelectTrigger className="pl-10 h-12 rounded-none border-[#363A52] focus:border-slate-900 transition-colors bg-[#212436]/10">
+                  <SelectTrigger className="pl-10 h-12 border-[#363A52] focus:border-[#F05722] transition-colors bg-[#212436]/30">
                     <SelectValue placeholder="Select category" />
                   </SelectTrigger>
                   <SelectContent>
@@ -230,7 +230,7 @@ export function VendorDialog({
                 <Input
                   {...register("phone")}
                   placeholder="9876543210"
-                  className="pl-10 h-12 rounded-none border-[#363A52] focus:border-slate-900 transition-colors bg-[#212436]/10"
+                  className="pl-10 h-12 border-[#363A52] focus:border-[#F05722] transition-colors bg-[#212436]/30"
                   required
                 />
               </div>
@@ -248,7 +248,7 @@ export function VendorDialog({
                 <Input
                   {...register("email")}
                   placeholder="vendor@example.com"
-                  className="pl-10 h-12 rounded-none border-[#363A52] focus:border-slate-900 transition-colors bg-[#212436]/10"
+                  className="pl-10 h-12 border-[#363A52] focus:border-[#F05722] transition-colors bg-[#212436]/30"
                 />
               </div>
               {errors.email && (
@@ -267,7 +267,7 @@ export function VendorDialog({
                 <Input
                   {...register("gstNumber")}
                   placeholder="22AAAAA0000A1Z5"
-                  className="pl-10 h-12 rounded-none border-[#363A52] focus:border-slate-900 transition-colors bg-[#212436]/10 uppercase"
+                  className="pl-10 h-12 border-[#363A52] focus:border-[#F05722] transition-colors bg-[#212436]/30 uppercase"
                 />
               </div>
             </div>
@@ -282,7 +282,7 @@ export function VendorDialog({
               <Input
                 {...register("address")}
                 placeholder="Enter full address"
-                className="pl-10 h-12 rounded-none border-[#363A52] focus:border-slate-900 transition-colors bg-[#212436]/10"
+                className="pl-10 h-12 border-[#363A52] focus:border-[#F05722] transition-colors bg-[#212436]/30"
               />
             </div>
           </div>
@@ -294,7 +294,7 @@ export function VendorDialog({
             <textarea
               {...register("notes")}
               placeholder="Additional details about credit terms, delivery speed, etc."
-              className="w-full min-h-[100px] p-4 text-sm rounded-none border border-[#363A52] focus:border-slate-900 outline-none transition-colors bg-[#212436]/10"
+              className="w-full min-h-[100px] p-4 text-sm border border-[#363A52] focus:border-[#F05722] outline-none transition-colors bg-[#212436]/30"
             />
           </div>
 
@@ -311,7 +311,7 @@ export function VendorDialog({
               type="submit"
               disabled={loading}
               size="lg"
-              className="min-w-[160px] rounded-none"
+              className="bg-[#F05722] text-white font-black uppercase tracking-[0.12em] min-w-[160px]"
             >
               {loading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />

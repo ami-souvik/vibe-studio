@@ -40,7 +40,7 @@ interface OrgConfig {
 }
 
 const DEFAULT_CONFIG: OrgConfig = {
-  accentColor: "#7C6AF7",
+  accentColor: "#F05722",
   companyName: "",
   companyTagline: "",
   companyAddress: "",

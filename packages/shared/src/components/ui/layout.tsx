@@ -161,27 +161,32 @@ export function PageLayout({
   headerClassName,
 }: PageLayoutProps) {
   return (
-    <div className={cn("min-h-full bg-black p-4 md:p-6 font-sans", className)}>
-      <div className="max-w-6xl mx-auto">
+    <div className={cn("min-h-full bg-black font-sans", className)}>
+      {/* Top accent bar */}
+      <div className="h-[3px] w-full bg-[var(--primary)]" />
+
+      <div className="max-w-6xl mx-auto px-4 md:px-8 py-8 md:py-10">
         {/* Header */}
         <div
           className={cn(
-            "flex flex-col md:flex-row md:justify-between md:items-center mb-6 pb-5 border-b border-[#2A2D3E] gap-4",
+            "flex flex-col md:flex-row md:justify-between md:items-end mb-8 pb-6 border-b border-[#2A2D3E] gap-4",
             headerClassName
           )}
         >
-          <div className="space-y-1">
-            {typeof title === "string" ? (
-              <h1 className="text-2xl font-black tracking-[-0.02em] text-[#F0F2FA]">{title}</h1>
-            ) : (
-              title
-            )}
+          <div>
             {typeof description === "string" ? (
-              <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#5C6080] mt-1">
+              <p className="text-[9px] font-black uppercase tracking-[0.35em] text-[var(--primary)] mb-2">
                 {description}
               </p>
             ) : (
               description
+            )}
+            {typeof title === "string" ? (
+              <h1 className="text-3xl md:text-4xl font-black tracking-[-0.03em] leading-none text-[#F0F2FA]">
+                {title}
+              </h1>
+            ) : (
+              title
             )}
           </div>
           {actions && <div className="flex items-center gap-2 md:gap-3 shrink-0">{actions}</div>}

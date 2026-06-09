@@ -4,11 +4,9 @@ import { useParams, useRouter } from "next/navigation";
 import { Lead, CallLog, Task, SiteVisitDraft, Quotation } from "@/types";
 import { Button, PageLayout } from "shared";
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
+  Section,
+  SectionHeader,
+  SectionContent,
   Input,
   Label,
   Select,
@@ -355,24 +353,20 @@ export default function LeadDetailPage() {
           {/* Left column — interactions, site visits, quotations */}
           <div className="lg:col-span-2 space-y-6">
             {/* Interaction Archive */}
-            <Card>
-              <CardHeader>
-                <div className="flex items-center gap-4">
-                  <div className="size-8 rounded-sm bg-[#1A1D2B] border border-[#2A2D3E] flex items-center justify-center text-[#5C6080]">
-                    <MessageCircle className="size-4" />
-                  </div>
-                  <div>
-                    <CardTitle>Interaction Archive</CardTitle>
-                    <CardDescription>Chronology of client touchpoints</CardDescription>
-                  </div>
-                </div>
-                <Button variant="ghost" onClick={() => setShowLogForm(!showLogForm)}>
-                  {showLogForm ? "Cancel" : "Record Follow-up"}
-                </Button>
-              </CardHeader>
-              <CardContent>
+            <Section>
+              <SectionHeader
+                icon={<MessageCircle className="size-4" />}
+                title="Interaction Archive"
+                description="Chronology of client touchpoints"
+                actions={
+                  <Button variant="ghost" onClick={() => setShowLogForm(!showLogForm)}>
+                    {showLogForm ? "Cancel" : "Record Follow-up"}
+                  </Button>
+                }
+              />
+              <SectionContent className="p-0">
                 {showLogForm && (
-                  <div className="space-y-4 mb-6 p-4 bg-[#1A1D2B] rounded-xl border border-[#2A2D3E]">
+                  <div className="space-y-4 mb-0 p-6 bg-[#1A1D2B] border-b border-[#2A2D3E]">
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label>Summary</Label>
@@ -463,29 +457,25 @@ export default function LeadDetailPage() {
                     </div>
                   ))}
                 </div>
-              </CardContent>
-            </Card>
+              </SectionContent>
+            </Section>
 
             {/* Property Surveys */}
-            <Card>
-              <CardHeader>
-                <div className="flex items-center gap-4">
-                  <div className="size-8 rounded-sm bg-[#1A1D2B] border border-[#2A2D3E] flex items-center justify-center text-[#5C6080]">
-                    <MapPin className="size-4" />
-                  </div>
-                  <div>
-                    <CardTitle>Property Surveys</CardTitle>
-                    <CardDescription>Physical inspections & measurements</CardDescription>
-                  </div>
-                </div>
-                <Button variant="ghost" asChild>
-                  <Link href={`/site-visit/new?leadId=${lead.id}`}>
-                    <Plus className="size-4" />
-                    Create
-                  </Link>
-                </Button>
-              </CardHeader>
-              <CardContent className="p-0">
+            <Section>
+              <SectionHeader
+                icon={<MapPin className="size-4" />}
+                title="Property Surveys"
+                description="Physical inspections & measurements"
+                actions={
+                  <Button variant="ghost" size="sm" asChild>
+                    <Link href={`/site-visit/new?leadId=${lead.id}`}>
+                      <Plus className="size-4" />
+                      Create
+                    </Link>
+                  </Button>
+                }
+              />
+              <SectionContent className="p-0">
                 <div className="divide-y divide-[#2A2D3E]">
                   {siteVisits.length === 0 && (
                     <div className="py-16 text-center">
@@ -529,29 +519,25 @@ export default function LeadDetailPage() {
                     </div>
                   ))}
                 </div>
-              </CardContent>
-            </Card>
+              </SectionContent>
+            </Section>
 
             {/* Quotations */}
-            <Card>
-              <CardHeader>
-                <div className="flex items-center gap-4">
-                  <div className="size-8 rounded-sm bg-[#1A1D2B] border border-[#2A2D3E] flex items-center justify-center text-[#5C6080]">
-                    <FileText className="size-4" />
-                  </div>
-                  <div>
-                    <CardTitle>Estimations & Quotes</CardTitle>
-                    <CardDescription>Financial blueprints for the space</CardDescription>
-                  </div>
-                </div>
-                <Button variant="ghost" asChild>
-                  <Link href={`/quotation/new?leadId=${lead.id}`}>
-                    <Plus className="size-4" />
-                    Generate
-                  </Link>
-                </Button>
-              </CardHeader>
-              <CardContent className="p-0">
+            <Section>
+              <SectionHeader
+                icon={<FileText className="size-4" />}
+                title="Estimations & Quotes"
+                description="Financial blueprints for the space"
+                actions={
+                  <Button variant="ghost" size="sm" asChild>
+                    <Link href={`/quotation/new?leadId=${lead.id}`}>
+                      <Plus className="size-4" />
+                      Generate
+                    </Link>
+                  </Button>
+                }
+              />
+              <SectionContent className="p-0">
                 <div className="divide-y divide-[#2A2D3E]">
                   {quotations.length === 0 && (
                     <div className="py-16 text-center">
@@ -615,32 +601,38 @@ export default function LeadDetailPage() {
                     </div>
                   ))}
                 </div>
-              </CardContent>
-            </Card>
+              </SectionContent>
+            </Section>
           </div>
 
           {/* Right column — tasks, documents */}
           <div className="space-y-6">
             {/* Next Actions */}
-            <Card>
-              <CardHeader>
-                <div className="flex items-center gap-3">
-                  <CardTitle>Next Actions</CardTitle>
-                  <div className="px-2 py-0.5 rounded-full bg-[#212436] text-[#9498B8] text-[9px] font-black uppercase tracking-wider">
-                    {tasks.filter((t) => t.status !== "done").length} Pending
+            <Section>
+              <SectionHeader
+                title={
+                  <div className="flex items-center gap-2.5">
+                    <h3 className="text-sm font-black tracking-[-0.01em] text-[#F0F2FA]">
+                      Next Actions
+                    </h3>
+                    <span className="px-2 py-0.5 bg-[#1A1D2B] border border-[#2A2D3E] text-[#9498B8] text-[9px] font-black uppercase tracking-wider">
+                      {tasks.filter((t) => t.status !== "done").length} Pending
+                    </span>
                   </div>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={() => setShowTaskForm(!showTaskForm)}
-                >
-                  <Plus
-                    className={cn("size-4 transition-transform", showTaskForm && "rotate-45")}
-                  />
-                </Button>
-              </CardHeader>
-              <CardContent className="p-0">
+                }
+                actions={
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={() => setShowTaskForm(!showTaskForm)}
+                  >
+                    <Plus
+                      className={cn("size-4 transition-transform", showTaskForm && "rotate-45")}
+                    />
+                  </Button>
+                }
+              />
+              <SectionContent className="p-0">
                 {showTaskForm && (
                   <div className="p-4 border-b border-[#2A2D3E] space-y-4 bg-[#212436]/20 animate-in fade-in duration-300">
                     <div className="grid grid-cols-2 gap-3">
@@ -757,13 +749,13 @@ export default function LeadDetailPage() {
                     </div>
                   )}
                 </div>
-              </CardContent>
-            </Card>
+              </SectionContent>
+            </Section>
 
             <DocumentSection
               documents={lead.documents || []}
               onUpdate={async (docs) => await updateLead({ documents: docs })}
-              title="Related Documents"
+              title="Documents"
               isUpdating={isUpdating}
             />
           </div>

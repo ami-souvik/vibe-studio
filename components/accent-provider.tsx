@@ -3,7 +3,7 @@
 import * as React from "react";
 
 const CACHE_KEY = "aos-accent-color";
-const DEFAULT_ACCENT = "#7C6AF7";
+const DEFAULT_ACCENT = "#F05722";
 
 interface AccentContextValue {
   accentColor: string;

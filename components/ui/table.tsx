@@ -46,7 +46,7 @@ const TableRow = React.forwardRef<
     <Comp
       ref={ref}
       className={cn(
-        "transition-colors hover:bg-[#212436]/50 data-[state=selected]:bg-[#212436]",
+        "transition-colors border-b border-[#2A2D3E] hover:bg-[#212436]/40 data-[state=selected]:bg-[#212436]",
         className
       )}
       {...props}
@@ -62,7 +62,7 @@ const TableHead = React.forwardRef<
   <th
     ref={ref}
     className={cn(
-      "px-6 py-2 text-left align-middle text-[10px] font-black uppercase tracking-[0.1em] text-[#9498B8] [&:has([role=checkbox])]:pr-0",
+      "px-6 py-3 text-left align-middle text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] border-b-2 border-[#2A2D3E] [&:has([role=checkbox])]:pr-0",
       className
     )}
     {...props}

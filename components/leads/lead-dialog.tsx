@@ -122,12 +122,12 @@ export function LeadDialog({ open, onOpenChange, lead, onSuccess }: LeadDialogPr
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl bg-background border-2 border-slate-900 shadow-[12px_12px_0px_0px_rgba(0,0,0,0.1)] rounded-none p-0 overflow-hidden">
-        <DialogHeader className="p-6 bg-[#1A1D2B] border-b border-border/50">
-          <DialogTitle className="text-2xl font-bold font-serif">
+      <DialogContent className="max-w-2xl bg-background border border-[#2A2D3E] rounded-none p-0 overflow-hidden">
+        <DialogHeader className="px-6 py-5 bg-[#1A1D2B] border-b border-[#2A2D3E] border-l-[3px] border-l-[#F05722]">
+          <DialogTitle className="text-xl font-black tracking-[-0.02em] text-[#F0F2FA]">
             {isEdit ? "Update Lead Credentials" : "Initialize New Lead"}
           </DialogTitle>
-          <DialogDescription className="text-[#9498B8]">
+          <DialogDescription className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#5C6080] mt-1">
             {isEdit
               ? "Modify the contact information for this conversion record."
               : "Capture primary details to start a new sales journey."}
@@ -144,7 +144,7 @@ export function LeadDialog({ open, onOpenChange, lead, onSuccess }: LeadDialogPr
               <Input
                 {...register("name")}
                 placeholder="Enter full name"
-                className="pl-10 h-12 rounded-none border-[#363A52] focus:border-slate-900 transition-colors bg-[#212436]/10"
+                className="pl-10 h-12 border-[#363A52] focus:border-[#F05722] transition-colors bg-[#212436]/30"
                 required
               />
             </div>
@@ -163,7 +163,7 @@ export function LeadDialog({ open, onOpenChange, lead, onSuccess }: LeadDialogPr
                 <Input
                   {...register("phone")}
                   placeholder="9876543210"
-                  className="pl-10 h-12 rounded-none border-[#363A52] focus:border-slate-900 transition-colors bg-[#212436]/10"
+                  className="pl-10 h-12 border-[#363A52] focus:border-[#F05722] transition-colors bg-[#212436]/30"
                   required
                 />
               </div>
@@ -181,7 +181,7 @@ export function LeadDialog({ open, onOpenChange, lead, onSuccess }: LeadDialogPr
                 <Input
                   {...register("email")}
                   placeholder="client@example.com"
-                  className="pl-10 h-12 rounded-none border-[#363A52] focus:border-slate-900 transition-colors bg-[#212436]/10"
+                  className="pl-10 h-12 border-[#363A52] focus:border-[#F05722] transition-colors bg-[#212436]/30"
                 />
               </div>
               {errors.email && (
@@ -200,7 +200,7 @@ export function LeadDialog({ open, onOpenChange, lead, onSuccess }: LeadDialogPr
                 control={control}
                 render={({ field }) => (
                   <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="h-12 rounded-sm border-[#363A52] uppercase text-[11px] font-bold tracking-widest bg-[#212436]/10">
+                    <SelectTrigger className="h-12 border-[#363A52] uppercase text-[11px] font-bold tracking-widest bg-[#212436]/30">
                       <SelectValue placeholder="Social Ads" />
                     </SelectTrigger>
                     <SelectContent>
@@ -222,7 +222,7 @@ export function LeadDialog({ open, onOpenChange, lead, onSuccess }: LeadDialogPr
                 control={control}
                 render={({ field }) => (
                   <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="h-12 rounded-sm border-[#363A52] uppercase text-[11px] font-bold tracking-widest bg-[#212436]/10">
+                    <SelectTrigger className="h-12 border-[#363A52] uppercase text-[11px] font-bold tracking-widest bg-[#212436]/30">
                       <SelectValue placeholder="Pipeline Phase" />
                     </SelectTrigger>
                     <SelectContent>
@@ -246,7 +246,7 @@ export function LeadDialog({ open, onOpenChange, lead, onSuccess }: LeadDialogPr
               <Input
                 {...register("rejected_reason")}
                 placeholder="Specify the reason context..."
-                className="h-12 rounded-none border-[#363A52] focus:border-slate-900 transition-colors bg-[#212436]/10"
+                className="h-12 border-[#363A52] focus:border-[#F05722] transition-colors bg-[#212436]/30"
               />
             </div>
           )}
@@ -262,7 +262,11 @@ export function LeadDialog({ open, onOpenChange, lead, onSuccess }: LeadDialogPr
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={loading} size="lg" className="min-w-[140px]">
+              <Button
+                type="submit"
+                disabled={loading}
+                className="bg-[#F05722] text-white font-black uppercase tracking-[0.12em] min-w-[140px]"
+              >
                 {loading ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
                 ) : isEdit ? (

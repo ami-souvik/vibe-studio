@@ -149,6 +149,7 @@ export interface Payment {
   status: "pending" | "paid";
   invoiceUrl?: string;
   recordedAt?: string;
+  notes?: string;
 }
 
 export interface Vendor {

@@ -7,7 +7,7 @@ const hexColor = z
   .string()
   .regex(/^#[0-9A-Fa-f]{6}$/, "Must be a valid hex color (e.g. #7C6AF7)")
   .optional()
-  .default("#7C6AF7");
+  .default("#F05722");
 
 const orgConfigSchema = z.object({
   accentColor: hexColor,
@@ -53,7 +53,7 @@ export async function GET() {
     if (!response.Item) {
       // Return sensible defaults for new orgs
       return Response.json({
-        accentColor: "#7C6AF7",
+        accentColor: "#F05722",
         companyName: "",
         companyTagline: "",
         companyAddress: "",

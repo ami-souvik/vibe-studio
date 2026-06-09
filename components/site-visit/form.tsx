@@ -193,7 +193,7 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
       });
     };
 
-    const SectionHeader = ({
+    const FormSectionHeader = ({
       number,
       title,
       subtitle,
@@ -207,23 +207,23 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
       <button
         type="button"
         onClick={() => toggleSection(section)}
-        className="w-full flex items-center justify-between p-5 bg-[#212436] hover:bg-[#2A2D3E] transition-colors text-left"
+        className="w-full flex items-center justify-between px-6 py-4 border-l-[3px] border-l-[#F05722] hover:bg-[#212436]/40 transition-colors text-left"
       >
         <div className="flex items-center gap-3">
-          <div className="w-7 h-7 rounded-lg bg-zinc-700 text-[#F0F2FA] flex items-center justify-center text-xs font-bold shrink-0">
+          <div className="w-7 h-7 bg-[#F05722] text-white flex items-center justify-center text-[10px] font-black shrink-0">
             {number}
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-[#F0F2FA]">{title}</h3>
-            <p className="text-[10px] text-[#9498B8] font-medium uppercase tracking-widest mt-0.5">
+            <h3 className="text-sm font-black tracking-[-0.01em] text-[#F0F2FA]">{title}</h3>
+            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#5C6080] mt-0.5">
               {subtitle}
             </p>
           </div>
         </div>
         {activeSections.includes(section) ? (
-          <ChevronUp className="w-4 h-4 text-[#9498B8] shrink-0" />
+          <ChevronUp className="w-4 h-4 text-[#5C6080] shrink-0" />
         ) : (
-          <ChevronDown className="w-4 h-4 text-[#9498B8] shrink-0" />
+          <ChevronDown className="w-4 h-4 text-[#5C6080] shrink-0" />
         )}
       </button>
     );
@@ -250,8 +250,8 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
         </div>
 
         {/* 01 — Property Info */}
-        <div className="border border-[#2A2D3E] rounded-2xl overflow-hidden bg-[#1A1D2B] shadow-sm">
-          <SectionHeader
+        <div className="border border-[#2A2D3E] overflow-hidden bg-[#0D0F1A]">
+          <FormSectionHeader
             number="01"
             title="Property Details"
             subtitle="Structure & location"
@@ -268,7 +268,7 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
                   control={control}
                   render={({ field }) => (
                     <Select value={field.value} onValueChange={field.onChange}>
-                      <SelectTrigger className="h-10 rounded-lg border-[#363A52]">
+                      <SelectTrigger className="h-10 border-[#363A52]">
                         <SelectValue placeholder="Type" />
                       </SelectTrigger>
                       <SelectContent>
@@ -286,7 +286,7 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
                 <Input
                   type="number"
                   {...register("propertyInfo.bhk", { valueAsNumber: true, required: "Required" })}
-                  className={cn("h-10 rounded-lg", errors.propertyInfo?.bhk && "border-red-500")}
+                  className={cn("h-10", errors.propertyInfo?.bhk && "border-red-500")}
                 />
                 {errors.propertyInfo?.bhk && (
                   <p className="text-xs text-red-400 mt-1">{errors.propertyInfo.bhk.message}</p>
@@ -299,7 +299,7 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
                 <Input
                   type="number"
                   {...register("propertyInfo.area", { valueAsNumber: true })}
-                  className="h-10 rounded-lg"
+                  className="h-10"
                 />
               </div>
               <div className="space-y-1.5">
@@ -325,8 +325,8 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
         </div>
 
         {/* 02 — Measurements */}
-        <div className="border border-[#2A2D3E] rounded-2xl overflow-hidden bg-[#1A1D2B] shadow-sm">
-          <SectionHeader
+        <div className="border border-[#2A2D3E] overflow-hidden bg-[#0D0F1A]">
+          <FormSectionHeader
             number="02"
             title="Measurements"
             subtitle="Dimensions & area per room"
@@ -342,7 +342,7 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
                         (h) => (
                           <th
                             key={h}
-                            className="px-4 py-3 text-left text-[10px] font-semibold uppercase tracking-widest text-[#9498B8]"
+                            className="px-4 py-3 text-left text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080]"
                           >
                             {h}
                           </th>
@@ -356,7 +356,7 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
                         <td className="px-4 py-3">
                           <Input
                             {...register(`measurements.${index}.room` as const)}
-                            className="h-9 rounded-lg border-[#363A52] bg-transparent text-xs font-medium text-[#F0F2FA]"
+                            className="h-9 border-[#363A52] bg-transparent text-xs font-medium text-[#F0F2FA]"
                           />
                         </td>
                         <td className="px-4 py-3">
@@ -365,7 +365,7 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
                             control={control}
                             render={({ field }) => (
                               <Select value={field.value} onValueChange={field.onChange}>
-                                <SelectTrigger className="h-9 rounded-lg border-[#363A52] text-xs">
+                                <SelectTrigger className="h-9 border-[#363A52] text-xs">
                                   <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -383,7 +383,7 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
                           <Input
                             {...register(`measurements.${index}.dimensions` as const)}
                             placeholder="e.g. 10x12"
-                            className="h-9 rounded-lg border-[#363A52] bg-transparent font-mono text-xs"
+                            className="h-9 border-[#363A52] bg-transparent font-mono text-xs"
                           />
                         </td>
                         <td className="px-4 py-3">
@@ -392,7 +392,7 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
                             control={control}
                             render={({ field }) => (
                               <Select value={field.value} onValueChange={field.onChange}>
-                                <SelectTrigger className="h-9 rounded-lg border-[#363A52] text-xs w-28">
+                                <SelectTrigger className="h-9 border-[#363A52] text-xs w-28">
                                   <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -405,12 +405,12 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
                           />
                         </td>
                         <td className="px-4 py-3">
-                          <div className="h-9 flex items-center px-3 bg-[#212436] border border-[#363A52] rounded-lg text-xs font-mono text-[#9498B8] italic min-w-[80px]">
+                          <div className="h-9 flex items-center px-3 bg-[#1A1D2B] border border-[#2A2D3E] text-xs font-mono text-[#9498B8] italic min-w-[80px]">
                             {watchMeasurements?.[index]?.dimFtIn || "—"}
                           </div>
                         </td>
                         <td className="px-4 py-3">
-                          <div className="inline-flex items-center bg-zinc-800 border border-[#363A52] px-3 py-1.5 rounded-lg">
+                          <div className="inline-flex items-center bg-[#1A1D2B] border border-[#2A2D3E] px-3 py-1.5">
                             <span className="text-xs font-mono font-semibold text-[#F0F2FA]">
                               {watchMeasurements?.[index]?.sqft || 0}
                             </span>
@@ -458,8 +458,8 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
         </div>
 
         {/* 03 — Requirements */}
-        <div className="border border-[#2A2D3E] rounded-2xl overflow-hidden bg-[#1A1D2B] shadow-sm">
-          <SectionHeader
+        <div className="border border-[#2A2D3E] overflow-hidden bg-[#0D0F1A]">
+          <FormSectionHeader
             number="03"
             title="Requirements"
             subtitle="Scope & finishes per room"
@@ -478,7 +478,7 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
                       <span className="text-sm font-semibold text-[#F0F2FA]">
                         {roomName || "Unnamed Area"}
                       </span>
-                      <span className="text-[10px] font-semibold text-[#9498B8] uppercase bg-[#212436] border border-[#363A52] px-2.5 py-0.5 rounded-full">
+                      <span className="text-[9px] font-black text-[#9498B8] uppercase tracking-[0.15em] bg-[#1A1D2B] border border-[#2A2D3E] px-2.5 py-0.5">
                         {category}
                       </span>
                     </div>
@@ -500,10 +500,10 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
                           return (
                             <div
                               key={option}
-                              className={`rounded-xl border transition-all ${
+                              className={`border transition-all ${
                                 isChecked
-                                  ? "border-zinc-500 bg-[#212436]"
-                                  : "border-[#363A52] bg-[#212436]/40"
+                                  ? "border-[#F05722]/40 bg-[#212436]"
+                                  : "border-[#2A2D3E] bg-[#212436]/40"
                               }`}
                             >
                               {/* Checkbox row */}
@@ -544,7 +544,7 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
                                         onChange={(e) =>
                                           setOptionDimension(index, option, key, e.target.value)
                                         }
-                                        className="w-full h-8 rounded-lg bg-[#1A1D2B] border border-[#363A52] px-2.5 text-xs font-mono text-[#F0F2FA] placeholder:text-[#5C6080] focus:outline-none focus:border-zinc-500"
+                                        className="w-full h-8 bg-[#0D0F1A] border border-[#2A2D3E] px-2.5 text-xs font-mono text-[#F0F2FA] placeholder:text-[#5C6080] focus:outline-none focus:border-[#F05722]"
                                       />
                                       {i < 2 && (
                                         <span className="text-[#5C6080] text-xs shrink-0">×</span>
@@ -567,7 +567,7 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
                       <Textarea
                         {...register(`measurements.${index}.requirements.notes` as const)}
                         placeholder="Specific finishes, lighting, client requests..."
-                        className="min-h-[100px] rounded-xl border-[#363A52] bg-[#212436]/30 text-sm text-[#F0F2FA] placeholder:text-[#5C6080]"
+                        className="min-h-[100px] border-[#2A2D3E] bg-[#0D0F1A] text-sm text-[#F0F2FA] placeholder:text-[#5C6080]"
                       />
                     </div>
                   </div>
@@ -578,8 +578,8 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
         </div>
 
         {/* 04 — Meta */}
-        <div className="border border-[#2A2D3E] rounded-2xl overflow-hidden bg-[#1A1D2B] shadow-sm">
-          <SectionHeader
+        <div className="border border-[#2A2D3E] overflow-hidden bg-[#0D0F1A]">
+          <FormSectionHeader
             number="04"
             title="Aesthetics & Timeline"
             subtitle="Design style & schedule"
@@ -594,7 +594,7 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
                 <Input
                   {...register("preferences.style")}
                   placeholder="e.g. Modern Minimalist"
-                  className="h-10 rounded-lg border-[#363A52]"
+                  className="h-10 border-[#363A52]"
                 />
               </div>
               <div className="space-y-1.5">
@@ -604,7 +604,7 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
                 <Input
                   {...register("timeline")}
                   placeholder="e.g. 3–4 Months"
-                  className="h-10 rounded-lg border-[#363A52]"
+                  className="h-10 border-[#363A52]"
                 />
               </div>
               <div className="col-span-full space-y-1.5">
@@ -614,7 +614,7 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
                 <Textarea
                   {...register("notes")}
                   placeholder="Overall client vibe, site conditions, obstacles..."
-                  className="min-h-[120px] rounded-xl border-[#363A52] bg-[#212436]/30 text-sm text-[#F0F2FA] placeholder:text-[#5C6080]"
+                  className="min-h-[120px] border-[#2A2D3E] bg-[#0D0F1A] text-sm text-[#F0F2FA] placeholder:text-[#5C6080]"
                 />
               </div>
             </div>
