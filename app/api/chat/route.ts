@@ -159,7 +159,7 @@ Rules:
     ];
 
     const completion = await openai.chat.completions.create({
-      model: "gpt-4o",
+      model: "gemma-3-31b-it",
       messages,
       ...(activeToolDefs.length > 0
         ? {
@@ -210,7 +210,7 @@ Rules:
       }
 
       const finalCompletion = await openai.chat.completions.create({
-        model: "gpt-4o",
+        model: "gemma-3-31b-it",
         messages: [...messages, choice.message, ...toolEntries],
       });
 

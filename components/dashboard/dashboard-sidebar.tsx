@@ -85,6 +85,12 @@ function AssistantSection() {
     if (creating) return;
     setCreating(true);
     try {
+      // If the most recent session is still untouched (title === "New Chat"),
+      // navigate to it instead of creating a duplicate blank session.
+      if (sessions.length > 0 && sessions[0].title === "New Chat") {
+        window.location.href = `/assistant?session=${sessions[0].id}`;
+        return;
+      }
       const res = await fetch("/api/chat/sessions", { method: "POST" });
       const data = await res.json();
       window.location.href = `/assistant?session=${data.id}`;

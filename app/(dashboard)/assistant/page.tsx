@@ -37,6 +37,19 @@ function AssistantPageInner() {
 
   const userName = authSession?.user?.name?.split(" ")[0] || "there";
 
+  // On bare /assistant (no session param): redirect to the most recent session, if one exists.
+  useEffect(() => {
+    if (sessionId) return;
+    fetch("/api/chat/sessions")
+      .then((r) => r.json())
+      .then((data: { id: string }[]) => {
+        if (Array.isArray(data) && data.length > 0) {
+          router.replace(`/assistant?session=${data[0].id}`);
+        }
+      })
+      .catch(() => {});
+  }, [sessionId, router]);
+
   const fetchMessages = useCallback(async () => {
     if (!sessionId) return;
     try {
@@ -71,6 +84,22 @@ function AssistantPageInner() {
   }, [messages, isLoading]);
 
   const startNewSession = async () => {
+    // Already on an empty session — don't spawn another one.
+    if (messages.length === 0 && sessionId) return;
+
+    // Check if the most-recent session is still untouched (title === "New Chat").
+    // If so, navigate to it rather than creating a duplicate blank session.
+    try {
+      const res = await fetch("/api/chat/sessions");
+      const sessions: { id: string; title: string }[] = await res.json();
+      if (sessions.length > 0 && sessions[0].title === "New Chat") {
+        router.push(`/assistant?session=${sessions[0].id}`);
+        return;
+      }
+    } catch {
+      // fall through and create a new one
+    }
+
     const res = await fetch("/api/chat/sessions", { method: "POST" });
     const data = await res.json();
     router.push(`/assistant?session=${data.id}`);
@@ -269,7 +298,7 @@ function AssistantPageInner() {
             <div className="flex items-center gap-1.5">
               <Sparkles className="w-3 h-3 text-[#5C6080]" />
               <span className="text-[9px] font-bold uppercase tracking-widest text-[#5C6080]">
-                Powered by GPT-4o
+                Powered by Gemma 3
               </span>
             </div>
             <span className="text-[#363A52]">·</span>
