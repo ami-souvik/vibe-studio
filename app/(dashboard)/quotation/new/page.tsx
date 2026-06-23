@@ -255,7 +255,11 @@ export default function NewQuotationPage() {
         if (updates.material !== undefined) {
           const master = priceList.find((p) => p.item === updated.item);
           if (master?.materialRates) {
-            updated.amount = getRateForMaterial(master, updates.material);
+            const vendorRate = getRateForMaterial(master, updates.material);
+            updated.amount = master.profitMargin
+              ? Math.round(vendorRate * (1 + master.profitMargin / 100))
+              : vendorRate;
+            updated.profitAmount = 0;
           }
         }
         return updated;
@@ -270,7 +274,11 @@ export default function NewQuotationPage() {
   const selectMasterForItem = (id: string, master: PriceListItem) => {
     // Default to MR_PLY for carpentry items, otherwise use baseRate
     const defaultGrade = master.materialRates ? "MR_PLY" : undefined;
-    const rate = getRateForMaterial(master, defaultGrade);
+    const vendorRate = getRateForMaterial(master, defaultGrade);
+    // Bake profit margin into amount so the displayed rate is the client-facing rate
+    const clientRate = master.profitMargin
+      ? Math.round(vendorRate * (1 + master.profitMargin / 100))
+      : vendorRate;
     setLineItems((prev) =>
       prev.map((it) =>
         it.id === id
@@ -278,10 +286,8 @@ export default function NewQuotationPage() {
               ...it,
               item: master.item,
               material: defaultGrade || "",
-              amount: rate,
-              profitAmount: master.profitMargin
-                ? Math.round(rate * (master.profitMargin / 100))
-                : 0,
+              amount: clientRate,
+              profitAmount: 0,
             }
           : it
       )

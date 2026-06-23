@@ -113,10 +113,7 @@ export const getVendorComputedTotal = (item: QuotationLineItem): number => {
 export const getClientComputedTotal = (item: QuotationLineItem): number => {
   const area = parseAreaFromSpecs(item.size || "");
   const multiplier = area > 0 ? area : 1;
-  const amount = item.amount || 0;
-  const profitAmount = item.profitAmount || 0;
-
-  return (amount + profitAmount) * (item.quantity || 1) * multiplier;
+  return (item.amount || 0) * (item.quantity || 1) * multiplier;
 };
 
 // Deprecated: defaults to client total so existing components don't break
