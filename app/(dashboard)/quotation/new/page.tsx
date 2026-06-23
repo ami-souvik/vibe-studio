@@ -833,7 +833,10 @@ export default function NewQuotationPage() {
                     {/* Total */}
                     <td className="px-4 py-3 text-right">
                       <span className="text-sm font-black font-mono text-[#F0F2FA]">
-                        Rs.{getClientComputedTotal(item).toLocaleString()}
+                        Rs.
+                        {getClientComputedTotal(item).toLocaleString(undefined, {
+                          maximumFractionDigits: 2,
+                        })}
                       </span>
                     </td>
                     {/* Actions */}
@@ -879,7 +882,7 @@ export default function NewQuotationPage() {
                   Rs.
                   {activeItems
                     .reduce((s, it) => s + getClientComputedTotal(it), 0)
-                    .toLocaleString()}
+                    .toLocaleString(undefined, { maximumFractionDigits: 2 })}
                 </span>
               </span>
             )}
@@ -966,7 +969,7 @@ export default function NewQuotationPage() {
               Subtotal
             </span>
             <span className="text-sm font-black font-mono text-[#F0F2FA]">
-              Rs.{subtotal.toLocaleString()}
+              Rs.{subtotal.toLocaleString(undefined, { maximumFractionDigits: 2 })}
             </span>
           </div>
 
@@ -999,7 +1002,7 @@ export default function NewQuotationPage() {
                 Final Price
               </p>
               <p className="text-2xl font-black font-mono tracking-tighter text-[#F0F2FA] leading-tight">
-                Rs.{finalPrice.toLocaleString()}
+                Rs.{finalPrice.toLocaleString(undefined, { maximumFractionDigits: 2 })}
               </p>
             </div>
             <div className="h-10 w-px bg-[#2A2D3E]" />

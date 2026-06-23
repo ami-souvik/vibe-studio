@@ -602,17 +602,20 @@ export const QuotationDocument = ({
               <Text style={[styles.totalLabel, { flex: 1, textAlign: "right", marginRight: 10 }]}>
                 TOTAL
               </Text>
-              <View style={[styles.totalAmountText, { flexDirection: "row", gap: 10 }]}>
-                <Text>Rs.</Text>
-                <Text style={{ flex: 1 }}>
-                  {items
-                    .reduce((sum, item) => sum + calculateTotal(item), 0)
-                    .toLocaleString(undefined, {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}
-                </Text>
-              </View>
+              <Text
+                style={[
+                  styles.totalAmountText,
+                  { backgroundColor: "transparent", minWidth: 120, textAlign: "right" },
+                ]}
+              >
+                Rs.{" "}
+                {items
+                  .reduce((sum, item) => sum + calculateTotal(item), 0)
+                  .toLocaleString(undefined, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
+              </Text>
             </View>
           </View>
         ))}
