@@ -106,12 +106,17 @@ export interface Project {
   documents?: DocumentItem[];
 }
 
+// CatalogItem is now an alias for the master PriceListItem.
+// Import PriceListItem from @/lib/prices for full type; this is kept for legacy compatibility.
 export interface CatalogItem {
   id: string;
-  category: string;
+  category: string; // WorkCategory value
   item: string;
-  details: string;
-  defaultUnitPrice?: number;
+  description?: string;
+  unit?: string; // UnitType value
+  baseRate?: number;
+  materialRates?: Record<string, number>;
+  profitMargin?: number;
   isComplimentary?: boolean;
 }
 

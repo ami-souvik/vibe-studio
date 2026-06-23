@@ -202,7 +202,7 @@ export default function QuotationDetailPage() {
                 viewType={viewType}
               />
             }
-            fileName={`Quotation_${quotation.id}.pdf`}
+            fileName={`Quotation_${(lead?.name || project?.name || "Client").replace(/[^a-zA-Z0-9]/g, "_").replace(/_+/g, "_")}_E-${String(id).slice(-6).toUpperCase()}.pdf`}
           >
             {({ loading }) => (
               <Button

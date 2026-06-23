@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -14,7 +14,12 @@ import {
   MapPin,
   ClipboardList,
   Building2,
-  Zap,
+  Command,
+  Plus,
+  Wrench,
+  MessageSquare,
+  ChevronDown,
+  ChevronRight,
 } from "lucide-react";
 import { cn } from "shared";
 import { signOut, useSession } from "next-auth/react";
@@ -37,7 +42,6 @@ function SidebarItem({ href, icon: Icon, label, active }: SidebarItemProps) {
           : "text-[#9498B8] hover:bg-[#212436] hover:text-[#F0F2FA]"
       )}
     >
-      {/* Active indicator bar */}
       {active && (
         <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-6 bg-[var(--accent-default)] rounded-r-full" />
       )}
@@ -50,6 +54,165 @@ function SidebarItem({ href, icon: Icon, label, active }: SidebarItemProps) {
       />
       <span className="text-xs font-bold uppercase tracking-[0.08em]">{label}</span>
     </Link>
+  );
+}
+
+interface ChatSession {
+  id: string;
+  title: string;
+  createdAt: string;
+  lastMessageAt: string;
+}
+
+function AssistantSection() {
+  const pathname = usePathname();
+  const [sessions, setSessions] = useState<ChatSession[]>([]);
+  const [expanded, setExpanded] = useState(true);
+  const [creating, setCreating] = useState(false);
+  const isAssistantActive = pathname.startsWith("/assistant");
+
+  useEffect(() => {
+    fetch("/api/chat/sessions")
+      .then((r) => r.json())
+      .then((data) => {
+        if (Array.isArray(data)) setSessions(data.slice(0, 7));
+      })
+      .catch(() => {});
+  }, [pathname]); // Refresh sessions when navigating
+
+  const handleNewChat = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (creating) return;
+    setCreating(true);
+    try {
+      // If the most recent session is still untouched (title === "New Chat"),
+      // navigate to it instead of creating a duplicate blank session.
+      if (sessions.length > 0 && sessions[0].title === "New Chat") {
+        window.location.href = `/assistant?session=${sessions[0].id}`;
+        return;
+      }
+      const res = await fetch("/api/chat/sessions", { method: "POST" });
+      const data = await res.json();
+      window.location.href = `/assistant?session=${data.id}`;
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  return (
+    <div>
+      {/* Section header */}
+      <button
+        onClick={() => setExpanded((v) => !v)}
+        className="w-full flex items-center justify-between px-3 py-1.5 group"
+      >
+        <div className="flex items-center gap-2">
+          <Command
+            className={cn("w-3 h-3", isAssistantActive ? "text-[#F05722]" : "text-[#5C6080]")}
+          />
+          <span
+            className={cn(
+              "text-[9px] font-black uppercase tracking-[0.2em]",
+              isAssistantActive ? "text-[#F05722]" : "text-[#5C6080]"
+            )}
+          >
+            Atelier Assistant
+          </span>
+        </div>
+        {expanded ? (
+          <ChevronDown className="w-3 h-3 text-[#5C6080]" />
+        ) : (
+          <ChevronRight className="w-3 h-3 text-[#5C6080]" />
+        )}
+      </button>
+
+      {expanded && (
+        <div className="space-y-0.5 mt-1">
+          {/* New Chat button */}
+          <button
+            onClick={handleNewChat}
+            disabled={creating}
+            className={cn(
+              "w-full relative flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-150 group",
+              "text-[#9498B8] hover:bg-[#212436] hover:text-[#F0F2FA]",
+              creating && "opacity-60 cursor-not-allowed"
+            )}
+          >
+            <Plus
+              className="w-[16px] h-[16px] shrink-0 text-[#5C6080] group-hover:text-[#F05722]"
+              strokeWidth={1.5}
+            />
+            <span className="text-xs font-bold uppercase tracking-[0.08em]">New Chat</span>
+          </button>
+
+          {/* Tools link */}
+          <Link
+            href="/assistant/tools"
+            className={cn(
+              "relative flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-150 group",
+              pathname === "/assistant/tools"
+                ? "bg-[#212436] text-[#F0F2FA]"
+                : "text-[#9498B8] hover:bg-[#212436] hover:text-[#F0F2FA]"
+            )}
+          >
+            {pathname === "/assistant/tools" && (
+              <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-6 bg-[var(--accent-default)] rounded-r-full" />
+            )}
+            <Wrench
+              className={cn(
+                "w-[16px] h-[16px] shrink-0",
+                pathname === "/assistant/tools"
+                  ? "text-[#F0F2FA]"
+                  : "text-[#5C6080] group-hover:text-[#9498B8]"
+              )}
+              strokeWidth={pathname === "/assistant/tools" ? 2 : 1.5}
+            />
+            <span className="text-xs font-bold uppercase tracking-[0.08em]">Agent Tools</span>
+          </Link>
+
+          {/* Session list */}
+          {sessions.length > 0 && (
+            <div className="pt-1 pb-0.5">
+              <p className="px-3 mb-1 text-[8px] font-black uppercase tracking-[0.2em] text-[#3A3D50]">
+                Recent
+              </p>
+              {sessions.map((sess) => {
+                const isActive =
+                  pathname === "/assistant" &&
+                  typeof window !== "undefined" &&
+                  new URLSearchParams(window.location.search).get("session") === sess.id;
+                return (
+                  <Link
+                    key={sess.id}
+                    href={`/assistant?session=${sess.id}`}
+                    className={cn(
+                      "relative flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all duration-150 group",
+                      isActive
+                        ? "bg-[#212436] text-[#F0F2FA]"
+                        : "text-[#9498B8] hover:bg-[#212436] hover:text-[#F0F2FA]"
+                    )}
+                  >
+                    {isActive && (
+                      <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 bg-[var(--accent-default)] rounded-r-full" />
+                    )}
+                    <MessageSquare
+                      className={cn(
+                        "w-3 h-3 shrink-0",
+                        isActive ? "text-[#9498B8]" : "text-[#3A3D50] group-hover:text-[#5C6080]"
+                      )}
+                      strokeWidth={1.5}
+                    />
+                    <span className="text-[11px] font-medium truncate leading-tight">
+                      {sess.title}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -69,7 +232,6 @@ export function DashboardSidebar() {
   ];
 
   const adminNavItems = [
-    { label: "Tools", icon: Zap, href: "/tools" },
     { label: "Vendors", icon: Package, href: "/vendors" },
     { label: "Inventory", icon: LayoutGrid, href: "/inventory" },
     { label: "Master List", icon: Package, href: "/master-list" },
@@ -141,11 +303,15 @@ export function DashboardSidebar() {
             ))}
           </>
         )}
+
+        {/* Atelier Assistant section */}
+        <div className="pt-4">
+          <AssistantSection />
+        </div>
       </nav>
 
       {/* Footer */}
       <div className="shrink-0 p-3 border-t border-[#2A2D3E] space-y-1">
-        {/* User chip */}
         <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#212436] transition-all group cursor-pointer">
           <div className="w-7 h-7 rounded-full bg-[#212436] border border-[#363A52] flex items-center justify-center shrink-0">
             <span className="text-[10px] font-bold text-[#9498B8]">{userInitials}</span>

@@ -20,11 +20,18 @@ import {
   X,
   Calendar,
 } from "lucide-react";
-import { INITIAL_PRICE_LIST, PriceListItem } from "@/lib/prices";
+import {
+  INITIAL_PRICE_LIST,
+  PriceListItem,
+  MATERIAL_GRADES,
+  UNIT_LABELS,
+  getDisplayRate,
+  getRateForMaterial,
+} from "@/lib/prices";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { PageContainer } from "@/components/dashboard/page-container";
-import { getClientComputedTotal } from "@/lib/quotation-utils";
+import { getClientComputedTotal, parseSpecsToFtIn } from "@/lib/quotation-utils";
 import { QuotationPreviewDialog } from "@/components/quotations/quotation-preview-dialog";
 import {
   Dialog,
@@ -92,7 +99,9 @@ function ItemNameInput({
                   {item.item}
                 </p>
                 <p className="text-[9px] text-[#5C6080] font-bold uppercase tracking-widest mt-0.5">
-                  {item.type.replace("_", " ")} · Rs.{item.rates.MR || item.rates.FIXED || 0}
+                  {UNIT_LABELS[item.unit as keyof typeof UNIT_LABELS] || item.unit} · ₹
+                  {getDisplayRate(item).toLocaleString("en-IN")}
+                  {item.materialRates ? " (MR Ply)" : ""}
                 </p>
               </div>
               <Plus className="w-3.5 h-3.5 text-[#F05722] opacity-0 group-hover:opacity-100" />
@@ -242,12 +251,15 @@ export default function NewQuotationPage() {
       prev.map((item) => {
         if (item.id !== id) return item;
         const updated = { ...item, ...updates };
-        if (updates.material || (updates.item && priceList.find((p) => p.item === updates.item))) {
+        // Re-calculate rate when material grade changes for a master-list item
+        if (updates.material !== undefined) {
           const master = priceList.find((p) => p.item === updated.item);
-          if (master) {
-            const mat = (updated.material || "MR") as keyof typeof master.rates;
-            updated.amount = master.rates[mat] || master.rates.FIXED || 0;
-            if (updates.item) updated.profitAmount = master.profitAmount || 0;
+          if (master?.materialRates) {
+            const vendorRate = getRateForMaterial(master, updates.material);
+            updated.amount = master.profitMargin
+              ? Math.round(vendorRate * (1 + master.profitMargin / 100))
+              : vendorRate;
+            updated.profitAmount = 0;
           }
         }
         return updated;
@@ -260,15 +272,22 @@ export default function NewQuotationPage() {
   };
 
   const selectMasterForItem = (id: string, master: PriceListItem) => {
+    // Default to MR_PLY for carpentry items, otherwise use baseRate
+    const defaultGrade = master.materialRates ? "MR_PLY" : undefined;
+    const vendorRate = getRateForMaterial(master, defaultGrade);
+    // Bake profit margin into amount so the displayed rate is the client-facing rate
+    const clientRate = master.profitMargin
+      ? Math.round(vendorRate * (1 + master.profitMargin / 100))
+      : vendorRate;
     setLineItems((prev) =>
       prev.map((it) =>
         it.id === id
           ? {
               ...it,
               item: master.item,
-              material: "MR",
-              amount: master.rates.MR || master.rates.FIXED || 0,
-              profitAmount: master.profitAmount || 0,
+              material: defaultGrade || "",
+              amount: clientRate,
+              profitAmount: 0,
             }
           : it
       )
@@ -699,19 +718,22 @@ export default function NewQuotationPage() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-[#2A2D3E] bg-[#13161F]">
-                  <th className="px-6 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[40%]">
+                  <th className="px-6 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[32%]">
                     Item Description
                   </th>
-                  <th className="px-4 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[12%]">
+                  <th className="px-4 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[10%]">
                     Material
                   </th>
-                  <th className="px-4 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[10%] text-center">
+                  <th className="px-4 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[13%]">
+                    Size (L×W)
+                  </th>
+                  <th className="px-4 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[8%] text-center">
                     Qty
                   </th>
-                  <th className="px-4 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[14%] text-right">
+                  <th className="px-4 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[12%] text-right">
                     Unit Rate
                   </th>
-                  <th className="px-4 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[14%] text-right">
+                  <th className="px-4 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[12%] text-right">
                     Total
                   </th>
                   <th className="w-[10%]" />
@@ -729,15 +751,50 @@ export default function NewQuotationPage() {
                         onSelectMaster={(master) => selectMasterForItem(item.id, master)}
                       />
                     </td>
-                    {/* Material */}
+                    {/* Material — dropdown if from master list, free text otherwise */}
                     <td className="px-4 py-3">
-                      <input
-                        value={item.material || ""}
-                        onChange={(e) => updateItem(item.id, { material: e.target.value })}
-                        className="w-full bg-transparent border-none text-xs font-black uppercase text-[#9498B8] placeholder:text-[#3A3D52] focus:outline-none"
-                        placeholder="MR"
-                        list="material-options"
-                      />
+                      {priceList.find((p) => p.item === item.item)?.materialRates ? (
+                        <select
+                          value={item.material || "MR_PLY"}
+                          onChange={(e) => updateItem(item.id, { material: e.target.value })}
+                          className="w-full bg-transparent border-none text-xs font-black uppercase text-[#9498B8] focus:outline-none cursor-pointer"
+                        >
+                          {MATERIAL_GRADES.map((g) => (
+                            <option key={g.value} value={g.value} className="bg-[#1A1D2B]">
+                              {g.shortLabel}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input
+                          value={item.material || ""}
+                          onChange={(e) => updateItem(item.id, { material: e.target.value })}
+                          className="w-full bg-transparent border-none text-xs font-black uppercase text-[#9498B8] placeholder:text-[#3A3D52] focus:outline-none"
+                          placeholder="Material"
+                        />
+                      )}
+                    </td>
+                    {/* Size / Dimensions */}
+                    <td className="px-4 py-3">
+                      {(() => {
+                        const { area, preview } = parseSpecsToFtIn(item.size || "");
+                        const hasArea = item.size && area > 1;
+                        return (
+                          <div className="flex flex-col gap-0.5">
+                            <input
+                              value={item.size || ""}
+                              onChange={(e) => updateItem(item.id, { size: e.target.value })}
+                              className="w-full bg-transparent border-none text-xs font-mono font-black text-[#F0F2FA] placeholder:text-[#3A3D52] focus:outline-none"
+                              placeholder="e.g. 10x12"
+                            />
+                            {hasArea && (
+                              <span className="text-[9px] text-[#5C6080] font-bold leading-none">
+                                {preview} · {area.toFixed(1)} sqft
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })()}
                     </td>
                     {/* Qty */}
                     <td className="px-4 py-3">
