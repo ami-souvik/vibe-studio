@@ -259,8 +259,9 @@ const styles = StyleSheet.create({
   totalAmountText: {
     fontSize: 10,
     fontWeight: "bold",
-    backgroundColor: "#f3f4f6",
     textAlign: "right",
+    flexDirection: "row",
+    justifyContent: "flex-end",
   },
   footerSection: {
     marginTop: 60,
@@ -513,29 +514,27 @@ export const QuotationDocument = ({
               { marginTop: 12, paddingTop: 8, borderTopColor: "#E2E8F0", borderTop: 0.5 },
             ]}
           >
-            <Text style={[styles.totalLabel, { fontSize: 9, color: "#6B7280" }]}>SUBTOTAL</Text>
-            <Text
-              style={[
-                styles.totalAmountText,
-                { fontSize: 10, backgroundColor: "transparent", color: "#6B7280" },
-              ]}
-            >
-              {subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+            <Text style={[styles.totalLabel, { flex: 1, fontSize: 9, color: "#6B7280" }]}>
+              SUBTOTAL
+            </Text>
+            <Text style={[styles.totalAmountText, { flex: 1, fontSize: 10, color: "#6B7280" }]}>
+              {subtotal.toLocaleString(undefined, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}
             </Text>
           </View>
 
           {displayDiscount > 0 && (
             <View style={[styles.summaryRow, { paddingTop: 4 }]}>
-              <Text style={[styles.totalLabel, { fontSize: 9, color: "#DC2626" }]}>
+              <Text style={[styles.totalLabel, { flex: 1, fontSize: 9, color: "#DC2626" }]}>
                 DISCOUNT (-)
               </Text>
-              <Text
-                style={[
-                  styles.totalAmountText,
-                  { fontSize: 10, backgroundColor: "transparent", color: "#DC2626" },
-                ]}
-              >
-                {displayDiscount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+              <Text style={[styles.totalAmountText, { flex: 1, fontSize: 10, color: "#DC2626" }]}>
+                {displayDiscount.toLocaleString(undefined, {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}
               </Text>
             </View>
           )}
@@ -546,12 +545,11 @@ export const QuotationDocument = ({
               { marginTop: 8, borderTop: 1, paddingTop: 10, borderTopColor: "#111827" },
             ]}
           >
-            <Text style={[styles.totalLabel, { fontSize: 12 }]}>GRAND TOTAL</Text>
-            <Text
-              style={[styles.totalAmountText, { fontSize: 14, backgroundColor: "transparent" }]}
-            >
+            <Text style={[styles.totalLabel, { flex: 1, fontSize: 12 }]}>GRAND TOTAL</Text>
+            <Text style={[styles.totalAmountText, { flex: 1, fontSize: 14 }]}>
               {displayFinalPrice.toLocaleString(undefined, {
                 minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
               })}
             </Text>
           </View>
@@ -593,19 +591,30 @@ export const QuotationDocument = ({
                   <Text
                     style={[styles.tdValue, styles.colTotal, { marginTop: 2, fontWeight: "bold" }]}
                   >
-                    ₹{calculateTotal(item).toLocaleString()}
+                    ₹{calculateTotal(item).toLocaleString(undefined, { maximumFractionDigits: 2 })}
                   </Text>
                 </View>
               ))}
             </View>
-            <View style={styles.summaryRow}>
-              <Text style={[styles.totalLabel, { flex: 1, textAlign: "right", marginRight: 10 }]}>
+            <View
+              style={{
+                flexDirection: "row",
+                paddingVertical: 6,
+                marginTop: 2,
+              }}
+            >
+              <Text
+                style={[
+                  styles.totalLabel,
+                  { flex: 3 + 1.5 + 0.6, textAlign: "right", paddingRight: 8 },
+                ]}
+              >
                 TOTAL
               </Text>
               <Text
                 style={[
-                  styles.totalAmountText,
-                  { backgroundColor: "transparent", minWidth: 120, textAlign: "right" },
+                  styles.totalLabel,
+                  { flex: 1.2, textAlign: "right", paddingRight: 10, fontSize: 10 },
                 ]}
               >
                 Rs.{" "}
@@ -624,18 +633,8 @@ export const QuotationDocument = ({
           <View style={[styles.summaryBox, { width: 300 }]}>
             {viewType === "CLIENT" && displayDiscount > 0 && (
               <View style={[styles.summaryRow, { marginTop: 20 }]}>
-                <Text style={[styles.totalLabel, { fontSize: 9 }]}>DISCOUNT (-)</Text>
-                <Text
-                  style={[
-                    styles.totalAmountText,
-                    {
-                      backgroundColor: "transparent",
-                      fontSize: 10,
-                      minWidth: 100,
-                      textAlign: "right",
-                    },
-                  ]}
-                >
+                <Text style={[styles.totalLabel, { flex: 1, fontSize: 9 }]}>DISCOUNT (-)</Text>
+                <Text style={[styles.totalAmountText, { flex: 1, fontSize: 10 }]}>
                   Rs.{" "}
                   {displayDiscount.toLocaleString(undefined, {
                     minimumFractionDigits: 2,
@@ -650,18 +649,8 @@ export const QuotationDocument = ({
                 { borderTopWidth: 1, borderTopColor: "#111827", marginTop: 4, paddingTop: 8 },
               ]}
             >
-              <Text style={[styles.totalLabel, { fontSize: 12 }]}>GRAND TOTAL</Text>
-              <Text
-                style={[
-                  styles.totalAmountText,
-                  {
-                    backgroundColor: "transparent",
-                    fontSize: 14,
-                    minWidth: 120,
-                    textAlign: "right",
-                  },
-                ]}
-              >
+              <Text style={[styles.totalLabel, { flex: 1, fontSize: 12 }]}>GRAND TOTAL</Text>
+              <Text style={[styles.totalAmountText, { flex: 1, fontSize: 14 }]}>
                 Rs.{" "}
                 {displayFinalPrice.toLocaleString(undefined, {
                   minimumFractionDigits: 2,
