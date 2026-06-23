@@ -520,10 +520,7 @@ export const QuotationDocument = ({
                 { fontSize: 10, backgroundColor: "transparent", color: "#6B7280" },
               ]}
             >
-              {Object.values(groupedItems)
-                .flat()
-                .reduce((sum, item) => sum + calculateTotal(item), 0)
-                .toLocaleString(undefined, { minimumFractionDigits: 2 })}
+              {subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}
             </Text>
           </View>
 
@@ -621,41 +618,53 @@ export const QuotationDocument = ({
         ))}
 
         <View style={styles.summary}>
-          <View style={styles.summaryBox}>
-            {viewType === "CLIENT" && (
+          <View style={[styles.summaryBox, { width: 300 }]}>
+            {viewType === "CLIENT" && displayDiscount > 0 && (
               <View style={[styles.summaryRow, { marginTop: 20 }]}>
-                <Text style={[styles.totalLabel, { flex: 1, textAlign: "right", marginRight: 10 }]}>
-                  DISCOUNT (-)
-                </Text>
-                <View style={[styles.totalAmountText, { flexDirection: "row", gap: 10 }]}>
-                  <Text>Rs.</Text>
-                  <Text style={{ flex: 1 }}>
-                    {displayDiscount.toLocaleString(undefined, {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}
-                  </Text>
-                </View>
-              </View>
-            )}
-            <View style={styles.summaryRow}>
-              <Text style={[styles.totalLabel, { flex: 1, textAlign: "right", marginRight: 10 }]}>
-                GRAND TOTAL
-              </Text>
-              <View
-                style={[
-                  styles.totalAmountText,
-                  { flexDirection: "row", gap: 10, backgroundColor: "#e5e7eb" },
-                ]}
-              >
-                <Text>Rs.</Text>
-                <Text style={{ flex: 1 }}>
-                  {displayFinalPrice.toLocaleString(undefined, {
+                <Text style={[styles.totalLabel, { fontSize: 9 }]}>DISCOUNT (-)</Text>
+                <Text
+                  style={[
+                    styles.totalAmountText,
+                    {
+                      backgroundColor: "transparent",
+                      fontSize: 10,
+                      minWidth: 100,
+                      textAlign: "right",
+                    },
+                  ]}
+                >
+                  Rs.{" "}
+                  {displayDiscount.toLocaleString(undefined, {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2,
                   })}
                 </Text>
               </View>
+            )}
+            <View
+              style={[
+                styles.summaryRow,
+                { borderTopWidth: 1, borderTopColor: "#111827", marginTop: 4, paddingTop: 8 },
+              ]}
+            >
+              <Text style={[styles.totalLabel, { fontSize: 12 }]}>GRAND TOTAL</Text>
+              <Text
+                style={[
+                  styles.totalAmountText,
+                  {
+                    backgroundColor: "transparent",
+                    fontSize: 14,
+                    minWidth: 120,
+                    textAlign: "right",
+                  },
+                ]}
+              >
+                Rs.{" "}
+                {displayFinalPrice.toLocaleString(undefined, {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}
+              </Text>
             </View>
           </View>
         </View>
