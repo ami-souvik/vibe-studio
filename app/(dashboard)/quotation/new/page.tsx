@@ -31,7 +31,7 @@ import {
 import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { PageContainer } from "@/components/dashboard/page-container";
-import { getClientComputedTotal } from "@/lib/quotation-utils";
+import { getClientComputedTotal, parseSpecsToFtIn } from "@/lib/quotation-utils";
 import { QuotationPreviewDialog } from "@/components/quotations/quotation-preview-dialog";
 import {
   Dialog,
@@ -718,19 +718,22 @@ export default function NewQuotationPage() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-[#2A2D3E] bg-[#13161F]">
-                  <th className="px-6 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[40%]">
+                  <th className="px-6 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[32%]">
                     Item Description
                   </th>
-                  <th className="px-4 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[12%]">
+                  <th className="px-4 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[10%]">
                     Material
                   </th>
-                  <th className="px-4 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[10%] text-center">
+                  <th className="px-4 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[13%]">
+                    Size (L×W)
+                  </th>
+                  <th className="px-4 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[8%] text-center">
                     Qty
                   </th>
-                  <th className="px-4 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[14%] text-right">
+                  <th className="px-4 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[12%] text-right">
                     Unit Rate
                   </th>
-                  <th className="px-4 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[14%] text-right">
+                  <th className="px-4 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[12%] text-right">
                     Total
                   </th>
                   <th className="w-[10%]" />
@@ -770,6 +773,28 @@ export default function NewQuotationPage() {
                           placeholder="Material"
                         />
                       )}
+                    </td>
+                    {/* Size / Dimensions */}
+                    <td className="px-4 py-3">
+                      {(() => {
+                        const { area, preview } = parseSpecsToFtIn(item.size || "");
+                        const hasArea = item.size && area > 1;
+                        return (
+                          <div className="flex flex-col gap-0.5">
+                            <input
+                              value={item.size || ""}
+                              onChange={(e) => updateItem(item.id, { size: e.target.value })}
+                              className="w-full bg-transparent border-none text-xs font-mono font-black text-[#F0F2FA] placeholder:text-[#3A3D52] focus:outline-none"
+                              placeholder="e.g. 10x12"
+                            />
+                            {hasArea && (
+                              <span className="text-[9px] text-[#5C6080] font-bold leading-none">
+                                {preview} · {area.toFixed(1)} sqft
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })()}
                     </td>
                     {/* Qty */}
                     <td className="px-4 py-3">
