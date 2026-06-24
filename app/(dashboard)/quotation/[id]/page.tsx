@@ -4,13 +4,11 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Quotation, Project, Lead, SiteVisitDraft } from "@/types";
 import { ArrowLeft, Loader2, FileText } from "lucide-react";
-import { DetailPageSkeleton } from "@/components/ui/skeleton";
+import { QuotationDetailSkeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { PDFDownloadLink, PDFViewer } from "@react-pdf/renderer";
 
-import { Button } from "shared";
-import { PageContainer } from "@/components/dashboard/page-container";
-import { PageHeader } from "@/components/dashboard/page-header";
+import { Button, PageLayout } from "shared";
 import {
   Select,
   SelectContent,
@@ -31,6 +29,9 @@ export default function QuotationDetailPage() {
   const [loading, setLoading] = useState(true);
   const [viewType, setViewType] = useState<"CLIENT" | "VENDOR">("CLIENT");
   const [isUpdating, setIsUpdating] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => setIsMounted(true), []);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -72,7 +73,6 @@ export default function QuotationDetailPage() {
           }
         }
 
-        // Batch state updates to ensure PDF viewer only initializes once
         setQuotation(q);
         setProject(pData);
         setLead(lData);
@@ -111,87 +111,81 @@ export default function QuotationDetailPage() {
     }
   };
 
-  const [isMounted, setIsMounted] = useState(false);
-  useEffect(() => setIsMounted(true), []);
+  if (loading) return <QuotationDetailSkeleton />;
 
-  if (loading) return <DetailPageSkeleton />;
   if (!quotation)
     return (
-      <div className="p-20 text-center text-[#9498B8] font-bold uppercase tracking-widest">
-        Estimation document not found.
-      </div>
+      <PageLayout
+        title="Quotation Not Found"
+        description="Quotation"
+        actions={
+          <Button variant="outline" size="sm" onClick={() => router.push("/quotation")}>
+            <ArrowLeft className="size-4" /> Back
+          </Button>
+        }
+      >
+        <div className="flex items-center justify-center h-[40vh] text-[#9498B8] font-bold uppercase tracking-widest text-sm">
+          Estimation document not found.
+        </div>
+      </PageLayout>
     );
 
+  const clientName = lead?.name || project?.name || "Unknown Client";
+  const fileName = `Quotation_${clientName.replace(/[^a-zA-Z0-9]/g, "_").replace(/_+/g, "_")}_E-${String(id).slice(-6).toUpperCase()}.pdf`;
+
   return (
-    <PageContainer>
-      <div className="flex justify-between items-center no-print mb-6">
-        <Button
-          variant="ghost"
-          className="rounded-full gap-2 text-[#9498B8] hover:text-[#F0F2FA] group"
-          onClick={() => router.push("/quotation")}
-        >
-          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-          <span className="text-[10px] font-black uppercase tracking-widest">
-            Back to Quotations
-          </span>
-        </Button>
-        <div className="flex gap-4">
+    <PageLayout
+      title={
+        <div className="flex items-center gap-3 flex-wrap">
+          <span>{clientName}</span>
+          <span className="text-[#3A3D52] font-black">·</span>
+          <span className="text-[#9498B8] text-2xl md:text-3xl">v{quotation.version}</span>
           <StatusBadge
-            label="Finalized Quotation"
-            variant="zinc"
-            className="bg-[#212436] border-none"
+            label={quotation.status.replace("_", " ")}
+            variant={
+              quotation.status === "approved"
+                ? "green"
+                : quotation.status === "rejected"
+                  ? "red"
+                  : quotation.status === "draft"
+                    ? "blue"
+                    : quotation.status === "on_hold"
+                      ? "yellow"
+                      : "zinc"
+            }
           />
-
-          <div className="flex bg-[#1A1D2B] rounded-full p-1 border border-[#2A2D3E] mr-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setViewType("CLIENT")}
-              className={`rounded-full text-[10px] font-bold uppercase tracking-widest h-8 px-6 ${
-                viewType === "CLIENT" ? "bg-[#212436] text-[#F0F2FA]" : "text-[#9498B8]"
-              }`}
-            >
-              Client View
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setViewType("VENDOR")}
-              className={`rounded-full text-[10px] font-bold uppercase tracking-widest h-8 px-6 ${
-                viewType === "VENDOR" ? "bg-[#212436] text-[#F0F2FA]" : "text-[#9498B8]"
-              }`}
-            >
-              Vendor View
-            </Button>
-          </div>
         </div>
-      </div>
+      }
+      description={`Created on ${new Date(quotation.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}`}
+      actions={
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => router.push("/quotation")}>
+            <ArrowLeft className="size-4" /> Back
+          </Button>
 
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <PageHeader
-          title={
-            <div className="flex items-center gap-4">
-              <span className="text-[#F0F2FA]">Quotation v{quotation.version}.0</span>
-              <StatusBadge
-                label={quotation.status.replace("_", " ")}
-                variant={
-                  quotation.status === "approved"
-                    ? "green"
-                    : quotation.status === "rejected"
-                      ? "red"
-                      : quotation.status === "draft"
-                        ? "blue"
-                        : quotation.status === "on_hold"
-                          ? "yellow"
-                          : "zinc"
-                }
-              />
-            </div>
-          }
-          description={`Created on ${new Date(quotation.createdAt).toLocaleDateString()}`}
-        />
+          <div className="flex bg-[#1A1D2B] rounded-xl p-1 border border-[#2A2D3E]">
+            <button
+              onClick={() => setViewType("CLIENT")}
+              className={`text-[10px] font-black uppercase tracking-widest h-7 px-4 rounded-lg transition-colors ${
+                viewType === "CLIENT"
+                  ? "bg-[#212436] text-[#F0F2FA]"
+                  : "text-[#9498B8] hover:text-[#F0F2FA]"
+              }`}
+            >
+              Client
+            </button>
+            <button
+              onClick={() => setViewType("VENDOR")}
+              className={`text-[10px] font-black uppercase tracking-widest h-7 px-4 rounded-lg transition-colors ${
+                viewType === "VENDOR"
+                  ? "bg-[#212436] text-[#F0F2FA]"
+                  : "text-[#9498B8] hover:text-[#F0F2FA]"
+              }`}
+            >
+              Vendor
+            </button>
+          </div>
 
-        <div className="flex items-center gap-3">
           <PDFDownloadLink
             document={
               <QuotationDocument
@@ -202,59 +196,55 @@ export default function QuotationDetailPage() {
                 viewType={viewType}
               />
             }
-            fileName={`Quotation_${(lead?.name || project?.name || "Client").replace(/[^a-zA-Z0-9]/g, "_").replace(/_+/g, "_")}_E-${String(id).slice(-6).toUpperCase()}.pdf`}
+            fileName={fileName}
           >
-            {({ loading }) => (
-              <Button
-                variant="outline"
-                className="rounded-full font-bold uppercase gap-2 px-6 border-[#363A52]"
-                disabled={loading}
-              >
-                {loading ? (
-                  <Loader2 className="w-4 h-4 animate-spin text-[#9498B8]" />
+            {({ loading: pdfLoading }) => (
+              <Button variant="outline" size="sm" disabled={pdfLoading}>
+                {pdfLoading ? (
+                  <Loader2 className="size-4 animate-spin" />
                 ) : (
                   <>
-                    <FileText className="w-4 h-4" />
-                    Download {viewType} PDF
+                    <FileText className="size-4" />
+                    Download PDF
                   </>
                 )}
               </Button>
             )}
           </PDFDownloadLink>
 
-          <div className="w-[200px]">
-            <Select
-              disabled={isUpdating}
-              value={quotation.status}
-              onValueChange={handleStatusUpdate}
-            >
-              <SelectTrigger className="rounded-full bg-[#212436] border-[#363A52] text-[#F0F2FA] font-bold uppercase h-10 px-6 focus:ring-0">
-                <div className="flex items-center gap-2">
-                  <span className="text-[#9498B8] text-[10px] uppercase tracking-widest mr-1">
-                    Actions:
-                  </span>
-                  <SelectValue placeholder="Update Status" />
-                </div>
-              </SelectTrigger>
-              <SelectContent className="rounded-2xl border-[#2A2D3E] shadow-xl p-2">
-                <SelectItem value="approved" className="text-emerald-600 font-bold">
-                  Approve
-                </SelectItem>
-                <SelectItem value="rejected" className="text-red-600 font-bold">
-                  Reject
-                </SelectItem>
-                <SelectItem value="on_hold" className="text-amber-600 font-bold">
-                  On-Hold
-                </SelectItem>
-                <SelectItem value="discarded" className="text-[#9498B8] font-bold">
-                  Discard
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          <Select disabled={isUpdating} value={quotation.status} onValueChange={handleStatusUpdate}>
+            <SelectTrigger className="w-[140px] bg-[#212436] border-[#363A52] text-[#F0F2FA] font-bold text-xs h-9 px-3 focus:ring-0 rounded-xl">
+              {isUpdating ? (
+                <Loader2 className="size-3.5 animate-spin" />
+              ) : (
+                <SelectValue placeholder="Update Status" />
+              )}
+            </SelectTrigger>
+            <SelectContent className="rounded-2xl border-[#2A2D3E] shadow-xl p-2">
+              <SelectItem value="draft" className="text-blue-400 font-bold">
+                Draft
+              </SelectItem>
+              <SelectItem value="sent" className="text-[#F0F2FA] font-bold">
+                Sent
+              </SelectItem>
+              <SelectItem value="approved" className="text-emerald-400 font-bold">
+                Approved
+              </SelectItem>
+              <SelectItem value="rejected" className="text-red-400 font-bold">
+                Rejected
+              </SelectItem>
+              <SelectItem value="on_hold" className="text-amber-400 font-bold">
+                On Hold
+              </SelectItem>
+              <SelectItem value="discarded" className="text-[#9498B8] font-bold">
+                Discard
+              </SelectItem>
+            </SelectContent>
+          </Select>
         </div>
-      </div>
-      <div className="w-full h-[80vh] bg-slate-800 overflow-hidden border border-white/5 shadow-inner mt-4 rounded-[24px]">
+      }
+    >
+      <div className="w-full h-[80vh] bg-[#0D0F1A] overflow-hidden border border-[#2A2D3E] rounded-2xl shadow-inner">
         {isMounted && (
           <PDFViewer width="100%" height="100%" showToolbar={true} className="border-none">
             <QuotationDocument
@@ -267,6 +257,6 @@ export default function QuotationDetailPage() {
           </PDFViewer>
         )}
       </div>
-    </PageContainer>
+    </PageLayout>
   );
 }
