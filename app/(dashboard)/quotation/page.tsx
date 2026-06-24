@@ -20,7 +20,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { Quotation, Project } from "@/types";
+import { Quotation, Project, Lead } from "@/types";
 import { Plus, Search, FileText, Trash, Edit2, Copy, Loader2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
@@ -36,6 +36,7 @@ import { EmptyTable } from "@/components/layout/empty-table";
 export default function QuotationPage() {
   const [quotations, setQuotations] = useState<Quotation[]>([]);
   const [projects, setProjects] = useState<Record<string, string>>({});
+  const [leads, setLeads] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [isDeleting, setIsDeleting] = useState<string | null>(null);
@@ -50,13 +51,15 @@ export default function QuotationPage() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [quotesRes, projectsRes] = await Promise.all([
+        const [quotesRes, projectsRes, leadsRes] = await Promise.all([
           fetch("/api/quotation"),
           fetch("/api/projects"),
+          fetch("/api/leads"),
         ]);
 
         const quotesData = await quotesRes.json();
         const projectsData = await projectsRes.json();
+        const leadsData = await leadsRes.json();
 
         const projectMap: Record<string, string> = {};
         if (Array.isArray(projectsData)) {
@@ -65,8 +68,16 @@ export default function QuotationPage() {
           });
         }
 
+        const leadMap: Record<string, string> = {};
+        if (Array.isArray(leadsData)) {
+          leadsData.forEach((l: Lead) => {
+            leadMap[l.id] = l.name;
+          });
+        }
+
         setQuotations(quotesData);
         setProjects(projectMap);
+        setLeads(leadMap);
       } catch (e) {
         console.error(e);
       } finally {
@@ -144,12 +155,14 @@ export default function QuotationPage() {
     }
   };
 
+  const getClientName = (q: Quotation) =>
+    (q.projectId ? projects[q.projectId] : undefined) ||
+    (q.leadId ? leads[q.leadId] : undefined) ||
+    "Unknown Client";
+
   const filteredQuotations = quotations.filter((q) => {
-    const projectName = q.projectId ? (projects[q.projectId]?.toLowerCase() ?? "") : "";
-    return (
-      projectName.includes(search.toLowerCase()) ||
-      q.id.toLowerCase().includes(search.toLowerCase())
-    );
+    const name = getClientName(q).toLowerCase();
+    return name.includes(search.toLowerCase()) || q.id.toLowerCase().includes(search.toLowerCase());
   });
 
   return (
@@ -215,8 +228,7 @@ export default function QuotationPage() {
                           </div>
                           <div>
                             <div className="font-bold text-[#F0F2FA] leading-tight underline hover:text-zinc-600 transition-colors">
-                              {(quote.projectId ? projects[quote.projectId] : undefined) ||
-                                "Unknown Client"}
+                              {getClientName(quote)}
                             </div>
                             <div className="text-[10px] text-[#9498B8] font-mono mt-0.5">
                               {quote.id.slice(0, 12).toUpperCase()}
@@ -309,7 +321,7 @@ export default function QuotationPage() {
           mobile={filteredQuotations.map((quote) => (
             <MobileCard
               key={quote.id}
-              title={(quote.projectId ? projects[quote.projectId] : undefined) || "Unknown Client"}
+              title={getClientName(quote)}
               subtitle={`Draft Projection v${quote.version}`}
               headerIcon={<FileText className="h-5 w-5 text-[#9498B8]" />}
               status={
@@ -399,9 +411,7 @@ export default function QuotationPage() {
                 Target Project
               </div>
               <div className="font-bold text-[#F0F2FA]">
-                {activeAction?.quote.projectId
-                  ? projects[activeAction.quote.projectId]
-                  : "Unknown Client"}
+                {activeAction ? getClientName(activeAction.quote) : "Unknown Client"}
               </div>
             </div>
           </div>
