@@ -227,8 +227,19 @@ export default function QuotationPage() {
                             <FileText className="w-4 h-4" />
                           </div>
                           <div>
-                            <div className="font-bold text-[#F0F2FA] leading-tight underline hover:text-zinc-600 transition-colors">
-                              {getClientName(quote)}
+                            <div className="flex items-center gap-2">
+                              <div className="font-bold text-[#F0F2FA] leading-tight underline hover:text-zinc-600 transition-colors">
+                                {getClientName(quote)}
+                              </div>
+                              <span
+                                className={`text-[8px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded ${
+                                  quote.projectId
+                                    ? "bg-indigo-500/20 text-indigo-400"
+                                    : "bg-orange-500/20 text-orange-400"
+                                }`}
+                              >
+                                {quote.projectId ? "Project" : "Lead"}
+                              </span>
                             </div>
                             <div className="text-[10px] text-[#9498B8] font-mono mt-0.5">
                               {quote.id.slice(0, 12).toUpperCase()}
@@ -322,7 +333,7 @@ export default function QuotationPage() {
             <MobileCard
               key={quote.id}
               title={getClientName(quote)}
-              subtitle={`Draft Projection v${quote.version}`}
+              subtitle={`${quote.projectId ? "Project" : "Lead"} · v${quote.version}`}
               headerIcon={<FileText className="h-5 w-5 text-[#9498B8]" />}
               status={
                 <StatusBadge

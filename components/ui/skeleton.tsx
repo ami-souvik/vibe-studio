@@ -50,6 +50,30 @@ export function PageSkeleton({ cards = 1 }: { cards?: number }) {
   );
 }
 
+/** Skeleton for the quotation detail page: header + full-width PDF viewer */
+export function QuotationDetailSkeleton() {
+  return (
+    <div className="min-h-full bg-black font-sans">
+      <div className="h-[3px] w-full bg-[#F05722]" />
+      <div className="max-w-6xl mx-auto px-4 md:px-8 py-8 md:py-10">
+        <div className="flex flex-col md:flex-row md:justify-between md:items-end mb-8 pb-6 border-b border-[#2A2D3E] gap-4">
+          <div className="space-y-2">
+            <Skeleton className="h-3 w-44" />
+            <Skeleton className="h-10 w-80" />
+          </div>
+          <div className="flex gap-2">
+            <Skeleton className="h-9 w-16 rounded-xl" />
+            <Skeleton className="h-9 w-28 rounded-xl" />
+            <Skeleton className="h-9 w-32 rounded-xl" />
+            <Skeleton className="h-9 w-32 rounded-xl" />
+          </div>
+        </div>
+        <Skeleton className="w-full h-[80vh] rounded-2xl" />
+      </div>
+    </div>
+  );
+}
+
 /** Skeleton for a detail page: back button + header + content grid */
 export function DetailPageSkeleton() {
   return (

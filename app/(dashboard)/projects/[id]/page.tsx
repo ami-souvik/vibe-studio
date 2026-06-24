@@ -218,7 +218,7 @@ export default function ProjectDetailPage() {
   const approvedQuotes = quotations.filter((q) => q.status === "approved");
   const totalProjectValue = approvedQuotes.reduce((acc, q) => acc + (q.finalPrice || 0), 0);
   const totalVendorCost = approvedQuotes.reduce((acc, q) => {
-    return acc + (q.lineItems?.reduce((s, item) => s + item.amount * item.quantity, 0) || 0);
+    return acc + (q.lineItems?.reduce((s, item) => s + item.amount * (item.quantity || 1), 0) || 0);
   }, 0);
   const totalProfit = totalProjectValue - totalVendorCost;
   const daySequence = Math.max(
