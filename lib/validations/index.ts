@@ -132,7 +132,7 @@ const quotationLineItemSchema = z.object({
   size: z.string(),
   material: z.string().optional(),
   details: z.string().optional(),
-  quantity: z.number().min(0),
+  quantity: z.union([z.number().min(0), z.literal("")]),
   amount: z.number().min(0),
   profitAmount: z.number().optional(),
 });

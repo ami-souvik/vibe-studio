@@ -127,7 +127,7 @@ export interface QuotationLineItem {
   size: string;
   material?: string; // e.g. "MDF", "MR", "BWP_710"
   details?: string;
-  quantity: number;
+  quantity: number | "";
   amount: number; // vendor cost per unit
   profitAmount?: number;
 }
