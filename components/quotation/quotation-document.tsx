@@ -51,14 +51,10 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     fontFamily: "Outfit",
   },
-  header: {
+  section: {
     flexDirection: "row",
     justifyContent: "space-between",
-    paddingBottom: 20,
     marginBottom: 10,
-  },
-  logoSection: {
-    flexDirection: "column",
   },
   logoContainer: {
     flexDirection: "row",
@@ -95,6 +91,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
   },
   contactGrid: {
+    minWidth: 160,
     gap: 2,
   },
   contactItem: {
@@ -103,15 +100,16 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   contactLabel: {
-    fontSize: 7,
+    fontSize: 9,
     fontWeight: "bold",
     color: "#111827",
     textTransform: "uppercase",
-    width: 65,
+    width: 80,
   },
   contactText: {
-    fontSize: 7,
+    fontSize: 9,
     color: "#111827",
+    wordBreak: "break-all",
   },
   docInfo: {
     textAlign: "right",
@@ -139,30 +137,9 @@ const styles = StyleSheet.create({
     textTransform: "uppercase",
     letterSpacing: 1,
   },
-  customerInfoRow: {
-    flexDirection: "row",
-    marginBottom: 2,
-  },
-  customerInfoLabel: {
-    fontSize: 9,
-    width: 60,
-    fontWeight: "bold",
-    color: "#111827",
-  },
-  customerInfoText: {
-    fontSize: 9,
-    flex: 1,
-    color: "#111827",
-  },
   roomHeader: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    marginBottom: 2,
-  },
-  infoRow: {
-    flexDirection: "row",
-    justifyContent: "flex-end",
     gap: 6,
     marginBottom: 2,
   },
@@ -391,45 +368,44 @@ export const QuotationDocument = ({
     <Document>
       {/* Front Page / Summary Page */}
       <Page size="A4" style={styles.page}>
-        <View style={styles.header}>
-          <View style={styles.logoSection}>
-            <View style={styles.logoContainer}>
-              {/* eslint-disable-next-line jsx-a11y/alt-text */}
-              <Image src="/company_logo.png" style={styles.logoImage} />
-              <View>
-                <View style={styles.titleContainer}>
-                  <Text style={styles.titleReflect}>Reflect your</Text>
-                  <Text style={styles.titleVibe}>Vibe</Text>
-                </View>
-                <Text style={styles.subtitle}>Your Space. Your Aura.</Text>
+        <View style={styles.section}>
+          <View style={styles.logoContainer}>
+            {/* eslint-disable-next-line jsx-a11y/alt-text */}
+            <Image src="/company_logo.png" style={styles.logoImage} />
+            <View>
+              <View style={styles.titleContainer}>
+                <Text style={styles.titleReflect}>Reflect your</Text>
+                <Text style={styles.titleVibe}>Vibe</Text>
               </View>
+              <Text style={styles.subtitle}>Your Space. Your Aura.</Text>
             </View>
-
-            <View style={[styles.contactGrid, { marginTop: 20 }]}>
-              <View style={styles.contactItem}>
-                <Text style={styles.contactLabel}>ADDRESS:</Text>
-                <Text style={styles.contactText}>110, B. M. Banerjee Road. Kolkata - 700056</Text>
-              </View>
-              <View style={styles.contactItem}>
-                <Text style={styles.contactLabel}>WEBSITE:</Text>
-                <Text style={styles.contactText}>reflectyourvibe.in</Text>
-              </View>
-              <View style={styles.contactItem}>
-                <Text style={styles.contactLabel}>EMAIL:</Text>
-                <Text style={styles.contactText}>reflectyourvibe25@gmail.com</Text>
-              </View>
-              <View style={styles.contactItem}>
-                <Text style={styles.contactLabel}>CONTACT:</Text>
-                <Text style={styles.contactText}>9330038609 / 9038939375</Text>
-              </View>
-              <View style={styles.contactItem}>
-                <Text style={styles.contactLabel}>PREPARED BY:</Text>
-                <Text style={styles.contactText}>Saradindu Mazumder</Text>
-              </View>
+          </View>
+          <Text style={styles.badge}>QUOTATION</Text>
+        </View>
+        <View style={styles.section}>
+          <View style={styles.contactGrid}>
+            <View style={styles.contactItem}>
+              <Text style={styles.contactLabel}>ADDRESS:</Text>
+              <Text style={styles.contactText}>110, B. M. Banerjee Road. Kolkata - 700056</Text>
+            </View>
+            <View style={styles.contactItem}>
+              <Text style={styles.contactLabel}>WEBSITE:</Text>
+              <Text style={styles.contactText}>reflectyourvibe.in</Text>
+            </View>
+            <View style={styles.contactItem}>
+              <Text style={styles.contactLabel}>EMAIL:</Text>
+              <Text style={styles.contactText}>reflectyourvibe25@gmail.com</Text>
+            </View>
+            <View style={styles.contactItem}>
+              <Text style={styles.contactLabel}>CONTACT:</Text>
+              <Text style={styles.contactText}>9330038609 / 9038939375</Text>
+            </View>
+            <View style={styles.contactItem}>
+              <Text style={styles.contactLabel}>PREPARED BY:</Text>
+              <Text style={styles.contactText}>Saradindu Mazumder</Text>
             </View>
           </View>
           <View style={styles.contactGrid}>
-            <Text style={styles.badge}>QUOTATION</Text>
             {viewType === "VENDOR" && (
               <Text
                 style={[
@@ -440,7 +416,7 @@ export const QuotationDocument = ({
                 (VENDOR/CONTRACTOR COPY)
               </Text>
             )}
-            <View style={styles.infoRow}>
+            <View style={styles.contactItem}>
               <Text style={styles.contactLabel}>DOCUMENT ID:</Text>
               <Text style={styles.contactText}>E-{quotation.id.slice(-6).toUpperCase()}</Text>
             </View>
@@ -462,24 +438,24 @@ export const QuotationDocument = ({
           <Text style={styles.customerHeaderText}>CUSTOMER DETAILS</Text>
         </View>
 
-        <View style={{ marginBottom: 12 }}>
-          <View style={styles.customerInfoRow}>
-            <Text style={styles.customerInfoLabel}>Name:</Text>
-            <Text style={styles.customerInfoText}>{clientName}</Text>
+        <View style={[styles.contactGrid, { marginBottom: 12 }]}>
+          <View style={styles.contactItem}>
+            <Text style={styles.contactLabel}>Name:</Text>
+            <Text style={styles.contactText}>{clientName}</Text>
           </View>
-          <View style={styles.customerInfoRow}>
-            <Text style={styles.customerInfoLabel}>Address:</Text>
-            <Text style={styles.customerInfoText}>
+          <View style={styles.contactItem}>
+            <Text style={styles.contactLabel}>Address:</Text>
+            <Text style={styles.contactText}>
               {siteVisit?.propertyInfo?.location || lead?.location || ""}
             </Text>
           </View>
-          <View style={styles.customerInfoRow}>
-            <Text style={styles.customerInfoLabel}>Contact:</Text>
-            <Text style={styles.customerInfoText}>{lead?.phone || ""}</Text>
+          <View style={styles.contactItem}>
+            <Text style={styles.contactLabel}>Contact:</Text>
+            <Text style={styles.contactText}>{lead?.phone || ""}</Text>
           </View>
-          <View style={styles.customerInfoRow}>
-            <Text style={styles.customerInfoLabel}>Email:</Text>
-            <Text style={styles.customerInfoText}>{lead?.email || ""}</Text>
+          <View style={styles.contactItem}>
+            <Text style={styles.contactLabel}>Email:</Text>
+            <Text style={styles.contactText}>{lead?.email || ""}</Text>
           </View>
         </View>
 

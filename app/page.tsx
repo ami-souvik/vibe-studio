@@ -95,13 +95,6 @@ function NavBar() {
       <div className="flex items-center gap-3">
         <Link
           href="/leads"
-          className="hidden md:block px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.15em] border transition-colors hover:bg-white hover:text-black"
-          style={{ color: WHITE, borderColor: FAINT }}
-        >
-          Sign In
-        </Link>
-        <Link
-          href="/leads"
           className="px-4 py-1.5 text-xs font-black uppercase tracking-[0.15em] transition-all hover:opacity-90"
           style={{ background: ACCENT, color: WHITE }}
         >
@@ -494,7 +487,7 @@ function ProjectCard() {
       </div>
       <div className="p-5">
         <div className="flex items-center gap-0 mb-6">
-          {phases.map((p, i) => (
+          {phases.map((p) => (
             <div key={p.label} className="flex-1 flex flex-col items-center">
               <div
                 className="w-full h-0.5 mb-2"
