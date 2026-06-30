@@ -30,6 +30,7 @@ interface PreviewDialogProps {
   validUntil: string;
   materialDetails: QuotationMaterialDetail[];
   warrantyDetails: QuotationWarrantyDetail[];
+  orgConfig?: { termsConditions?: string; agreementText?: string } | null;
 }
 
 export function QuotationPreviewDialog({
@@ -45,6 +46,7 @@ export function QuotationPreviewDialog({
   validUntil,
   materialDetails,
   warrantyDetails,
+  orgConfig,
 }: PreviewDialogProps) {
   const [viewType, setViewType] = useState<"CLIENT" | "VENDOR">("CLIENT");
 
@@ -113,6 +115,7 @@ export function QuotationPreviewDialog({
                   lead={lead ?? null}
                   siteVisit={siteVisit ?? null}
                   viewType={viewType}
+                  orgConfig={orgConfig}
                 />
               }
               fileName={fileName}
@@ -143,14 +146,23 @@ export function QuotationPreviewDialog({
         </div>
 
         {/* PDF Viewer */}
-        <div className="flex-1 overflow-hidden rounded-b-2xl">
-          <PDFViewer width="100%" height="100%" showToolbar={false} className="border-none">
+        <div className="flex-1 bg-[#0D0F1A] rounded-b-2xl overflow-hidden">
+          <PDFViewer
+            style={{
+              width: "100%",
+              height: "100%",
+              border: "none",
+              backgroundColor: "transparent",
+            }}
+            showToolbar={false}
+          >
             <QuotationDocument
               quotation={quotation}
               project={project}
               lead={lead ?? null}
               siteVisit={siteVisit ?? null}
               viewType={viewType}
+              orgConfig={orgConfig}
             />
           </PDFViewer>
         </div>

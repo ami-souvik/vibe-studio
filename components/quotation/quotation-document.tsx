@@ -357,12 +357,14 @@ export const QuotationDocument = ({
   lead,
   siteVisit,
   viewType = "CLIENT",
+  orgConfig,
 }: {
   quotation: Quotation;
   project: Project | null;
   lead: Lead | null;
   siteVisit: SiteVisitDraft | null;
   viewType?: "CLIENT" | "VENDOR";
+  orgConfig?: { termsConditions?: string; agreementText?: string } | null;
 }) => {
   const clientName = lead?.name || project?.name || "N/A";
   const namePart = (lead?.name || project?.name || "C-").slice(0, 2).toUpperCase();
@@ -725,6 +727,54 @@ export const QuotationDocument = ({
                   <Text style={[styles.tdValue, { flex: 2.5, marginTop: 2 }]}>{row.condition}</Text>
                 </View>
               ))}
+            </View>
+          </View>
+        )}
+
+        {/* Terms and Conditions */}
+        {orgConfig?.termsConditions && (
+          <View wrap={false} style={{ marginBottom: 30 }}>
+            <View style={[styles.roomHeader, { marginBottom: 15 }]}>
+              <Text style={[styles.roomTitle, { fontSize: 10, letterSpacing: 1 }]}>
+                TERMS & CONDITIONS
+              </Text>
+            </View>
+            <View
+              style={{
+                padding: 15,
+                backgroundColor: "#f9fafb",
+                borderRadius: 4,
+                borderWidth: 1,
+                borderColor: "#E2E8F0",
+              }}
+            >
+              <Text style={{ fontSize: 9, color: "#4B5563", lineHeight: 1.6 }}>
+                {orgConfig.termsConditions}
+              </Text>
+            </View>
+          </View>
+        )}
+
+        {/* Service Agreement */}
+        {orgConfig?.agreementText && (
+          <View wrap={false} style={{ marginBottom: 30 }}>
+            <View style={[styles.roomHeader, { marginBottom: 15 }]}>
+              <Text style={[styles.roomTitle, { fontSize: 10, letterSpacing: 1 }]}>
+                SERVICE AGREEMENT
+              </Text>
+            </View>
+            <View
+              style={{
+                padding: 15,
+                backgroundColor: "#f9fafb",
+                borderRadius: 4,
+                borderWidth: 1,
+                borderColor: "#E2E8F0",
+              }}
+            >
+              <Text style={{ fontSize: 9, color: "#4B5563", lineHeight: 1.6 }}>
+                {orgConfig.agreementText}
+              </Text>
             </View>
           </View>
         )}

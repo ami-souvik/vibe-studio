@@ -155,6 +155,10 @@ export default function NewQuotationPage() {
   const [rooms, setRooms] = useState<string[]>(["LIVING ROOM"]);
   const [activeRoom, setActiveRoom] = useState("LIVING ROOM");
   const [priceList, setPriceList] = useState<PriceListItem[]>(INITIAL_PRICE_LIST);
+  const [orgConfig, setOrgConfig] = useState<{
+    termsConditions?: string;
+    agreementText?: string;
+  } | null>(null);
 
   useEffect(() => {
     setIsMounted(true);
@@ -163,14 +167,16 @@ export default function NewQuotationPage() {
   useEffect(() => {
     const load = async () => {
       try {
-        const [projRes, leadsRes, pricesRes] = await Promise.all([
+        const [projRes, leadsRes, pricesRes, orgRes] = await Promise.all([
           fetch("/api/projects").then((r) => r.json()),
           fetch("/api/leads").then((r) => r.json()),
           fetch("/api/prices").then((r) => r.json()),
+          fetch("/api/organization").then((r) => r.json()),
         ]);
         setProjects(projRes);
         setLeads(leadsRes);
         setPriceList(pricesRes);
+        setOrgConfig(orgRes);
       } catch (e) {
         console.error(e);
       }
@@ -961,6 +967,7 @@ export default function NewQuotationPage() {
           validUntil={validUntil}
           materialDetails={materialDetails}
           warrantyDetails={warrantyDetails}
+          orgConfig={orgConfig}
         />
       )}
 
