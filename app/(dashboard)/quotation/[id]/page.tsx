@@ -137,7 +137,9 @@ export default function QuotationDetailPage() {
     <PageLayout
       title={
         <div className="flex items-center gap-3 flex-wrap">
-          <span>{clientName}</span>
+          <h1 className="text-3xl md:text-4xl font-black tracking-[-0.03em] leading-none text-[#F0F2FA]">
+            {clientName}
+          </h1>
           <span className="text-[#3A3D52] font-black">·</span>
           <span className="text-[#9498B8] text-2xl md:text-3xl">v{quotation.version}</span>
           <StatusBadge
@@ -156,7 +158,7 @@ export default function QuotationDetailPage() {
           />
         </div>
       }
-      description={`Created on ${new Date(quotation.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}`}
+      description={`Recorded on ${new Date(quotation.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}`}
       actions={
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => router.push("/quotation")}>

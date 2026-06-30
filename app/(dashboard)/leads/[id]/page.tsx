@@ -262,7 +262,7 @@ export default function LeadDetailPage() {
 
       <PageLayout
         title={lead.name}
-        description={`Recorded on ${new Date(lead.createdAt || "").toLocaleDateString()}`}
+        description={`Recorded on ${new Date(lead.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}`}
         actions={
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={() => router.back()}>

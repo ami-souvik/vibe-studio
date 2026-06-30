@@ -248,12 +248,14 @@ export default function ProjectDetailPage() {
             className="flex items-center gap-3 group cursor-pointer"
             onClick={() => setIsEditingName(true)}
           >
-            {project.name}
+            <h1 className="text-3xl md:text-4xl font-black tracking-[-0.03em] leading-none text-[#F0F2FA]">
+              {project.name}
+            </h1>
             <Pencil className="size-4 text-[#5C6080] opacity-0 group-hover:opacity-100 transition-opacity" />
           </span>
         )
       }
-      description={`Created on ${new Date(project.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}`}
+      description={`Recorded on ${new Date(project.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}`}
       actions={
         <div className="flex flex-wrap gap-2">
           {isEditingName ? (
