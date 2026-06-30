@@ -298,6 +298,26 @@ const styles = StyleSheet.create({
     color: "#6B7280",
     textAlign: "center",
   },
+  materialDetailsSection: {
+    marginTop: 30,
+    borderTopWidth: 0.5,
+    borderTopColor: "#E2E8F0",
+    paddingTop: 15,
+  },
+  materialDetailsTitle: {
+    fontSize: 10,
+    fontWeight: "bold",
+    color: "#2e4a85",
+    textTransform: "uppercase",
+    letterSpacing: 2,
+    marginBottom: 8,
+  },
+  materialDetailsText: {
+    fontSize: 9,
+    color: "#4B5563",
+    lineHeight: 1.5,
+    marginBottom: 3,
+  },
 });
 
 const PageFooter = () => (
@@ -636,6 +656,78 @@ export const QuotationDocument = ({
             </View>
           </View>
         </View>
+      </Page>
+
+      <Page size="A4" style={styles.page}>
+        <LogoHeader />
+        <View style={[styles.roomHeader, { marginBottom: 30 }]}>
+          <Text style={styles.roomTitle}>STANDARD SPECIFICATIONS & WARRANTY</Text>
+          <View style={styles.line} />
+        </View>
+
+        {/* Material Details Table */}
+        {quotation.materialDetails && quotation.materialDetails.length > 0 && (
+          <View wrap={false} style={{ marginBottom: 30 }}>
+            <View style={[styles.roomHeader, { marginBottom: 15 }]}>
+              <Text style={[styles.roomTitle, { fontSize: 10, letterSpacing: 1 }]}>
+                MATERIAL DETAILS
+              </Text>
+            </View>
+            <View style={styles.table}>
+              <View style={styles.tableHeader}>
+                <Text style={[styles.th, { flex: 1 }]}>Sl.</Text>
+                <Text style={[styles.th, { flex: 4 }]}>Material</Text>
+                <Text style={[styles.th, { flex: 3 }]}>Quality</Text>
+                <Text style={[styles.th, { flex: 2.5 }]}>Company</Text>
+              </View>
+              {quotation.materialDetails.map((row, i) => (
+                <View key={i} style={styles.tableRow}>
+                  <Text style={[styles.tdValue, { flex: 1, marginTop: 2, fontWeight: "bold" }]}>
+                    {i + 1}
+                  </Text>
+                  <View style={{ flex: 4 }}>
+                    <Text style={styles.tdTitle}>{row.material}</Text>
+                  </View>
+                  <Text style={[styles.tdValue, { flex: 3, marginTop: 2 }]}>{row.quality}</Text>
+                  <Text style={[styles.tdValue, { flex: 2.5, marginTop: 2 }]}>{row.company}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        )}
+
+        {/* Warranty Details Table */}
+        {quotation.warrantyDetails && quotation.warrantyDetails.length > 0 && (
+          <View wrap={false} style={{ marginBottom: 30 }}>
+            <View style={[styles.roomHeader, { marginBottom: 15 }]}>
+              <Text style={[styles.roomTitle, { fontSize: 10, letterSpacing: 1 }]}>
+                WARRANTY DETAILS
+              </Text>
+            </View>
+            <View style={styles.table}>
+              <View style={styles.tableHeader}>
+                <Text style={[styles.th, { flex: 1 }]}>Sl.</Text>
+                <Text style={[styles.th, { flex: 4 }]}>Material</Text>
+                <Text style={[styles.th, { flex: 3 }]}>Warranty Period</Text>
+                <Text style={[styles.th, { flex: 2.5 }]}>Condition</Text>
+              </View>
+              {quotation.warrantyDetails.map((row, i) => (
+                <View key={i} style={styles.tableRow}>
+                  <Text style={[styles.tdValue, { flex: 1, marginTop: 2, fontWeight: "bold" }]}>
+                    {i + 1}
+                  </Text>
+                  <View style={{ flex: 4 }}>
+                    <Text style={styles.tdTitle}>{row.material}</Text>
+                  </View>
+                  <Text style={[styles.tdValue, { flex: 3, marginTop: 2 }]}>
+                    {row.warrantyPeriod}
+                  </Text>
+                  <Text style={[styles.tdValue, { flex: 2.5, marginTop: 2 }]}>{row.condition}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        )}
 
         <View style={{ flex: 1 }} />
         <View style={styles.closingSection}>

@@ -2,7 +2,15 @@
 
 import { useEffect, useState, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { QuotationLineItem, Project, Quotation, Lead, SiteVisitDraft } from "@/types";
+import {
+  QuotationLineItem,
+  Project,
+  Quotation,
+  Lead,
+  SiteVisitDraft,
+  QuotationMaterialDetail,
+  QuotationWarrantyDetail,
+} from "@/types";
 import { Button } from "shared";
 import { Input, Label } from "@/components/ui/core";
 import {
@@ -138,6 +146,8 @@ export default function NewQuotationPage() {
   const [lineItems, setLineItems] = useState<QuotationLineItem[]>([]);
   const [discount, setDiscount] = useState(0);
   const [validUntil, setValidUntil] = useState("");
+  const [materialDetails, setMaterialDetails] = useState<QuotationMaterialDetail[]>([]);
+  const [warrantyDetails, setWarrantyDetails] = useState<QuotationWarrantyDetail[]>([]);
   const [itemToClone, setItemToClone] = useState<QuotationLineItem | null>(null);
   const [isCloneDialogOpen, setIsCloneDialogOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -176,6 +186,38 @@ export default function NewQuotationPage() {
           setLineItems(data.lineItems);
           setDiscount(data.discount);
           setValidUntil(data.validUntil);
+          setValidUntil(data.validUntil);
+          const rawMatDetails = data.materialDetails as unknown;
+          const parsedMaterialDetails = Array.isArray(rawMatDetails)
+            ? (rawMatDetails as QuotationMaterialDetail[])
+            : typeof rawMatDetails === "string"
+              ? rawMatDetails
+                  .split("\\n")
+                  .filter(Boolean)
+                  .map((line: string) => ({
+                    id: crypto.randomUUID(),
+                    material: line,
+                    quality: "",
+                    company: "",
+                  }))
+              : [];
+          setMaterialDetails(parsedMaterialDetails);
+
+          const rawWarDetails = data.warrantyDetails as unknown;
+          const parsedWarrantyDetails = Array.isArray(rawWarDetails)
+            ? (rawWarDetails as QuotationWarrantyDetail[])
+            : typeof rawWarDetails === "string"
+              ? rawWarDetails
+                  .split("\\n")
+                  .filter(Boolean)
+                  .map((line: string) => ({
+                    id: crypto.randomUUID(),
+                    material: line,
+                    warrantyPeriod: "",
+                    condition: "",
+                  }))
+              : [];
+          setWarrantyDetails(parsedWarrantyDetails);
           currentVersionRef.current = data.version ?? 1;
           const existingRooms = Array.from(
             new Set(data.lineItems.map((li) => li.roomName))
@@ -376,6 +418,8 @@ export default function NewQuotationPage() {
           validUntil,
           status: "draft",
           version: nextVersion,
+          materialDetails,
+          warrantyDetails,
         }),
       });
       if (res.ok) {
@@ -421,6 +465,8 @@ export default function NewQuotationPage() {
             validUntil,
             status: "draft",
             version: nextVersion,
+            materialDetails,
+            warrantyDetails,
           }),
         });
         if (res.ok) {
@@ -438,7 +484,17 @@ export default function NewQuotationPage() {
       }
     }, 2500);
     return () => clearTimeout(timer);
-  }, [lineItems, discount, validUntil, selectedProjectId, selectedLeadId, subtotal, finalPrice]);
+  }, [
+    lineItems,
+    discount,
+    validUntil,
+    selectedProjectId,
+    selectedLeadId,
+    subtotal,
+    finalPrice,
+    materialDetails,
+    warrantyDetails,
+  ]);
 
   // ── derived ────────────────────────────────────────────────────────────────
   const activeItems = lineItems.filter((li) => li.roomName === activeRoom);
@@ -903,6 +959,8 @@ export default function NewQuotationPage() {
           discount={discount}
           finalPrice={finalPrice}
           validUntil={validUntil}
+          materialDetails={materialDetails}
+          warrantyDetails={warrantyDetails}
         />
       )}
 
@@ -934,6 +992,198 @@ export default function NewQuotationPage() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* ── Step 3: Material Details ── */}
+      <div className="mt-8 mb-12">
+        <p className="text-[9px] font-black uppercase tracking-[0.3em] text-[#F05722] mb-3">
+          Step 3 — Material Details (End of File)
+        </p>
+        <div className="border border-[#2A2D3E] bg-[#0D0F1A]">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-[#2A2D3E] bg-[#13161F]">
+                <th className="px-6 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[10%] text-center">
+                  Sl.
+                </th>
+                <th className="px-4 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[35%]">
+                  Material
+                </th>
+                <th className="px-4 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[25%]">
+                  Quality
+                </th>
+                <th className="px-4 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[20%]">
+                  Company
+                </th>
+                <th className="w-[10%]" />
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#1A1D2B]">
+              {materialDetails.map((detail, index) => (
+                <tr key={detail.id} className="group hover:bg-[#1A1D2B]/60 transition-colors">
+                  <td className="px-6 py-3 text-xs font-bold text-[#F0F2FA] text-center">
+                    {index + 1}
+                  </td>
+                  <td className="px-4 py-3">
+                    <input
+                      value={detail.material}
+                      onChange={(e) => {
+                        const newDetails = [...materialDetails];
+                        newDetails[index].material = e.target.value;
+                        setMaterialDetails(newDetails);
+                      }}
+                      className="w-full bg-transparent border-none text-xs font-bold text-[#F0F2FA] placeholder:text-[#5C6080] focus:outline-none py-1"
+                      placeholder="e.g. PLYWOOD"
+                    />
+                  </td>
+                  <td className="px-4 py-3">
+                    <input
+                      value={detail.quality}
+                      onChange={(e) => {
+                        const newDetails = [...materialDetails];
+                        newDetails[index].quality = e.target.value;
+                        setMaterialDetails(newDetails);
+                      }}
+                      className="w-full bg-transparent border-none text-xs font-bold text-[#F0F2FA] placeholder:text-[#5C6080] focus:outline-none py-1"
+                      placeholder="e.g. BWP 710"
+                    />
+                  </td>
+                  <td className="px-4 py-3">
+                    <input
+                      value={detail.company}
+                      onChange={(e) => {
+                        const newDetails = [...materialDetails];
+                        newDetails[index].company = e.target.value;
+                        setMaterialDetails(newDetails);
+                      }}
+                      className="w-full bg-transparent border-none text-xs font-bold text-[#F0F2FA] placeholder:text-[#5C6080] focus:outline-none py-1"
+                      placeholder="e.g. ROYAL PRIME"
+                    />
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <button
+                      onClick={() =>
+                        setMaterialDetails(materialDetails.filter((d) => d.id !== detail.id))
+                      }
+                      className="opacity-0 group-hover:opacity-100 p-1.5 text-[#5C6080] hover:text-rose-500 hover:bg-rose-500/10 rounded transition-all inline-flex"
+                    >
+                      <Trash className="w-3.5 h-3.5" />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="border-t border-[#2A2D3E] bg-[#13161F] p-4">
+            <button
+              onClick={() =>
+                setMaterialDetails([
+                  ...materialDetails,
+                  { id: crypto.randomUUID(), material: "", quality: "", company: "" },
+                ])
+              }
+              className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-[#5C6080] hover:text-[#F05722] transition-colors"
+            >
+              <Plus className="w-3.5 h-3.5" /> Add Material Detail
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* ── Step 4: Warranty Details ── */}
+      <div className="mt-8 mb-24">
+        <p className="text-[9px] font-black uppercase tracking-[0.3em] text-[#F05722] mb-3">
+          Step 4 — Warranty Details (End of File)
+        </p>
+        <div className="border border-[#2A2D3E] bg-[#0D0F1A]">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-[#2A2D3E] bg-[#13161F]">
+                <th className="px-6 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[10%] text-center">
+                  Sl.
+                </th>
+                <th className="px-4 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[40%]">
+                  Material
+                </th>
+                <th className="px-4 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[20%]">
+                  Warranty Period
+                </th>
+                <th className="px-4 py-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] w-[20%]">
+                  Condition
+                </th>
+                <th className="w-[10%]" />
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#1A1D2B]">
+              {warrantyDetails.map((detail, index) => (
+                <tr key={detail.id} className="group hover:bg-[#1A1D2B]/60 transition-colors">
+                  <td className="px-6 py-3 text-xs font-bold text-[#F0F2FA] text-center">
+                    {index + 1}
+                  </td>
+                  <td className="px-4 py-3">
+                    <input
+                      value={detail.material}
+                      onChange={(e) => {
+                        const newDetails = [...warrantyDetails];
+                        newDetails[index].material = e.target.value;
+                        setWarrantyDetails(newDetails);
+                      }}
+                      className="w-full bg-transparent border-none text-xs font-bold text-[#F0F2FA] placeholder:text-[#5C6080] focus:outline-none py-1"
+                      placeholder="e.g. PLYWOOD"
+                    />
+                  </td>
+                  <td className="px-4 py-3">
+                    <input
+                      value={detail.warrantyPeriod}
+                      onChange={(e) => {
+                        const newDetails = [...warrantyDetails];
+                        newDetails[index].warrantyPeriod = e.target.value;
+                        setWarrantyDetails(newDetails);
+                      }}
+                      className="w-full bg-transparent border-none text-xs font-bold text-[#F0F2FA] placeholder:text-[#5C6080] focus:outline-none py-1"
+                      placeholder="e.g. 10 YEARS"
+                    />
+                  </td>
+                  <td className="px-4 py-3">
+                    <input
+                      value={detail.condition}
+                      onChange={(e) => {
+                        const newDetails = [...warrantyDetails];
+                        newDetails[index].condition = e.target.value;
+                        setWarrantyDetails(newDetails);
+                      }}
+                      className="w-full bg-transparent border-none text-xs font-bold text-[#F0F2FA] placeholder:text-[#5C6080] focus:outline-none py-1"
+                      placeholder="e.g. MANUFACTURER"
+                    />
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <button
+                      onClick={() =>
+                        setWarrantyDetails(warrantyDetails.filter((d) => d.id !== detail.id))
+                      }
+                      className="opacity-0 group-hover:opacity-100 p-1.5 text-[#5C6080] hover:text-rose-500 hover:bg-rose-500/10 rounded transition-all inline-flex"
+                    >
+                      <Trash className="w-3.5 h-3.5" />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="border-t border-[#2A2D3E] bg-[#13161F] p-4">
+            <button
+              onClick={() =>
+                setWarrantyDetails([
+                  ...warrantyDetails,
+                  { id: crypto.randomUUID(), material: "", warrantyPeriod: "", condition: "" },
+                ])
+              }
+              className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-[#5C6080] hover:text-[#F05722] transition-colors"
+            >
+              <Plus className="w-3.5 h-3.5" /> Add Warranty Detail
+            </button>
+          </div>
+        </div>
+      </div>
 
       <datalist id="material-options">
         <option value="MDF" />

@@ -2,7 +2,15 @@
 
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { QuotationLineItem, Project, Lead, SiteVisitDraft, Quotation } from "@/types";
+import {
+  QuotationLineItem,
+  Project,
+  Lead,
+  SiteVisitDraft,
+  Quotation,
+  QuotationMaterialDetail,
+  QuotationWarrantyDetail,
+} from "@/types";
 
 import { FileText, X, Loader2 } from "lucide-react";
 import { Button } from "shared";
@@ -20,6 +28,8 @@ interface PreviewDialogProps {
   subtotal: number;
   finalPrice: number;
   validUntil: string;
+  materialDetails: QuotationMaterialDetail[];
+  warrantyDetails: QuotationWarrantyDetail[];
 }
 
 export function QuotationPreviewDialog({
@@ -33,6 +43,8 @@ export function QuotationPreviewDialog({
   subtotal,
   finalPrice,
   validUntil,
+  materialDetails,
+  warrantyDetails,
 }: PreviewDialogProps) {
   const [viewType, setViewType] = useState<"CLIENT" | "VENDOR">("CLIENT");
 
@@ -46,6 +58,8 @@ export function QuotationPreviewDialog({
     status: "draft",
     validUntil,
     createdAt: new Date().toISOString(),
+    materialDetails,
+    warrantyDetails,
   };
 
   const clientName = lead?.name || project?.name || "Client";

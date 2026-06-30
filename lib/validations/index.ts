@@ -125,16 +125,30 @@ export const siteVisitSchema = z.object({
   documents: z.array(documentSchema).optional().default([]),
 });
 
-const quotationLineItemSchema = z.object({
+export const quotationLineItemSchema = z.object({
   id: z.string(),
-  roomName: z.string().min(1, "Room name is required"),
-  item: z.string().min(1, "Item is required"),
+  roomName: z.string(),
+  item: z.string().min(1, "Item description is required"),
   size: z.string(),
   material: z.string().optional(),
   details: z.string().optional(),
-  quantity: z.union([z.number().min(0), z.literal("")]),
-  amount: z.number().min(0),
+  quantity: z.union([z.number(), z.literal("")]).default(""),
+  amount: z.number().min(0, "Amount must be positive"),
   profitAmount: z.number().optional(),
+});
+
+export const quotationMaterialDetailSchema = z.object({
+  id: z.string(),
+  material: z.string(),
+  quality: z.string(),
+  company: z.string(),
+});
+
+export const quotationWarrantyDetailSchema = z.object({
+  id: z.string(),
+  material: z.string(),
+  warrantyPeriod: z.string(),
+  condition: z.string(),
 });
 
 export const quotationSchema = z.object({
@@ -149,6 +163,8 @@ export const quotationSchema = z.object({
     .enum(["draft", "sent", "approved", "rejected", "on_hold", "discarded"])
     .default("draft"),
   validUntil: z.string(),
+  materialDetails: z.array(quotationMaterialDetailSchema).optional(),
+  warrantyDetails: z.array(quotationWarrantyDetailSchema).optional(),
 });
 
 export const paymentSchema = z.object({

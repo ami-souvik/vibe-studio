@@ -132,6 +132,20 @@ export interface QuotationLineItem {
   profitAmount?: number;
 }
 
+export interface QuotationMaterialDetail {
+  id: string;
+  material: string;
+  quality: string;
+  company: string;
+}
+
+export interface QuotationWarrantyDetail {
+  id: string;
+  material: string;
+  warrantyPeriod: string;
+  condition: string;
+}
+
 export interface Quotation {
   id: string;
   projectId?: string;
@@ -144,6 +158,8 @@ export interface Quotation {
   status: "draft" | "sent" | "approved" | "rejected" | "on_hold" | "discarded";
   validUntil: string;
   createdAt: string;
+  materialDetails?: QuotationMaterialDetail[];
+  warrantyDetails?: QuotationWarrantyDetail[];
 }
 
 export interface Payment {
