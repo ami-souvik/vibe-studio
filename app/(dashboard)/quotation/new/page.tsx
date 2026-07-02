@@ -158,6 +158,7 @@ export default function NewQuotationPage() {
   const [orgConfig, setOrgConfig] = useState<{
     termsConditions?: string;
     agreementText?: string;
+    companyName?: string;
   } | null>(null);
 
   useEffect(() => {

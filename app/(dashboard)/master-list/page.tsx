@@ -383,7 +383,7 @@ export default function MasterListPage() {
                       <input
                         value={item.slNo}
                         onChange={(e) => updateItem(item.id, { slNo: e.target.value })}
-                        className="w-10 bg-transparent border-none text-center font-mono text-xs text-[#5C6080] focus:outline-none focus:text-[#F0F2FA]"
+                        className="w-10 bg-transparent border-none text-center font-mono text-sm text-[#5C6080] focus:outline-none focus:text-[#F0F2FA]"
                       />
                     </TableCell>
 
@@ -409,7 +409,7 @@ export default function MasterListPage() {
                         value={item.description || ""}
                         onChange={(e) => updateItem(item.id, { description: e.target.value })}
                         placeholder="Add spec notes…"
-                        className="w-full bg-transparent border-none text-xs text-[#9498B8] focus:outline-none focus:text-[#F0F2FA] placeholder:text-[#363A52]"
+                        className="w-full bg-transparent border-none text-sm text-[#9498B8] focus:outline-none focus:text-[#F0F2FA] placeholder:text-[#363A52]"
                       />
                     </TableCell>
 
@@ -468,7 +468,7 @@ export default function MasterListPage() {
                                   parseFloat(e.target.value) || 0
                                 )
                               }
-                              className="w-20 bg-transparent border-none text-center font-mono text-xs text-[#F0F2FA] focus:outline-none focus:border-b focus:border-[#F05722]"
+                              className="w-20 bg-transparent border-none text-center font-mono text-sm text-[#F0F2FA] focus:outline-none focus:border-b focus:border-[#F05722]"
                               placeholder="—"
                             />
                           </TableCell>
@@ -700,7 +700,7 @@ export default function MasterListPage() {
               <TableBody>
                 {previewVersion?.map((item) => (
                   <TableRow key={item.id} className="border-b border-[#2A2D3E]">
-                    <TableCell className="font-mono text-xs text-[#5C6080]">{item.slNo}</TableCell>
+                    <TableCell className="font-mono text-sm text-[#5C6080]">{item.slNo}</TableCell>
                     <TableCell className="font-bold text-[#F0F2FA] text-sm">{item.item}</TableCell>
                     <TableCell className="text-[10px] text-[#9498B8] uppercase tracking-widest">
                       {item.category}

@@ -30,7 +30,7 @@ interface PreviewDialogProps {
   validUntil: string;
   materialDetails: QuotationMaterialDetail[];
   warrantyDetails: QuotationWarrantyDetail[];
-  orgConfig?: { termsConditions?: string; agreementText?: string } | null;
+  orgConfig?: { termsConditions?: string; agreementText?: string; companyName?: string } | null;
 }
 
 export function QuotationPreviewDialog({

@@ -364,7 +364,7 @@ export const QuotationDocument = ({
   lead: Lead | null;
   siteVisit: SiteVisitDraft | null;
   viewType?: "CLIENT" | "VENDOR";
-  orgConfig?: { termsConditions?: string; agreementText?: string } | null;
+  orgConfig?: { termsConditions?: string; agreementText?: string; companyName?: string } | null;
 }) => {
   const clientName = lead?.name || project?.name || "N/A";
   const namePart = (lead?.name || project?.name || "C-").slice(0, 2).toUpperCase();
@@ -781,7 +781,9 @@ export const QuotationDocument = ({
 
         <View style={{ flex: 1 }} />
         <View style={styles.closingSection}>
-          <Text style={styles.closingTop}>Thank you for trusting Atelier with your space.</Text>
+          <Text style={styles.closingTop}>
+            Thank you for trusting {orgConfig?.companyName || "Atelier"} with your space.
+          </Text>
           <Text style={styles.closingBottom}>
             Let&apos;s create a space that truly feels like you.
           </Text>
