@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import {
   QuotationLineItem,
   Project,
@@ -137,6 +138,7 @@ export default function NewQuotationPage() {
   const [selectedProjectId, setSelectedProjectId] = useState(projectId || "");
   const [selectedLeadId, setSelectedLeadId] = useState(leadId || "");
   const [projectSearch, setProjectSearch] = useState("");
+  const { data: session } = useSession();
   const [isProjectMenuOpen, setIsProjectMenuOpen] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
 
@@ -969,6 +971,7 @@ export default function NewQuotationPage() {
           materialDetails={materialDetails}
           warrantyDetails={warrantyDetails}
           orgConfig={orgConfig}
+          preparedBy={session?.user?.name || "Unknown"}
         />
       )}
 

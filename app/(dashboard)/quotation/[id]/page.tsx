@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { Quotation, Project, Lead, SiteVisitDraft } from "@/types";
 import { ArrowLeft, Loader2, FileText } from "lucide-react";
 import { QuotationDetailSkeleton } from "@/components/ui/skeleton";
@@ -22,6 +23,7 @@ import { QuotationDocument } from "@/components/quotation/quotation-document";
 export default function QuotationDetailPage() {
   const { id } = useParams();
   const router = useRouter();
+  const { data: session } = useSession();
   const [quotation, setQuotation] = useState<Quotation | null>(null);
   const [project, setProject] = useState<Project | null>(null);
   const [lead, setLead] = useState<Lead | null>(null);
@@ -208,6 +210,7 @@ export default function QuotationDetailPage() {
                 siteVisit={siteVisit}
                 viewType={viewType}
                 orgConfig={orgConfig}
+                preparedBy={session?.user?.name || "Unknown"}
               />
             }
             fileName={fileName}
@@ -268,6 +271,7 @@ export default function QuotationDetailPage() {
               siteVisit={siteVisit}
               viewType={viewType}
               orgConfig={orgConfig}
+              preparedBy={session?.user?.name || "Unknown"}
             />
           </PDFViewer>
         )}

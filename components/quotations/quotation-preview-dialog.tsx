@@ -30,7 +30,15 @@ interface PreviewDialogProps {
   validUntil: string;
   materialDetails: QuotationMaterialDetail[];
   warrantyDetails: QuotationWarrantyDetail[];
-  orgConfig?: { termsConditions?: string; agreementText?: string; companyName?: string } | null;
+  orgConfig?: {
+    termsConditions?: string;
+    agreementText?: string;
+    companyName?: string;
+    companyAddress?: string;
+    companyPhone?: string;
+    companyEmail?: string;
+  } | null;
+  preparedBy?: string;
 }
 
 export function QuotationPreviewDialog({
@@ -47,6 +55,7 @@ export function QuotationPreviewDialog({
   materialDetails,
   warrantyDetails,
   orgConfig,
+  preparedBy,
 }: PreviewDialogProps) {
   const [viewType, setViewType] = useState<"CLIENT" | "VENDOR">("CLIENT");
 
@@ -116,6 +125,7 @@ export function QuotationPreviewDialog({
                   siteVisit={siteVisit ?? null}
                   viewType={viewType}
                   orgConfig={orgConfig}
+                  preparedBy={preparedBy}
                 />
               }
               fileName={fileName}
@@ -163,6 +173,7 @@ export function QuotationPreviewDialog({
               siteVisit={siteVisit ?? null}
               viewType={viewType}
               orgConfig={orgConfig}
+              preparedBy={preparedBy}
             />
           </PDFViewer>
         </div>

@@ -358,13 +358,22 @@ export const QuotationDocument = ({
   siteVisit,
   viewType = "CLIENT",
   orgConfig,
+  preparedBy,
 }: {
   quotation: Quotation;
   project: Project | null;
   lead: Lead | null;
   siteVisit: SiteVisitDraft | null;
   viewType?: "CLIENT" | "VENDOR";
-  orgConfig?: { termsConditions?: string; agreementText?: string; companyName?: string } | null;
+  orgConfig?: {
+    termsConditions?: string;
+    agreementText?: string;
+    companyName?: string;
+    companyAddress?: string;
+    companyPhone?: string;
+    companyEmail?: string;
+  } | null;
+  preparedBy?: string;
 }) => {
   const clientName = lead?.name || project?.name || "N/A";
   const namePart = (lead?.name || project?.name || "C-").slice(0, 2).toUpperCase();
@@ -406,25 +415,29 @@ export const QuotationDocument = ({
         </View>
         <View style={styles.section}>
           <View style={styles.contactGrid}>
-            <View style={styles.contactItem}>
-              <Text style={styles.contactLabel}>ADDRESS:</Text>
-              <Text style={styles.contactText}>110, B. M. Banerjee Road. Kolkata - 700056</Text>
-            </View>
-            <View style={styles.contactItem}>
-              <Text style={styles.contactLabel}>WEBSITE:</Text>
-              <Text style={styles.contactText}>reflectyourvibe.in</Text>
-            </View>
-            <View style={styles.contactItem}>
-              <Text style={styles.contactLabel}>EMAIL:</Text>
-              <Text style={styles.contactText}>reflectyourvibe25@gmail.com</Text>
-            </View>
-            <View style={styles.contactItem}>
-              <Text style={styles.contactLabel}>CONTACT:</Text>
-              <Text style={styles.contactText}>9330038609 / 9038939375</Text>
-            </View>
+            {(orgConfig?.companyAddress || orgConfig?.companyName) && (
+              <View style={styles.contactItem}>
+                <Text style={styles.contactLabel}>ADDRESS:</Text>
+                <Text style={styles.contactText}>
+                  {orgConfig?.companyAddress || orgConfig?.companyName || "N/A"}
+                </Text>
+              </View>
+            )}
+            {orgConfig?.companyEmail && (
+              <View style={styles.contactItem}>
+                <Text style={styles.contactLabel}>EMAIL:</Text>
+                <Text style={styles.contactText}>{orgConfig?.companyEmail}</Text>
+              </View>
+            )}
+            {orgConfig?.companyPhone && (
+              <View style={styles.contactItem}>
+                <Text style={styles.contactLabel}>CONTACT:</Text>
+                <Text style={styles.contactText}>{orgConfig?.companyPhone}</Text>
+              </View>
+            )}
             <View style={styles.contactItem}>
               <Text style={styles.contactLabel}>PREPARED BY:</Text>
-              <Text style={styles.contactText}>Saradindu Mazumder</Text>
+              <Text style={styles.contactText}>{preparedBy || "N/A"}</Text>
             </View>
           </View>
           <View style={styles.contactGrid}>
