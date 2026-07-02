@@ -30,6 +30,11 @@ export default function QuotationDetailPage() {
   const [viewType, setViewType] = useState<"CLIENT" | "VENDOR">("CLIENT");
   const [isUpdating, setIsUpdating] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
+  const [orgConfig, setOrgConfig] = useState<{
+    termsConditions?: string;
+    agreementText?: string;
+    companyName?: string;
+  } | null>(null);
 
   useEffect(() => setIsMounted(true), []);
 
@@ -77,6 +82,12 @@ export default function QuotationDetailPage() {
         setProject(pData);
         setLead(lData);
         setSiteVisit(svData);
+
+        const orgRes = await fetch("/api/organization");
+        if (orgRes.ok) {
+          const orgData = await orgRes.json();
+          setOrgConfig(orgData);
+        }
       } catch (e) {
         console.error("Failed to fetch quotation details:", e);
       } finally {
@@ -196,6 +207,7 @@ export default function QuotationDetailPage() {
                 lead={lead}
                 siteVisit={siteVisit}
                 viewType={viewType}
+                orgConfig={orgConfig}
               />
             }
             fileName={fileName}
@@ -255,6 +267,7 @@ export default function QuotationDetailPage() {
               lead={lead}
               siteVisit={siteVisit}
               viewType={viewType}
+              orgConfig={orgConfig}
             />
           </PDFViewer>
         )}
