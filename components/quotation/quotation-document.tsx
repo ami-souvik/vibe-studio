@@ -395,6 +395,13 @@ export const QuotationDocument = ({
   const displayDiscount = viewType === "CLIENT" ? quotation.discount : 0;
   const displayFinalPrice = Math.max(0, subtotal - displayDiscount);
 
+  const hasMaterialDetails = !!(quotation.materialDetails && quotation.materialDetails.length > 0);
+  const hasWarrantyDetails = !!(quotation.warrantyDetails && quotation.warrantyDetails.length > 0);
+  const hasTermsConditions = !!orgConfig?.termsConditions;
+  const hasServiceAgreement = !!orgConfig?.agreementText;
+  const hasAdditionalDetails =
+    hasMaterialDetails || hasWarrantyDetails || hasTermsConditions || hasServiceAgreement;
+
   return (
     <Document>
       {/* Front Page / Summary Page */}
@@ -671,31 +678,81 @@ export const QuotationDocument = ({
             </View>
           </View>
         </View>
+
+        {!hasAdditionalDetails && (
+          <>
+            <View style={{ flex: 1 }} />
+            <View style={styles.closingSection}>
+              <Text style={styles.closingTop}>
+                Thank you for trusting {orgConfig?.companyName || "Atelier"} with your space.
+              </Text>
+              <Text style={styles.closingBottom}>
+                Let&apos;s create a space that truly feels like you.
+              </Text>
+            </View>
+          </>
+        )}
+        <PageFooter />
       </Page>
 
-      <Page size="A4" style={styles.page}>
-        <LogoHeader />
-        {/* Material Details Table */}
-        {quotation.materialDetails && quotation.materialDetails.length > 0 && (
-          <>
-            <View style={[styles.roomHeader, { marginBottom: 30 }]}>
-              <Text style={styles.roomTitle}>STANDARD SPECIFICATIONS & WARRANTY</Text>
-              <View style={styles.line} />
-            </View>
+      {hasAdditionalDetails && (
+        <Page size="A4" style={styles.page}>
+          <LogoHeader />
+          {/* Material Details Table */}
+          {hasMaterialDetails && (
+            <>
+              <View style={[styles.roomHeader, { marginBottom: 30 }]}>
+                <Text style={styles.roomTitle}>STANDARD SPECIFICATIONS & WARRANTY</Text>
+                <View style={styles.line} />
+              </View>
+              <View wrap={false} style={{ marginBottom: 30 }}>
+                <View style={[styles.roomHeader, { marginBottom: 15 }]}>
+                  <Text style={[styles.roomTitle, { fontSize: 10, letterSpacing: 1 }]}>
+                    MATERIAL DETAILS
+                  </Text>
+                </View>
+                <View style={styles.table}>
+                  <View style={styles.tableHeader}>
+                    <Text style={[styles.th, { flex: 1 }]}>Sl.</Text>
+                    <Text style={[styles.th, { flex: 4 }]}>Material</Text>
+                    <Text style={[styles.th, { flex: 3 }]}>Quality</Text>
+                    <Text style={[styles.th, { flex: 2.5 }]}>Company</Text>
+                  </View>
+                  {quotation.materialDetails?.map((row, i) => (
+                    <View key={i} style={styles.tableRow}>
+                      <Text style={[styles.tdValue, { flex: 1, marginTop: 2, fontWeight: "bold" }]}>
+                        {i + 1}
+                      </Text>
+                      <View style={{ flex: 4 }}>
+                        <Text style={styles.tdTitle}>{row.material}</Text>
+                      </View>
+                      <Text style={[styles.tdValue, { flex: 3, marginTop: 2 }]}>{row.quality}</Text>
+                      <Text style={[styles.tdValue, { flex: 2.5, marginTop: 2 }]}>
+                        {row.company}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            </>
+          )}
+
+          {/* Warranty Details Table */}
+          {hasWarrantyDetails && (
             <View wrap={false} style={{ marginBottom: 30 }}>
               <View style={[styles.roomHeader, { marginBottom: 15 }]}>
                 <Text style={[styles.roomTitle, { fontSize: 10, letterSpacing: 1 }]}>
-                  MATERIAL DETAILS
+                  WARRANTY DETAILS
                 </Text>
               </View>
               <View style={styles.table}>
                 <View style={styles.tableHeader}>
                   <Text style={[styles.th, { flex: 1 }]}>Sl.</Text>
                   <Text style={[styles.th, { flex: 4 }]}>Material</Text>
-                  <Text style={[styles.th, { flex: 3 }]}>Quality</Text>
-                  <Text style={[styles.th, { flex: 2.5 }]}>Company</Text>
+                  <Text style={[styles.th, { flex: 3 }]}>Warranty Period</Text>
+                  <Text style={[styles.th, { flex: 2.5 }]}>Condition</Text>
                 </View>
-                {quotation.materialDetails.map((row, i) => (
+                {quotation.warrantyDetails?.map((row, i) => (
                   <View key={i} style={styles.tableRow}>
                     <Text style={[styles.tdValue, { flex: 1, marginTop: 2, fontWeight: "bold" }]}>
                       {i + 1}
@@ -703,107 +760,78 @@ export const QuotationDocument = ({
                     <View style={{ flex: 4 }}>
                       <Text style={styles.tdTitle}>{row.material}</Text>
                     </View>
-                    <Text style={[styles.tdValue, { flex: 3, marginTop: 2 }]}>{row.quality}</Text>
-                    <Text style={[styles.tdValue, { flex: 2.5, marginTop: 2 }]}>{row.company}</Text>
+                    <Text style={[styles.tdValue, { flex: 3, marginTop: 2 }]}>
+                      {row.warrantyPeriod}
+                    </Text>
+                    <Text style={[styles.tdValue, { flex: 2.5, marginTop: 2 }]}>
+                      {row.condition}
+                    </Text>
                   </View>
                 ))}
               </View>
             </View>
-          </>
-        )}
+          )}
 
-        {/* Warranty Details Table */}
-        {quotation.warrantyDetails && quotation.warrantyDetails.length > 0 && (
-          <View wrap={false} style={{ marginBottom: 30 }}>
-            <View style={[styles.roomHeader, { marginBottom: 15 }]}>
-              <Text style={[styles.roomTitle, { fontSize: 10, letterSpacing: 1 }]}>
-                WARRANTY DETAILS
-              </Text>
-            </View>
-            <View style={styles.table}>
-              <View style={styles.tableHeader}>
-                <Text style={[styles.th, { flex: 1 }]}>Sl.</Text>
-                <Text style={[styles.th, { flex: 4 }]}>Material</Text>
-                <Text style={[styles.th, { flex: 3 }]}>Warranty Period</Text>
-                <Text style={[styles.th, { flex: 2.5 }]}>Condition</Text>
+          {/* Terms and Conditions */}
+          {orgConfig?.termsConditions && (
+            <View wrap={false} style={{ marginBottom: 30 }}>
+              <View style={[styles.roomHeader, { marginBottom: 15 }]}>
+                <Text style={[styles.roomTitle, { fontSize: 10, letterSpacing: 1 }]}>
+                  TERMS & CONDITIONS
+                </Text>
               </View>
-              {quotation.warrantyDetails.map((row, i) => (
-                <View key={i} style={styles.tableRow}>
-                  <Text style={[styles.tdValue, { flex: 1, marginTop: 2, fontWeight: "bold" }]}>
-                    {i + 1}
-                  </Text>
-                  <View style={{ flex: 4 }}>
-                    <Text style={styles.tdTitle}>{row.material}</Text>
-                  </View>
-                  <Text style={[styles.tdValue, { flex: 3, marginTop: 2 }]}>
-                    {row.warrantyPeriod}
-                  </Text>
-                  <Text style={[styles.tdValue, { flex: 2.5, marginTop: 2 }]}>{row.condition}</Text>
-                </View>
-              ))}
+              <View
+                style={{
+                  padding: 15,
+                  backgroundColor: "#f9fafb",
+                  borderRadius: 4,
+                  borderWidth: 1,
+                  borderColor: "#E2E8F0",
+                }}
+              >
+                <Text style={{ fontSize: 9, color: "#4B5563", lineHeight: 1.6 }}>
+                  {orgConfig.termsConditions}
+                </Text>
+              </View>
             </View>
-          </View>
-        )}
+          )}
 
-        {/* Terms and Conditions */}
-        {orgConfig?.termsConditions && (
-          <View wrap={false} style={{ marginBottom: 30 }}>
-            <View style={[styles.roomHeader, { marginBottom: 15 }]}>
-              <Text style={[styles.roomTitle, { fontSize: 10, letterSpacing: 1 }]}>
-                TERMS & CONDITIONS
-              </Text>
+          {/* Service Agreement */}
+          {orgConfig?.agreementText && (
+            <View wrap={false} style={{ marginBottom: 30 }}>
+              <View style={[styles.roomHeader, { marginBottom: 15 }]}>
+                <Text style={[styles.roomTitle, { fontSize: 10, letterSpacing: 1 }]}>
+                  SERVICE AGREEMENT
+                </Text>
+              </View>
+              <View
+                style={{
+                  padding: 15,
+                  backgroundColor: "#f9fafb",
+                  borderRadius: 4,
+                  borderWidth: 1,
+                  borderColor: "#E2E8F0",
+                }}
+              >
+                <Text style={{ fontSize: 9, color: "#4B5563", lineHeight: 1.6 }}>
+                  {orgConfig.agreementText}
+                </Text>
+              </View>
             </View>
-            <View
-              style={{
-                padding: 15,
-                backgroundColor: "#f9fafb",
-                borderRadius: 4,
-                borderWidth: 1,
-                borderColor: "#E2E8F0",
-              }}
-            >
-              <Text style={{ fontSize: 9, color: "#4B5563", lineHeight: 1.6 }}>
-                {orgConfig.termsConditions}
-              </Text>
-            </View>
-          </View>
-        )}
+          )}
 
-        {/* Service Agreement */}
-        {orgConfig?.agreementText && (
-          <View wrap={false} style={{ marginBottom: 30 }}>
-            <View style={[styles.roomHeader, { marginBottom: 15 }]}>
-              <Text style={[styles.roomTitle, { fontSize: 10, letterSpacing: 1 }]}>
-                SERVICE AGREEMENT
-              </Text>
-            </View>
-            <View
-              style={{
-                padding: 15,
-                backgroundColor: "#f9fafb",
-                borderRadius: 4,
-                borderWidth: 1,
-                borderColor: "#E2E8F0",
-              }}
-            >
-              <Text style={{ fontSize: 9, color: "#4B5563", lineHeight: 1.6 }}>
-                {orgConfig.agreementText}
-              </Text>
-            </View>
+          <View style={{ flex: 1 }} />
+          <View style={styles.closingSection}>
+            <Text style={styles.closingTop}>
+              Thank you for trusting {orgConfig?.companyName || "Atelier"} with your space.
+            </Text>
+            <Text style={styles.closingBottom}>
+              Let&apos;s create a space that truly feels like you.
+            </Text>
           </View>
-        )}
-
-        <View style={{ flex: 1 }} />
-        <View style={styles.closingSection}>
-          <Text style={styles.closingTop}>
-            Thank you for trusting {orgConfig?.companyName || "Atelier"} with your space.
-          </Text>
-          <Text style={styles.closingBottom}>
-            Let&apos;s create a space that truly feels like you.
-          </Text>
-        </View>
-        <PageFooter />
-      </Page>
+          <PageFooter />
+        </Page>
+      )}
     </Document>
   );
 };
