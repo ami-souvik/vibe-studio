@@ -675,40 +675,41 @@ export const QuotationDocument = ({
 
       <Page size="A4" style={styles.page}>
         <LogoHeader />
-        <View style={[styles.roomHeader, { marginBottom: 30 }]}>
-          <Text style={styles.roomTitle}>STANDARD SPECIFICATIONS & WARRANTY</Text>
-          <View style={styles.line} />
-        </View>
-
         {/* Material Details Table */}
         {quotation.materialDetails && quotation.materialDetails.length > 0 && (
-          <View wrap={false} style={{ marginBottom: 30 }}>
-            <View style={[styles.roomHeader, { marginBottom: 15 }]}>
-              <Text style={[styles.roomTitle, { fontSize: 10, letterSpacing: 1 }]}>
-                MATERIAL DETAILS
-              </Text>
+          <>
+            <View style={[styles.roomHeader, { marginBottom: 30 }]}>
+              <Text style={styles.roomTitle}>STANDARD SPECIFICATIONS & WARRANTY</Text>
+              <View style={styles.line} />
             </View>
-            <View style={styles.table}>
-              <View style={styles.tableHeader}>
-                <Text style={[styles.th, { flex: 1 }]}>Sl.</Text>
-                <Text style={[styles.th, { flex: 4 }]}>Material</Text>
-                <Text style={[styles.th, { flex: 3 }]}>Quality</Text>
-                <Text style={[styles.th, { flex: 2.5 }]}>Company</Text>
+            <View wrap={false} style={{ marginBottom: 30 }}>
+              <View style={[styles.roomHeader, { marginBottom: 15 }]}>
+                <Text style={[styles.roomTitle, { fontSize: 10, letterSpacing: 1 }]}>
+                  MATERIAL DETAILS
+                </Text>
               </View>
-              {quotation.materialDetails.map((row, i) => (
-                <View key={i} style={styles.tableRow}>
-                  <Text style={[styles.tdValue, { flex: 1, marginTop: 2, fontWeight: "bold" }]}>
-                    {i + 1}
-                  </Text>
-                  <View style={{ flex: 4 }}>
-                    <Text style={styles.tdTitle}>{row.material}</Text>
-                  </View>
-                  <Text style={[styles.tdValue, { flex: 3, marginTop: 2 }]}>{row.quality}</Text>
-                  <Text style={[styles.tdValue, { flex: 2.5, marginTop: 2 }]}>{row.company}</Text>
+              <View style={styles.table}>
+                <View style={styles.tableHeader}>
+                  <Text style={[styles.th, { flex: 1 }]}>Sl.</Text>
+                  <Text style={[styles.th, { flex: 4 }]}>Material</Text>
+                  <Text style={[styles.th, { flex: 3 }]}>Quality</Text>
+                  <Text style={[styles.th, { flex: 2.5 }]}>Company</Text>
                 </View>
-              ))}
+                {quotation.materialDetails.map((row, i) => (
+                  <View key={i} style={styles.tableRow}>
+                    <Text style={[styles.tdValue, { flex: 1, marginTop: 2, fontWeight: "bold" }]}>
+                      {i + 1}
+                    </Text>
+                    <View style={{ flex: 4 }}>
+                      <Text style={styles.tdTitle}>{row.material}</Text>
+                    </View>
+                    <Text style={[styles.tdValue, { flex: 3, marginTop: 2 }]}>{row.quality}</Text>
+                    <Text style={[styles.tdValue, { flex: 2.5, marginTop: 2 }]}>{row.company}</Text>
+                  </View>
+                ))}
+              </View>
             </View>
-          </View>
+          </>
         )}
 
         {/* Warranty Details Table */}
