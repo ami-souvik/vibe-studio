@@ -602,7 +602,7 @@ export const QuotationDocument = ({
                   <Text
                     style={[styles.tdValue, styles.colTotal, { marginTop: 2, fontWeight: "bold" }]}
                   >
-                    ₹{calculateTotal(item).toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                    {calculateTotal(item).toLocaleString(undefined, { maximumFractionDigits: 2 })}
                   </Text>
                 </View>
               ))}
