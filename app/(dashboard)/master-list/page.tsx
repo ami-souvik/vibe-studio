@@ -10,6 +10,7 @@ import {
   WorkCategory,
   UnitType,
 } from "@/lib/prices";
+import { QuotationMaterialDetail, QuotationWarrantyDetail } from "@/types";
 import {
   Input,
   Select,
@@ -66,6 +67,9 @@ const CARPENTRY_CATS: WorkCategory[] = ["CARPENTRY", "MODULAR_KITCHEN"];
 export default function MasterListPage() {
   const [priceList, setPriceList] = useState<PriceListItem[]>([]);
   const [history, setHistory] = useState<PriceListHistory[]>([]);
+  const [orgConfig, setOrgConfig] = useState<Record<string, unknown> | null>(null);
+  const [materialDetails, setMaterialDetails] = useState<QuotationMaterialDetail[]>([]);
+  const [warrantyDetails, setWarrantyDetails] = useState<QuotationWarrantyDetail[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -76,7 +80,8 @@ export default function MasterListPage() {
   const [changedRows, setChangedRows] = useState<Set<string>>(new Set());
   const [addedRows, setAddedRows] = useState<Set<string>>(new Set());
   const [itemToDelete, setItemToDelete] = useState<string | null>(null);
-  const [isImportOpen, setIsImportOpen] = useState(false);
+  const [importDialogOpen, setImportDialogOpen] = useState(false);
+  const [importType, setImportType] = useState<"prices" | "materials" | "warranties">("prices");
 
   useEffect(() => {
     fetchData();
@@ -84,12 +89,16 @@ export default function MasterListPage() {
 
   const fetchData = async () => {
     setIsLoading(true);
-    const [pricesRes, historyRes] = await Promise.all([
+    const [pricesRes, historyRes, orgRes] = await Promise.all([
       fetch("/api/prices").then((r) => r.json()),
       fetch("/api/prices?mode=history").then((r) => r.json()),
+      fetch("/api/organization").then((r) => r.json()),
     ]);
     setPriceList(pricesRes);
     setHistory(historyRes);
+    setOrgConfig(orgRes);
+    setMaterialDetails(orgRes.masterMaterialDetails || []);
+    setWarrantyDetails(orgRes.masterWarrantyDetails || []);
     setChangedRows(new Set());
     setAddedRows(new Set());
     setIsLoading(false);
@@ -137,8 +146,17 @@ export default function MasterListPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(priceList),
       });
-      if (res.ok) {
-        setMessage("Master price list saved and versioned.");
+      const orgRes = await fetch("/api/organization", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...(orgConfig || {}),
+          masterMaterialDetails: materialDetails,
+          masterWarrantyDetails: warrantyDetails,
+        }),
+      });
+      if (res.ok && orgRes.ok) {
+        setMessage("Master list and details saved.");
         fetchData();
         setTimeout(() => setMessage(""), 3000);
       }
@@ -174,29 +192,46 @@ export default function MasterListPage() {
     }
   };
 
-  const handleImport = (items: PriceListItem[], mode: "replace" | "merge") => {
-    if (mode === "replace") {
-      setPriceList(items);
-      setChangedRows(new Set(items.map((i) => i.id)));
-      setAddedRows(new Set(items.map((i) => i.id)));
-    } else {
-      setPriceList((prev) => {
-        const merged = [...prev];
-        for (const incoming of items) {
-          const existingIdx = merged.findIndex(
-            (e) => e.item.toLowerCase() === incoming.item.toLowerCase()
-          );
-          if (existingIdx >= 0) {
-            merged[existingIdx] = { ...incoming, id: merged[existingIdx].id };
-            setChangedRows((prev2) => new Set(prev2).add(merged[existingIdx].id));
-          } else {
-            merged.push(incoming);
-            setChangedRows((prev2) => new Set(prev2).add(incoming.id));
-            setAddedRows((prev2) => new Set(prev2).add(incoming.id));
+  const handleImport = (items: unknown[], mode: "replace" | "merge") => {
+    if (importType === "prices") {
+      const typedItems = items as PriceListItem[];
+      if (mode === "replace") {
+        setPriceList(typedItems);
+        setChangedRows(new Set(typedItems.map((i) => i.id)));
+        setAddedRows(new Set(typedItems.map((i) => i.id)));
+      } else {
+        setPriceList((prev) => {
+          const merged = [...prev];
+          for (const incoming of typedItems) {
+            const existingIdx = merged.findIndex(
+              (e) => e.item.toLowerCase() === incoming.item.toLowerCase()
+            );
+            if (existingIdx >= 0) {
+              merged[existingIdx] = { ...incoming, id: merged[existingIdx].id };
+              setChangedRows((prev2) => new Set(prev2).add(merged[existingIdx].id));
+            } else {
+              merged.push(incoming);
+              setAddedRows((prev2) => new Set(prev2).add(incoming.id));
+              setChangedRows((prev2) => new Set(prev2).add(incoming.id));
+            }
           }
-        }
-        return merged;
-      });
+          return merged;
+        });
+      }
+    } else if (importType === "materials") {
+      const typedItems = items as QuotationMaterialDetail[];
+      if (mode === "replace") {
+        setMaterialDetails(typedItems);
+      } else {
+        setMaterialDetails((prev) => [...prev, ...typedItems]);
+      }
+    } else if (importType === "warranties") {
+      const typedItems = items as QuotationWarrantyDetail[];
+      if (mode === "replace") {
+        setWarrantyDetails(typedItems);
+      } else {
+        setWarrantyDetails((prev) => [...prev, ...typedItems]);
+      }
     }
     setMessage(`${items.length} items imported. Review and save to persist.`);
   };
@@ -241,11 +276,15 @@ export default function MasterListPage() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => setIsImportOpen(true)}
-            className="border-[#2A2D3E] text-[#9498B8] hover:text-[#F0F2FA]"
+            onClick={() => {
+              setImportType("prices");
+              setImportDialogOpen(true);
+            }}
+            className="border-[#2A2D3E] text-[#9498B8] hover:text-[#F0F2FA] transition-colors h-9"
           >
-            <Upload className="size-4" /> Import
+            <Upload className="size-4" /> Import Prices
           </Button>
+
           <Button
             variant="outline"
             size="sm"
@@ -257,10 +296,10 @@ export default function MasterListPage() {
           <Button
             size="sm"
             onClick={saveList}
-            disabled={isSaving || changedRows.size === 0}
+            disabled={isSaving}
             className="bg-[#F05722] text-white font-black uppercase tracking-[0.1em]"
           >
-            {isSaving ? "Saving…" : `Save${changedRows.size > 0 ? ` (${changedRows.size})` : ""}`}
+            {isSaving ? "Saving…" : "Save All"}
           </Button>
         </div>
       }
@@ -560,8 +599,240 @@ export default function MasterListPage() {
             className="flex items-center gap-2 h-11 px-6 bg-[#1A1D2B] border border-[#2A2D3E] hover:border-[#F05722] text-[#F0F2FA] font-black uppercase tracking-[0.12em] text-[11px] rounded-full shadow-xl transition-all hover:shadow-[0_0_20px_rgba(240,87,34,0.2)]"
           >
             <Plus className="w-4 h-4 text-[#F05722]" />
-            Add Item
+            Add Master Item
           </button>
+        </div>
+
+        {/* Master Material Details Section */}
+        <div className="mt-16">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-[13px] font-black uppercase tracking-[0.2em] text-[#F0F2FA]">
+              Master Material Details
+            </h3>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setImportType("materials");
+                  setImportDialogOpen(true);
+                }}
+                className="border-[#2A2D3E] text-[#9498B8] hover:text-[#F0F2FA] text-[10px] font-black uppercase tracking-widest h-8"
+              >
+                <Upload className="w-3.5 h-3.5 mr-1" /> Import
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setMaterialDetails([
+                    ...materialDetails,
+                    { id: crypto.randomUUID(), material: "", quality: "", company: "" },
+                  ]);
+                }}
+                className="border-[#2A2D3E] text-[#9498B8] hover:text-[#F0F2FA] text-[10px] font-black uppercase tracking-widest h-8"
+              >
+                <Plus className="w-3.5 h-3.5 mr-1" /> Add Material Detail
+              </Button>
+            </div>
+          </div>
+          <div className="overflow-x-auto rounded-xl border border-[#2A2D3E]">
+            <Table>
+              <TableHeader>
+                <TableRow className="border-b border-[#2A2D3E] hover:bg-transparent">
+                  <TableHead className="w-14 text-center">SL</TableHead>
+                  <TableHead>MATERIAL</TableHead>
+                  <TableHead>QUALITY</TableHead>
+                  <TableHead>COMPANY</TableHead>
+                  <TableHead className="w-10" />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {materialDetails.map((detail, idx) => (
+                  <TableRow key={detail.id} className="border-b border-[#2A2D3E] group">
+                    <TableCell className="text-center font-mono text-sm text-[#5C6080]">
+                      {idx + 1}
+                    </TableCell>
+                    <TableCell>
+                      <input
+                        value={detail.material}
+                        onChange={(e) =>
+                          setMaterialDetails(
+                            materialDetails.map((d) =>
+                              d.id === detail.id ? { ...d, material: e.target.value } : d
+                            )
+                          )
+                        }
+                        className="w-full bg-transparent border-none text-sm font-bold text-[#F0F2FA] focus:outline-none placeholder:text-[#5C6080]"
+                        placeholder="e.g. Laminates"
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <input
+                        value={detail.quality}
+                        onChange={(e) =>
+                          setMaterialDetails(
+                            materialDetails.map((d) =>
+                              d.id === detail.id ? { ...d, quality: e.target.value } : d
+                            )
+                          )
+                        }
+                        className="w-full bg-transparent border-none text-sm text-[#F0F2FA] focus:outline-none placeholder:text-[#5C6080]"
+                        placeholder="e.g. 1mm inner side..."
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <input
+                        value={detail.company}
+                        onChange={(e) =>
+                          setMaterialDetails(
+                            materialDetails.map((d) =>
+                              d.id === detail.id ? { ...d, company: e.target.value } : d
+                            )
+                          )
+                        }
+                        className="w-full bg-transparent border-none text-sm text-[#F0F2FA] focus:outline-none placeholder:text-[#5C6080]"
+                        placeholder="e.g. Greenlam/Merino"
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <button
+                        onClick={() =>
+                          setMaterialDetails(materialDetails.filter((d) => d.id !== detail.id))
+                        }
+                        className="w-7 h-7 flex items-center justify-center text-[#363A52] hover:text-red-400 transition-colors opacity-0 group-hover:opacity-100"
+                      >
+                        <Trash className="w-3.5 h-3.5" />
+                      </button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+                {materialDetails.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={5} className="py-8 text-center text-[#5C6080] text-sm">
+                      No material details added.
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </div>
+
+        {/* Master Warranty Details Section */}
+        <div className="mt-12 mb-20">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-[13px] font-black uppercase tracking-[0.2em] text-[#F0F2FA]">
+              Master Warranty Details
+            </h3>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setImportType("warranties");
+                  setImportDialogOpen(true);
+                }}
+                className="border-[#2A2D3E] text-[#9498B8] hover:text-[#F0F2FA] text-[10px] font-black uppercase tracking-widest h-8"
+              >
+                <Upload className="w-3.5 h-3.5 mr-1" /> Import
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setWarrantyDetails([
+                    ...warrantyDetails,
+                    { id: crypto.randomUUID(), material: "", warrantyPeriod: "", condition: "" },
+                  ]);
+                }}
+                className="border-[#2A2D3E] text-[#9498B8] hover:text-[#F0F2FA] text-[10px] font-black uppercase tracking-widest h-8"
+              >
+                <Plus className="w-3.5 h-3.5 mr-1" /> Add Warranty Detail
+              </Button>
+            </div>
+          </div>
+          <div className="overflow-x-auto rounded-xl border border-[#2A2D3E]">
+            <Table>
+              <TableHeader>
+                <TableRow className="border-b border-[#2A2D3E] hover:bg-transparent">
+                  <TableHead className="w-14 text-center">SL</TableHead>
+                  <TableHead>MATERIAL</TableHead>
+                  <TableHead>WARRANTY PERIOD</TableHead>
+                  <TableHead>CONDITION</TableHead>
+                  <TableHead className="w-10" />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {warrantyDetails.map((detail, idx) => (
+                  <TableRow key={detail.id} className="border-b border-[#2A2D3E] group">
+                    <TableCell className="text-center font-mono text-sm text-[#5C6080]">
+                      {idx + 1}
+                    </TableCell>
+                    <TableCell>
+                      <input
+                        value={detail.material}
+                        onChange={(e) =>
+                          setWarrantyDetails(
+                            warrantyDetails.map((d) =>
+                              d.id === detail.id ? { ...d, material: e.target.value } : d
+                            )
+                          )
+                        }
+                        className="w-full bg-transparent border-none text-sm font-bold text-[#F0F2FA] focus:outline-none placeholder:text-[#5C6080]"
+                        placeholder="e.g. Kitchen Cabinets"
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <input
+                        value={detail.warrantyPeriod}
+                        onChange={(e) =>
+                          setWarrantyDetails(
+                            warrantyDetails.map((d) =>
+                              d.id === detail.id ? { ...d, warrantyPeriod: e.target.value } : d
+                            )
+                          )
+                        }
+                        className="w-full bg-transparent border-none text-sm text-[#F0F2FA] focus:outline-none placeholder:text-[#5C6080]"
+                        placeholder="e.g. 10 years"
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <input
+                        value={detail.condition}
+                        onChange={(e) =>
+                          setWarrantyDetails(
+                            warrantyDetails.map((d) =>
+                              d.id === detail.id ? { ...d, condition: e.target.value } : d
+                            )
+                          )
+                        }
+                        className="w-full bg-transparent border-none text-sm text-[#F0F2FA] focus:outline-none placeholder:text-[#5C6080]"
+                        placeholder="e.g. Manufacturing defect only"
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <button
+                        onClick={() =>
+                          setWarrantyDetails(warrantyDetails.filter((d) => d.id !== detail.id))
+                        }
+                        className="w-7 h-7 flex items-center justify-center text-[#363A52] hover:text-red-400 transition-colors opacity-0 group-hover:opacity-100"
+                      >
+                        <Trash className="w-3.5 h-3.5" />
+                      </button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+                {warrantyDetails.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={5} className="py-8 text-center text-[#5C6080] text-sm">
+                      No warranty details added.
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </div>
         </div>
       </div>
 
@@ -747,7 +1018,12 @@ export default function MasterListPage() {
       </Dialog>
 
       {/* Import dialog */}
-      <ImportDialog open={isImportOpen} onOpenChange={setIsImportOpen} onImport={handleImport} />
+      <ImportDialog
+        open={importDialogOpen}
+        onOpenChange={setImportDialogOpen}
+        onImport={handleImport}
+        importType={importType}
+      />
     </PageLayout>
   );
 }

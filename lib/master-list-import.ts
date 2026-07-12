@@ -5,6 +5,7 @@
  */
 
 import { PriceListItem, WorkCategory, UnitType, WORK_CATEGORIES, UNIT_LABELS } from "./prices";
+import { QuotationMaterialDetail, QuotationWarrantyDetail } from "@/types";
 
 // ─── Column definitions ───────────────────────────────────────────────────────
 
@@ -232,8 +233,8 @@ function validUnit(val: string): UnitType | null {
   return map[val.toUpperCase().trim()] || null;
 }
 
-export interface ParseResult {
-  items: PriceListItem[];
+export interface ParseResult<T = unknown> {
+  items: T[];
   errors: { row: number; message: string }[];
   skipped: number;
 }
@@ -319,7 +320,10 @@ function parseRows(headers: ImportColumn[], dataRows: unknown[][]): ParseResult 
 
 // ─── File parsing (CSV + XLSX) ────────────────────────────────────────────────
 
-export async function parseFile(file: File): Promise<ParseResult> {
+export async function parseFile(
+  file: File,
+  type: "prices" | "materials" | "warranties" = "prices"
+): Promise<ParseResult> {
   const XLSX = await import("xlsx");
   const buffer = await file.arrayBuffer();
   const wb = XLSX.read(buffer, { type: "array" });
@@ -334,24 +338,32 @@ export async function parseFile(file: File): Promise<ParseResult> {
     return { items: [], errors: [{ row: 1, message: "No header row found" }], skipped: 0 };
 
   const rawHeaders = (raw[headerRowIdx] as unknown[]).map((h) => String(h).trim());
-  const headers = rawHeaders.map((h) => resolveHeader(h)).filter(Boolean) as ImportColumn[];
 
-  if (headers.length < 3) {
-    return {
-      items: [],
-      errors: [
-        {
-          row: 1,
-          message:
-            "Could not recognise column headers. Download the sample template for the correct format.",
-        },
-      ],
-      skipped: 0,
-    };
+  if (type === "prices") {
+    const headers = rawHeaders.map((h) => resolveHeader(h)).filter(Boolean) as ImportColumn[];
+    if (headers.length < 3) {
+      return {
+        items: [],
+        errors: [
+          {
+            row: 1,
+            message:
+              "Could not recognise column headers. Download the sample template for the correct format.",
+          },
+        ],
+        skipped: 0,
+      };
+    }
+    const dataRows = raw.slice(headerRowIdx + 1) as unknown[][];
+    return parseRows(headers, dataRows);
   }
 
   const dataRows = raw.slice(headerRowIdx + 1) as unknown[][];
-  return parseRows(headers, dataRows);
+  if (type === "materials") {
+    return parseMaterialRows(rawHeaders, dataRows);
+  } else {
+    return parseWarrantyRows(rawHeaders, dataRows);
+  }
 }
 
 // ─── Google Sheets sync ───────────────────────────────────────────────────────
@@ -369,7 +381,10 @@ export function extractGid(url: string): string {
 }
 
 /** Fetch sheet as CSV via Google's export endpoint */
-export async function fetchGoogleSheet(sheetUrl: string): Promise<ParseResult> {
+export async function fetchGoogleSheet(
+  sheetUrl: string,
+  type: "prices" | "materials" | "warranties" = "prices"
+): Promise<ParseResult> {
   const id = extractSheetId(sheetUrl);
   if (!id) {
     return {
@@ -419,22 +434,173 @@ export async function fetchGoogleSheet(sheetUrl: string): Promise<ParseResult> {
     return { items: [], errors: [{ row: 1, message: "No header row found" }], skipped: 0 };
 
   const rawHeaders = (raw[headerRowIdx] as unknown[]).map((h) => String(h).trim());
-  const headers = rawHeaders.map((h) => resolveHeader(h)).filter(Boolean) as ImportColumn[];
 
-  if (headers.length < 3) {
-    return {
-      items: [],
-      errors: [
-        {
-          row: 1,
-          message:
-            "Could not match column headers. Make sure your sheet uses the Atelier template column names.",
-        },
-      ],
-      skipped: 0,
-    };
+  if (type === "prices") {
+    const headers = rawHeaders.map((h) => resolveHeader(h)).filter(Boolean) as ImportColumn[];
+
+    if (headers.length < 3) {
+      return {
+        items: [],
+        errors: [
+          {
+            row: 1,
+            message:
+              "Could not match column headers. Make sure your sheet uses the Atelier template column names.",
+          },
+        ],
+        skipped: 0,
+      };
+    }
+    const dataRows = raw.slice(headerRowIdx + 1) as unknown[][];
+    return parseRows(headers, dataRows);
   }
 
   const dataRows = raw.slice(headerRowIdx + 1) as unknown[][];
-  return parseRows(headers, dataRows);
+  if (type === "materials") {
+    return parseMaterialRows(rawHeaders, dataRows);
+  } else {
+    return parseWarrantyRows(rawHeaders, dataRows);
+  }
+}
+
+// ─── Material & Warranty specific logic ───────────────────────────────────────
+
+export const MATERIAL_COLUMNS = [
+  { key: "material", label: "MATERIAL", required: true },
+  { key: "quality", label: "QUALITY", required: false },
+  { key: "company", label: "COMPANY", required: false },
+] as const;
+
+export const WARRANTY_COLUMNS = [
+  { key: "material", label: "MATERIAL", required: true },
+  { key: "warrantyPeriod", label: "WARRANTY PERIOD", required: false },
+  { key: "condition", label: "CONDITION", required: false },
+] as const;
+
+export function downloadMaterialSampleCSV(): void {
+  const headers = MATERIAL_COLUMNS.map((c) => c.label);
+  const rows = [
+    ["Laminates", "1mm inner side...", "Greenlam/Merino"],
+    ["Plywood", "18mm BWP", "Century"],
+  ];
+  const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "atelier_master_material_template.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+export async function downloadMaterialSampleXLSX(): Promise<void> {
+  const XLSX = await import("xlsx");
+  const headers = MATERIAL_COLUMNS.map((c) => c.label);
+  const rows = [
+    ["Laminates", "1mm inner side...", "Greenlam/Merino"],
+    ["Plywood", "18mm BWP", "Century"],
+  ];
+  const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+  ws["!cols"] = [{ wch: 30 }, { wch: 40 }, { wch: 30 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Materials");
+  XLSX.writeFile(wb, "atelier_master_material_template.xlsx");
+}
+
+export function downloadWarrantySampleCSV(): void {
+  const headers = WARRANTY_COLUMNS.map((c) => c.label);
+  const rows = [
+    ["Kitchen Cabinets", "10 years", "Manufacturing defect only"],
+    ["Hardware", "5 years", "Rust/Corrosion"],
+  ];
+  const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "atelier_master_warranty_template.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+export async function downloadWarrantySampleXLSX(): Promise<void> {
+  const XLSX = await import("xlsx");
+  const headers = WARRANTY_COLUMNS.map((c) => c.label);
+  const rows = [
+    ["Kitchen Cabinets", "10 years", "Manufacturing defect only"],
+    ["Hardware", "5 years", "Rust/Corrosion"],
+  ];
+  const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+  ws["!cols"] = [{ wch: 30 }, { wch: 20 }, { wch: 40 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Warranties");
+  XLSX.writeFile(wb, "atelier_master_warranty_template.xlsx");
+}
+
+function parseMaterialRows(
+  rawHeaders: string[],
+  dataRows: unknown[][]
+): ParseResult<QuotationMaterialDetail> {
+  const items: QuotationMaterialDetail[] = [];
+  const errors: { row: number; message: string }[] = [];
+  let skipped = 0;
+
+  const matIdx = rawHeaders.findIndex((h) => h.toLowerCase().includes("material"));
+  const qualIdx = rawHeaders.findIndex(
+    (h) => h.toLowerCase().includes("quality") || h.toLowerCase().includes("thickness")
+  );
+  const compIdx = rawHeaders.findIndex((h) => h.toLowerCase().includes("company"));
+
+  for (let i = 0; i < dataRows.length; i++) {
+    const row = dataRows[i];
+    if (row.length === 0 || !String(row[0]).trim()) {
+      skipped++;
+      continue;
+    }
+    const material = matIdx >= 0 ? String(row[matIdx] ?? "").trim() : "";
+    if (!material) {
+      skipped++;
+      continue;
+    }
+    items.push({
+      id: Math.random().toString(36).substr(2, 9),
+      material,
+      quality: qualIdx >= 0 ? String(row[qualIdx] ?? "").trim() : "",
+      company: compIdx >= 0 ? String(row[compIdx] ?? "").trim() : "",
+    });
+  }
+  return { items, errors, skipped };
+}
+
+function parseWarrantyRows(
+  rawHeaders: string[],
+  dataRows: unknown[][]
+): ParseResult<QuotationWarrantyDetail> {
+  const items: QuotationWarrantyDetail[] = [];
+  const errors: { row: number; message: string }[] = [];
+  let skipped = 0;
+
+  const matIdx = rawHeaders.findIndex((h) => h.toLowerCase().includes("material"));
+  const perIdx = rawHeaders.findIndex((h) => h.toLowerCase().includes("period"));
+  const condIdx = rawHeaders.findIndex((h) => h.toLowerCase().includes("condition"));
+
+  for (let i = 0; i < dataRows.length; i++) {
+    const row = dataRows[i];
+    if (row.length === 0 || !String(row[0]).trim()) {
+      skipped++;
+      continue;
+    }
+    const material = matIdx >= 0 ? String(row[matIdx] ?? "").trim() : "";
+    if (!material) {
+      skipped++;
+      continue;
+    }
+    items.push({
+      id: Math.random().toString(36).substr(2, 9),
+      material,
+      warrantyPeriod: perIdx >= 0 ? String(row[perIdx] ?? "").trim() : "",
+      condition: condIdx >= 0 ? String(row[condIdx] ?? "").trim() : "",
+    });
+  }
+  return { items, errors, skipped };
 }

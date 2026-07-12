@@ -17,6 +17,10 @@ import {
   fetchGoogleSheet,
   downloadSampleCSV,
   downloadSampleXLSX,
+  downloadMaterialSampleCSV,
+  downloadMaterialSampleXLSX,
+  downloadWarrantySampleCSV,
+  downloadWarrantySampleXLSX,
   ParseResult,
 } from "@/lib/master-list-import";
 import { PriceListItem, WORK_CATEGORIES } from "@/lib/prices";
@@ -39,10 +43,16 @@ type MergeMode = "replace" | "merge";
 interface ImportDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onImport: (items: PriceListItem[], mode: MergeMode) => void;
+  onImport: (items: unknown[], mode: MergeMode) => void;
+  importType?: "prices" | "materials" | "warranties";
 }
 
-export function ImportDialog({ open, onOpenChange, onImport }: ImportDialogProps) {
+export function ImportDialog({
+  open,
+  onOpenChange,
+  onImport,
+  importType = "prices",
+}: ImportDialogProps) {
   const [tab, setTab] = useState<Tab>("file");
   const [sheetUrl, setSheetUrl] = useState("");
   const [result, setResult] = useState<ParseResult | null>(null);
@@ -64,7 +74,7 @@ export function ImportDialog({ open, onOpenChange, onImport }: ImportDialogProps
     setLoading(true);
     setResult(null);
     try {
-      const res = await parseFile(file);
+      const res = await parseFile(file, importType);
       setResult(res);
     } catch (err) {
       console.error(err);
@@ -83,7 +93,7 @@ export function ImportDialog({ open, onOpenChange, onImport }: ImportDialogProps
     setLoading(true);
     setResult(null);
     try {
-      const res = await fetchGoogleSheet(sheetUrl.trim());
+      const res = await fetchGoogleSheet(sheetUrl.trim(), importType);
       setResult(res);
     } finally {
       setLoading(false);
@@ -97,17 +107,38 @@ export function ImportDialog({ open, onOpenChange, onImport }: ImportDialogProps
     reset();
   };
 
-  const categoryCount = result
-    ? Object.entries(
-        result.items.reduce(
-          (acc, item) => {
-            acc[item.category] = (acc[item.category] || 0) + 1;
-            return acc;
-          },
-          {} as Record<string, number>
+  const categoryCount =
+    result && importType === "prices"
+      ? Object.entries(
+          result.items.reduce(
+            (acc: Record<string, number>, item: unknown) => {
+              const cat = (item as PriceListItem).category;
+              acc[cat] = (acc[cat] || 0) + 1;
+              return acc;
+            },
+            {} as Record<string, number>
+          )
         )
-      )
-    : [];
+      : [];
+
+  const handleDownloadCSV = () => {
+    if (importType === "materials") downloadMaterialSampleCSV();
+    else if (importType === "warranties") downloadWarrantySampleCSV();
+    else downloadSampleCSV();
+  };
+
+  const handleDownloadXLSX = () => {
+    if (importType === "materials") downloadMaterialSampleXLSX();
+    else if (importType === "warranties") downloadWarrantySampleXLSX();
+    else downloadSampleXLSX();
+  };
+
+  const dialogTitle =
+    importType === "materials"
+      ? "Import Material Details"
+      : importType === "warranties"
+        ? "Import Warranty Details"
+        : "Import Price List";
 
   return (
     <Dialog
@@ -121,7 +152,7 @@ export function ImportDialog({ open, onOpenChange, onImport }: ImportDialogProps
         {/* Header */}
         <DialogHeader className="px-6 py-5 bg-[#1A1D2B] border-b border-[#2A2D3E] border-l-[3px] border-l-[#F05722]">
           <DialogTitle className="text-xl font-black tracking-[-0.02em] text-[#F0F2FA]">
-            Import Price List
+            {dialogTitle}
           </DialogTitle>
           <DialogDescription className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#5C6080] mt-1">
             Upload a CSV / XLSX file or sync from Google Sheets.
@@ -168,14 +199,14 @@ export function ImportDialog({ open, onOpenChange, onImport }: ImportDialogProps
                 </div>
                 <div className="flex gap-2">
                   <button
-                    onClick={downloadSampleCSV}
+                    onClick={handleDownloadCSV}
                     className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-[#9498B8] hover:text-[#F0F2FA] transition-colors"
                   >
                     <Download className="w-3 h-3" /> CSV
                   </button>
                   <span className="text-[#363A52]">·</span>
                   <button
-                    onClick={downloadSampleXLSX}
+                    onClick={handleDownloadXLSX}
                     className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-[#F05722] hover:opacity-70 transition-opacity"
                   >
                     <Download className="w-3 h-3" /> XLSX
@@ -233,11 +264,15 @@ export function ImportDialog({ open, onOpenChange, onImport }: ImportDialogProps
                   <li>
                     Make sure your sheet uses the same column headers as the{" "}
                     <button
-                      onClick={downloadSampleCSV}
+                      onClick={handleDownloadCSV}
                       className="text-[#F05722] font-bold hover:opacity-70 underline"
                     >
                       sample template
                     </button>
+                  </li>
+                  <li>
+                    To import a specific tab, click on that tab in your browser first so the URL
+                    updates with <strong className="text-[#F0F2FA]">#gid=...</strong> at the end.
                   </li>
                   <li>Paste the sheet URL below and click Sync</li>
                 </ol>
@@ -294,20 +329,22 @@ export function ImportDialog({ open, onOpenChange, onImport }: ImportDialogProps
                       )}
                     </p>
                   </div>
-                  {/* Category breakdown */}
-                  <div className="flex flex-wrap gap-2">
-                    {categoryCount.map(([cat, count]) => {
-                      const label = WORK_CATEGORIES.find((c) => c.value === cat)?.label || cat;
-                      return (
-                        <span
-                          key={cat}
-                          className="text-[9px] font-black uppercase tracking-widest px-2 py-1 bg-[#1A1D2B] border border-[#2A2D3E] text-[#9498B8] rounded"
-                        >
-                          {label} · {count}
-                        </span>
-                      );
-                    })}
-                  </div>
+                  {/* Category breakdown (Prices only) */}
+                  {importType === "prices" && (
+                    <div className="flex flex-wrap gap-2">
+                      {categoryCount.map(([cat, count]) => {
+                        const label = WORK_CATEGORIES.find((c) => c.value === cat)?.label || cat;
+                        return (
+                          <span
+                            key={cat}
+                            className="text-[9px] font-black uppercase tracking-widest px-2 py-1 bg-[#1A1D2B] border border-[#2A2D3E] text-[#9498B8] rounded"
+                          >
+                            {label} · {count}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               )}
 

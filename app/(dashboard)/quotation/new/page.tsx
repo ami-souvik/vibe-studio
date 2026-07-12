@@ -180,6 +180,11 @@ export default function NewQuotationPage() {
         setLeads(leadsRes);
         setPriceList(pricesRes);
         setOrgConfig(orgRes);
+
+        if (!quotationIdParam) {
+          setMaterialDetails(orgRes.masterMaterialDetails || []);
+          setWarrantyDetails(orgRes.masterWarrantyDetails || []);
+        }
       } catch (e) {
         console.error(e);
       }

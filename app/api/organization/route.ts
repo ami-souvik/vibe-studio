@@ -35,6 +35,28 @@ const orgConfigSchema = z.object({
       { label: "Material Arrival", percentage: 40 },
       { label: "Completion", percentage: 20 },
     ]),
+  masterMaterialDetails: z
+    .array(
+      z.object({
+        id: z.string(),
+        material: z.string(),
+        quality: z.string(),
+        company: z.string(),
+      })
+    )
+    .optional()
+    .default([]),
+  masterWarrantyDetails: z
+    .array(
+      z.object({
+        id: z.string(),
+        material: z.string(),
+        warrantyPeriod: z.string(),
+        condition: z.string(),
+      })
+    )
+    .optional()
+    .default([]),
 });
 
 export type OrgConfig = z.infer<typeof orgConfigSchema>;
@@ -71,6 +93,8 @@ export async function GET() {
           { label: "Material Arrival", percentage: 40 },
           { label: "Completion", percentage: 20 },
         ],
+        masterMaterialDetails: [],
+        masterWarrantyDetails: [],
       });
     }
 
