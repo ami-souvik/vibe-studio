@@ -2,12 +2,11 @@ import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
 import { PutCommand, QueryCommand, GetCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { getSessionWithOrg, orgGsi1pk } from "@/lib/auth/tenant";
 import crypto from "crypto";
-import OpenAI from "openai";
+import { GoogleGenAI } from "@google/genai";
 import { tools } from "@/lib/agent/tools";
 import { toolDefinitions } from "@/lib/agent/tool-schemas";
-import type { ChatCompletionMessageParam } from "openai/resources/chat/completions";
 
-const openai = new OpenAI({
+const ai = new GoogleGenAI({
   apiKey: process.env.GOOGLE_AI_API_KEY,
 });
 
@@ -152,42 +151,95 @@ Rules:
 - After tool execution, confirm what was done in plain language.
 - If you need an ID you don't have, ask the user to clarify.`;
 
-    const messages: ChatCompletionMessageParam[] = [
-      { role: "system", content: systemPrompt },
-      ...(history as ChatCompletionMessageParam[]),
-      { role: "user", content },
-    ];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const mapSchema = (schema: any): any => {
+      if (!schema) return undefined;
+      const type = schema.type ? schema.type.toUpperCase() : "STRING";
+      return {
+        type,
+        ...(schema.description && { description: schema.description }),
+        ...(schema.enum && { enum: schema.enum }),
+        ...(schema.properties && {
+          properties: Object.fromEntries(
+            Object.entries(schema.properties).map(([k, v]) => [k, mapSchema(v)])
+          ),
+        }),
+        ...(schema.items && { items: mapSchema(schema.items) }),
+        ...(schema.required && { required: schema.required }),
+      };
+    };
 
-    const completion = await openai.chat.completions.create({
-      model: "gemma-3-31b-it",
-      messages,
-      ...(activeToolDefs.length > 0
-        ? {
-            tools: activeToolDefs.map((t) => ({ type: "function" as const, function: t })),
-            tool_choice: "auto",
-          }
-        : {}),
+    const googleTools =
+      activeToolDefs.length > 0
+        ? [
+            {
+              functionDeclarations: activeToolDefs.map((t) => ({
+                name: t.name,
+                description: t.description,
+                parameters: mapSchema(t.parameters),
+              })),
+            },
+          ]
+        : undefined;
+
+    // Filter out empty messages to prevent 500 errors
+    const geminiHistory = (history || [])
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      .filter((msg: any) => msg.content && msg.content.trim().length > 0)
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      .map((msg: any) => ({
+        role: msg.role === "assistant" ? "model" : "user",
+        parts: [{ text: msg.content }],
+      }));
+
+    // Gemini strictly requires alternating user/model roles.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const collapsedHistory: any[] = [];
+    for (const msg of geminiHistory) {
+      if (
+        collapsedHistory.length > 0 &&
+        collapsedHistory[collapsedHistory.length - 1].role === msg.role
+      ) {
+        collapsedHistory[collapsedHistory.length - 1].parts[0].text += "\n" + msg.parts[0].text;
+      } else {
+        collapsedHistory.push(msg);
+      }
+    }
+
+    const contents = [...collapsedHistory, { role: "user", parts: [{ text: content || "Hi" }] }];
+
+    // Check if the last history message was a user message
+    if (contents.length > 1 && contents[contents.length - 2].role === "user") {
+      const last = contents.pop();
+      contents[contents.length - 1].parts[0].text += "\n" + last.parts[0].text;
+    }
+
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents,
+      config: {
+        systemInstruction: { role: "system", parts: [{ text: systemPrompt }] },
+        tools: googleTools,
+      },
     });
 
-    const choice = completion.choices[0];
-    let assistantMessage: ChatCompletionMessageParam;
+    let assistantMessageContent = response.text || "";
 
-    if (choice.message.tool_calls) {
-      const toolCalls = choice.message.tool_calls;
-      const toolEntries: ChatCompletionMessageParam[] = [];
+    if (response.functionCalls && response.functionCalls.length > 0) {
+      const toolEntries = [];
 
-      for (const toolCall of toolCalls) {
-        if (toolCall.type !== "function") continue;
-
-        const name = toolCall.function.name as keyof typeof tools;
-        const args = JSON.parse(toolCall.function.arguments);
+      for (const toolCall of response.functionCalls) {
+        const name = toolCall.name as keyof typeof tools;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const args = toolCall.args as any;
 
         const result = await tools[name](userId, args, orgId);
 
         toolEntries.push({
-          role: "tool",
-          tool_call_id: toolCall.id,
-          content: JSON.stringify(result),
+          functionResponse: {
+            name: toolCall.name,
+            response: result as unknown as Record<string, unknown>,
+          },
         });
 
         const toolMsgId = crypto.randomUUID();
@@ -200,7 +252,7 @@ Rules:
               SK: `${msgSkPrefix}#${toolNow}#${toolMsgId}`,
               role: "assistant",
               content: `Executing ${name}...`,
-              toolCall: { name, arguments: toolCall.function.arguments, status: "success" },
+              toolCall: { name, arguments: JSON.stringify(args), status: "success" },
               toolResult: result,
               timestamp: toolNow,
               ...(sessionId ? { sessionId } : {}),
@@ -209,14 +261,22 @@ Rules:
         );
       }
 
-      const finalCompletion = await openai.chat.completions.create({
+      const finalContents = [
+        ...contents,
+        { role: "model", parts: response.functionCalls.map((fc) => ({ functionCall: fc })) },
+        { role: "user", parts: toolEntries },
+      ];
+
+      const finalResponse = await ai.models.generateContent({
         model: "gemma-3-31b-it",
-        messages: [...messages, choice.message, ...toolEntries],
+        contents: finalContents,
+        config: {
+          systemInstruction: { role: "system", parts: [{ text: systemPrompt }] },
+          tools: googleTools,
+        },
       });
 
-      assistantMessage = finalCompletion.choices[0].message as ChatCompletionMessageParam;
-    } else {
-      assistantMessage = choice.message as ChatCompletionMessageParam;
+      assistantMessageContent = finalResponse.text || "Action completed.";
     }
 
     const assistantNow = new Date().toISOString();
@@ -228,7 +288,7 @@ Rules:
       id: assistantMessageId,
       userId: userEmail,
       role: "assistant",
-      content: assistantMessage.content || "Action completed.",
+      content: assistantMessageContent || "Action completed.",
       timestamp: assistantNow,
       ...(sessionId ? { sessionId } : {}),
     };

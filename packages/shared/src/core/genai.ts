@@ -1,15 +1,15 @@
-import OpenAI from "openai";
+import { GoogleGenAI } from "@google/genai";
 
-let _openai: OpenAI | null = null;
+let _genai: GoogleGenAI | null = null;
 let _warned = false;
 
-export const getOpenAI = () => {
-  if (!_openai) {
+export const getGenAI = () => {
+  if (!_genai) {
     if (typeof window !== "undefined") {
       // Return a proxy that warns if called, but don't initialize the SDK
-      return new Proxy({} as OpenAI, {
+      return new Proxy({} as GoogleGenAI, {
         get: () => {
-          throw new Error("[Shared] OpenAI client cannot be used in the browser.");
+          throw new Error("[Shared] GoogleGenAI client cannot be used in the browser.");
         },
       });
     }
@@ -21,21 +21,20 @@ export const getOpenAI = () => {
       );
       _warned = true;
     }
-    _openai = new OpenAI({
+    _genai = new GoogleGenAI({
       apiKey: apiKey || "missing-api-key",
     });
   }
-  return _openai;
+  return _genai;
 };
 
-export const openai = new Proxy({} as OpenAI, {
+export const genai = new Proxy({} as GoogleGenAI, {
   get: (target, prop, receiver) => {
-    const client = getOpenAI();
+    const client = getGenAI();
     return Reflect.get(client, prop, receiver);
   },
 });
 
 export const MODELS = {
-  GPT4O: "gpt-4o",
-  GPT4O_MINI: "gpt-4o-mini",
+  GEMMA_3_31B_IT: "gemma-3-31b-it",
 };

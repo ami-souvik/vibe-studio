@@ -66,7 +66,7 @@ export { NotFound } from "./components/ui/not-found";
 // Core Backend Utilities
 export { db, getDB, TABLE_NAME, TABLES } from "./core/dynamodb";
 export { s3Client, getS3, BUCKET_NAME } from "./core/s3";
-export { openai, getOpenAI, MODELS } from "./core/openai";
+export { genai, getGenAI, MODELS } from "./core/genai";
 export {
   logMessage,
   ensureSession,
