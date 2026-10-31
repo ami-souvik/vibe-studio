@@ -54,5 +54,5 @@ This plan outlines the incremental expansion of the Atelier CRM into a full Atel
 
 - **Frontend**: Next.js App Router, Lucide Icons, Shadcn/UI.
 - **Backend**: Next.js API Routes, Zod Validation.
-- **Database**: AWS DynamoDB (Single Table Design).
-- **Auth**: AWS Cognito (Existing).
+- **Database**: Supabase (PostgreSQL).
+- **Auth**: Better Auth.

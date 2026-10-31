@@ -7,7 +7,8 @@
 - **Framework**: Next.js 15+ (App Router)
 - **Language**: TypeScript
 - **Styling**: TailwindCSS
-- **Database**: AWS DynamoDB (Single-Table Design)
+- **Database**: Supabase (PostgreSQL)
+- **Auth**: Better Auth (Username & Email/Password)
 - **State Management**: React Server Components + Server Actions (no Redux/Zustand needed for MVP)
 - **Validation**: Zod
 - **Icons**: Lucide React
@@ -39,7 +40,7 @@ We will use a feature-based structure for better scalability.
 
 /lib
   /actions             # Server Actions (mutations)
-  /db                  # DynamoDB client and configuration
+  /db                  # Supabase database client and configuration
   /types               # TypeScript interfaces
   /utils               # Helper functions
   /validations         # Zod schemas
@@ -189,21 +190,13 @@ All inputs validated using **Zod** schemas in `/lib/validations`.
 
 ## Phase 6: Example Code Snippets
 
-### 1. DynamoDB Client (`lib/db/client.ts`)
+### 1. Database Client (`lib/db/client.ts`)
 
 ```typescript
-import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
-import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
+import { supabase } from "./supabase";
 
-const client = new DynamoDBClient({
-  region: process.env.AWS_REGION,
-  credentials: {
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID!,
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,
-  },
-});
-
-export const db = DynamoDBDocumentClient.from(client);
+export { supabase };
+export const db = supabase;
 ```
 
 ### 2. Zod Schema (`lib/validations/lead.ts`)

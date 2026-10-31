@@ -83,46 +83,42 @@ AOS solves this by providing a unified system.
 
 ### Database
 
-- AWS DynamoDB (Single-table design)
+- Supabase (PostgreSQL)
 
 ### Authentication
 
-- AWS Cognito
+- Better Auth (PostgreSQL adapter with username & email/password)
 
 ### Deployment
 
-- Vercel (Frontend)
-- AWS (Backend Services)
+- Vercel (Frontend & Serverless API)
+- Supabase (Database & Auth)
+- AWS S3 (Document & Asset Storage)
 
 ---
 
 ## 🗄️ Database Design
 
-Single table: `VibeStudioCore`
+Relational PostgreSQL hosted on Supabase.
 
-### Entity Types:
+### Entity Tables:
 
-- Users
-- Leads
-- Projects
-- Tasks
-- Quotations
-- Payments
-
-### Key Pattern:
-
-- PK: Entity identifier
-- SK: Metadata / relations
+- `user`, `account`, `session`, `verification`
+- `leads`, `projects`, `site_visits`, `quotations`, `tasks`, `payments`
+- `vendors`, `inventory`, `transactions`, `call_logs`
+- `organization_settings`, `prices`, `presets`
+- `chat_sessions`, `chat_messages`, `tool_prefs`, `usage_logs`
 
 ---
 
 ## 🔐 Authentication
 
-- AWS Cognito is used for:
-  - User signup/login
-  - Session management
+- Better Auth is used for:
+  - Username & password authentication
+  - Multi-tenant organization scoping (`org_id`)
+  - Session cookie management
 
-- All protected routes require authentication
+- All protected dashboard routes require active session authentication
 
 ---
 
@@ -130,19 +126,14 @@ Single table: `VibeStudioCore`
 
 ```
 /app
-  /dashboard
-  /leads
-  /projects
-  /quotation
-  /payments
-
+  /(auth)
+  /(dashboard)
+  /api
 /components
 /lib
+  /auth
   /db
-  /api
-  /utils
-
-/pages/api
+/supabase
 ```
 
 ---
@@ -154,6 +145,46 @@ Single table: `VibeStudioCore`
 ```bash
 npm install
 ```
+
+### 2. Configure Environment Variables
+
+Create `.env.local` (or copy from `.env.example`):
+
+```ini
+NEXT_PUBLIC_APP_URL=http://localhost:3892
+NEXT_PUBLIC_SUPABASE_URL=https://<your-project-ref>.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+DATABASE_URL=postgresql://postgres.<your-project-ref>:<db-password>@aws-0-ap-south-1.pooler.supabase.com:6543/postgres?pgbouncer=true
+BETTER_AUTH_SECRET=your-better-auth-secret
+AWS_REGION=ap-south-1
+AWS_ACCESS_KEY_ID=
+AWS_SECRET_ACCESS_KEY=
+AWS_S3_BUCKET_NAME=
+```
+
+/quotation
+/payments
+
+/components
+/lib
+/db
+/api
+/utils
+
+/pages/api
+
+````
+
+---
+
+## ⚙️ Setup Instructions
+
+### 1. Install dependencies
+
+```bash
+npm install
+````
 
 ### 2. Configure Environment Variables
 

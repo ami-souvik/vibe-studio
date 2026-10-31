@@ -13,19 +13,19 @@ projects.
 
 ## Tech Stack
 
-| Layer          | Technology                                    |
-| -------------- | --------------------------------------------- |
-| Framework      | Next.js 15+ (App Router), React 19            |
-| Language       | TypeScript 5 (strict mode)                    |
-| Styling        | TailwindCSS 4, PostCSS                        |
-| Database       | AWS DynamoDB (single-table: `VibeStudioCore`) |
-| Auth           | AWS Cognito + NextAuth.js 4                   |
-| File Storage   | AWS S3 (presigned URLs for uploads)           |
-| AI Agent       | OpenAI GPT-4o (via `/api/chat`)               |
-| PDF Generation | jspdf, react-pdf                              |
-| Canvas         | Konva / react-konva (floor plan editor)       |
-| Deployment     | Vercel (frontend), AWS (infra)                |
-| Monorepo       | npm workspaces (`packages/shared`)            |
+| Layer          | Technology                              |
+| -------------- | --------------------------------------- |
+| Framework      | Next.js 15+ (App Router), React 19      |
+| Language       | TypeScript 5 (strict mode)              |
+| Styling        | TailwindCSS 4, PostCSS                  |
+| Database       | Supabase (PostgreSQL)                   |
+| Auth           | Better Auth (username & email/password) |
+| File Storage   | AWS S3 (presigned URLs for uploads)     |
+| AI Agent       | OpenAI GPT-4o (via `/api/chat`)         |
+| PDF Generation | jspdf, react-pdf                        |
+| Canvas         | Konva / react-konva (floor plan editor) |
+| Deployment     | Vercel (frontend), AWS (infra)          |
+| Monorepo       | npm workspaces (`packages/shared`)      |
 
 ---
 
@@ -84,8 +84,8 @@ vibe-studio/
 │   ├── agent/                  # AI agent tool definitions + implementations
 │   │   ├── tool-schemas.ts     # OpenAI function schemas
 │   │   └── tools.ts            # Tool execution logic
-│   ├── auth/auth-options.ts    # NextAuth configuration (AWS Cognito)
-│   ├── db/client.ts            # DynamoDB DocumentClient + table name
+│   ├── auth/                   # Better Auth configuration & client
+│   ├── db/                     # Supabase database client
 │   ├── types/index.ts          # All TypeScript types (source of truth)
 │   ├── validations/index.ts    # Zod schemas for all entities
 │   ├── catalog.ts              # Master pricing catalog data
@@ -93,21 +93,20 @@ vibe-studio/
 │   ├── quotation-utils.ts      # Quotation generation / PDF helpers
 │   ├── s3.ts                   # S3 presigned URL utilities
 │   └── utils.ts                # cn() Tailwind class merger
-├── context/AuthContext.tsx      # Auth context (NextAuth session wrapper)
+├── context/AuthContext.tsx      # Auth context provider
 ├── types/index.ts               # Re-exports from lib/types
 ├── packages/shared/             # Shared npm workspace package
 │   └── src/
 │       ├── components/         # PageLayout, Button, Card, Table, etc.
-│       ├── core/               # DynamoDB, S3, OpenAI, logger, security
 │       ├── lib/                # Utilities
 │       ├── styles/             # Shared CSS
 │       ├── index.ts            # Package entry point
 │       └── types.ts            # Shared types
 ├── docs/
-│   ├── schema.md               # DynamoDB key pattern reference
+│   ├── MIGRATION_GUIDE.md      # Migration reference guide
 │   ├── TODO.md                 # Active development roadmap
 │   └── extension_plan.md      # Phased expansion plan (phases 1–6)
-├── scripts/create-indexes.js   # DynamoDB GSI setup script
+├── scripts/create-user.ts      # User creation script
 └── public/                     # Fonts, static images, sample data
 ```
 
@@ -238,49 +237,45 @@ Defined in `GEMINI.md`:
 ## Authentication & Tenant Isolation
 
 - **Provider**: AWS Cognito via NextAuth.js
-- **Session**: Server-side, all dashboard routes require valid session
-- **Role check**: `session.user.id` is used as `userId` / GSI2 owner for data scoping
+- **Session**: Server-side, all dashboard routes require valid session via Better Auth
+- **Role check**: `session.user.id` is used as `userId` for data scoping
 - **Roles**: `ADMIN` | `OPERATIONS` (defined in types; admin-only routes enforce it)
-- **Tenant isolation**: `lib/auth/tenant.ts` — `getSessionWithOrg()` extracts `orgId` from
-  `custom:org_id` (falls back to slugified `custom:org_name`). Throws 401/403 if missing.
-- **GSI1PK scoping**: All entity-type GSI1 keys are prefixed `ORG#<orgId>#ENTITY_TYPE`
-  (e.g. `ORG#acme#LEAD`). Cross-org leakage at the query level is impossible.
-- **orgId stored on all items**: Every write sets `orgId` attribute. PK-based child queries
-  (tasks/payments/quotations by projectId) use `FilterExpression: orgId = :orgId` for
-  defense-in-depth. Singleton GET/PUT/DELETE routes verify `orgId` ownership and return 403.
+- **Tenant isolation**: `lib/auth/tenant.ts` — `getSessionWithOrg()` extracts `orgId` from the authenticated session. Throws 401/403 if missing.
+- **org_id column scoping**: All relational tables have an indexed `org_id` column.
 
 ---
 
 ## AI Agent
 
 - **Endpoint**: `POST /api/chat` — accepts `{ content: string }`
-- **Model**: OpenAI GPT-4o
+- **Model**: Google Gemini 2.5 Flash
 - **Tool**: `create_quotation` — creates a quotation from natural language
 - **Context**: Last 10 leads and projects are injected into the system prompt
-- **History**: Stored in DynamoDB under `USER#<email>` / `MESSAGE#<ts>#<id>`
+- **History**: Stored in Supabase `chat_sessions` and `chat_messages`
 - **Tools file**: `lib/agent/tools.ts` — currently only `create_quotation`
 
 ---
 
 ## Environment Variables
 
-```
-# Required
+```ini
+# Supabase
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+DATABASE_URL=
+
+# Better Auth
+BETTER_AUTH_SECRET=
+BETTER_AUTH_URL=
+
+# Google AI
+GOOGLE_AI_API_KEY=
+
+# AWS S3 (Document & Media Storage)
 AWS_REGION=ap-south-1
 AWS_ACCESS_KEY_ID=
 AWS_SECRET_ACCESS_KEY=
-DYNAMODB_TABLE_NAME=VibeStudioCore
-NEXTAUTH_SECRET=
-NEXTAUTH_URL=
-
-# Cognito
-NEXT_PUBLIC_COGNITO_USER_POOL_ID=
-NEXT_PUBLIC_COGNITO_CLIENT_ID=
-
-# Google AI (for Atelier Assistant — Gemma)
-GOOGLE_AI_API_KEY=
-
-# S3
 AWS_S3_BUCKET_NAME=
 ```
 

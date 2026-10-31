@@ -63,19 +63,5 @@ export { Textarea } from "./components/ui/textarea";
 export { Skeleton, SkeletonContainer } from "./components/ui/skeleton";
 export { NotFound } from "./components/ui/not-found";
 
-// Core Backend Utilities
-export { db, getDB, TABLE_NAME, TABLES } from "./core/dynamodb";
-export { s3Client, getS3, BUCKET_NAME } from "./core/s3";
-export { genai, getGenAI, MODELS } from "./core/genai";
-export {
-  logMessage,
-  ensureSession,
-  getSessionMessages,
-  deleteSessionMessages,
-  recordUsage,
-} from "./core/logger";
-export { generateAccessKey, generateSecurityKey } from "./core/security";
-export { vectorServiceClient, pythonApiClient } from "./core/services";
-
 export * from "./types";
 export * from "./components/ui/primitives";

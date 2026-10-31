@@ -73,7 +73,7 @@ export interface PriceListItem {
 }
 
 // ─── Initial / Seed Data ─────────────────────────────────────────────────────
-// Loaded when no custom list exists in DynamoDB.
+// Default fallback when no custom price list exists in the database.
 // Rates are approximate Indian market rates (2024–25, Tier-1 cities).
 export const INITIAL_PRICE_LIST: PriceListItem[] = [
   // ── CARPENTRY & WOODWORK ─────────────────────────────────────────────────
