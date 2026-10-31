@@ -25,7 +25,7 @@ import { StatusBadge } from "@/components/dashboard/status-badge";
 import { MobileCard } from "@/components/dashboard/mobile-card";
 import { ResponsiveView } from "@/components/dashboard/responsive-view";
 import { VendorDialog } from "@/components/vendors/vendor-dialog";
-import { useSession } from "next-auth/react";
+import { useSession } from "@/lib/auth/auth-client";
 import { EmptyTable } from "@/components/layout/empty-table";
 import { Skeleton } from "@/components/ui/skeleton";
 

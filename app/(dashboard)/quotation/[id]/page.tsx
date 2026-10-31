@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
+import { useSession } from "@/lib/auth/auth-client";
 import { Quotation, Project, Lead, SiteVisitDraft } from "@/types";
 import { ArrowLeft, Loader2, FileText } from "lucide-react";
 import { QuotationDetailSkeleton } from "@/components/ui/skeleton";

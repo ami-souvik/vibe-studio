@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Settings,
   Package,
   FileText,
   LogOut,
@@ -22,7 +21,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { cn } from "shared";
-import { signOut, useSession } from "next-auth/react";
+import { signOut, useSession } from "@/lib/auth/auth-client";
 
 interface SidebarItemProps {
   href: string;
@@ -324,15 +323,17 @@ export function DashboardSidebar() {
           </div>
         </div>
 
-        <form action={() => signOut({ callbackUrl: "/" })}>
-          <button
-            type="submit"
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#9498B8] hover:bg-[#2E1A1A] hover:text-[#F87171] transition-all group"
-          >
-            <LogOut className="w-[18px] h-[18px] shrink-0" strokeWidth={1.5} />
-            <span className="text-sm font-medium">Sign out</span>
-          </button>
-        </form>
+        <button
+          type="button"
+          onClick={async () => {
+            await signOut();
+            window.location.href = "/login";
+          }}
+          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#9498B8] hover:bg-[#2E1A1A] hover:text-[#F87171] transition-all group"
+        >
+          <LogOut className="w-[18px] h-[18px] shrink-0" strokeWidth={1.5} />
+          <span className="text-sm font-medium">Sign out</span>
+        </button>
       </div>
     </aside>
   );

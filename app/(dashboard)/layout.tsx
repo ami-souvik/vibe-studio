@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSession } from "next-auth/react";
+import { useSession } from "@/lib/auth/auth-client";
 import { usePathname, useRouter } from "next/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AgenticChatPanel } from "@/components/agentic-chat";
@@ -13,14 +13,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  const { data: session, status } = useSession();
+  const { data: session, isPending } = useSession();
   const router = useRouter();
 
   useEffect(() => {
-    if (status === "unauthenticated") {
+    if (!isPending && !session) {
       router.push("/login");
     }
-  }, [status, router]);
+  }, [session, isPending, router]);
 
   const [prevPathname, setPrevPathname] = useState(pathname);
   if (pathname !== prevPathname) {
@@ -28,7 +28,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     setIsMobileMenuOpen(false);
   }
 
-  if (status === "loading") {
+  if (isPending) {
     return (
       <div className="flex h-screen w-full bg-black overflow-hidden">
         {/* Sidebar skeleton */}

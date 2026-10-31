@@ -1,12 +1,11 @@
 /**
- * Server Component — pre-fetches the current user's projects from DynamoDB,
+ * Server Component — pre-fetches projects from Supabase,
  * eliminating the loading state on initial render. The ProjectsClient component
  * handles all interactivity (search, dialogs, delete).
  */
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth/auth-options";
-import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
-import { QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { auth } from "@/lib/auth/auth";
+import { headers } from "next/headers";
+import { supabase } from "@/lib/db/supabase";
 import { deriveOrgId } from "@/lib/auth/tenant";
 import { ProjectsClient } from "@/components/projects/projects-client";
 import { Project } from "@/types";
@@ -15,25 +14,28 @@ export default async function ProjectsPage() {
   let initialProjects: Project[] = [];
 
   try {
-    const session = await getServerSession(authOptions);
-    if (session) {
+    const reqHeaders = await headers();
+    const session = await auth.api.getSession({ headers: reqHeaders });
+    if (session?.user) {
       const orgId = deriveOrgId(session);
-      const userId = session.user.id;
 
-      const response = await db.send(
-        new QueryCommand({
-          TableName: DYNAMO_TABLE_NAME,
-          IndexName: "GSI2",
-          KeyConditionExpression: "GSI2PK = :pk AND begins_with(GSI2SK, :sk)",
-          FilterExpression: "orgId = :orgId",
-          ExpressionAttributeValues: {
-            ":pk": `USER#${userId}`,
-            ":sk": "PROJECT#",
-            ":orgId": orgId,
-          },
-        })
-      );
-      initialProjects = (response.Items || []) as Project[];
+      const { data, error } = await supabase
+        .from("projects")
+        .select("*")
+        .eq("org_id", orgId)
+        .order("created_at", { ascending: false });
+
+      if (data && !error) {
+        initialProjects = data.map((item) => ({
+          ...item,
+          leadId: item.lead_id,
+          siteVisitId: item.site_visit_id,
+          clientName: item.client_name,
+          supervisorId: item.supervisor_id,
+          createdAt: item.created_at,
+          updatedAt: item.updated_at,
+        })) as Project[];
+      }
     }
   } catch {
     // Fall through — client will render empty state

@@ -11,7 +11,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-import { signOut } from "next-auth/react";
+import { signOut } from "@/lib/auth/auth-client";
 
 export function SettingsDialog({ trigger }: { trigger: React.ReactNode }) {
   const [activeTab, setActiveTab] = React.useState("General");
@@ -90,7 +90,10 @@ export function SettingsDialog({ trigger }: { trigger: React.ReactNode }) {
                     </div>
 
                     <div
-                      onClick={() => signOut()}
+                      onClick={async () => {
+                        await signOut();
+                        window.location.href = "/login";
+                      }}
                       className="flex items-center justify-between py-4 px-2 group transition-all cursor-pointer"
                     >
                       <div className="flex flex-col">

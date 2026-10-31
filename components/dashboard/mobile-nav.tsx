@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { ClipboardList, User, FolderOpen, FileText, MoreHorizontal } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
-import { signOut, useSession } from "next-auth/react";
+import { signOut, useSession } from "@/lib/auth/auth-client";
 import { MapPin, CreditCard, Package, LayoutGrid, Building2, Zap, LogOut, X } from "lucide-react";
 
 const PRIMARY_NAV = [
@@ -121,7 +121,10 @@ export function MobileNav() {
 
         <div className="px-4 pt-1 pb-4">
           <button
-            onClick={() => signOut({ callbackUrl: "/" })}
+            onClick={async () => {
+              await signOut();
+              window.location.href = "/login";
+            }}
             className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-[#F87171] bg-[#2E1A1A]/50 hover:bg-[#2E1A1A] transition-colors"
           >
             <LogOut className="size-4" />

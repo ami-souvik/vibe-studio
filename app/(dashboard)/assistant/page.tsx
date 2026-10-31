@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Send, Sparkles, Wrench, ArrowRight, ChevronRight, Plus, Command } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { useSession } from "next-auth/react";
+import { useSession } from "@/lib/auth/auth-client";
 
 interface Message {
   id: string;
