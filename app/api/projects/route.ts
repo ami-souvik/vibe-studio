@@ -1,32 +1,34 @@
-import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
-import { PutCommand, QueryCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
+import { supabase } from "@/lib/db/supabase";
 import { projectSchema } from "@/lib/validations";
-import { getSessionWithOrg, orgGsi1pk } from "@/lib/auth/tenant";
+import { getSessionWithOrg } from "@/lib/auth/tenant";
 import crypto from "crypto";
-
-function taskGsi2pk(orgId: string) {
-  return orgGsi1pk(orgId, "TASK");
-}
 
 export async function GET() {
   try {
-    const { session, orgId } = await getSessionWithOrg();
-    const userId = session.user.id;
+    const { orgId } = await getSessionWithOrg();
 
-    const command = new QueryCommand({
-      TableName: DYNAMO_TABLE_NAME,
-      IndexName: "GSI2",
-      KeyConditionExpression: "GSI2PK = :pk AND begins_with(GSI2SK, :sk)",
-      FilterExpression: "orgId = :orgId",
-      ExpressionAttributeValues: {
-        ":pk": `USER#${userId}`,
-        ":sk": "PROJECT#",
-        ":orgId": orgId,
-      },
-    });
+    const { data, error } = await supabase
+      .from("projects")
+      .select("*")
+      .eq("org_id", orgId)
+      .order("created_at", { ascending: false });
 
-    const response = await db.send(command);
-    return Response.json(response.Items || []);
+    if (error) {
+      console.error("GET Projects Supabase error:", error);
+      return new Response("Failed to fetch projects", { status: 500 });
+    }
+
+    const projects = (data || []).map((item) => ({
+      ...item,
+      leadId: item.lead_id,
+      siteVisitId: item.site_visit_id,
+      clientName: item.client_name,
+      supervisorId: item.supervisor_id,
+      createdAt: item.created_at,
+      updatedAt: item.updated_at,
+    }));
+
+    return Response.json(projects);
   } catch (error) {
     if (error instanceof Response) return error;
     console.error("GET Projects error:", error);
@@ -51,103 +53,92 @@ export async function POST(req: Request) {
     const now = new Date().toISOString();
     const supervisor = data.supervisorId === "current-user" ? userId : data.supervisorId || userId;
 
+    let clientName = body.clientName || data.name;
+    const budget = Number(body.budget) || 0;
+
+    // If converted from a lead, resolve lead's client name
+    if (data.leadId) {
+      const { data: lead } = await supabase
+        .from("leads")
+        .select("name")
+        .eq("id", data.leadId)
+        .maybeSingle();
+      if (lead?.name) clientName = lead.name;
+    }
+
     const newProject = {
-      PK: `PROJECT#${id}`,
-      SK: `METADATA#${id}`,
-      GSI1PK: orgGsi1pk(orgId, "PROJECT"),
-      GSI1SK: `${data.status}#${now}`,
-      GSI2PK: `USER#${supervisor}`,
-      GSI2SK: `PROJECT#${data.status}`,
       id,
-      orgId,
-      supervisorId: supervisor,
-      ...data,
-      createdAt: now,
-      updatedAt: now,
+      org_id: orgId,
+      name: data.name,
+      lead_id: data.leadId || null,
+      site_visit_id: data.siteVisitId || null,
+      client_name: clientName,
+      budget: budget,
+      status: data.status,
+      supervisor_id: supervisor,
+      created_at: now,
+      updated_at: now,
     };
 
-    await db.send(new PutCommand({ TableName: DYNAMO_TABLE_NAME, Item: newProject }));
-
-    // Automated Task Generation from Site Visit requirements
-    if (data.siteVisitId) {
-      const siteVisitQuery = new QueryCommand({
-        TableName: DYNAMO_TABLE_NAME,
-        IndexName: "GSI1",
-        KeyConditionExpression: "GSI1PK = :pk AND GSI1SK = :sk",
-        ExpressionAttributeValues: {
-          ":pk": orgGsi1pk(orgId, "SITEVISIT"),
-          ":sk": data.siteVisitId,
-        },
-      });
-      const siteVisitRes = await db.send(siteVisitQuery);
-      const siteVisit = siteVisitRes.Items?.[0];
-
-      if (siteVisit) {
-        if (siteVisit.measurements && Array.isArray(siteVisit.measurements)) {
-          for (const m of siteVisit.measurements) {
-            const roomReq = m.requirements;
-            if (!roomReq || (!roomReq.options?.length && !roomReq.notes)) continue;
-
-            const taskId = crypto.randomUUID();
-            const taskDueDate = new Date();
-            taskDueDate.setDate(taskDueDate.getDate() + 14);
-
-            const newTask = {
-              PK: `PROJECT#${id}`,
-              SK: `TASK#${taskId}`,
-              GSI1PK: `USER#${supervisor}`,
-              GSI1SK: `TASK#open#${taskDueDate.toISOString()}`,
-              GSI2PK: taskGsi2pk(orgId),
-              GSI2SK: `open#${taskDueDate.toISOString()}#${taskId}`,
-              id: taskId,
-              orgId,
-              entityType: "project",
-              entityId: id,
-              title: `Execution: ${m.room} (${m.category})`,
-              status: "open",
-              dueDate: taskDueDate.toISOString(),
-              assigned_to: supervisor,
-              taskType: "Design",
-              subtasks: (roomReq.options || []).map((opt: string) => ({
-                id: crypto.randomUUID(),
-                title: opt,
-                status: "open",
-              })),
-              notes: roomReq.notes,
-              createdAt: now,
-              updatedAt: now,
-            };
-
-            await db.send(new PutCommand({ TableName: DYNAMO_TABLE_NAME, Item: newTask }));
-          }
-        }
-
-        // Link project back to site visit
-        await db.send(
-          new UpdateCommand({
-            TableName: DYNAMO_TABLE_NAME,
-            Key: { PK: siteVisit.PK, SK: siteVisit.SK },
-            UpdateExpression: "SET projectId = :pid, updatedAt = :now",
-            ExpressionAttributeValues: { ":pid": id, ":now": now },
-          })
-        );
-      }
+    const { error: projErr } = await supabase.from("projects").insert(newProject);
+    if (projErr) {
+      console.error("Supabase insert project error:", projErr);
+      return new Response("Failed to create project", { status: 500 });
     }
 
-    // Mark lead as converted and store forward projectId link
+    // 1. If leadId was provided, update lead to converted and link projectId
     if (data.leadId) {
-      await db.send(
-        new UpdateCommand({
-          TableName: DYNAMO_TABLE_NAME,
-          Key: { PK: `LEAD#${data.leadId}`, SK: `METADATA#${data.leadId}` },
-          UpdateExpression: "SET #s = :status, projectId = :pid, updatedAt = :now",
-          ExpressionAttributeNames: { "#s": "status" },
-          ExpressionAttributeValues: { ":status": "converted", ":pid": id, ":now": now },
+      await supabase
+        .from("leads")
+        .update({
+          status: "converted",
+          project_id: id,
+          updated_at: now,
         })
-      );
+        .eq("id", data.leadId)
+        .eq("org_id", orgId);
     }
 
-    return Response.json(newProject);
+    // 2. If siteVisitId was provided, link projectId
+    if (data.siteVisitId) {
+      await supabase
+        .from("site_visits")
+        .update({
+          project_id: id,
+          updated_at: now,
+        })
+        .eq("id", data.siteVisitId)
+        .eq("org_id", orgId);
+    }
+
+    // 3. Create initial Project Kickoff task
+    const taskId = crypto.randomUUID();
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const dueDate = tomorrow.toISOString().split("T")[0];
+
+    await supabase.from("tasks").insert({
+      id: taskId,
+      org_id: orgId,
+      entity_type: "project",
+      entity_id: id,
+      title: "Project Kickoff",
+      due_date: dueDate,
+      status: "open",
+      assigned_to: supervisor,
+      created_at: now,
+      updated_at: now,
+    });
+
+    return Response.json({
+      ...newProject,
+      leadId: newProject.lead_id,
+      siteVisitId: newProject.site_visit_id,
+      clientName: newProject.client_name,
+      supervisorId: newProject.supervisor_id,
+      createdAt: newProject.created_at,
+      updatedAt: newProject.updated_at,
+    });
   } catch (error) {
     if (error instanceof Response) return error;
     console.error("POST Project error:", error);

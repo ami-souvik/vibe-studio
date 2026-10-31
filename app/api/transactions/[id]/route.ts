@@ -1,27 +1,21 @@
-import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
-import { DeleteCommand } from "@aws-sdk/lib-dynamodb";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth/auth-options";
+import { supabase } from "@/lib/db/supabase";
+import { getSessionWithOrg } from "@/lib/auth/tenant";
 
-export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session) return new Response("Unauthorized", { status: 401 });
-
+    const { orgId } = await getSessionWithOrg();
     const { id } = await params;
 
-    await db.send(
-      new DeleteCommand({
-        TableName: DYNAMO_TABLE_NAME,
-        Key: {
-          PK: `TRANSACTION#${id}`,
-          SK: `METADATA#${id}`,
-        },
-      })
-    );
+    const { error } = await supabase.from("transactions").delete().eq("id", id).eq("org_id", orgId);
+
+    if (error) {
+      console.error("DELETE Transaction error:", error);
+      return new Response("Failed to delete", { status: 500 });
+    }
 
     return new Response(null, { status: 204 });
   } catch (error) {
+    if (error instanceof Response) return error;
     console.error("DELETE Transaction error:", error);
     return new Response("Internal Server Error", { status: 500 });
   }

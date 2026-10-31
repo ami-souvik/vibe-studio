@@ -1,5 +1,4 @@
-import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
-import { GetCommand, DeleteCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
+import { supabase } from "@/lib/db/supabase";
 import { projectSchema } from "@/lib/validations";
 import { getSessionWithOrg } from "@/lib/auth/tenant";
 
@@ -8,19 +7,26 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     const { orgId } = await getSessionWithOrg();
     const { id } = await params;
 
-    const response = await db.send(
-      new GetCommand({
-        TableName: DYNAMO_TABLE_NAME,
-        Key: { PK: `PROJECT#${id}`, SK: `METADATA#${id}` },
-      })
-    );
+    const { data, error } = await supabase
+      .from("projects")
+      .select("*")
+      .eq("id", id)
+      .eq("org_id", orgId)
+      .single();
 
-    if (!response.Item) return new Response("Not Found", { status: 404 });
-    if (response.Item.orgId && response.Item.orgId !== orgId) {
-      return new Response("Forbidden", { status: 403 });
+    if (error || !data) {
+      return new Response("Not Found", { status: 404 });
     }
 
-    return Response.json(response.Item);
+    return Response.json({
+      ...data,
+      leadId: data.lead_id,
+      siteVisitId: data.site_visit_id,
+      clientName: data.client_name,
+      supervisorId: data.supervisor_id,
+      createdAt: data.created_at,
+      updatedAt: data.updated_at,
+    });
   } catch (error) {
     if (error instanceof Response) return error;
     console.error("GET Project error:", error);
@@ -34,49 +40,44 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     const { id } = await params;
     const body = await req.json();
 
-    const existing = await db.send(
-      new GetCommand({
-        TableName: DYNAMO_TABLE_NAME,
-        Key: { PK: `PROJECT#${id}`, SK: `METADATA#${id}` },
-      })
-    );
-    if (!existing.Item) return new Response("Not Found", { status: 404 });
-    if (existing.Item.orgId && existing.Item.orgId !== orgId) {
-      return new Response("Forbidden", { status: 403 });
-    }
-
     const result = projectSchema.partial().safeParse(body);
-    if (!result.success) return Response.json({ error: result.error.issues }, { status: 400 });
+    if (!result.success) {
+      return Response.json({ error: result.error.issues }, { status: 400 });
+    }
 
     const data = result.data;
     const now = new Date().toISOString();
 
-    const updateExpression: string[] = [];
-    const expressionAttributeValues: Record<string, unknown> = { ":updatedAt": now };
-    const expressionAttributeNames: Record<string, string> = { "#updatedAt": "updatedAt" };
+    const updatePayload: Record<string, unknown> = { updated_at: now };
+    if (data.name !== undefined) updatePayload.name = data.name;
+    if (data.leadId !== undefined) updatePayload.lead_id = data.leadId;
+    if (data.siteVisitId !== undefined) updatePayload.site_visit_id = data.siteVisitId;
+    if (data.status !== undefined) updatePayload.status = data.status;
+    if (data.supervisorId !== undefined) updatePayload.supervisor_id = data.supervisorId;
+    if (body.clientName !== undefined) updatePayload.client_name = body.clientName;
+    if (body.budget !== undefined) updatePayload.budget = Number(body.budget);
 
-    for (const [key, value] of Object.entries(data)) {
-      if (value !== undefined) {
-        updateExpression.push(`#${key} = :${key}`);
-        expressionAttributeValues[`:${key}`] = value;
-        expressionAttributeNames[`#${key}`] = key;
-      }
+    const { data: updated, error } = await supabase
+      .from("projects")
+      .update(updatePayload)
+      .eq("id", id)
+      .eq("org_id", orgId)
+      .select()
+      .single();
+
+    if (error || !updated) {
+      return new Response("Not Found", { status: 404 });
     }
 
-    if (updateExpression.length === 0) return Response.json({ message: "No changes" });
-
-    const response = await db.send(
-      new UpdateCommand({
-        TableName: DYNAMO_TABLE_NAME,
-        Key: { PK: `PROJECT#${id}`, SK: `METADATA#${id}` },
-        UpdateExpression: `SET ${updateExpression.join(", ")}, #updatedAt = :updatedAt`,
-        ExpressionAttributeValues: expressionAttributeValues,
-        ExpressionAttributeNames: expressionAttributeNames,
-        ReturnValues: "ALL_NEW",
-      })
-    );
-
-    return Response.json({ ...response.Attributes, id });
+    return Response.json({
+      ...updated,
+      leadId: updated.lead_id,
+      siteVisitId: updated.site_visit_id,
+      clientName: updated.client_name,
+      supervisorId: updated.supervisor_id,
+      createdAt: updated.created_at,
+      updatedAt: updated.updated_at,
+    });
   } catch (error) {
     if (error instanceof Response) return error;
     console.error("PUT Project error:", error);
@@ -89,23 +90,12 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
     const { orgId } = await getSessionWithOrg();
     const { id } = await params;
 
-    const existing = await db.send(
-      new GetCommand({
-        TableName: DYNAMO_TABLE_NAME,
-        Key: { PK: `PROJECT#${id}`, SK: `METADATA#${id}` },
-      })
-    );
-    if (!existing.Item) return new Response("Not Found", { status: 404 });
-    if (existing.Item.orgId && existing.Item.orgId !== orgId) {
-      return new Response("Forbidden", { status: 403 });
-    }
+    const { error } = await supabase.from("projects").delete().eq("id", id).eq("org_id", orgId);
 
-    await db.send(
-      new DeleteCommand({
-        TableName: DYNAMO_TABLE_NAME,
-        Key: { PK: `PROJECT#${id}`, SK: `METADATA#${id}` },
-      })
-    );
+    if (error) {
+      console.error("DELETE Project error:", error);
+      return new Response("Failed to delete project", { status: 500 });
+    }
 
     return new Response(null, { status: 204 });
   } catch (error) {

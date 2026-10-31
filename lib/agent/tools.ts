@@ -1,6 +1,4 @@
-import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
-import { GetCommand, PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
-import { orgGsi1pk } from "@/lib/auth/tenant";
+import { supabase } from "@/lib/db/supabase";
 import crypto from "crypto";
 
 export { toolDefinitions } from "./tool-schemas";
@@ -13,14 +11,10 @@ export interface ToolExecutionResponse {
   entityId?: string;
 }
 
-function taskGsi2pk(orgId: string) {
-  return orgGsi1pk(orgId, "TASK");
-}
-
 export const tools = {
   // ── Quotation ────────────────────────────────────────────────────────────
   create_quotation: async (
-    userId: string,
+    _userId: string,
     args: {
       projectId?: string;
       leadId?: string;
@@ -59,32 +53,34 @@ export const tools = {
     const finalPrice = total - discount;
 
     const parentId = args.projectId ?? args.leadId;
-    const parentPrefix = args.projectId ? "PROJECT" : "LEAD";
-
     if (!parentId) {
       return { success: false, message: "Either projectId or leadId must be provided." };
     }
 
     const newQuotation = {
-      PK: `${parentPrefix}#${parentId}`,
-      SK: `QUOTATION#${id}`,
-      GSI1PK: orgGsi1pk(orgId, "QUOTATION"),
-      GSI1SK: id,
       id,
-      orgId,
-      ...(args.projectId && { projectId: args.projectId }),
-      ...(args.leadId && { leadId: args.leadId }),
+      org_id: orgId,
+      project_id: args.projectId || null,
+      lead_id: args.leadId || null,
       version: 1,
-      lineItems,
+      type: "CUSTOMER",
+      line_items: lineItems,
       total,
       discount,
-      finalPrice,
-      status: "draft",
-      validUntil,
-      createdAt: now,
-      updatedAt: now,
+      final_price: finalPrice,
+      total_amount: finalPrice,
+      valid_until: validUntil,
+      status: "DRAFT",
+      created_at: now,
+      updated_at: now,
     };
-    await db.send(new PutCommand({ TableName: DYNAMO_TABLE_NAME, Item: newQuotation }));
+
+    const { error } = await supabase.from("quotations").insert(newQuotation);
+    if (error) {
+      console.error("create_quotation Supabase error:", error);
+      return { success: false, message: "Failed to create quotation in database." };
+    }
+
     return {
       success: true,
       message: `Quotation created with ${lineItems.length} line item(s). Total: ₹${total.toLocaleString("en-IN")}, Final: ₹${finalPrice.toLocaleString("en-IN")} (after ₹${discount} discount).`,
@@ -115,54 +111,47 @@ export const tools = {
     const dueDate = tomorrow.toISOString().split("T")[0];
     const taskId = crypto.randomUUID();
 
-    const leadItem = {
-      PK: `LEAD#${id}`,
-      SK: `METADATA#${id}`,
-      GSI1PK: orgGsi1pk(orgId, "LEAD"),
-      GSI1SK: id,
-      GSI2PK: `USER#${userId}`,
-      GSI2SK: `LEAD#new`,
+    const leadRecord = {
       id,
-      orgId,
+      org_id: orgId,
       name: args.name,
       phone: args.phone,
-      email: args.email || "",
+      email: args.email || null,
       source: args.source || "other",
       status: "new",
-      location: args.location || "",
-      property_type: args.property_type || "",
-      notes: args.notes || "",
+      location: args.location || null,
+      property_type: args.property_type || null,
+      notes: args.notes || null,
       lead_score: 0,
-      createdAt: now,
-      updatedAt: now,
+      created_at: now,
+      updated_at: now,
     };
 
-    const taskItem = {
-      PK: `LEAD#${id}`,
-      SK: `TASK#${taskId}`,
-      GSI1PK: `USER#${userId}`,
-      GSI1SK: `TASK#open#${dueDate}`,
-      GSI2PK: taskGsi2pk(orgId),
-      GSI2SK: `open#${dueDate}#${taskId}`,
+    const taskRecord = {
       id: taskId,
-      orgId,
-      entityType: "lead",
-      entityId: id,
+      org_id: orgId,
+      entity_type: "lead",
+      entity_id: id,
       title: "Initial contact",
-      dueDate,
+      due_date: dueDate,
       status: "open",
       assigned_to: userId,
-      createdAt: now,
-      updatedAt: now,
+      created_at: now,
+      updated_at: now,
     };
 
-    await db.send(new PutCommand({ TableName: DYNAMO_TABLE_NAME, Item: leadItem }));
-    await db.send(new PutCommand({ TableName: DYNAMO_TABLE_NAME, Item: taskItem }));
+    const { error: leadErr } = await supabase.from("leads").insert(leadRecord);
+    if (leadErr) {
+      console.error("create_lead Supabase error:", leadErr);
+      return { success: false, message: "Failed to create lead." };
+    }
+
+    await supabase.from("tasks").insert(taskRecord);
 
     return {
       success: true,
       message: `Lead created for ${args.name} (${args.phone}). A follow-up task has been scheduled for tomorrow.`,
-      data: leadItem,
+      data: leadRecord,
       entityType: "lead",
       entityId: id,
     };
@@ -185,36 +174,30 @@ export const tools = {
     const now = new Date().toISOString();
     const dueDate = args.dueDate ?? new Date(Date.now() + 86400000).toISOString().split("T")[0];
 
-    const PK = args.entityType === "project" ? `PROJECT#${args.entityId}` : `LEAD#${args.entityId}`;
-
-    const taskItem = {
-      PK,
-      SK: `TASK#${id}`,
-      GSI1PK: `USER#${userId}`,
-      GSI1SK: `TASK#open#${dueDate}`,
-      GSI2PK: taskGsi2pk(orgId),
-      GSI2SK: `open#${dueDate}#${id}`,
+    const taskRecord = {
       id,
-      orgId,
-      entityType: args.entityType,
-      entityId: args.entityId,
+      org_id: orgId,
+      entity_type: args.entityType,
+      entity_id: args.entityId,
       title: args.title,
-      taskType: args.taskType || "Follow-up",
-      dueDate,
+      description: args.notes || null,
+      due_date: dueDate,
       status: "open",
       assigned_to: userId,
-      notes: args.notes || "",
-      subtasks: [],
-      createdAt: now,
-      updatedAt: now,
+      created_at: now,
+      updated_at: now,
     };
 
-    await db.send(new PutCommand({ TableName: DYNAMO_TABLE_NAME, Item: taskItem }));
+    const { error } = await supabase.from("tasks").insert(taskRecord);
+    if (error) {
+      console.error("create_task Supabase error:", error);
+      return { success: false, message: "Failed to create task." };
+    }
 
     return {
       success: true,
       message: `Task "${args.title}" created for ${args.entityType} and due ${dueDate}.`,
-      data: taskItem,
+      data: taskRecord,
       entityType: "task",
       entityId: id,
     };
@@ -228,72 +211,45 @@ export const tools = {
   ): Promise<ToolExecutionResponse> => {
     try {
       const [projectRes, tasksRes, paymentsRes, quotationsRes] = await Promise.all([
-        db.send(
-          new GetCommand({
-            TableName: DYNAMO_TABLE_NAME,
-            Key: { PK: `PROJECT#${args.projectId}`, SK: `METADATA#${args.projectId}` },
-          })
-        ),
-        db.send(
-          new QueryCommand({
-            TableName: DYNAMO_TABLE_NAME,
-            KeyConditionExpression: "PK = :pk AND begins_with(SK, :sk)",
-            FilterExpression: "orgId = :orgId",
-            ExpressionAttributeValues: {
-              ":pk": `PROJECT#${args.projectId}`,
-              ":sk": "TASK#",
-              ":orgId": orgId,
-            },
-            ProjectionExpression: "id, #s, dueDate, title",
-            ExpressionAttributeNames: { "#s": "status" },
-          })
-        ),
-        db.send(
-          new QueryCommand({
-            TableName: DYNAMO_TABLE_NAME,
-            KeyConditionExpression: "PK = :pk AND begins_with(SK, :sk)",
-            FilterExpression: "orgId = :orgId",
-            ExpressionAttributeValues: {
-              ":pk": `PROJECT#${args.projectId}`,
-              ":sk": "PAYMENT#",
-              ":orgId": orgId,
-            },
-            ProjectionExpression: "id, amount, #s, milestone",
-            ExpressionAttributeNames: { "#s": "status" },
-          })
-        ),
-        db.send(
-          new QueryCommand({
-            TableName: DYNAMO_TABLE_NAME,
-            KeyConditionExpression: "PK = :pk AND begins_with(SK, :sk)",
-            FilterExpression: "orgId = :orgId",
-            ExpressionAttributeValues: {
-              ":pk": `PROJECT#${args.projectId}`,
-              ":sk": "QUOTATION#",
-              ":orgId": orgId,
-            },
-            ProjectionExpression: "id, finalPrice, #s, version",
-            ExpressionAttributeNames: { "#s": "status" },
-          })
-        ),
+        supabase
+          .from("projects")
+          .select("*")
+          .eq("id", args.projectId)
+          .eq("org_id", orgId)
+          .maybeSingle(),
+        supabase
+          .from("tasks")
+          .select("id, status, due_date, title")
+          .eq("entity_id", args.projectId)
+          .eq("org_id", orgId),
+        supabase
+          .from("payments")
+          .select("id, amount, status, milestone")
+          .eq("project_id", args.projectId)
+          .eq("org_id", orgId),
+        supabase
+          .from("quotations")
+          .select("id, total_amount, status, version")
+          .eq("project_id", args.projectId)
+          .eq("org_id", orgId),
       ]);
 
-      const project = projectRes.Item;
-      if (!project || (project.orgId && project.orgId !== orgId)) {
+      const project = projectRes.data;
+      if (!project) {
         return { success: false, message: `Project ${args.projectId} not found.` };
       }
 
-      const tasks = tasksRes.Items || [];
-      const payments = paymentsRes.Items || [];
-      const quotations = quotationsRes.Items || [];
+      const tasks = tasksRes.data || [];
+      const payments = paymentsRes.data || [];
+      const quotations = quotationsRes.data || [];
 
       const openTasks = tasks.filter((t) => t.status === "open").length;
-      const doneTasks = tasks.filter((t) => t.status === "done").length;
+      const doneTasks = tasks.filter((t) => t.status === "done" || t.status === "completed").length;
       const paidAmount = payments
-        .filter((p) => p.status === "paid")
-        .reduce((s, p) => s + ((p.amount as number) || 0), 0);
+        .filter((p) => p.status?.toLowerCase() === "paid")
+        .reduce((s, p) => s + (Number(p.amount) || 0), 0);
       const latestQuote = quotations.sort(
-        (a, b) => ((b.version as number) || 0) - ((a.version as number) || 0)
+        (a, b) => (Number(b.version) || 0) - (Number(a.version) || 0)
       )[0];
 
       const summary = {
@@ -304,12 +260,12 @@ export const tools = {
           total: payments.length,
           paidAmount,
           pendingAmount: payments
-            .filter((p) => p.status === "pending")
-            .reduce((s, p) => s + ((p.amount as number) || 0), 0),
+            .filter((p) => p.status?.toLowerCase() === "pending")
+            .reduce((s, p) => s + (Number(p.amount) || 0), 0),
         },
         latestQuotation: latestQuote
           ? {
-              finalPrice: latestQuote.finalPrice,
+              totalAmount: latestQuote.total_amount,
               status: latestQuote.status,
               version: latestQuote.version,
             }
@@ -318,7 +274,7 @@ export const tools = {
 
       return {
         success: true,
-        message: `Project "${project.name}" is ${project.status}. Tasks: ${openTasks} open / ${doneTasks} done. Collected: ₹${paidAmount.toLocaleString("en-IN")}.${latestQuote ? ` Latest quote v${latestQuote.version}: ₹${(latestQuote.finalPrice as number)?.toLocaleString("en-IN")} (${latestQuote.status}).` : ""}`,
+        message: `Project "${project.name}" is ${project.status}. Tasks: ${openTasks} open / ${doneTasks} done. Collected: ₹${paidAmount.toLocaleString("en-IN")}.${latestQuote ? ` Latest quote v${latestQuote.version}: ₹${Number(latestQuote.total_amount).toLocaleString("en-IN")} (${latestQuote.status}).` : ""}`,
         data: summary,
         entityType: "project",
         entityId: args.projectId,

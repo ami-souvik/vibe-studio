@@ -1,34 +1,33 @@
-import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
-import { UpdateCommand, QueryCommand, DeleteCommand } from "@aws-sdk/lib-dynamodb";
+import { supabase } from "@/lib/db/supabase";
 import { inventorySchema } from "@/lib/validations";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth/auth-options";
+import { getSessionWithOrg } from "@/lib/auth/tenant";
 
-export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session) return new Response("Unauthorized", { status: 401 });
+    const { orgId } = await getSessionWithOrg();
+    const { id } = await params;
 
-    const resolvedParams = await params;
-    const id = resolvedParams.id;
+    const { data, error } = await supabase
+      .from("inventory")
+      .select("*")
+      .eq("id", id)
+      .eq("org_id", orgId)
+      .single();
 
-    const command = new QueryCommand({
-      TableName: DYNAMO_TABLE_NAME,
-      IndexName: "GSI1",
-      KeyConditionExpression: "GSI1PK = :pk AND GSI1SK = :sk",
-      ExpressionAttributeValues: {
-        ":pk": "INVENTORY",
-        ":sk": id,
-      },
-    });
-
-    const response = await db.send(command);
-    if (!response.Items || response.Items.length === 0) {
+    if (error || !data) {
       return new Response("Not Found", { status: 404 });
     }
 
-    return Response.json(response.Items[0]);
+    return Response.json({
+      ...data,
+      stockLevel: data.stock_level,
+      unitPrice: data.unit_price,
+      reorderLevel: data.reorder_level,
+      createdAt: data.created_at,
+      updatedAt: data.updated_at,
+    });
   } catch (error) {
+    if (error instanceof Response) return error;
     console.error("GET Inventory item error:", error);
     return new Response("Internal Server Error", { status: 500 });
   }
@@ -36,72 +35,78 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session || session.user.role?.toLowerCase() !== "admin") {
-      return new Response("Unauthorized", { status: 401 });
+    const { session, orgId } = await getSessionWithOrg();
+
+    if (session.user.role?.toLowerCase() !== "admin") {
+      return new Response("Forbidden: admin role required", { status: 403 });
     }
 
-    const resolvedParams = await params;
-    const id = resolvedParams.id;
+    const { id } = await params;
     const body = await req.json();
 
     const result = inventorySchema.partial().safeParse(body);
-    if (!result.success) return Response.json({ error: result.error.issues }, { status: 400 });
-
-    const data = result.data;
-    const updateParts: string[] = ["updatedAt = :now"];
-    const attrValues: Record<string, unknown> = { ":now": new Date().toISOString() };
-    const attrNames: Record<string, string> = {};
-
-    for (const [key, value] of Object.entries(data)) {
-      if (value !== undefined) {
-        updateParts.push(`#${key} = :${key}`);
-        attrValues[`:${key}`] = value;
-        attrNames[`#${key}`] = key;
-      }
+    if (!result.success) {
+      return Response.json({ error: result.error.issues }, { status: 400 });
     }
 
-    const command = new UpdateCommand({
-      TableName: DYNAMO_TABLE_NAME,
-      Key: {
-        PK: `INVENTORY#${id}`,
-        SK: `METADATA#${id}`,
-      },
-      UpdateExpression: `SET ${updateParts.join(", ")}`,
-      ExpressionAttributeValues: attrValues,
-      ExpressionAttributeNames: Object.keys(attrNames).length > 0 ? attrNames : undefined,
-      ReturnValues: "ALL_NEW",
-    });
+    const data = result.data;
+    const now = new Date().toISOString();
 
-    const response = await db.send(command);
-    return Response.json(response.Attributes);
+    const updatePayload: Record<string, unknown> = { updated_at: now };
+    if (data.name !== undefined) updatePayload.name = data.name;
+    if (data.category !== undefined) updatePayload.category = data.category;
+    if (data.unit !== undefined) updatePayload.unit = data.unit;
+    if (data.stockLevel !== undefined) updatePayload.stock_level = data.stockLevel;
+    if (data.unitPrice !== undefined) updatePayload.unit_price = data.unitPrice;
+    if (data.minStockLevel !== undefined) updatePayload.reorder_level = data.minStockLevel;
+
+    const { data: updated, error } = await supabase
+      .from("inventory")
+      .update(updatePayload)
+      .eq("id", id)
+      .eq("org_id", orgId)
+      .select()
+      .single();
+
+    if (error || !updated) {
+      return new Response("Not Found", { status: 404 });
+    }
+
+    return Response.json({
+      ...updated,
+      stockLevel: updated.stock_level,
+      unitPrice: updated.unit_price,
+      reorderLevel: updated.reorder_level,
+      createdAt: updated.created_at,
+      updatedAt: updated.updated_at,
+    });
   } catch (error) {
+    if (error instanceof Response) return error;
     console.error("PUT Inventory error:", error);
     return new Response("Internal Server Error", { status: 500 });
   }
 }
 
-export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session || session.user.role?.toLowerCase() !== "admin") {
-      return new Response("Unauthorized", { status: 401 });
+    const { session, orgId } = await getSessionWithOrg();
+
+    if (session.user.role?.toLowerCase() !== "admin") {
+      return new Response("Forbidden: admin role required", { status: 403 });
     }
 
-    const resolvedParams = await params;
-    const id = resolvedParams.id;
+    const { id } = await params;
 
-    const command = new DeleteCommand({
-      TableName: DYNAMO_TABLE_NAME,
-      Key: {
-        PK: `INVENTORY#${id}`,
-        SK: `METADATA#${id}`,
-      },
-    });
+    const { error } = await supabase.from("inventory").delete().eq("id", id).eq("org_id", orgId);
 
-    await db.send(command);
+    if (error) {
+      console.error("DELETE Inventory error:", error);
+      return new Response("Failed to delete item", { status: 500 });
+    }
+
     return new Response(null, { status: 204 });
   } catch (error) {
+    if (error instanceof Response) return error;
     console.error("DELETE Inventory error:", error);
     return new Response("Internal Server Error", { status: 500 });
   }

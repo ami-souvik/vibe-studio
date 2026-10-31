@@ -1,7 +1,6 @@
-import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
-import { PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { supabase } from "@/lib/db/supabase";
 import { inventorySchema } from "@/lib/validations";
-import { getSessionWithOrg, orgGsi1pk } from "@/lib/auth/tenant";
+import { getSessionWithOrg } from "@/lib/auth/tenant";
 import crypto from "crypto";
 
 export async function GET(req: Request) {
@@ -12,23 +11,32 @@ export async function GET(req: Request) {
     const category = searchParams.get("category");
     const search = searchParams.get("search");
 
-    const command = new QueryCommand({
-      TableName: DYNAMO_TABLE_NAME,
-      IndexName: "GSI1",
-      KeyConditionExpression: "GSI1PK = :pk",
-      ExpressionAttributeValues: {
-        ":pk": orgGsi1pk(orgId, "INVENTORY"),
-      },
-    });
+    let query = supabase
+      .from("inventory")
+      .select("*")
+      .eq("org_id", orgId)
+      .order("name", { ascending: true });
 
-    const response = await db.send(command);
-    let items = response.Items || [];
+    if (category) query = query.eq("category", category);
 
-    if (category) items = items.filter((item) => item.category === category);
     if (search) {
-      const q = search.toLowerCase();
-      items = items.filter((item) => (item.name as string).toLowerCase().includes(q));
+      query = query.ilike("name", `%${search}%`);
     }
+
+    const { data, error } = await query;
+    if (error) {
+      console.error("GET Inventory Supabase error:", error);
+      return new Response("Failed to fetch inventory", { status: 500 });
+    }
+
+    const items = (data || []).map((item) => ({
+      ...item,
+      stockLevel: item.stock_level,
+      unitPrice: item.unit_price,
+      reorderLevel: item.reorder_level,
+      createdAt: item.created_at,
+      updatedAt: item.updated_at,
+    }));
 
     return Response.json(items);
   } catch (error) {
@@ -58,19 +66,32 @@ export async function POST(req: Request) {
     const now = new Date().toISOString();
 
     const inventoryItem = {
-      PK: `INVENTORY#${id}`,
-      SK: `METADATA#${id}`,
-      GSI1PK: orgGsi1pk(orgId, "INVENTORY"),
-      GSI1SK: id,
       id,
-      orgId,
-      ...data,
-      updatedAt: now,
+      org_id: orgId,
+      name: data.name,
+      category: data.category,
+      unit: data.unit,
+      stock_level: data.stockLevel,
+      unit_price: data.unitPrice,
+      reorder_level: data.minStockLevel || 0,
+      created_at: now,
+      updated_at: now,
     };
 
-    await db.send(new PutCommand({ TableName: DYNAMO_TABLE_NAME, Item: inventoryItem }));
+    const { error } = await supabase.from("inventory").insert(inventoryItem);
+    if (error) {
+      console.error("POST Inventory Supabase error:", error);
+      return new Response("Failed to save inventory item", { status: 500 });
+    }
 
-    return Response.json(inventoryItem);
+    return Response.json({
+      ...inventoryItem,
+      stockLevel: inventoryItem.stock_level,
+      unitPrice: inventoryItem.unit_price,
+      reorderLevel: inventoryItem.reorder_level,
+      createdAt: inventoryItem.created_at,
+      updatedAt: inventoryItem.updated_at,
+    });
   } catch (error) {
     if (error instanceof Response) return error;
     console.error("POST Inventory error:", error);

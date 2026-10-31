@@ -1,7 +1,6 @@
-import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
-import { PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { supabase } from "@/lib/db/supabase";
 import { siteVisitSchema } from "@/lib/validations";
-import { getSessionWithOrg, orgGsi1pk } from "@/lib/auth/tenant";
+import { getSessionWithOrg } from "@/lib/auth/tenant";
 import crypto from "crypto";
 
 export async function POST(req: Request) {
@@ -19,24 +18,36 @@ export async function POST(req: Request) {
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
 
-    const parentId = data.projectId ? `PROJECT#${data.projectId}` : `LEAD#${data.leadId}`;
-
     const newVisit = {
-      PK: parentId,
-      SK: `SITEVISIT#${id}`,
-      GSI1PK: orgGsi1pk(orgId, "SITEVISIT"),
-      GSI1SK: id,
       id,
-      orgId,
-      ...data,
+      org_id: orgId,
+      lead_id: data.leadId,
+      project_id: data.projectId || null,
+      property_info: data.propertyInfo,
+      measurements: data.measurements || [],
+      media: data.media || [],
+      preferences: data.preferences,
+      timeline: data.timeline,
+      notes: data.notes || null,
       status: "draft",
-      createdAt: now,
-      updatedAt: now,
+      created_at: now,
+      updated_at: now,
     };
 
-    await db.send(new PutCommand({ TableName: DYNAMO_TABLE_NAME, Item: newVisit }));
+    const { error } = await supabase.from("site_visits").insert(newVisit);
+    if (error) {
+      console.error("POST Site Visit Supabase error:", error);
+      return new Response("Failed to create site visit", { status: 500 });
+    }
 
-    return Response.json(newVisit);
+    return Response.json({
+      ...newVisit,
+      leadId: newVisit.lead_id,
+      projectId: newVisit.project_id,
+      propertyInfo: newVisit.property_info,
+      createdAt: newVisit.created_at,
+      updatedAt: newVisit.updated_at,
+    });
   } catch (error) {
     if (error instanceof Response) return error;
     console.error("POST Site Visit error:", error);
@@ -52,36 +63,30 @@ export async function GET(req: Request) {
     const projectId = searchParams.get("projectId");
     const leadId = searchParams.get("leadId");
 
-    let command;
+    let query = supabase
+      .from("site_visits")
+      .select("*")
+      .eq("org_id", orgId)
+      .order("created_at", { ascending: false });
 
-    if (projectId || leadId) {
-      const parentId = projectId ? `PROJECT#${projectId}` : `LEAD#${leadId}`;
-      command = new QueryCommand({
-        TableName: DYNAMO_TABLE_NAME,
-        KeyConditionExpression: "PK = :pk AND begins_with(SK, :sk)",
-        FilterExpression: "orgId = :orgId",
-        ExpressionAttributeValues: {
-          ":pk": parentId,
-          ":sk": "SITEVISIT#",
-          ":orgId": orgId,
-        },
-      });
-    } else {
-      command = new QueryCommand({
-        TableName: DYNAMO_TABLE_NAME,
-        IndexName: "GSI1",
-        KeyConditionExpression: "GSI1PK = :pk",
-        ExpressionAttributeValues: {
-          ":pk": orgGsi1pk(orgId, "SITEVISIT"),
-        },
-      });
+    if (projectId) query = query.eq("project_id", projectId);
+    if (leadId) query = query.eq("lead_id", leadId);
+
+    const { data, error } = await query;
+    if (error) {
+      console.error("GET Site Visit Supabase error:", error);
+      return new Response("Failed to fetch site visits", { status: 500 });
     }
 
-    const response = await db.send(command);
-    const items = (response.Items || []).map((item: Record<string, unknown>) => ({
+    const items = (data || []).map((item) => ({
       ...item,
-      id: item.id || (item.SK as string)?.split("#")[1],
+      leadId: item.lead_id,
+      projectId: item.project_id,
+      propertyInfo: item.property_info,
+      createdAt: item.created_at,
+      updatedAt: item.updated_at,
     }));
+
     return Response.json(items);
   } catch (error) {
     if (error instanceof Response) return error;

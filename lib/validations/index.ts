@@ -172,6 +172,8 @@ export const paymentSchema = z.object({
   milestone: z.string().min(1, "Milestone is required"),
   amount: z.number().min(0),
   status: z.enum(["pending", "paid"]),
+  invoiceUrl: z.string().optional(),
+  recordedAt: z.string().optional(),
   notes: z.string().optional(),
 });
 
@@ -205,4 +207,5 @@ export const transactionSchema = z.object({
   date: z.string().min(1, "Date is required"),
   description: z.string().optional().or(z.literal("")),
   projectId: z.string().optional().or(z.literal("")),
+  receiptUrl: z.string().optional(),
 });

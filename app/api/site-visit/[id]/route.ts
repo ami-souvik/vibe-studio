@@ -1,33 +1,33 @@
-import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
-import { QueryCommand, DeleteCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
+import { supabase } from "@/lib/db/supabase";
 import { siteVisitSchema } from "@/lib/validations";
-import { getSessionWithOrg, orgGsi1pk } from "@/lib/auth/tenant";
+import { getSessionWithOrg } from "@/lib/auth/tenant";
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { orgId } = await getSessionWithOrg();
+    const { id } = await params;
 
-    const resolvedParams = await params;
-    const id = resolvedParams.id;
+    const { data, error } = await supabase
+      .from("site_visits")
+      .select("*")
+      .eq("id", id)
+      .eq("org_id", orgId)
+      .single();
 
-    const command = new QueryCommand({
-      TableName: DYNAMO_TABLE_NAME,
-      IndexName: "GSI1",
-      KeyConditionExpression: "GSI1PK = :pk AND GSI1SK = :sk",
-      ExpressionAttributeValues: {
-        ":pk": orgGsi1pk(orgId, "SITEVISIT"),
-        ":sk": id,
-      },
-    });
-
-    const response = await db.send(command);
-
-    if (!response.Items || response.Items.length === 0) {
+    if (error || !data) {
       return new Response("Not Found", { status: 404 });
     }
 
-    return Response.json(response.Items[0]);
+    return Response.json({
+      ...data,
+      leadId: data.lead_id,
+      projectId: data.project_id,
+      propertyInfo: data.property_info,
+      createdAt: data.created_at,
+      updatedAt: data.updated_at,
+    });
   } catch (error) {
+    if (error instanceof Response) return error;
     console.error("GET Site Visit Detail error:", error);
     return new Response("Internal Server Error", { status: 500 });
   }
@@ -36,72 +36,50 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { orgId } = await getSessionWithOrg();
-
-    const resolvedParams = await params;
-    const id = resolvedParams.id;
+    const { id } = await params;
     const body = await req.json();
 
-    const getCommand = new QueryCommand({
-      TableName: DYNAMO_TABLE_NAME,
-      IndexName: "GSI1",
-      KeyConditionExpression: "GSI1PK = :pk AND GSI1SK = :sk",
-      ExpressionAttributeValues: { ":pk": orgGsi1pk(orgId, "SITEVISIT"), ":sk": id },
-    });
-    const getRes = await db.send(getCommand);
-    if (!getRes.Items?.[0]) return new Response("Not Found", { status: 404 });
-
-    const { PK, SK } = getRes.Items[0];
-
     const result = siteVisitSchema.partial().safeParse(body);
-    if (!result.success) return Response.json({ error: result.error.issues }, { status: 400 });
+    if (!result.success) {
+      return Response.json({ error: result.error.issues }, { status: 400 });
+    }
 
     const data = result.data;
     const now = new Date().toISOString();
 
-    const updateExpression = [];
-    const expressionAttributeValues: Record<string, unknown> = {
-      ":updatedAt": now,
-    };
-    const expressionAttributeNames: Record<string, string> = {
-      "#updatedAt": "updatedAt",
-    };
+    const updatePayload: Record<string, unknown> = { updated_at: now };
+    if (data.leadId !== undefined) updatePayload.lead_id = data.leadId;
+    if (data.projectId !== undefined) updatePayload.project_id = data.projectId;
+    if (data.propertyInfo !== undefined) updatePayload.property_info = data.propertyInfo;
+    if (data.measurements !== undefined) updatePayload.measurements = data.measurements;
+    if (data.media !== undefined) updatePayload.media = data.media;
+    if (data.preferences !== undefined) updatePayload.preferences = data.preferences;
+    if (data.timeline !== undefined) updatePayload.timeline = data.timeline;
+    if (data.notes !== undefined) updatePayload.notes = data.notes;
+    if (body.status !== undefined) updatePayload.status = body.status;
 
-    for (const [key, value] of Object.entries(data)) {
-      if (value !== undefined) {
-        updateExpression.push(`#${key} = :${key}`);
-        expressionAttributeValues[`:${key}`] = value;
-        expressionAttributeNames[`#${key}`] = key;
-      }
+    const { data: updated, error } = await supabase
+      .from("site_visits")
+      .update(updatePayload)
+      .eq("id", id)
+      .eq("org_id", orgId)
+      .select()
+      .single();
+
+    if (error || !updated) {
+      return new Response("Not Found", { status: 404 });
     }
 
-    if (updateExpression.length === 0) {
-      return Response.json({ message: "No changes" });
-    }
-
-    const command = new UpdateCommand({
-      TableName: DYNAMO_TABLE_NAME,
-      Key: { PK, SK },
-      UpdateExpression: `set ${updateExpression.join(", ")}, #updatedAt = :updatedAt`,
-      ExpressionAttributeValues: expressionAttributeValues,
-      ExpressionAttributeNames: expressionAttributeNames,
-      ReturnValues: "ALL_NEW",
+    return Response.json({
+      ...updated,
+      leadId: updated.lead_id,
+      projectId: updated.project_id,
+      propertyInfo: updated.property_info,
+      createdAt: updated.created_at,
+      updatedAt: updated.updated_at,
     });
-
-    const response = await db.send(command);
-
-    const updatedVisit = {
-      ...response.Attributes,
-      id: id,
-    };
-
-    if (data.documents) {
-      console.log(
-        `Persistent check: Saved ${data.documents.length} documents for Site Visit ${id}`
-      );
-    }
-
-    return Response.json(updatedVisit);
   } catch (error) {
+    if (error instanceof Response) return error;
     console.error("PUT Site Visit error:", error);
     return new Response("Internal Server Error", { status: 500 });
   }
@@ -110,29 +88,18 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
 export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { orgId } = await getSessionWithOrg();
+    const { id } = await params;
 
-    const resolvedParams = await params;
-    const id = resolvedParams.id;
+    const { error } = await supabase.from("site_visits").delete().eq("id", id).eq("org_id", orgId);
 
-    const getCommand = new QueryCommand({
-      TableName: DYNAMO_TABLE_NAME,
-      IndexName: "GSI1",
-      KeyConditionExpression: "GSI1PK = :pk AND GSI1SK = :sk",
-      ExpressionAttributeValues: { ":pk": orgGsi1pk(orgId, "SITEVISIT"), ":sk": id },
-    });
-    const getRes = await db.send(getCommand);
-    if (!getRes.Items?.[0]) return new Response("Not Found", { status: 404 });
+    if (error) {
+      console.error("DELETE Site Visit error:", error);
+      return new Response("Failed to delete", { status: 500 });
+    }
 
-    const { PK, SK } = getRes.Items[0];
-
-    const command = new DeleteCommand({
-      TableName: DYNAMO_TABLE_NAME,
-      Key: { PK, SK },
-    });
-
-    await db.send(command);
     return new Response(null, { status: 204 });
   } catch (error) {
+    if (error instanceof Response) return error;
     console.error("DELETE Site Visit error:", error);
     return new Response("Internal Server Error", { status: 500 });
   }

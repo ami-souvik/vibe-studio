@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
-import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
-import { PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { supabase } from "@/lib/db/supabase";
 import { transactionSchema } from "@/lib/validations";
-import { getSessionWithOrg, orgGsi1pk } from "@/lib/auth/tenant";
+import { getSessionWithOrg } from "@/lib/auth/tenant";
 import crypto from "crypto";
 
 export async function GET(req: Request) {
@@ -11,29 +10,27 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const projectId = searchParams.get("projectId");
 
-    const command = new QueryCommand({
-      TableName: DYNAMO_TABLE_NAME,
-      IndexName: "GSI1",
-      KeyConditionExpression: "GSI1PK = :pk",
-      ...(projectId && {
-        FilterExpression: "projectId = :pid",
-        ExpressionAttributeValues: {
-          ":pk": orgGsi1pk(orgId, "TRANSACTION"),
-          ":pid": projectId,
-        },
-      }),
-      ...(!projectId && {
-        ExpressionAttributeValues: {
-          ":pk": orgGsi1pk(orgId, "TRANSACTION"),
-        },
-      }),
-      ScanIndexForward: false, // newest first
-    });
+    let query = supabase
+      .from("transactions")
+      .select("*")
+      .eq("org_id", orgId)
+      .order("date", { ascending: false });
 
-    const response = await db.send(command);
-    const items = (response.Items || []).map((item) => ({
+    if (projectId) query = query.eq("project_id", projectId);
+
+    const { data, error } = await query;
+    if (error) {
+      console.error("GET Transactions Supabase error:", error);
+      return new Response("Failed to fetch transactions", { status: 500 });
+    }
+
+    const items = (data || []).map((item) => ({
       ...item,
-      id: item.id || (item.PK as string)?.split("#")[1],
+      projectId: item.project_id,
+      subCategory: item.sub_category,
+      receiptUrl: item.receipt_url,
+      createdAt: item.created_at,
+      updatedAt: item.updated_at,
     }));
 
     return NextResponse.json(items);
@@ -46,8 +43,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    const { session, orgId } = await getSessionWithOrg();
-    const userId = session.user.id;
+    const { orgId } = await getSessionWithOrg();
 
     const body = await req.json();
     const result = transactionSchema.safeParse(body);
@@ -60,24 +56,35 @@ export async function POST(req: Request) {
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
 
-    const transactionItem = {
-      PK: `TRANSACTION#${id}`,
-      SK: `METADATA#${id}`,
-      GSI1PK: orgGsi1pk(orgId, "TRANSACTION"),
-      GSI1SK: `${data.date}#${id}`,
-      GSI2PK: `USER#${userId}`,
-      GSI2SK: `TRANSACTION#${data.date}#${id}`,
+    const newTx = {
       id,
-      orgId,
-      ...data,
-      recordedBy: userId,
-      createdAt: now,
-      updatedAt: now,
+      org_id: orgId,
+      project_id: data.projectId || null,
+      type: data.type,
+      category: data.category,
+      sub_category: data.subCategory || null,
+      amount: data.amount,
+      date: data.date,
+      description: data.description || null,
+      receipt_url: data.receiptUrl || null,
+      created_at: now,
+      updated_at: now,
     };
 
-    await db.send(new PutCommand({ TableName: DYNAMO_TABLE_NAME, Item: transactionItem }));
+    const { error } = await supabase.from("transactions").insert(newTx);
+    if (error) {
+      console.error("POST Transaction Supabase error:", error);
+      return new Response("Failed to record transaction", { status: 500 });
+    }
 
-    return NextResponse.json(transactionItem);
+    return NextResponse.json({
+      ...newTx,
+      projectId: newTx.project_id,
+      subCategory: newTx.sub_category,
+      receiptUrl: newTx.receipt_url,
+      createdAt: newTx.created_at,
+      updatedAt: newTx.updated_at,
+    });
   } catch (error) {
     if (error instanceof Response) return error;
     console.error("POST Transaction error:", error);

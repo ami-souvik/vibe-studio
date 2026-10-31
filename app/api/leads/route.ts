@@ -1,51 +1,47 @@
-import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
-import { PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { supabase } from "@/lib/db/supabase";
 import { leadSchema } from "@/lib/validations";
-import { getSessionWithOrg, orgGsi1pk } from "@/lib/auth/tenant";
+import { getSessionWithOrg } from "@/lib/auth/tenant";
 import crypto from "crypto";
-
-function taskGsi2pk(orgId: string) {
-  return orgGsi1pk(orgId, "TASK");
-}
 
 export async function GET(req: Request) {
   try {
-    const { session, orgId } = await getSessionWithOrg();
-    void session;
+    const { orgId } = await getSessionWithOrg();
 
     const { searchParams } = new URL(req.url);
     const statusFilter = searchParams.get("status");
     const sourceFilter = searchParams.get("source");
     const searchQuery = searchParams.get("search");
 
-    const command = new QueryCommand({
-      TableName: DYNAMO_TABLE_NAME,
-      IndexName: "GSI1",
-      KeyConditionExpression: "GSI1PK = :pk",
-      ExpressionAttributeValues: {
-        ":pk": orgGsi1pk(orgId, "LEAD"),
-      },
-    });
+    let query = supabase
+      .from("leads")
+      .select("*")
+      .eq("org_id", orgId)
+      .order("created_at", { ascending: false });
 
-    const response = await db.send(command);
-    let items: Record<string, unknown>[] = (response.Items || []).map((item) => ({
-      ...item,
-      id: item.id || (item.PK as string)?.split("#")[1],
-    }));
-
-    if (statusFilter) items = items.filter((item) => item.status === statusFilter);
-    if (sourceFilter) items = items.filter((item) => item.source === sourceFilter);
+    if (statusFilter) query = query.eq("status", statusFilter);
+    if (sourceFilter) query = query.eq("source", sourceFilter);
 
     if (searchQuery) {
-      const q = searchQuery.toLowerCase();
-      items = items.filter(
-        (item) =>
-          ((item.name as string) || "").toLowerCase().includes(q) ||
-          ((item.phone as string) || "").toLowerCase().includes(q)
-      );
+      query = query.or(`name.ilike.%${searchQuery}%,phone.ilike.%${searchQuery}%`);
     }
 
-    return Response.json(items);
+    const { data, error } = await query;
+    if (error) {
+      console.error("GET Leads Supabase error:", error);
+      return new Response("Failed to fetch leads", { status: 500 });
+    }
+
+    // Map database snake_case to frontend Lead model
+    const leads = (data || []).map((item) => ({
+      ...item,
+      property_type: item.property_type,
+      propertyType: item.property_type,
+      projectId: item.project_id,
+      createdAt: item.created_at,
+      updatedAt: item.updated_at,
+    }));
+
+    return Response.json(leads);
   } catch (error) {
     if (error instanceof Response) return error;
     console.error("GET Leads error:", error);
@@ -75,44 +71,52 @@ export async function POST(req: Request) {
     tomorrow.setDate(tomorrow.getDate() + 1);
     const dueDate = tomorrow.toISOString().split("T")[0];
 
-    const leadItem = {
-      PK: `LEAD#${id}`,
-      SK: `METADATA#${id}`,
-      GSI1PK: orgGsi1pk(orgId, "LEAD"),
-      GSI1SK: `${id}`,
-      GSI2PK: `USER#${userId}`,
-      GSI2SK: `LEAD#${data.status}`,
+    const leadRecord = {
       id,
-      orgId,
-      ...data,
+      org_id: orgId,
+      name: data.name,
+      phone: data.phone,
+      email: data.email || null,
+      source: data.source,
+      status: data.status,
       lead_score: data.lead_score || 0,
-      createdAt: now,
-      updatedAt: now,
+      property_type: data.property_type || null,
+      location: data.location || null,
+      notes: data.notes || null,
+      last_contacted_at: data.last_contacted_at || null,
+      next_follow_up: data.next_follow_up || null,
+      rejected_reason: data.rejected_reason || null,
+      created_at: now,
+      updated_at: now,
     };
 
-    const taskItem = {
-      PK: `LEAD#${id}`,
-      SK: `TASK#${taskId}`,
-      GSI1PK: `USER#${userId}`,
-      GSI1SK: `TASK#open#${dueDate}`,
-      GSI2PK: taskGsi2pk(orgId),
-      GSI2SK: `open#${dueDate}#${taskId}`,
+    const taskRecord = {
       id: taskId,
-      orgId,
-      entityType: "lead",
-      entityId: id,
+      org_id: orgId,
+      entity_type: "lead",
+      entity_id: id,
       title: "Initial contact",
-      dueDate: dueDate,
+      due_date: dueDate,
       status: "open",
       assigned_to: userId,
-      createdAt: now,
-      updatedAt: now,
+      created_at: now,
+      updated_at: now,
     };
 
-    await db.send(new PutCommand({ TableName: DYNAMO_TABLE_NAME, Item: leadItem }));
-    await db.send(new PutCommand({ TableName: DYNAMO_TABLE_NAME, Item: taskItem }));
+    const { error: leadErr } = await supabase.from("leads").insert(leadRecord);
+    if (leadErr) {
+      console.error("Supabase insert lead error:", leadErr);
+      return new Response("Failed to save lead", { status: 500 });
+    }
 
-    return Response.json(leadItem);
+    await supabase.from("tasks").insert(taskRecord);
+
+    return Response.json({
+      ...leadRecord,
+      propertyType: leadRecord.property_type,
+      createdAt: leadRecord.created_at,
+      updatedAt: leadRecord.updated_at,
+    });
   } catch (error) {
     if (error instanceof Response) return error;
     console.error("POST Lead error:", error);

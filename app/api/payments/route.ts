@@ -1,7 +1,6 @@
-import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
-import { PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { supabase } from "@/lib/db/supabase";
 import { paymentSchema } from "@/lib/validations";
-import { getSessionWithOrg, orgGsi1pk } from "@/lib/auth/tenant";
+import { getSessionWithOrg } from "@/lib/auth/tenant";
 import crypto from "crypto";
 
 export async function POST(req: Request) {
@@ -20,21 +19,32 @@ export async function POST(req: Request) {
     const now = new Date().toISOString();
 
     const newPayment = {
-      PK: `PROJECT#${data.projectId}`,
-      SK: `PAYMENT#${id}`,
-      GSI1PK: orgGsi1pk(orgId, "PAYMENT"),
-      GSI1SK: id,
       id,
-      orgId,
-      ...data,
-      recordedAt: now,
-      createdAt: now,
-      updatedAt: now,
+      org_id: orgId,
+      project_id: data.projectId,
+      milestone: data.milestone,
+      amount: data.amount,
+      status: data.status || "pending",
+      invoice_url: data.invoiceUrl || null,
+      recorded_at: data.recordedAt || now,
+      created_at: now,
+      updated_at: now,
     };
 
-    await db.send(new PutCommand({ TableName: DYNAMO_TABLE_NAME, Item: newPayment }));
+    const { error } = await supabase.from("payments").insert(newPayment);
+    if (error) {
+      console.error("POST Payment Supabase error:", error);
+      return new Response("Failed to record payment", { status: 500 });
+    }
 
-    return Response.json(newPayment);
+    return Response.json({
+      ...newPayment,
+      projectId: newPayment.project_id,
+      invoiceUrl: newPayment.invoice_url,
+      recordedAt: newPayment.recorded_at,
+      createdAt: newPayment.created_at,
+      updatedAt: newPayment.updated_at,
+    });
   } catch (error) {
     if (error instanceof Response) return error;
     console.error("POST Payment error:", error);
@@ -49,35 +59,33 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const projectId = searchParams.get("projectId");
 
-    let command;
+    let query = supabase
+      .from("payments")
+      .select("*")
+      .eq("org_id", orgId)
+      .order("recorded_at", { ascending: false });
 
-    if (projectId) {
-      command = new QueryCommand({
-        TableName: DYNAMO_TABLE_NAME,
-        KeyConditionExpression: "PK = :pk AND begins_with(SK, :sk)",
-        FilterExpression: "orgId = :orgId",
-        ExpressionAttributeValues: {
-          ":pk": `PROJECT#${projectId}`,
-          ":sk": "PAYMENT#",
-          ":orgId": orgId,
-        },
-      });
-    } else {
-      command = new QueryCommand({
-        TableName: DYNAMO_TABLE_NAME,
-        IndexName: "GSI1",
-        KeyConditionExpression: "GSI1PK = :pk",
-        ExpressionAttributeValues: {
-          ":pk": orgGsi1pk(orgId, "PAYMENT"),
-        },
-      });
+    if (projectId) query = query.eq("project_id", projectId);
+
+    const { data, error } = await query;
+    if (error) {
+      console.error("GET Payments Supabase error:", error);
+      return new Response("Failed to fetch payments", { status: 500 });
     }
 
-    const response = await db.send(command);
-    return Response.json(response.Items || []);
+    const items = (data || []).map((item) => ({
+      ...item,
+      projectId: item.project_id,
+      invoiceUrl: item.invoice_url,
+      recordedAt: item.recorded_at,
+      createdAt: item.created_at,
+      updatedAt: item.updated_at,
+    }));
+
+    return Response.json(items);
   } catch (error) {
     if (error instanceof Response) return error;
-    console.error("GET Payment error:", error);
+    console.error("GET Payments error:", error);
     return new Response("Internal Server Error", { status: 500 });
   }
 }

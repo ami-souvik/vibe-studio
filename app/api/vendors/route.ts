@@ -1,7 +1,6 @@
-import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
-import { PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { supabase } from "@/lib/db/supabase";
 import { vendorSchema } from "@/lib/validations";
-import { getSessionWithOrg, orgGsi1pk } from "@/lib/auth/tenant";
+import { getSessionWithOrg } from "@/lib/auth/tenant";
 import crypto from "crypto";
 
 export async function GET(req: Request) {
@@ -12,31 +11,33 @@ export async function GET(req: Request) {
     const category = searchParams.get("category");
     const search = searchParams.get("search");
 
-    const command = new QueryCommand({
-      TableName: DYNAMO_TABLE_NAME,
-      IndexName: "GSI1",
-      KeyConditionExpression: "GSI1PK = :pk",
-      ExpressionAttributeValues: {
-        ":pk": orgGsi1pk(orgId, "VENDOR"),
-      },
-    });
+    let query = supabase
+      .from("vendors")
+      .select("*")
+      .eq("org_id", orgId)
+      .order("name", { ascending: true });
 
-    const response = await db.send(command);
-    let items = response.Items || [];
+    if (category) query = query.eq("category", category);
 
-    if (category) {
-      items = items.filter((item) => item.category === category);
-    }
     if (search) {
-      const q = search.toLowerCase();
-      items = items.filter(
-        (item) =>
-          (item.name as string).toLowerCase().includes(q) ||
-          (item.contactPerson as string).toLowerCase().includes(q)
-      );
+      query = query.or(`name.ilike.%${search}%,contact_person.ilike.%${search}%`);
     }
 
-    return Response.json(items);
+    const { data, error } = await query;
+    if (error) {
+      console.error("GET Vendors Supabase error:", error);
+      return new Response("Failed to fetch vendors", { status: 500 });
+    }
+
+    const vendors = (data || []).map((item) => ({
+      ...item,
+      contactPerson: item.contact_person,
+      gstNumber: item.gst,
+      createdAt: item.created_at,
+      updatedAt: item.updated_at,
+    }));
+
+    return Response.json(vendors);
   } catch (error) {
     if (error instanceof Response) return error;
     console.error("GET Vendors error:", error);
@@ -54,7 +55,6 @@ export async function POST(req: Request) {
 
     const body = await req.json();
     const result = vendorSchema.safeParse(body);
-
     if (!result.success) {
       return Response.json({ error: result.error.issues }, { status: 400 });
     }
@@ -63,21 +63,34 @@ export async function POST(req: Request) {
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
 
-    const vendorItem = {
-      PK: `VENDOR#${id}`,
-      SK: `METADATA#${id}`,
-      GSI1PK: orgGsi1pk(orgId, "VENDOR"),
-      GSI1SK: id,
+    const newVendor = {
       id,
-      orgId,
-      ...data,
-      createdAt: now,
-      updatedAt: now,
+      org_id: orgId,
+      name: data.name,
+      contact_person: data.contactPerson || null,
+      phone: data.phone,
+      email: data.email || null,
+      category: data.category,
+      address: data.address || null,
+      gst: data.gstNumber || null,
+      notes: data.notes || null,
+      created_at: now,
+      updated_at: now,
     };
 
-    await db.send(new PutCommand({ TableName: DYNAMO_TABLE_NAME, Item: vendorItem }));
+    const { error } = await supabase.from("vendors").insert(newVendor);
+    if (error) {
+      console.error("POST Vendor Supabase error:", error);
+      return new Response("Failed to create vendor", { status: 500 });
+    }
 
-    return Response.json(vendorItem);
+    return Response.json({
+      ...newVendor,
+      contactPerson: newVendor.contact_person,
+      gstNumber: newVendor.gst,
+      createdAt: newVendor.created_at,
+      updatedAt: newVendor.updated_at,
+    });
   } catch (error) {
     if (error instanceof Response) return error;
     console.error("POST Vendor error:", error);

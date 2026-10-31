@@ -1,17 +1,7 @@
-import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
-import { PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { supabase } from "@/lib/db/supabase";
 import { taskSchema } from "@/lib/validations";
-import { getSessionWithOrg, orgGsi1pk } from "@/lib/auth/tenant";
+import { getSessionWithOrg } from "@/lib/auth/tenant";
 import crypto from "crypto";
-
-/**
- * Builds the GSI2PK key used for org-wide task listing.
- * Pattern: ORG#<orgId>#TASK
- * GSI2SK: <status>#<dueDate>#<id>  (sortable by status then date)
- */
-function taskGsi2pk(orgId: string) {
-  return `${orgGsi1pk(orgId, "TASK")}`;
-}
 
 export async function POST(req: Request) {
   try {
@@ -30,28 +20,36 @@ export async function POST(req: Request) {
     const now = new Date().toISOString();
     const assignee = data.assigned_to === "current-user" ? userId : data.assigned_to;
 
-    const PK = data.entityType === "project" ? `PROJECT#${data.entityId}` : `LEAD#${data.entityId}`;
-
     const newTask = {
-      PK,
-      SK: `TASK#${id}`,
-      // GSI1: user-scoped task queries ("my tasks")
-      GSI1PK: `USER#${assignee}`,
-      GSI1SK: `TASK#${data.status}#${data.dueDate}`,
-      // GSI2: org-scoped global task listing (replaces expensive Scan)
-      GSI2PK: taskGsi2pk(orgId),
-      GSI2SK: `${data.status}#${data.dueDate}#${id}`,
       id,
-      orgId,
-      ...data,
+      org_id: orgId,
+      entity_type: data.entityType,
+      entity_id: data.entityId,
+      title: data.title,
+      description: data.notes || null,
+      status: data.status || "open",
+      due_date: data.dueDate,
       assigned_to: assignee,
-      createdAt: now,
-      updatedAt: now,
+      subtasks: data.subtasks || [],
+      documents: data.documents || [],
+      created_at: now,
+      updated_at: now,
     };
 
-    await db.send(new PutCommand({ TableName: DYNAMO_TABLE_NAME, Item: newTask }));
+    const { error } = await supabase.from("tasks").insert(newTask);
+    if (error) {
+      console.error("POST Task Supabase error:", error);
+      return new Response("Failed to create task", { status: 500 });
+    }
 
-    return Response.json(newTask);
+    return Response.json({
+      ...newTask,
+      entityType: newTask.entity_type,
+      entityId: newTask.entity_id,
+      dueDate: newTask.due_date,
+      createdAt: newTask.created_at,
+      updatedAt: newTask.updated_at,
+    });
   } catch (error) {
     if (error instanceof Response) return error;
     console.error("POST Task error:", error);
@@ -61,9 +59,7 @@ export async function POST(req: Request) {
 
 export async function GET(req: Request) {
   try {
-    const { session, orgId } = await getSessionWithOrg();
-    const userId = session.user.id;
-    void userId;
+    const { orgId } = await getSessionWithOrg();
 
     const { searchParams } = new URL(req.url);
     const entityId = searchParams.get("entityId");
@@ -71,62 +67,33 @@ export async function GET(req: Request) {
     const assignedTo = searchParams.get("assignedTo");
     const status = searchParams.get("status");
 
-    // ── User-scoped: tasks assigned to a specific user ──
-    if (assignedTo) {
-      const command = new QueryCommand({
-        TableName: DYNAMO_TABLE_NAME,
-        IndexName: "GSI1",
-        KeyConditionExpression: "GSI1PK = :pk AND begins_with(GSI1SK, :sk)",
-        FilterExpression: "orgId = :orgId",
-        ExpressionAttributeValues: {
-          ":pk": `USER#${assignedTo}`,
-          ":sk": "TASK#",
-          ":orgId": orgId,
-        },
-      });
-      const response = await db.send(command);
-      return Response.json(response.Items || []);
+    let query = supabase
+      .from("tasks")
+      .select("*")
+      .eq("org_id", orgId)
+      .order("due_date", { ascending: true });
+
+    if (assignedTo) query = query.eq("assigned_to", assignedTo);
+    if (entityId) query = query.eq("entity_id", entityId);
+    if (entityType) query = query.eq("entity_type", entityType);
+    if (status) query = query.eq("status", status);
+
+    const { data, error } = await query;
+    if (error) {
+      console.error("GET Tasks Supabase error:", error);
+      return new Response("Failed to fetch tasks", { status: 500 });
     }
 
-    // ── Entity-scoped: tasks for a specific lead or project ──
-    if (entityId && entityType) {
-      const PK = entityType === "project" ? `PROJECT#${entityId}` : `LEAD#${entityId}`;
+    const items = (data || []).map((item) => ({
+      ...item,
+      entityType: item.entity_type,
+      entityId: item.entity_id,
+      dueDate: item.due_date,
+      createdAt: item.created_at,
+      updatedAt: item.updated_at,
+    }));
 
-      const command = new QueryCommand({
-        TableName: DYNAMO_TABLE_NAME,
-        KeyConditionExpression: "PK = :pk AND begins_with(SK, :sk)",
-        FilterExpression: "orgId = :orgId",
-        ExpressionAttributeValues: {
-          ":pk": PK,
-          ":sk": "TASK#",
-          ":orgId": orgId,
-        },
-      });
-
-      const response = await db.send(command);
-      const items = (response.Items || []).map((item) => ({
-        ...item,
-        id: item.id || (item.SK as string).split("#")[1],
-      }));
-      return Response.json(items);
-    }
-
-    // ── Global task list: org-scoped via GSI2 (no Scan needed) ──
-    const keyCondition = status ? "GSI2PK = :pk AND begins_with(GSI2SK, :sk)" : "GSI2PK = :pk";
-
-    const exprValues: Record<string, string> = { ":pk": taskGsi2pk(orgId) };
-    if (status) exprValues[":sk"] = `${status}#`;
-
-    const command = new QueryCommand({
-      TableName: DYNAMO_TABLE_NAME,
-      IndexName: "GSI2",
-      KeyConditionExpression: keyCondition,
-      ExpressionAttributeValues: exprValues,
-      ScanIndexForward: true,
-    });
-
-    const response = await db.send(command);
-    return Response.json(response.Items || []);
+    return Response.json(items);
   } catch (error) {
     if (error instanceof Response) return error;
     console.error("GET Tasks error:", error);

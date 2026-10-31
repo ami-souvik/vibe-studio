@@ -1,35 +1,32 @@
-import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
-import { QueryCommand, PutCommand, DeleteCommand } from "@aws-sdk/lib-dynamodb";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth/auth-options";
+import { supabase } from "@/lib/db/supabase";
+import { getSessionWithOrg } from "@/lib/auth/tenant";
 
-export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session) return new Response("Unauthorized", { status: 401 });
+    const { orgId } = await getSessionWithOrg();
+    const { id } = await params;
 
-    const resolvedParams = await params;
-    const id = resolvedParams.id;
+    const { data, error } = await supabase
+      .from("payments")
+      .select("*")
+      .eq("id", id)
+      .eq("org_id", orgId)
+      .single();
 
-    // Use GSI1 to find the payment by its ID
-    const command = new QueryCommand({
-      TableName: DYNAMO_TABLE_NAME,
-      IndexName: "GSI1",
-      KeyConditionExpression: "GSI1PK = :pk AND GSI1SK = :sk",
-      ExpressionAttributeValues: {
-        ":pk": "PAYMENT",
-        ":sk": id,
-      },
-    });
-
-    const response = await db.send(command);
-
-    if (!response.Items || response.Items.length === 0) {
+    if (error || !data) {
       return new Response("Not Found", { status: 404 });
     }
 
-    return Response.json(response.Items[0]);
+    return Response.json({
+      ...data,
+      projectId: data.project_id,
+      invoiceUrl: data.invoice_url,
+      recordedAt: data.recorded_at,
+      createdAt: data.created_at,
+      updatedAt: data.updated_at,
+    });
   } catch (error) {
+    if (error instanceof Response) return error;
     console.error("GET Payment by ID error:", error);
     return new Response("Internal Server Error", { status: 500 });
   }
@@ -37,71 +34,62 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session) return new Response("Unauthorized", { status: 401 });
-
-    const resolvedParams = await params;
-    const id = resolvedParams.id;
+    const { orgId } = await getSessionWithOrg();
+    const { id } = await params;
     const body = await req.json();
 
-    const getCommand = new QueryCommand({
-      TableName: DYNAMO_TABLE_NAME,
-      IndexName: "GSI1",
-      KeyConditionExpression: "GSI1PK = :pk AND GSI1SK = :sk",
-      ExpressionAttributeValues: { ":pk": "PAYMENT", ":sk": id },
+    const now = new Date().toISOString();
+
+    const updatePayload: Record<string, unknown> = { updated_at: now };
+    if (body.projectId !== undefined) updatePayload.project_id = body.projectId;
+    if (body.milestone !== undefined) updatePayload.milestone = body.milestone;
+    if (body.amount !== undefined) updatePayload.amount = body.amount;
+    if (body.status !== undefined) updatePayload.status = body.status;
+    if (body.invoiceUrl !== undefined) updatePayload.invoice_url = body.invoiceUrl;
+    if (body.recordedAt !== undefined) updatePayload.recorded_at = body.recordedAt;
+
+    const { data: updated, error } = await supabase
+      .from("payments")
+      .update(updatePayload)
+      .eq("id", id)
+      .eq("org_id", orgId)
+      .select()
+      .single();
+
+    if (error || !updated) {
+      return new Response("Not Found", { status: 404 });
+    }
+
+    return Response.json({
+      ...updated,
+      projectId: updated.project_id,
+      invoiceUrl: updated.invoice_url,
+      recordedAt: updated.recorded_at,
+      createdAt: updated.created_at,
+      updatedAt: updated.updated_at,
     });
-
-    const getRes = await db.send(getCommand);
-    if (!getRes.Items?.[0]) return new Response("Not Found", { status: 404 });
-
-    const existing = getRes.Items[0];
-    const updatedPayment = {
-      ...existing,
-      ...body,
-      updatedAt: new Date().toISOString(),
-    };
-
-    const putCommand = new PutCommand({
-      TableName: DYNAMO_TABLE_NAME,
-      Item: updatedPayment,
-    });
-
-    await db.send(putCommand);
-    return Response.json(updatedPayment);
   } catch (error) {
+    if (error instanceof Response) return error;
     console.error("PUT Payment error:", error);
     return new Response("Internal Server Error", { status: 500 });
   }
 }
 
-export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session) return new Response("Unauthorized", { status: 401 });
+    const { orgId } = await getSessionWithOrg();
+    const { id } = await params;
 
-    const resolvedParams = await params;
-    const id = resolvedParams.id;
+    const { error } = await supabase.from("payments").delete().eq("id", id).eq("org_id", orgId);
 
-    // Lookup to find PK/SK
-    const getCommand = new QueryCommand({
-      TableName: DYNAMO_TABLE_NAME,
-      IndexName: "GSI1",
-      KeyConditionExpression: "GSI1PK = :pk AND GSI1SK = :sk",
-      ExpressionAttributeValues: { ":pk": "PAYMENT", ":sk": id },
-    });
-    const getRes = await db.send(getCommand);
-    if (!getRes.Items?.[0]) return new Response("Not Found", { status: 404 });
+    if (error) {
+      console.error("DELETE Payment error:", error);
+      return new Response("Failed to delete payment", { status: 500 });
+    }
 
-    const { PK, SK } = getRes.Items[0];
-
-    const command = new DeleteCommand({
-      TableName: DYNAMO_TABLE_NAME,
-      Key: { PK, SK },
-    });
-
-    await db.send(command);
     return new Response(null, { status: 204 });
   } catch (error) {
+    if (error instanceof Response) return error;
     console.error("DELETE Payment error:", error);
     return new Response("Internal Server Error", { status: 500 });
   }

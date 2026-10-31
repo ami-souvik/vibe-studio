@@ -1,6 +1,5 @@
-import { db, DYNAMO_TABLE_NAME } from "@/lib/db/client";
-import { PutCommand, QueryCommand, GetCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
-import { getSessionWithOrg, orgGsi1pk } from "@/lib/auth/tenant";
+import { supabase } from "@/lib/db/supabase";
+import { getSessionWithOrg } from "@/lib/auth/tenant";
 import crypto from "crypto";
 import { GoogleGenAI } from "@google/genai";
 import { tools } from "@/lib/agent/tools";
@@ -13,81 +12,44 @@ const ai = new GoogleGenAI({
 export async function POST(req: Request) {
   try {
     const { session, orgId } = await getSessionWithOrg();
+    const userId = session.user.id || session.user.email;
 
-    if (!session.user?.email) return new Response("Unauthorized", { status: 401 });
+    if (!userId) return new Response("Unauthorized", { status: 401 });
 
     const { content, sessionId } = await req.json();
-    const userEmail = session.user.email;
-    const userId = session.user.id;
     const now = new Date().toISOString();
 
     // 1. Fetch org-scoped context
-    const leadsResp = await db.send(
-      new QueryCommand({
-        TableName: DYNAMO_TABLE_NAME,
-        IndexName: "GSI1",
-        KeyConditionExpression: "GSI1PK = :pk",
-        ExpressionAttributeValues: { ":pk": orgGsi1pk(orgId, "LEAD") },
-        Limit: 10,
-      })
-    );
-    const contextLeads =
-      leadsResp.Items?.map((l) => ({ id: l.id, name: l.name, status: l.status })) || [];
+    const [leadsResp, projectsResp] = await Promise.all([
+      supabase.from("leads").select("id, name, status").eq("org_id", orgId).limit(10),
+      supabase.from("projects").select("id, name, status").eq("org_id", orgId).limit(10),
+    ]);
 
-    const projectsResp = await db.send(
-      new QueryCommand({
-        TableName: DYNAMO_TABLE_NAME,
-        IndexName: "GSI1",
-        KeyConditionExpression: "GSI1PK = :pk",
-        ExpressionAttributeValues: { ":pk": orgGsi1pk(orgId, "PROJECT") },
-        Limit: 10,
-      })
-    );
-    const contextProjects =
-      projectsResp.Items?.map((p) => ({ id: p.id, name: p.name, status: p.status })) || [];
+    const contextLeads = leadsResp.data || [];
+    const contextProjects = projectsResp.data || [];
 
     // 2. Fetch enabled tools for this user
-    const toolPrefsResp = await db.send(
-      new GetCommand({
-        TableName: DYNAMO_TABLE_NAME,
-        Key: { PK: `USER#${userEmail}`, SK: "TOOL_PREFS" },
-      })
-    );
+    const { data: toolPrefsData } = await supabase
+      .from("tool_prefs")
+      .select("enabled_tools")
+      .eq("user_id", userId)
+      .maybeSingle();
+
     const enabledToolNames: string[] =
-      toolPrefsResp.Item?.enabledTools ?? toolDefinitions.map((t) => t.name);
+      toolPrefsData?.enabled_tools ?? toolDefinitions.map((t) => t.name);
     const activeToolDefs = toolDefinitions.filter((t) => enabledToolNames.includes(t.name));
 
-    // 3. Fetch chat history (session-scoped or legacy)
+    // 3. Fetch chat history (session-scoped)
     let history: { role: string; content: string }[] = [];
     if (sessionId) {
-      const historyResp = await db.send(
-        new QueryCommand({
-          TableName: DYNAMO_TABLE_NAME,
-          KeyConditionExpression: "PK = :pk AND begins_with(SK, :sk)",
-          ExpressionAttributeValues: {
-            ":pk": `USER#${userEmail}`,
-            ":sk": `SMSG#${sessionId}#`,
-          },
-          Limit: 20,
-          ScanIndexForward: false,
-        })
-      );
-      history = (historyResp.Items || []).reverse().map((m) => ({
-        role: m.role,
-        content: m.content,
-      }));
-    } else {
-      // Legacy: old flat MESSAGE# messages
-      const historyResp = await db.send(
-        new QueryCommand({
-          TableName: DYNAMO_TABLE_NAME,
-          KeyConditionExpression: "PK = :pk AND begins_with(SK, :sk)",
-          ExpressionAttributeValues: { ":pk": `USER#${userEmail}`, ":sk": "MESSAGE#" },
-          Limit: 10,
-          ScanIndexForward: false,
-        })
-      );
-      history = (historyResp.Items || []).reverse().map((m) => ({
+      const { data: historyData } = await supabase
+        .from("chat_messages")
+        .select("role, content")
+        .eq("session_id", sessionId)
+        .order("created_at", { ascending: false })
+        .limit(20);
+
+      history = (historyData || []).reverse().map((m) => ({
         role: m.role,
         content: m.content,
       }));
@@ -95,43 +57,41 @@ export async function POST(req: Request) {
 
     // 4. Save user message
     const userMessageId = crypto.randomUUID();
-    const msgSkPrefix = sessionId ? `SMSG#${sessionId}` : "MESSAGE";
-    const userEntry = {
-      PK: `USER#${userEmail}`,
-      SK: `${msgSkPrefix}#${now}#${userMessageId}`,
-      id: userMessageId,
-      userId: userEmail,
-      role: "user",
-      content,
-      timestamp: now,
-      ...(sessionId ? { sessionId } : {}),
-    };
-    await db.send(new PutCommand({ TableName: DYNAMO_TABLE_NAME, Item: userEntry }));
+    if (sessionId) {
+      await supabase.from("chat_messages").insert({
+        id: userMessageId,
+        session_id: sessionId,
+        org_id: orgId,
+        user_id: userId,
+        role: "user",
+        content,
+        timestamp: now,
+        created_at: now,
+      });
 
-    // 5. Update session title if this is the first message
-    if (sessionId && history.length === 0) {
-      const shortTitle = content.slice(0, 60) + (content.length > 60 ? "…" : "");
-      await db.send(
-        new UpdateCommand({
-          TableName: DYNAMO_TABLE_NAME,
-          Key: { PK: `USER#${userEmail}`, SK: `SESSION#${sessionId}` },
-          UpdateExpression: "SET title = :t, lastMessageAt = :lm",
-          ExpressionAttributeValues: { ":t": shortTitle, ":lm": now },
-        })
-      );
-    } else if (sessionId) {
-      // Just update lastMessageAt
-      await db.send(
-        new UpdateCommand({
-          TableName: DYNAMO_TABLE_NAME,
-          Key: { PK: `USER#${userEmail}`, SK: `SESSION#${sessionId}` },
-          UpdateExpression: "SET lastMessageAt = :lm",
-          ExpressionAttributeValues: { ":lm": now },
-        })
-      );
+      // Update session title if first message
+      if (history.length === 0) {
+        const shortTitle = content.slice(0, 60) + (content.length > 60 ? "…" : "");
+        await supabase
+          .from("chat_sessions")
+          .update({
+            title: shortTitle,
+            last_message_at: now,
+            updated_at: now,
+          })
+          .eq("id", sessionId);
+      } else {
+        await supabase
+          .from("chat_sessions")
+          .update({
+            last_message_at: now,
+            updated_at: now,
+          })
+          .eq("id", sessionId);
+      }
     }
 
-    // 6. Initial OpenAI call
+    // 5. Initial Gemini/AI call
     const systemPrompt = `You are the Atelier Assistant, an interior design studio operating system.
 You help the ops team manage leads, projects, tasks, and quotations via natural language.
 
@@ -148,74 +108,30 @@ PROJECTS: ${JSON.stringify(contextProjects)}
 Rules:
 - Always use a tool when the user asks to create, add, or fetch something. Do not just describe it.
 - When creating a task or quotation, match lead/project names to IDs from the context above.
-- After tool execution, confirm what was done in plain language.
-- If you need an ID you don't have, ask the user to clarify.`;
+- Be concise and professional. Confirm actions clearly.
+- If asked about projects, leads, or tasks, use the context provided above.
+- Today's date: ${now.split("T")[0]}`;
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const mapSchema = (schema: any): any => {
-      if (!schema) return undefined;
-      const type = schema.type ? schema.type.toUpperCase() : "STRING";
-      return {
-        type,
-        ...(schema.description && { description: schema.description }),
-        ...(schema.enum && { enum: schema.enum }),
-        ...(schema.properties && {
-          properties: Object.fromEntries(
-            Object.entries(schema.properties).map(([k, v]) => [k, mapSchema(v)])
-          ),
-        }),
-        ...(schema.items && { items: mapSchema(schema.items) }),
-        ...(schema.required && { required: schema.required }),
-      };
-    };
+    const googleTools = [
+      {
+        functionDeclarations: activeToolDefs.map((t) => ({
+          name: t.name,
+          description: t.description,
+          parameters: t.parameters as unknown as Record<string, unknown>,
+        })),
+      },
+    ];
 
-    const googleTools =
-      activeToolDefs.length > 0
-        ? [
-            {
-              functionDeclarations: activeToolDefs.map((t) => ({
-                name: t.name,
-                description: t.description,
-                parameters: mapSchema(t.parameters),
-              })),
-            },
-          ]
-        : undefined;
-
-    // Filter out empty messages to prevent 500 errors
-    const geminiHistory = (history || [])
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      .filter((msg: any) => msg.content && msg.content.trim().length > 0)
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      .map((msg: any) => ({
-        role: msg.role === "assistant" ? "model" : "user",
-        parts: [{ text: msg.content }],
-      }));
-
-    // Gemini strictly requires alternating user/model roles.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const collapsedHistory: any[] = [];
-    for (const msg of geminiHistory) {
-      if (
-        collapsedHistory.length > 0 &&
-        collapsedHistory[collapsedHistory.length - 1].role === msg.role
-      ) {
-        collapsedHistory[collapsedHistory.length - 1].parts[0].text += "\n" + msg.parts[0].text;
-      } else {
-        collapsedHistory.push(msg);
-      }
-    }
-
-    const contents = [...collapsedHistory, { role: "user", parts: [{ text: content || "Hi" }] }];
-
-    // Check if the last history message was a user message
-    if (contents.length > 1 && contents[contents.length - 2].role === "user") {
-      const last = contents.pop();
-      contents[contents.length - 1].parts[0].text += "\n" + last.parts[0].text;
-    }
+    const contents = [
+      ...history.map((h) => ({
+        role: h.role === "assistant" ? "model" : "user",
+        parts: [{ text: h.content }],
+      })),
+      { role: "user", parts: [{ text: content }] },
+    ];
 
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
+      model: "gemma-3-31b-it",
       contents,
       config: {
         systemInstruction: { role: "system", parts: [{ text: systemPrompt }] },
@@ -224,47 +140,83 @@ Rules:
     });
 
     let assistantMessageContent = response.text || "";
+    let executedToolCall:
+      | { name: string; arguments: string; status: "success" | "failed" }
+      | undefined;
+    let executedToolResult: Record<string, unknown> | undefined;
 
-    if (response.functionCalls && response.functionCalls.length > 0) {
-      const toolEntries = [];
+    // Check for tool calls
+    const candidates = response.candidates;
+    const functionCalls = candidates?.[0]?.content?.parts?.filter((p) => !!p.functionCall);
 
-      for (const toolCall of response.functionCalls) {
-        const name = toolCall.name as keyof typeof tools;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const args = toolCall.args as any;
+    if (functionCalls && functionCalls.length > 0) {
+      const call = functionCalls[0].functionCall!;
+      const toolName = call.name || "unknown";
+      const toolArgs = call.args || {};
 
-        const result = await tools[name](userId, args, orgId);
+      executedToolCall = {
+        name: toolName,
+        arguments: JSON.stringify(toolArgs),
+        status: "success",
+      };
 
-        toolEntries.push({
-          functionResponse: {
-            name: toolCall.name,
-            response: result as unknown as Record<string, unknown>,
-          },
-        });
-
-        const toolMsgId = crypto.randomUUID();
-        const toolNow = new Date().toISOString();
-        await db.send(
-          new PutCommand({
-            TableName: DYNAMO_TABLE_NAME,
-            Item: {
-              PK: `USER#${userEmail}`,
-              SK: `${msgSkPrefix}#${toolNow}#${toolMsgId}`,
-              role: "assistant",
-              content: `Executing ${name}...`,
-              toolCall: { name, arguments: JSON.stringify(args), status: "success" },
-              toolResult: result,
-              timestamp: toolNow,
-              ...(sessionId ? { sessionId } : {}),
-            },
-          })
-        );
+      let toolResult: { success: boolean; message: string; data?: unknown };
+      try {
+        if (toolName === "create_quotation") {
+          toolResult = await tools.create_quotation(
+            userId,
+            toolArgs as Parameters<typeof tools.create_quotation>[1],
+            orgId
+          );
+        } else if (toolName === "create_lead") {
+          toolResult = await tools.create_lead(
+            userId,
+            toolArgs as Parameters<typeof tools.create_lead>[1],
+            orgId
+          );
+        } else if (toolName === "create_task") {
+          toolResult = await tools.create_task(
+            userId,
+            toolArgs as Parameters<typeof tools.create_task>[1],
+            orgId
+          );
+        } else if (toolName === "fetch_project_summary") {
+          toolResult = await tools.fetch_project_summary(
+            userId,
+            toolArgs as Parameters<typeof tools.fetch_project_summary>[1],
+            orgId
+          );
+        } else {
+          toolResult = { success: false, message: `Unknown tool: ${toolName}` };
+        }
+      } catch (err: unknown) {
+        const error = err as { message?: string };
+        toolResult = { success: false, message: error.message || "Tool execution failed" };
+        if (executedToolCall) {
+          executedToolCall.status = "failed";
+        }
       }
 
+      executedToolResult = toolResult as Record<string, unknown>;
+
+      // Send tool result back to Gemini for final response
       const finalContents = [
         ...contents,
-        { role: "model", parts: response.functionCalls.map((fc) => ({ functionCall: fc })) },
-        { role: "user", parts: toolEntries },
+        {
+          role: "model",
+          parts: [{ functionCall: call }],
+        },
+        {
+          role: "user",
+          parts: [
+            {
+              functionResponse: {
+                name: toolName,
+                response: { result: toolResult },
+              },
+            },
+          ],
+        },
       ];
 
       const finalResponse = await ai.models.generateContent({
@@ -283,19 +235,42 @@ Rules:
     const assistantMessageId = crypto.randomUUID();
 
     const savedAssistantMsg = {
-      PK: `USER#${userEmail}`,
-      SK: `${msgSkPrefix}#${assistantNow}#${assistantMessageId}`,
       id: assistantMessageId,
-      userId: userEmail,
+      session_id: sessionId || null,
+      org_id: orgId,
+      user_id: userId,
       role: "assistant",
       content: assistantMessageContent || "Action completed.",
       timestamp: assistantNow,
-      ...(sessionId ? { sessionId } : {}),
+      created_at: assistantNow,
+      metadata: {
+        toolCall: executedToolCall,
+        toolResult: executedToolResult,
+      },
     };
 
-    await db.send(new PutCommand({ TableName: DYNAMO_TABLE_NAME, Item: savedAssistantMsg }));
+    if (sessionId) {
+      await supabase.from("chat_messages").insert({
+        id: assistantMessageId,
+        session_id: sessionId,
+        org_id: orgId,
+        user_id: userId,
+        role: "assistant",
+        content: assistantMessageContent || "Action completed.",
+        metadata: {
+          toolCall: executedToolCall,
+          toolResult: executedToolResult,
+        },
+        timestamp: assistantNow,
+        created_at: assistantNow,
+      });
+    }
 
-    return Response.json(savedAssistantMsg);
+    return Response.json({
+      ...savedAssistantMsg,
+      toolCall: executedToolCall,
+      toolResult: executedToolResult,
+    });
   } catch (error) {
     console.error("Chat API error:", error);
     return new Response("Internal Server Error", { status: 500 });
@@ -305,31 +280,36 @@ Rules:
 export async function GET(req: Request) {
   try {
     const { session } = await getSessionWithOrg();
-    if (!session.user?.email) return new Response("Unauthorized", { status: 401 });
+    const userId = session.user.id || session.user.email;
+    if (!userId) return new Response("Unauthorized", { status: 401 });
 
-    const userEmail = session.user.email;
     const { searchParams } = new URL(req.url);
     const sessionId = searchParams.get("sessionId");
 
-    const skPrefix = sessionId ? `SMSG#${sessionId}#` : "MESSAGE#";
+    if (!sessionId) {
+      return Response.json([]);
+    }
 
-    const command = new QueryCommand({
-      TableName: DYNAMO_TABLE_NAME,
-      KeyConditionExpression: "PK = :pk AND begins_with(SK, :sk)",
-      ExpressionAttributeValues: { ":pk": `USER#${userEmail}`, ":sk": skPrefix },
-      ScanIndexForward: true,
-    });
+    const { data, error } = await supabase
+      .from("chat_messages")
+      .select("*")
+      .eq("session_id", sessionId)
+      .order("created_at", { ascending: true });
 
-    const response = await db.send(command);
+    if (error) {
+      console.error("Chat GET error:", error);
+      return Response.json([]);
+    }
+
     return Response.json(
-      response.Items?.map((item) => ({
-        id: item.id || crypto.randomUUID(),
+      (data || []).map((item) => ({
+        id: item.id,
         role: item.role,
         content: item.content,
-        timestamp: new Date(item.timestamp),
-        toolCall: item.toolCall,
-        toolResult: item.toolResult,
-      })) || []
+        timestamp: new Date(item.created_at || item.timestamp),
+        toolCall: item.metadata?.toolCall,
+        toolResult: item.metadata?.toolResult,
+      }))
     );
   } catch (error) {
     console.error("Chat GET error:", error);
