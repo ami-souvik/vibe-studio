@@ -3,12 +3,12 @@
 import { useSearchParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import Link from "next/link";
-import { signIn } from "next-auth/react";
 import { toast } from "sonner";
 import { Loader2, Lock, User } from "lucide-react";
 import { Button } from "shared";
 import { Input } from "@/components/ui/core";
 import { Label } from "@/components/ui/label";
+import { signIn } from "@/lib/auth/auth-client";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -24,17 +24,14 @@ export default function LoginForm() {
     setIsLoading(true);
 
     try {
-      const res = await signIn("credentials", {
-        username, // Matching the 'username' field in authOptions credentials setup, though logic handles username too
+      const res = await signIn.username({
+        username: username.trim(),
         password,
-        redirect: false,
-        callbackUrl,
       });
 
       if (res?.error) {
-        console.error("Login failed", res.error);
-        toast.error("Invalid credentials. Please try again.");
-      } else if (res?.ok) {
+        toast.error(res.error.message || "Invalid credentials. Please try again.");
+      } else {
         toast.success("Login successful");
         router.push(callbackUrl);
         router.refresh();
@@ -56,7 +53,7 @@ export default function LoginForm() {
           <Input
             id="username"
             type="text"
-            placeholder="e.g. johndoe"
+            placeholder="e.g. admin or ops_user"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             className="pl-9"

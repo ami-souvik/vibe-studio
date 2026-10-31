@@ -1,20 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import {
-  CognitoIdentityProviderClient,
-  ForgotPasswordCommand,
-} from "@aws-sdk/client-cognito-identity-provider";
+import { supabase } from "@/lib/db/supabase";
 import crypto from "crypto";
-
-const client = new CognitoIdentityProviderClient({ region: process.env.AWS_REGION });
-
-function secretHash(username: string) {
-  const clientId = process.env.COGNITO_CLIENT_ID!;
-  const clientSecret = process.env.COGNITO_CLIENT_SECRET!;
-  return crypto
-    .createHmac("sha256", clientSecret)
-    .update(username + clientId)
-    .digest("base64");
-}
 
 export async function POST(req: NextRequest) {
   const { username } = await req.json();
@@ -24,21 +10,35 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    await client.send(
-      new ForgotPasswordCommand({
-        ClientId: process.env.COGNITO_CLIENT_ID!,
-        Username: username,
-        SecretHash: secretHash(username),
-      })
-    );
+    // Look up user by username or email
+    const { data: user } = await supabase
+      .from("user")
+      .select("id, email, username")
+      .or(`username.eq.${username},email.eq.${username}`)
+      .maybeSingle();
+
+    if (!user) {
+      // Don't reveal whether user exists for security
+      return NextResponse.json({ success: true });
+    }
+
+    // Generate 6-digit verification code
+    const code = Math.floor(100000 + Math.random() * 900000).toString();
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString(); // 15 mins
+
+    // Save in verification table
+    await supabase.from("verification").insert({
+      id: crypto.randomUUID(),
+      identifier: `reset:${user.username || user.email}`,
+      value: code,
+      expiresAt: expiresAt,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    });
 
     return NextResponse.json({ success: true });
   } catch (err: unknown) {
-    const error = err as { name?: string; message?: string };
-    if (error.name === "UserNotFoundException") {
-      // Don't reveal whether user exists
-      return NextResponse.json({ success: true });
-    }
+    const error = err as { message?: string };
     return NextResponse.json(
       { error: error.message || "Failed to send reset code" },
       { status: 500 }

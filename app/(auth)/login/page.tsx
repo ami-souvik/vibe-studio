@@ -2,22 +2,22 @@
 
 import React, { useEffect } from "react";
 import Link from "next/link";
-import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
+import { useSession } from "@/lib/auth/auth-client";
 import LoginForm from "@/components/login/LoginForm";
 
 const LoginPage: React.FC = () => {
-  const { status } = useSession();
+  const { data: session, isPending } = useSession();
   const router = useRouter();
 
   useEffect(() => {
-    if (status === "authenticated") {
+    if (session) {
       router.push("/");
     }
-  }, [status, router]);
+  }, [session, router]);
 
-  if (status === "loading") {
+  if (isPending) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-[#000]">
         <Loader2 className="h-6 w-6 animate-spin text-[#F05722]" />
@@ -73,7 +73,7 @@ const LoginPage: React.FC = () => {
                   className="px-3 text-[9px] font-black uppercase tracking-[0.25em]"
                   style={{ background: "#0d0d0d", color: "rgba(255,255,255,0.2)" }}
                 >
-                  Secure Authentication
+                  Better Auth Security
                 </span>
               </div>
             </div>
