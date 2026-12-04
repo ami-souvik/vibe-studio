@@ -2,7 +2,7 @@
 
 import { useSearchParams, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
-import { Button, PageLayout } from "shared";
+import { Button, PageLayout } from "@polaris-frame/ui";
 import {
   Card,
   CardContent,
@@ -112,7 +112,7 @@ export default function NewPaymentPage() {
       actions={
         <div className="flex gap-2">
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
             className="rounded-full px-4"
             onClick={() => router.back()}

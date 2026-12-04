@@ -1,15 +1,8 @@
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
-import { Button, PageLayout } from "shared";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Button, PageLayout } from "@polaris-frame/ui";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@polaris-frame/ui";
 import { Transaction, Project } from "@/types";
 import {
   Plus,
@@ -201,13 +194,13 @@ export default function FinancePage() {
       {/* Month Selector */}
       <div className="flex items-center justify-between mb-4 px-1">
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" onClick={() => handleMonthChange(-1)}>
+          <Button variant="ghost" size="md" onClick={() => handleMonthChange(-1)}>
             <ChevronLeft className="w-4 h-4" />
           </Button>
           <span className="text-sm font-semibold text-zinc-700 min-w-[140px] text-center">
             {selectedMonth.toLocaleString("default", { month: "long", year: "numeric" })}
           </span>
-          <Button variant="ghost" size="icon" onClick={() => handleMonthChange(1)}>
+          <Button variant="ghost" size="md" onClick={() => handleMonthChange(1)}>
             <ChevronRight className="w-4 h-4" />
           </Button>
         </div>
@@ -299,7 +292,7 @@ export default function FinancePage() {
                       <TableCell className="text-right pr-6">
                         <Button
                           variant="ghost"
-                          size="icon-sm"
+                          size="sm"
                           className="text-slate-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all"
                           onClick={(e) => handleDelete(t.id, e)}
                         >

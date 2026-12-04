@@ -4,16 +4,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Button } from "shared";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog";
-import { Input, Label } from "@/components/ui/core";
+import { Button, Field, Input, Modal } from "@polaris-frame/ui";
 import { Loader2, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { Project } from "@/types";
@@ -77,55 +68,42 @@ export function DeleteProjectDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md bg-[#1A1D2B] border border-[#363A52] shadow-xl rounded-[24px] p-0 overflow-hidden">
-        <DialogHeader className="p-8 bg-[#212436] border-b border-[#2A2D3E]">
-          <div className="flex items-center gap-3 mb-2 text-red-600">
-            <AlertTriangle className="w-5 h-5" />
-            <DialogTitle className="text-xl font-bold tracking-tight">Archive Project</DialogTitle>
-          </div>
-          <DialogDescription className="text-[#9498B8]">
-            Are you sure you want to permanently archive the project <strong>{project.name}</strong>
-            ? This action cannot be undone. Associated site visits and quotations will remain but
-            access to this project master will be restricted.
-          </DialogDescription>
-        </DialogHeader>
+    <Modal
+      open={open}
+      onClose={() => onOpenChange(false)}
+      maxWidth={440}
+      title={
+        <span className="inline-flex items-center gap-2 text-[#b91c1c]">
+          <AlertTriangle className="h-4 w-4" />
+          Archive Project
+        </span>
+      }
+    >
+      <p className="mb-4 text-[13px] leading-[19px] text-[#616161]">
+        Are you sure you want to permanently archive the project <strong>{project.name}</strong>?
+        This action cannot be undone. Associated site visits and quotations will remain but access
+        to this project master will be restricted.
+      </p>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="p-8 space-y-6">
-          <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-              Reason for Archiving *
-            </Label>
-            <Input
-              {...register("reason")}
-              placeholder="e.g., Project completed, Client cancelled, Duplicate entry..."
-              className="h-12 rounded-xl border-[#363A52] focus:border-red-500 transition-colors bg-[#212436]/10"
-              autoFocus
-            />
-            {errors.reason && (
-              <p className="text-xs text-red-500 font-bold">{errors.reason.message}</p>
-            )}
-          </div>
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <Field label="Reason for Archiving" required error={errors.reason?.message}>
+          <Input
+            {...register("reason")}
+            placeholder="e.g., Project completed, Client cancelled, Duplicate entry..."
+            hasError={!!errors.reason}
+            autoFocus
+          />
+        </Field>
 
-          <DialogFooter className="flex gap-3 pt-2">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => onOpenChange(false)}
-              className="flex-1 rounded-xl text-[#9498B8] hover:bg-[#212436]"
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              disabled={loading}
-              className="flex-1 rounded-xl bg-red-600 hover:bg-red-700 text-white shadow-md shadow-red-100"
-            >
-              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Confirm Archive"}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+        <div className="flex justify-end gap-2 pt-2">
+          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={loading}>
+            Cancel
+          </Button>
+          <Button type="submit" variant="danger" loading={loading}>
+            {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Confirm Archive"}
+          </Button>
+        </div>
+      </form>
+    </Modal>
   );
 }

@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Project, Task, TaskStatus, DocumentItem, Quotation, Payment, Transaction } from "@/types";
-import { Button, PageLayout } from "shared";
+import { Button, PageLayout } from "@polaris-frame/ui";
 import { Section, SectionHeader, SectionContent, Input } from "@/components/ui/core";
 import {
   User,
@@ -261,7 +261,7 @@ export default function ProjectDetailPage() {
           {isEditingName ? (
             <>
               <Button
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 onClick={() => {
                   setIsEditingName(false);
@@ -276,18 +276,21 @@ export default function ProjectDetailPage() {
             </>
           ) : (
             <>
-              <Button variant="outline" size="sm" onClick={() => router.push("/projects")}>
+              <Button variant="secondary" size="sm" onClick={() => router.push("/projects")}>
                 <ArrowLeft className="size-4" /> Back
               </Button>
-              <Button variant="outline" size="sm" asChild>
-                <Link href={`/payments/new?projectId=${project.id}`}>
-                  <CreditCard className="size-4" /> Payment
-                </Link>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => router.push(`/payments/new?projectId=${project.id}`)}
+              >
+                <CreditCard className="size-4" /> Payment
               </Button>
-              <Button size="sm" asChild>
-                <Link href={`/quotation/new?projectId=${project.id}`}>
-                  <Plus className="size-4" /> Quotation
-                </Link>
+              <Button
+                size="sm"
+                onClick={() => router.push(`/quotation/new?projectId=${project.id}`)}
+              >
+                <Plus className="size-4" /> Quotation
               </Button>
             </>
           )}
@@ -376,7 +379,7 @@ export default function ProjectDetailPage() {
               icon={<Activity className="size-4" />}
               title="Project Tasks"
               actions={
-                <Button size="icon-sm" onClick={() => setTaskDialogOpen(true)}>
+                <Button size="sm" onClick={() => setTaskDialogOpen(true)}>
                   <Plus className="size-4" />
                 </Button>
               }
@@ -388,7 +391,7 @@ export default function ProjectDetailPage() {
                   Break down your project into stages and action items.
                 </p>
                 <Button
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   className="mt-4"
                   onClick={() => setTaskDialogOpen(true)}
@@ -418,11 +421,7 @@ export default function ProjectDetailPage() {
                             ` · ${task.documents.length} files`}
                         </p>
                       </div>
-                      <Button
-                        variant="outline"
-                        size="icon-sm"
-                        onClick={() => setActiveTaskDoc(task)}
-                      >
+                      <Button variant="secondary" size="sm" onClick={() => setActiveTaskDoc(task)}>
                         <FileText className="size-4" />
                       </Button>
                     </div>
@@ -559,23 +558,25 @@ export default function ProjectDetailPage() {
                           }
                         />
                         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all">
-                          <Button variant="ghost" size="icon-sm" onClick={(e) => handleClone(q, e)}>
+                          <Button variant="ghost" size="sm" onClick={(e) => handleClone(q, e)}>
                             <Copy className="w-3.5 h-3.5" />
                           </Button>
                           <Button
                             variant="ghost"
-                            size="icon-sm"
-                            asChild
-                            onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                            size="sm"
+                            onClick={(e: React.MouseEvent) => {
+                              e.stopPropagation();
+                              router.push(`/quotation/new?id=${q.id}`);
+                            }}
                           >
-                            <Link href={`/quotation/new?id=${q.id}`}>
-                              <Pencil className="w-3.5 h-3.5" />
-                            </Link>
+                            <Pencil className="w-3.5 h-3.5" />
                           </Button>
-                          <Button variant="ghost" size="icon-sm" asChild>
-                            <Link href={`/quotation/${q.id}`}>
-                              <Eye className="w-3.5 h-3.5" />
-                            </Link>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => router.push(`/quotation/${q.id}`)}
+                          >
+                            <Eye className="w-3.5 h-3.5" />
                           </Button>
                         </div>
                       </div>

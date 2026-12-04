@@ -1,5 +1,5 @@
-import { Ghost, Leaf } from "lucide-react";
-import { Button } from "shared";
+import { Ghost, Plus } from "lucide-react";
+import { Button } from "@polaris-frame/ui";
 
 interface EmptyTableProps {
   label: string;
@@ -10,18 +10,20 @@ export function EmptyTable({ label, onAction }: EmptyTableProps) {
   const lastWord = label.split(" ").slice(-1)[0] || label;
 
   return (
-    <div className="flex flex-col items-center justify-center py-20 bg-black rounded-2xl border border-dashed border-[#363A52]">
-      <div className="w-16 h-16 bg-[#1A1D2B] rounded-2xl flex items-center justify-center shadow-sm mb-6">
-        <Ghost className="w-8 h-8 text-[#5C6080]" />
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-black/15 bg-[#f7f7f7] py-16">
+      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-white shadow-sm">
+        <Ghost className="h-6 w-6 text-[#8a8a8a]" />
       </div>
-      <h3 className="text-2xl font-bold font-serif text-[#F0F2FA] mb-2">Quiet in here...</h3>
-      <p className="text-[#9498B8] mb-8 max-w-sm text-center px-4">
-        You haven&apos;t created any agents yet. Let&apos;s build something amazing together.
+      <h3 className="mb-1 text-base font-semibold text-[#101010]">No {label.toLowerCase()} yet</h3>
+      <p className="mb-6 max-w-sm px-4 text-center text-xs text-[#616161]">
+        Get started by creating your first entry.
       </p>
-      <Button onClick={onAction}>
-        <Leaf className="size-3" />
-        New {lastWord.toLowerCase()}
-      </Button>
+      {onAction ? (
+        <Button variant="primary" onClick={onAction}>
+          <Plus className="h-3.5 w-3.5" />
+          New {lastWord.toLowerCase()}
+        </Button>
+      ) : null}
     </div>
   );
 }

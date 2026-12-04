@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { Task } from "@/types";
-import { Button } from "shared";
+import { Button } from "@polaris-frame/ui";
 import { Card, CardContent, CardHeader, CardTitle, Input } from "@/components/ui/core";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle2, Circle, Clock, Plus, Loader2 } from "lucide-react";
@@ -102,7 +102,7 @@ export function TaskList({
               className="flex items-center justify-between p-3 rounded-lg border bg-[#1A1D2B] group hover:border-primary/50 transition-all"
             >
               <div className="flex items-center gap-3">
-                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
+                <Button variant="ghost" size="md" className="h-8 w-8 rounded-full">
                   {task.status === "done" ? (
                     <CheckCircle2 className="w-5 h-5 text-green-500" />
                   ) : (

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo } from "react";
 import { Task, Lead, Project } from "@/types";
-import { Button } from "shared";
+import { Button } from "@polaris-frame/ui";
 import {
   Clock,
   ChevronLeft,
@@ -415,7 +415,7 @@ export default function TasksPage() {
                         </Button>
                         <Button
                           variant="ghost"
-                          size="icon-sm"
+                          size="sm"
                           className="text-[#F87171]"
                           onClick={() => handleDelete(task)}
                         >

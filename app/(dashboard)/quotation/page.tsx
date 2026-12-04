@@ -3,7 +3,7 @@
 import { cn } from "@/lib/utils";
 
 import { useEffect, useState } from "react";
-import { Button, PageLayout } from "shared";
+import { Button, PageLayout } from "@polaris-frame/ui";
 import {
   Table,
   TableBody,
@@ -170,11 +170,9 @@ export default function QuotationPage() {
       title="Quotations"
       description="Manage project quotations and financial drafts."
       actions={
-        <Button asChild>
-          <Link href="/quotation/new">
-            <Plus className="size-4" />
-            Create Quotation
-          </Link>
+        <Button onClick={() => router.push("/quotation/new")}>
+          <Plus className="size-4" />
+          Create Quotation
         </Button>
       }
     >
@@ -284,7 +282,7 @@ export default function QuotationPage() {
                         <div className="flex justify-end gap-2">
                           <Button
                             variant="ghost"
-                            size="icon-sm"
+                            size="sm"
                             title="Clone Projection"
                             disabled={isCloning === quote.id}
                             className="text-zinc-400 bg-zinc-50 hover:text-[#F0F2FA] hover:bg-zinc-100 transition-colors"
@@ -298,19 +296,19 @@ export default function QuotationPage() {
                           </Button>
                           <Button
                             variant="ghost"
-                            size="icon-sm"
+                            size="sm"
                             title="Edit Draft"
                             className="text-indigo-600 bg-indigo-50 hover:bg-indigo-100 transition-colors"
-                            asChild
-                            onClick={(e) => e.stopPropagation()}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              router.push(`/quotation/new?id=${quote.id}`);
+                            }}
                           >
-                            <Link href={`/quotation/new?id=${quote.id}`}>
-                              <Edit2 className="w-3.5 h-3.5" />
-                            </Link>
+                            <Edit2 className="w-3.5 h-3.5" />
                           </Button>
                           <Button
                             variant="ghost"
-                            size="icon-sm"
+                            size="sm"
                             title="Delete Permanently"
                             disabled={isDeleting === quote.id}
                             className="text-rose-600 bg-rose-50 hover:bg-rose-100 transition-colors"
@@ -361,7 +359,7 @@ export default function QuotationPage() {
                 <div className="flex gap-2">
                   <Button
                     variant="ghost"
-                    size="icon-sm"
+                    size="sm"
                     disabled={isCloning === quote.id}
                     className="text-zinc-400 bg-zinc-50"
                     onClick={(e) => handleClone(quote, e)}
@@ -374,18 +372,18 @@ export default function QuotationPage() {
                   </Button>
                   <Button
                     variant="ghost"
-                    size="icon-sm"
+                    size="sm"
                     className="text-indigo-600 bg-indigo-50"
-                    asChild
-                    onClick={(e) => e.stopPropagation()}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      router.push(`/quotation/new?id=${quote.id}`);
+                    }}
                   >
-                    <Link href={`/quotation/new?id=${quote.id}`}>
-                      <Edit2 className="w-3.5 h-3.5" />
-                    </Link>
+                    <Edit2 className="w-3.5 h-3.5" />
                   </Button>
                   <Button
                     variant="ghost"
-                    size="icon-sm"
+                    size="sm"
                     disabled={isDeleting === quote.id}
                     className="text-rose-600 bg-rose-50"
                     onClick={(e) => handleDelete(quote.id, e, quote)}

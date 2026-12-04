@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useForm, Controller } from "react-hook-form";
-import { Button } from "shared";
+import { Button } from "@polaris-frame/ui";
 import {
   Input,
   Select,

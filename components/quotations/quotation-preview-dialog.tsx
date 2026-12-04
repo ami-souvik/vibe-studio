@@ -13,7 +13,7 @@ import {
 } from "@/types";
 
 import { FileText, X, Loader2 } from "lucide-react";
-import { Button } from "shared";
+import { Button } from "@polaris-frame/ui";
 import { PDFViewer, PDFDownloadLink } from "@react-pdf/renderer";
 import { QuotationDocument } from "@/components/quotation/quotation-document";
 
@@ -131,7 +131,7 @@ export function QuotationPreviewDialog({
               fileName={fileName}
             >
               {({ loading: pdfLoading }) => (
-                <Button variant="outline" size="sm" disabled={pdfLoading}>
+                <Button variant="secondary" size="sm" disabled={pdfLoading}>
                   {pdfLoading ? (
                     <Loader2 className="size-4 animate-spin" />
                   ) : (
@@ -146,7 +146,7 @@ export function QuotationPreviewDialog({
 
             <Button
               variant="ghost"
-              size="icon"
+              size="md"
               onClick={() => onOpenChange(false)}
               className="rounded-xl text-[#9498B8] hover:bg-[#2A2D3E] hover:text-[#F0F2FA] h-8 w-8"
             >

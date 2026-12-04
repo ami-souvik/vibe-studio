@@ -2,7 +2,7 @@ import { useForm, useFieldArray, Resolver, Controller, useWatch } from "react-ho
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { siteVisitSchema } from "@/lib/validations";
-import { Button } from "shared";
+import { Button } from "@polaris-frame/ui";
 import {
   Input,
   Select,
@@ -420,7 +420,7 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
                           <Button
                             type="button"
                             variant="ghost"
-                            size="icon-sm"
+                            size="sm"
                             onClick={() => removeMeasurement(index)}
                             className="text-[#5C6080] hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all"
                           >
@@ -435,7 +435,7 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
               <div className="px-4 py-3 border-t border-[#2A2D3E]">
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   onClick={() =>
                     appendMeasurement({

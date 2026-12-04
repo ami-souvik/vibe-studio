@@ -13,7 +13,7 @@ const withPWA = withPWAInit({
 });
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["shared"],
+  transpilePackages: ["shared", "@polaris-frame/ui"],
   turbopack: {},
 };
 

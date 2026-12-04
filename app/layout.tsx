@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Outfit } from "next/font/google";
+import "./fonts.css";
 import "./globals.css";
 import { Toaster } from "sonner";
 import AuthContext from "@/context/AuthContext";

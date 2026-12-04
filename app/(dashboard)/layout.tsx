@@ -1,18 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useSession } from "@/lib/auth/auth-client";
-import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { signOut, useSession } from "@/lib/auth/auth-client";
+import { useRouter } from "next/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AgenticChatPanel } from "@/components/agentic-chat";
-import { DashboardSidebar } from "@/components/dashboard/dashboard-sidebar";
-import { MobileNav } from "@/components/dashboard/mobile-nav";
+import { PolarisAdminShell } from "@/components/dashboard/polaris-admin-shell";
 import { AccentProvider } from "@/components/accent-provider";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
   const { data: session, isPending } = useSession();
   const router = useRouter();
 
@@ -21,12 +17,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       router.push("/login");
     }
   }, [session, isPending, router]);
-
-  const [prevPathname, setPrevPathname] = useState(pathname);
-  if (pathname !== prevPathname) {
-    setPrevPathname(pathname);
-    setIsMobileMenuOpen(false);
-  }
 
   if (isPending) {
     return (
@@ -62,24 +52,17 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
   return (
     <AccentProvider>
-      <div className="flex flex-col md:flex-row h-screen overflow-hidden font-sans">
-        {/* Desktop Sidebar */}
-        <DashboardSidebar />
-
-        {/* Main Content — pb-16 keeps content above the mobile bottom nav */}
-        <main className="flex-1 min-h-0 overflow-y-auto bg-black pb-16 md:pb-0">{children}</main>
-
+      <PolarisAdminShell
+        userName={session.user?.name}
+        userRole={session.user?.role}
+        onSignOut={async () => {
+          await signOut();
+          window.location.href = "/login";
+        }}
+      >
+        {children}
         <AgenticChatPanel />
-        <MobileNav />
-
-        {/* Mobile Menu Backdrop */}
-        {isMobileMenuOpen && (
-          <div
-            className="md:hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[190] animate-in fade-in"
-            onClick={() => setIsMobileMenuOpen(false)}
-          />
-        )}
-      </div>
+      </PolarisAdminShell>
     </AccentProvider>
   );
 }

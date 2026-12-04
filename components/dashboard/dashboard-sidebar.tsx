@@ -20,7 +20,7 @@ import {
   ChevronDown,
   ChevronRight,
 } from "lucide-react";
-import { cn } from "shared";
+import { cn } from "@/lib/utils";
 import { signOut, useSession } from "@/lib/auth/auth-client";
 
 interface SidebarItemProps {

@@ -5,7 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { Loader2, Lock, User } from "lucide-react";
-import { Button } from "shared";
+import { Button } from "@polaris-frame/ui";
 import { Input } from "@/components/ui/core";
 import { Label } from "@/components/ui/label";
 import { signIn } from "@/lib/auth/auth-client";

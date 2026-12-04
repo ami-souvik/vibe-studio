@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { SiteVisitForm, SiteVisitFormHandle } from "@/components/site-visit/form";
-import { Button, PageLayout } from "shared";
+import { Button, PageLayout } from "@polaris-frame/ui";
 import { SiteVisitDraft } from "@/types";
 import { Loader2, Save, ArrowLeft } from "lucide-react";
 
@@ -57,7 +57,7 @@ export default function NewSiteVisitPage() {
       }
       actions={
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={() => router.back()}>
+          <Button variant="secondary" size="sm" onClick={() => router.back()}>
             <ArrowLeft className="size-4" /> Back
           </Button>
           <Button size="sm" onClick={() => formRef.current?.submit()}>

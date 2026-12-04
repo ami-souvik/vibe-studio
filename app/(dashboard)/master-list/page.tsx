@@ -19,7 +19,7 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/core";
-import { Button, PageLayout } from "shared";
+import { Button, PageLayout } from "@polaris-frame/ui";
 import {
   Table,
   TableBody,
@@ -274,7 +274,7 @@ export default function MasterListPage() {
       actions={
         <div className="flex gap-2">
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
             onClick={() => {
               setImportType("prices");
@@ -286,7 +286,7 @@ export default function MasterListPage() {
           </Button>
 
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
             onClick={() => setIsHistoryOpen(true)}
             className="border-[#2A2D3E] text-[#9498B8] hover:text-[#F0F2FA]"
@@ -611,7 +611,7 @@ export default function MasterListPage() {
             </h3>
             <div className="flex items-center gap-2">
               <Button
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 onClick={() => {
                   setImportType("materials");
@@ -622,7 +622,7 @@ export default function MasterListPage() {
                 <Upload className="w-3.5 h-3.5 mr-1" /> Import
               </Button>
               <Button
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 onClick={() => {
                   setMaterialDetails([
@@ -727,7 +727,7 @@ export default function MasterListPage() {
             </h3>
             <div className="flex items-center gap-2">
               <Button
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 onClick={() => {
                   setImportType("warranties");
@@ -738,7 +738,7 @@ export default function MasterListPage() {
                 <Upload className="w-3.5 h-3.5 mr-1" /> Import
               </Button>
               <Button
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 onClick={() => {
                   setWarrantyDetails([

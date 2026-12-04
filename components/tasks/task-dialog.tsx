@@ -12,7 +12,7 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { Button } from "shared";
+import { Button } from "@polaris-frame/ui";
 import {
   Input,
   Select,

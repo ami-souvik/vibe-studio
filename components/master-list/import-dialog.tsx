@@ -9,7 +9,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { Button } from "shared";
+import { Button } from "@polaris-frame/ui";
 import { Input } from "@/components/ui/core";
 import { cn } from "@/lib/utils";
 import {

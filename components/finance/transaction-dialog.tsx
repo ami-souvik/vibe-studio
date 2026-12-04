@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { useForm, Controller } from "react-hook-form";
-import { Button } from "shared";
+import { Button } from "@polaris-frame/ui";
 import {
   Input,
   Select,
@@ -301,7 +301,7 @@ export function TransactionDialog({
             <Button
               type="submit"
               disabled={loading}
-              size="lg"
+              size="md"
               className="bg-[#F05722] text-white font-black uppercase tracking-[0.12em] min-w-[160px]"
             >
               {loading ? (

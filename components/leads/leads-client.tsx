@@ -1,26 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { PageLayout } from "shared";
-import { Button } from "shared";
 import {
+  Button,
+  Card,
+  Input,
+  PageHeader,
+  Select,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import {
-  Input,
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-} from "@/components/ui/core";
+} from "@polaris-frame/ui";
 import { Lead } from "@/types";
-import { Leaf, Phone, MessageCircle, Search, Edit2 } from "lucide-react";
+import { Plus, Phone, MessageCircle, Search, Edit2, User } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { LeadDialog } from "@/components/leads/lead-dialog";
@@ -81,183 +76,171 @@ export function LeadsClient({ initialLeads }: LeadsClientProps) {
   const isOverdue = (date?: string) => !!date && new Date(date) < new Date();
 
   return (
-    <PageLayout
-      title="Leads Overview"
-      description="Manage and track your customer conversions."
-      actions={
-        <>
-          <Button onClick={() => setIsCreateDialogOpen(true)}>
-            <Leaf className="w-4 h-4" />
-            Add Lead
-          </Button>
-          <LeadDialog
-            open={isCreateDialogOpen}
-            onOpenChange={setIsCreateDialogOpen}
-            onSuccess={(newLead) => setLeads([newLead, ...leads])}
-          />
-        </>
-      }
-    >
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-5">
-        <div className="relative col-span-1 md:col-span-2">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#5C6080]" />
-          <Input
-            placeholder="Search by name or phone..."
-            className="pl-10"
-            value={search}
-            onChange={(e) => handleSearch(e.target.value)}
-          />
+    <>
+      <PageHeader
+        title={
+          <span className="inline-flex items-center gap-2">
+            <User size={18} />
+            Leads
+          </span>
+        }
+        actions={
+          <>
+            <Button variant="primary" onClick={() => setIsCreateDialogOpen(true)}>
+              <Plus className="h-3.5 w-3.5" />
+              Add Lead
+            </Button>
+            <LeadDialog
+              open={isCreateDialogOpen}
+              onOpenChange={setIsCreateDialogOpen}
+              onSuccess={(newLead) => setLeads([newLead, ...leads])}
+            />
+          </>
+        }
+      />
+
+      <Card>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
+          <div className="md:col-span-2">
+            <Input
+              prefix={<Search className="h-3.5 w-3.5 text-[#8a8a8a]" />}
+              placeholder="Search by name or phone..."
+              value={search}
+              onChange={(e) => handleSearch(e.target.value)}
+            />
+          </div>
+          <Select value={statusFilter} onChange={(e) => handleStatus(e.target.value)}>
+            <option value="all">All Statuses</option>
+            <option value="new">New</option>
+            <option value="contacted">Contacted</option>
+            <option value="qualified">Qualified</option>
+            <option value="converted">Converted</option>
+            <option value="rejected">Rejected</option>
+          </Select>
+          <Select value={sourceFilter} onChange={(e) => handleSource(e.target.value)}>
+            <option value="all">All Sources</option>
+            <option value="facebook_ads">Facebook Ads</option>
+            <option value="whatsapp">WhatsApp</option>
+            <option value="referral">Referral</option>
+            <option value="other">Other</option>
+          </Select>
         </div>
-        <Select value={statusFilter} onValueChange={handleStatus}>
-          <SelectTrigger>
-            <SelectValue placeholder="All Statuses" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Statuses</SelectItem>
-            <SelectItem value="new">New</SelectItem>
-            <SelectItem value="contacted">Contacted</SelectItem>
-            <SelectItem value="qualified">Qualified</SelectItem>
-            <SelectItem value="converted">Converted</SelectItem>
-            <SelectItem value="rejected">Rejected</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select value={sourceFilter} onValueChange={handleSource}>
-          <SelectTrigger>
-            <SelectValue placeholder="All Sources" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Sources</SelectItem>
-            <SelectItem value="facebook_ads">Facebook Ads</SelectItem>
-            <SelectItem value="whatsapp">WhatsApp</SelectItem>
-            <SelectItem value="referral">Referral</SelectItem>
-            <SelectItem value="other">Other</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+      </Card>
 
       {fetching ? (
-        <div className="py-16 text-center text-[#5C6080] animate-pulse text-sm">Filtering...</div>
+        <div className="py-16 text-center text-sm text-[#616161] animate-pulse">Filtering...</div>
       ) : leads.length === 0 ? (
         <EmptyTable label="Leads" onAction={() => setIsCreateDialogOpen(true)} />
       ) : (
         <ResponsiveView
           desktop={
-            <Table>
-              <TableHeader>
-                <tr>
-                  <TableHead>Lead Name</TableHead>
-                  <TableHead>Contact Info</TableHead>
-                  <TableHead>Source</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Follow-up</TableHead>
-                  <TableHead className="text-right pr-5">Actions</TableHead>
-                </tr>
-              </TableHeader>
-              <TableBody>
-                {leads.map((lead) => (
-                  <TableRow
-                    key={lead.id}
-                    className="cursor-pointer"
-                    onClick={() => router.push(`/leads/${lead.id}`)}
-                  >
-                    <TableCell>
-                      <Link href={`/leads/${lead.id}`} onClick={(e) => e.stopPropagation()}>
-                        <div className="font-semibold text-[#F0F2FA] hover:text-[#F05722] transition-colors">
-                          {lead.name}
+            <Card padded={false} className="overflow-hidden">
+              <Table>
+                <TableHeader>
+                  <tr>
+                    <TableHead>Lead Name</TableHead>
+                    <TableHead>Contact Info</TableHead>
+                    <TableHead>Source</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Follow-up</TableHead>
+                    <TableHead className="pr-5 text-right">Actions</TableHead>
+                  </tr>
+                </TableHeader>
+                <TableBody>
+                  {leads.map((lead) => (
+                    <TableRow
+                      key={lead.id}
+                      className="cursor-pointer"
+                      onClick={() => router.push(`/leads/${lead.id}`)}
+                    >
+                      <TableCell>
+                        <Link href={`/leads/${lead.id}`} onClick={(e) => e.stopPropagation()}>
+                          <div className="font-semibold text-[#101010] transition-colors hover:text-[#005bd3]">
+                            {lead.name}
+                          </div>
+                        </Link>
+                        <div className="mt-0.5 font-mono text-xs text-[#8a8a8a]">
+                          {lead.id.slice(0, 8)}
                         </div>
-                      </Link>
-                      <div className="text-xs text-[#5C6080] font-mono mt-0.5">
-                        {lead.id.slice(0, 8)}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="text-sm font-medium text-[#F0F2FA]">{lead.phone}</div>
-                      {lead.email && (
-                        <div className="text-xs text-[#9498B8] mt-0.5">{lead.email}</div>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <StatusBadge
-                        label={lead.source?.replace("_", " ") || "Referral"}
-                        variant="zinc"
-                        dot={false}
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <StatusBadge
-                        label={lead.status}
-                        variant={
-                          lead.status === "converted"
-                            ? "green"
-                            : lead.status === "rejected"
-                              ? "red"
-                              : lead.status === "new"
-                                ? "yellow"
-                                : lead.status === "contacted"
-                                  ? "blue"
-                                  : "purple"
-                        }
-                      />
-                    </TableCell>
-                    <TableCell>
-                      {lead.next_follow_up ? (
-                        <div className="flex flex-col">
-                          <span
-                            className={`text-sm font-medium ${isOverdue(lead.next_follow_up) ? "text-[#F87171]" : "text-[#F0F2FA]"}`}
+                      </TableCell>
+                      <TableCell>
+                        <div className="text-[13px] font-medium text-[#101010]">{lead.phone}</div>
+                        {lead.email && (
+                          <div className="mt-0.5 text-xs text-[#616161]">{lead.email}</div>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <StatusBadge
+                          label={lead.source?.replace("_", " ") || "Referral"}
+                          variant="zinc"
+                          dot={false}
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <StatusBadge
+                          label={lead.status}
+                          variant={
+                            lead.status === "converted"
+                              ? "green"
+                              : lead.status === "rejected"
+                                ? "red"
+                                : lead.status === "new"
+                                  ? "yellow"
+                                  : lead.status === "contacted"
+                                    ? "blue"
+                                    : "purple"
+                          }
+                        />
+                      </TableCell>
+                      <TableCell>
+                        {lead.next_follow_up ? (
+                          <div className="flex flex-col">
+                            <span
+                              className={`text-[13px] font-medium ${isOverdue(lead.next_follow_up) ? "text-[#b91c1c]" : "text-[#101010]"}`}
+                            >
+                              {new Date(lead.next_follow_up).toLocaleDateString()}
+                            </span>
+                            <span className="text-xs text-[#8a8a8a]">Next</span>
+                          </div>
+                        ) : (
+                          <span className="text-xs italic text-[#8a8a8a]">No task</span>
+                        )}
+                      </TableCell>
+                      <TableCell className="pr-5 text-right">
+                        <div className="flex justify-end gap-1.5">
+                          <a
+                            href={`tel:${lead.phone}`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#d6f2ff] text-[#0d5c82] transition-opacity hover:opacity-80"
+                            aria-label={`Call ${lead.name}`}
                           >
-                            {new Date(lead.next_follow_up).toLocaleDateString()}
-                          </span>
-                          <span className="text-xs text-[#5C6080]">Next</span>
-                        </div>
-                      ) : (
-                        <span className="text-sm text-[#5C6080] italic">No task</span>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-right pr-5">
-                      <div className="flex justify-end gap-1.5">
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          className="text-[#5CA8FF] bg-[#1B2F52] hover:bg-[#1B2F52]/80"
-                          asChild
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <a href={`tel:${lead.phone}`}>
-                            <Phone className="w-4 h-4" />
+                            <Phone className="h-3.5 w-3.5" />
                           </a>
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          className="text-[#4ADE80] bg-[#172E22] hover:bg-[#172E22]/80"
-                          asChild
-                          onClick={(e) => e.stopPropagation()}
-                        >
                           <a
                             href={`https://wa.me/${(lead.phone || "").replace(/\D/g, "")}`}
                             target="_blank"
                             rel="noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#dcfce7] text-[#166534] transition-opacity hover:opacity-80"
+                            aria-label={`WhatsApp ${lead.name}`}
                           >
-                            <MessageCircle className="w-4 h-4" />
+                            <MessageCircle className="h-3.5 w-3.5" />
                           </a>
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          className="text-[#9498B8] hover:text-[#F0F2FA] hover:bg-[#212436]"
-                          asChild
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <Link href={`/leads/${lead.id}`}>
-                            <Edit2 className="w-4 h-4" />
+                          <Link
+                            href={`/leads/${lead.id}`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#f2f2f2] text-[#616161] transition-colors hover:bg-[#e5e5e5] hover:text-[#101010]"
+                            aria-label={`Edit ${lead.name}`}
+                          >
+                            <Edit2 className="h-3.5 w-3.5" />
                           </Link>
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </Card>
           }
           mobile={leads.map((lead) => (
             <MobileCard
@@ -287,7 +270,7 @@ export function LeadsClient({ initialLeads }: LeadsClientProps) {
                   value: (
                     <span
                       className={cn(
-                        isOverdue(lead.next_follow_up) ? "text-[#F87171]" : "text-[#F0F2FA]"
+                        isOverdue(lead.next_follow_up) ? "text-[#b91c1c]" : "text-[#101010]"
                       )}
                     >
                       {lead.next_follow_up
@@ -300,30 +283,22 @@ export function LeadsClient({ initialLeads }: LeadsClientProps) {
               ]}
               actions={
                 <div className="flex gap-2">
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    className="text-[#5CA8FF] bg-[#1B2F52]"
-                    asChild
+                  <a
+                    href={`tel:${lead.phone}`}
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#d6f2ff] text-[#0d5c82]"
+                    aria-label={`Call ${lead.name}`}
                   >
-                    <a href={`tel:${lead.phone}`}>
-                      <Phone className="w-4 h-4" />
-                    </a>
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    className="text-[#4ADE80] bg-[#172E22]"
-                    asChild
+                    <Phone className="h-3.5 w-3.5" />
+                  </a>
+                  <a
+                    href={`https://wa.me/${(lead.phone || "").replace(/\D/g, "")}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#dcfce7] text-[#166534]"
+                    aria-label={`WhatsApp ${lead.name}`}
                   >
-                    <a
-                      href={`https://wa.me/${(lead.phone || "").replace(/\D/g, "")}`}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <MessageCircle className="w-4 h-4" />
-                    </a>
-                  </Button>
+                    <MessageCircle className="h-3.5 w-3.5" />
+                  </a>
                 </div>
               }
               onClick={() => router.push(`/leads/${lead.id}`)}
@@ -331,6 +306,6 @@ export function LeadsClient({ initialLeads }: LeadsClientProps) {
           ))}
         />
       )}
-    </PageLayout>
+    </>
   );
 }

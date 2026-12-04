@@ -12,7 +12,7 @@ import {
   QuotationMaterialDetail,
   QuotationWarrantyDetail,
 } from "@/types";
-import { Button } from "shared";
+import { Button } from "@polaris-frame/ui";
 import { Input, Label } from "@/components/ui/core";
 import {
   Plus,
@@ -543,11 +543,11 @@ export default function NewQuotationPage() {
                 ✓ Saved
               </span>
             )}
-            <Button variant="outline" className="px-6 font-bold" onClick={() => router.back()}>
+            <Button variant="secondary" className="px-6 font-bold" onClick={() => router.back()}>
               Cancel
             </Button>
             <Button
-              variant="outline"
+              variant="secondary"
               className="px-6 font-bold gap-2"
               onClick={() => setIsPreviewOpen(true)}
               disabled={lineItems.length === 0}

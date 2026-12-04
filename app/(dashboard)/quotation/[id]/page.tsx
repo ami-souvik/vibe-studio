@@ -9,7 +9,7 @@ import { QuotationDetailSkeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { PDFDownloadLink, PDFViewer } from "@react-pdf/renderer";
 
-import { Button, PageLayout } from "shared";
+import { Button, PageLayout } from "@polaris-frame/ui";
 import {
   Select,
   SelectContent,
@@ -132,7 +132,7 @@ export default function QuotationDetailPage() {
         title="Quotation Not Found"
         description="Quotation"
         actions={
-          <Button variant="outline" size="sm" onClick={() => router.push("/quotation")}>
+          <Button variant="secondary" size="sm" onClick={() => router.push("/quotation")}>
             <ArrowLeft className="size-4" /> Back
           </Button>
         }
@@ -174,7 +174,7 @@ export default function QuotationDetailPage() {
       description={`Recorded on ${new Date(quotation.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}`}
       actions={
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => router.push("/quotation")}>
+          <Button variant="secondary" size="sm" onClick={() => router.push("/quotation")}>
             <ArrowLeft className="size-4" /> Back
           </Button>
 
@@ -216,7 +216,7 @@ export default function QuotationDetailPage() {
             fileName={fileName}
           >
             {({ loading: pdfLoading }) => (
-              <Button variant="outline" size="sm" disabled={pdfLoading}>
+              <Button variant="secondary" size="sm" disabled={pdfLoading}>
                 {pdfLoading ? (
                   <Loader2 className="size-4 animate-spin" />
                 ) : (

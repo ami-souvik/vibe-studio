@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { SiteVisitDraft } from "@/types";
-import { Button, PageLayout } from "shared";
+import { Button, PageLayout } from "@polaris-frame/ui";
 import { Section, SectionHeader, SectionContent } from "@/components/ui/core";
 import {
   ArrowLeft,
@@ -80,20 +80,23 @@ export default function SiteVisitDetailPage() {
       description={`Recorded on ${new Date(visit.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}`}
       actions={
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" onClick={() => router.back()}>
+          <Button variant="secondary" size="sm" onClick={() => router.back()}>
             <ArrowLeft className="size-4" /> Back
           </Button>
-          <Button variant="outline" size="sm" asChild>
-            <Link href={`/site-visit/new?id=${visit.id}`}>
-              <Edit className="size-4" /> Edit
-            </Link>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => router.push(`/site-visit/new?id=${visit.id}`)}
+          >
+            <Edit className="size-4" /> Edit
           </Button>
           {!visit.projectId && (
-            <Button size="sm" asChild>
-              <Link href={`/projects/new?fromSiteVisit=${visit.id}`}>
-                <PlusCircle className="size-4" />
-                Convert to Project
-              </Link>
+            <Button
+              size="sm"
+              onClick={() => router.push(`/projects/new?fromSiteVisit=${visit.id}`)}
+            >
+              <PlusCircle className="size-4" />
+              Convert to Project
             </Button>
           )}
         </div>

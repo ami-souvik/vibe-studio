@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button, PageLayout } from "shared";
+import { Button, PageLayout } from "@polaris-frame/ui";
 import {
   Table,
   TableBody,
@@ -213,7 +213,7 @@ export default function VendorsPage() {
                             trigger={
                               <Button
                                 variant="ghost"
-                                size="icon-sm"
+                                size="sm"
                                 className="text-[#5C6080] hover:text-[#F0F2FA]"
                                 title="Edit Vendor"
                               >
@@ -223,7 +223,7 @@ export default function VendorsPage() {
                           />
                           <Button
                             variant="ghost"
-                            size="icon-sm"
+                            size="sm"
                             className="text-[#5C6080] hover:text-red-600 hover:bg-red-50"
                             onClick={(e) => handleDelete(vendor.id, e)}
                             title="Delete Vendor"
@@ -258,14 +258,14 @@ export default function VendorsPage() {
                         setVendors(vendors.map((v) => (v.id === updated.id ? updated : v)))
                       }
                       trigger={
-                        <Button variant="ghost" size="icon-sm" className="text-[#5C6080]">
+                        <Button variant="ghost" size="sm" className="text-[#5C6080]">
                           <Edit2 className="w-4 h-4" />
                         </Button>
                       }
                     />
                     <Button
                       variant="ghost"
-                      size="icon-sm"
+                      size="sm"
                       className="text-[#5C6080]"
                       onClick={(e) => handleDelete(vendor.id, e)}
                     >

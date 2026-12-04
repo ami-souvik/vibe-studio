@@ -1,9 +1,7 @@
 @import "tailwindcss";
-@import "../packages/shared/src/styles/theme.css";
 
 /* Project-specific styles can go here */
-
-@source "../packages/shared/src/**/*.{ts,tsx}";
+@source "../node_modules/@polaris-frame/ui/src";
 
 @theme {
   --animate-cursor-blink: cursor-blink 0.8s ease-in-out infinite;

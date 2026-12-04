@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button, PageLayout } from "shared";
+import { Button, PageLayout } from "@polaris-frame/ui";
 import {
   Table,
   TableBody,
@@ -206,7 +206,7 @@ export default function PaymentsPage() {
                           <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-all">
                             <Button
                               variant="ghost"
-                              size="icon-sm"
+                              size="sm"
                               className="text-[#5C6080] hover:text-[#F0F2FA]"
                               onClick={(e) => openEdit(p, e)}
                             >
@@ -214,7 +214,7 @@ export default function PaymentsPage() {
                             </Button>
                             <Button
                               variant="ghost"
-                              size="icon-sm"
+                              size="sm"
                               className="text-[#5C6080] hover:text-red-600 hover:bg-red-50"
                               onClick={(e) => handleDelete(p.id, e)}
                             >
@@ -245,7 +245,7 @@ export default function PaymentsPage() {
                   <div className="flex gap-2">
                     <Button
                       variant="ghost"
-                      size="icon-sm"
+                      size="sm"
                       className="text-[#5C6080]"
                       onClick={(e) => openEdit(p, e)}
                     >
@@ -253,7 +253,7 @@ export default function PaymentsPage() {
                     </Button>
                     <Button
                       variant="ghost"
-                      size="icon-sm"
+                      size="sm"
                       className="text-[#5C6080]"
                       onClick={(e) => handleDelete(p.id, e)}
                     >

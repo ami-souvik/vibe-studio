@@ -1,7 +1,7 @@
 "use client";
 
 import { toolDefinitions, type ToolSchema } from "@/lib/agent/tool-schemas";
-import { Button, PageLayout } from "shared";
+import { Button, PageLayout } from "@polaris-frame/ui";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Zap, ChevronRight, Copy, Eye, Check, X } from "lucide-react";

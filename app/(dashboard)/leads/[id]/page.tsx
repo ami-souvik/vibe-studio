@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Lead, CallLog, Task, SiteVisitDraft, Quotation } from "@/types";
-import { Button, PageLayout } from "shared";
+import { Button, PageLayout } from "@polaris-frame/ui";
 import {
   Section,
   SectionHeader,
@@ -265,17 +265,17 @@ export default function LeadDetailPage() {
         description={`Recorded on ${new Date(lead.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}`}
         actions={
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" onClick={() => router.back()}>
+            <Button variant="secondary" size="sm" onClick={() => router.back()}>
               <ArrowLeft className="size-4" /> Back
             </Button>
             {lead.status !== "rejected" && (
-              <Button variant="outline" size="sm" onClick={() => setIsEditDialogOpen(true)}>
+              <Button variant="secondary" size="sm" onClick={() => setIsEditDialogOpen(true)}>
                 <Edit2 className="size-4" /> Edit
               </Button>
             )}
             {lead.status === "rejected" && (
               <Button
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 className="rounded-full px-4"
                 onClick={() => setIsRevertDialogOpen(true)}
@@ -287,7 +287,7 @@ export default function LeadDetailPage() {
             {lead.status === "converted" && lead.projectId && (
               <Button
                 size="sm"
-                variant="outline"
+                variant="secondary"
                 className="rounded-full px-6 text-emerald-400 border-emerald-800 hover:bg-emerald-950"
                 onClick={() => router.push(`/projects/${lead.projectId}`)}
               >
@@ -301,7 +301,7 @@ export default function LeadDetailPage() {
             )}
             {lead.status !== "rejected" && lead.status !== "converted" && (
               <Button
-                variant="destructive"
+                variant="danger"
                 size="sm"
                 // className="text-red-400 border-red-800 hover:text-red-300 hover:bg-red-950"
                 onClick={() => setIsRejectDialogOpen(true)}
@@ -467,11 +467,13 @@ export default function LeadDetailPage() {
                 title="Property Surveys"
                 description="Physical inspections & measurements"
                 actions={
-                  <Button variant="ghost" size="sm" asChild>
-                    <Link href={`/site-visit/new?leadId=${lead.id}`}>
-                      <Plus className="size-4" />
-                      Create
-                    </Link>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => router.push(`/site-visit/new?leadId=${lead.id}`)}
+                  >
+                    <Plus className="size-4" />
+                    Create
                   </Button>
                 }
               />
@@ -506,13 +508,11 @@ export default function LeadDetailPage() {
                           <StatusBadge label="Snapshot" variant="zinc" />
                           <Button
                             variant="ghost"
-                            size="icon-sm"
-                            asChild
+                            size="sm"
                             className="rounded-full text-[#5C6080] hover:text-[#F0F2FA] bg-[#1A1D2B]"
+                            onClick={() => router.push(`/site-visit/${visit.id}`)}
                           >
-                            <Link href={`/site-visit/${visit.id}`}>
-                              <Eye className="size-4" />
-                            </Link>
+                            <Eye className="size-4" />
                           </Button>
                         </div>
                       </div>
@@ -529,11 +529,13 @@ export default function LeadDetailPage() {
                 title="Estimations & Quotes"
                 description="Financial blueprints for the space"
                 actions={
-                  <Button variant="ghost" size="sm" asChild>
-                    <Link href={`/quotation/new?leadId=${lead.id}`}>
-                      <Plus className="size-4" />
-                      Generate
-                    </Link>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => router.push(`/quotation/new?leadId=${lead.id}`)}
+                  >
+                    <Plus className="size-4" />
+                    Generate
                   </Button>
                 }
               />
@@ -577,24 +579,22 @@ export default function LeadDetailPage() {
                           />
                           <Button
                             variant="ghost"
-                            size="icon-sm"
-                            asChild
+                            size="sm"
                             className="rounded-full text-[#5C6080] hover:text-[#F0F2FA] bg-[#1A1D2B]"
-                            onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                            onClick={(e: React.MouseEvent) => {
+                              e.stopPropagation();
+                              router.push(`/quotation/new?id=${quote.id}`);
+                            }}
                           >
-                            <Link href={`/quotation/new?id=${quote.id}`}>
-                              <Pencil className="size-4" />
-                            </Link>
+                            <Pencil className="size-4" />
                           </Button>
                           <Button
                             variant="ghost"
-                            size="icon-sm"
-                            asChild
+                            size="sm"
                             className="rounded-full text-[#5C6080] hover:text-[#F0F2FA] bg-[#1A1D2B]"
+                            onClick={() => router.push(`/quotation/${quote.id}`)}
                           >
-                            <Link href={`/quotation/${quote.id}`}>
-                              <Eye className="size-4" />
-                            </Link>
+                            <Eye className="size-4" />
                           </Button>
                         </div>
                       </div>
@@ -621,11 +621,7 @@ export default function LeadDetailPage() {
                   </div>
                 }
                 actions={
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    onClick={() => setShowTaskForm(!showTaskForm)}
-                  >
+                  <Button variant="ghost" size="sm" onClick={() => setShowTaskForm(!showTaskForm)}>
                     <Plus
                       className={cn("size-4 transition-transform", showTaskForm && "rotate-45")}
                     />
@@ -727,14 +723,10 @@ export default function LeadDetailPage() {
                         </div>
                       </div>
                       <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          onClick={() => setActiveTaskDoc(task)}
-                        >
+                        <Button variant="ghost" size="sm" onClick={() => setActiveTaskDoc(task)}>
                           <FileText className="size-4" />
                         </Button>
-                        <Button variant="ghost" size="icon-sm" onClick={() => deleteTask(task.id)}>
+                        <Button variant="ghost" size="sm" onClick={() => deleteTask(task.id)}>
                           <Trash className="size-4" />
                         </Button>
                       </div>

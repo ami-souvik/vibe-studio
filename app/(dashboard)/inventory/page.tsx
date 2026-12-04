@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button, PageLayout } from "shared";
+import { Button, PageLayout } from "@polaris-frame/ui";
 import {
   Table,
   TableBody,
@@ -227,7 +227,7 @@ export default function InventoryPage() {
                               trigger={
                                 <Button
                                   variant="ghost"
-                                  size="icon-sm"
+                                  size="sm"
                                   className="text-indigo-600 bg-indigo-50"
                                 >
                                   <ArrowRightLeft className="w-4 h-4" />
@@ -236,7 +236,7 @@ export default function InventoryPage() {
                             />
                             <Button
                               variant="ghost"
-                              size="icon-sm"
+                              size="sm"
                               className="text-[#5C6080] hover:text-red-600 hover:bg-red-50"
                               onClick={() => handleDelete(item.id)}
                             >
@@ -279,7 +279,7 @@ export default function InventoryPage() {
                         }
                         trigger={
                           <Button
-                            variant="outline"
+                            variant="secondary"
                             size="sm"
                             className="text-xs border-indigo-100 text-indigo-600"
                           >
@@ -289,7 +289,7 @@ export default function InventoryPage() {
                       />
                       <Button
                         variant="ghost"
-                        size="icon-sm"
+                        size="sm"
                         className="text-[#5C6080]"
                         onClick={() => handleDelete(item.id)}
                       >

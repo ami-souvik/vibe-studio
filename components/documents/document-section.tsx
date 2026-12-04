@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { DocumentItem } from "@/types";
-import { Button } from "shared";
+import { Button } from "@polaris-frame/ui";
 import { Section, SectionHeader, SectionContent } from "@/components/ui/core";
 import { FileText, Download, Plus, Loader2, Trash } from "lucide-react";
 import { toast } from "sonner";
@@ -159,7 +159,7 @@ export function DocumentSection({
               </div>
               <div className="flex items-center gap-2 sm:opacity-0 sm:group-hover:opacity-100 transition-all sm:translate-x-2 sm:group-hover:translate-x-0">
                 <Button
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   className="flex-1 sm:flex-none h-9 border-[#363A52] text-[#9498B8] hover:text-[#F0F2FA] hover:bg-[#1A1D2B] text-[10px] uppercase font-bold tracking-widest px-5 bg-[#1A1D2B]"
                   onClick={() => handleDownload(d)}
@@ -168,7 +168,7 @@ export function DocumentSection({
                 </Button>
                 <Button
                   variant="ghost"
-                  size="icon-sm"
+                  size="sm"
                   className="size-9 rounded-full text-[#9498B8] hover:text-red-600 hover:bg-red-50 hover:border-red-100 transition-colors"
                   onClick={() => handleDelete(d.id)}
                 >

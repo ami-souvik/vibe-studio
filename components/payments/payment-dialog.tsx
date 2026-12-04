@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Button } from "shared";
+import { Button } from "@polaris-frame/ui";
 import {
   Input,
   Select,

@@ -20,6 +20,7 @@
     "@ducanh2912/next-pwa": "^10.2.9",
     "@google/genai": "^2.10.0",
     "@hookform/resolvers": "^5.2.2",
+    "@polaris-frame/ui": "git+file:///Users/macbookair/Documents/projects/packages/polaris-frame-ui",
     "@radix-ui/react-avatar": "^1.1.11",
     "@react-pdf/renderer": "^4.3.2",
     "@supabase/supabase-js": "^2.118.0",

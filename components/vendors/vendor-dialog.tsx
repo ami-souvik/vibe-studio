@@ -4,7 +4,7 @@ import { useState, useEffect, ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { vendorSchema } from "@/lib/validations";
-import { Button } from "shared";
+import { Button } from "@polaris-frame/ui";
 import {
   Input,
   Select,
@@ -310,7 +310,7 @@ export function VendorDialog({
             <Button
               type="submit"
               disabled={loading}
-              size="lg"
+              size="md"
               className="bg-[#F05722] text-white font-black uppercase tracking-[0.12em] min-w-[160px]"
             >
               {loading ? (
