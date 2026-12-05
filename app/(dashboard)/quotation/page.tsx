@@ -1,37 +1,34 @@
 "use client";
 
-import { cn } from "@/lib/utils";
-
 import { useEffect, useState } from "react";
-import { Button, PageLayout } from "@polaris-frame/ui";
 import {
+  Badge,
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  EmptyState,
+  Input,
+  MobileCard,
+  PageLayout,
+  ResponsiveView,
+  Skeleton,
+  StatusBadge,
   Table,
   TableBody,
+  TableCard,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog";
+} from "@polaris-frame/ui";
 import { Quotation, Project, Lead } from "@/types";
 import { Plus, Search, FileText, Trash, Edit2, Copy, Loader2 } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Input } from "@/components/ui/core";
 import { toast } from "sonner";
-
-import { StatusBadge } from "@/components/dashboard/status-badge";
-import { MobileCard } from "@/components/dashboard/mobile-card";
-import { ResponsiveView } from "@/components/dashboard/responsive-view";
-import { EmptyTable } from "@/components/layout/empty-table";
 
 export default function QuotationPage() {
   const [quotations, setQuotations] = useState<Quotation[]>([]);
@@ -40,11 +37,7 @@ export default function QuotationPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [isDeleting, setIsDeleting] = useState<string | null>(null);
-  const [isCloning, setIsCloning] = useState<string | null>(null);
-  const [activeAction, setActiveAction] = useState<{
-    type: "delete" | "clone";
-    quote: Quotation;
-  } | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Quotation | null>(null);
 
   const router = useRouter();
 
@@ -88,70 +81,35 @@ export default function QuotationPage() {
     fetchData();
   }, []);
 
-  const handleDelete = (id: string, e: React.MouseEvent, quote: Quotation) => {
+  const handleDelete = (_id: string, e: React.MouseEvent, quote: Quotation) => {
     e.stopPropagation();
-    setActiveAction({ type: "delete", quote });
+    setDeleteTarget(quote);
   };
 
   const handleClone = (original: Quotation, e: React.MouseEvent) => {
     e.stopPropagation();
-    setActiveAction({ type: "clone", quote: original });
+    router.push(`/quotation/new?cloneId=${original.id}`);
   };
 
-  const handleExecuteAction = async () => {
-    if (!activeAction) return;
-    const { type, quote } = activeAction;
-    const id = quote.id;
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    const id = deleteTarget.id;
 
-    if (type === "delete") {
-      setIsDeleting(id);
-      const toastId = toast.loading("Executing deletion protocol...");
-      try {
-        const res = await fetch(`/api/quotation/${id}`, { method: "DELETE" });
-        if (res.ok) {
-          setQuotations((prev) => prev.filter((q) => q.id !== id));
-          toast.success("Quotation record erased", { id: toastId });
-        } else {
-          toast.error("Failed to delete quotation", { id: toastId });
-        }
-      } catch (_e) {
-        toast.error("Internal delete error", { id: toastId });
-      } finally {
-        setIsDeleting(null);
-        setActiveAction(null);
+    setIsDeleting(id);
+    const toastId = toast.loading("Executing deletion protocol...");
+    try {
+      const res = await fetch(`/api/quotation/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        setQuotations((prev) => prev.filter((q) => q.id !== id));
+        toast.success("Quotation record erased", { id: toastId });
+      } else {
+        toast.error("Failed to delete quotation", { id: toastId });
       }
-    } else if (type === "clone") {
-      setIsCloning(id);
-      const toastId = toast.loading("Duplicating financial projection...");
-      try {
-        const cloneData = { ...(quote as unknown as Record<string, unknown>) };
-        ["id", "PK", "SK", "createdAt", "updatedAt", "GSI1PK", "GSI1SK"].forEach(
-          (key) => delete cloneData[key]
-        );
-
-        const res = await fetch("/api/quotation", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            ...cloneData,
-            status: "draft",
-            version: (quote.version || 1) + 1,
-          }),
-        });
-
-        if (res.ok) {
-          const cloned = await res.json();
-          setQuotations((prev) => [cloned, ...prev]);
-          toast.success("Quotation cloned successfully", { id: toastId });
-        } else {
-          toast.error("Clone operation failed", { id: toastId });
-        }
-      } catch (_e) {
-        toast.error("Internal cloning error", { id: toastId });
-      } finally {
-        setIsCloning(null);
-        setActiveAction(null);
-      }
+    } catch {
+      toast.error("Internal delete error", { id: toastId });
+    } finally {
+      setIsDeleting(null);
+      setDeleteTarget(null);
     }
   };
 
@@ -176,12 +134,11 @@ export default function QuotationPage() {
         </Button>
       }
     >
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-5">
-        <div className="relative col-span-1 md:col-span-2">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#5C6080]" />
+      <div className="mb-5 grid grid-cols-1 gap-3 md:grid-cols-4">
+        <div className="col-span-1 md:col-span-2">
           <Input
+            prefix={<Search className="h-4 w-4" />}
             placeholder="Search by project or ID..."
-            className="pl-10"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -189,150 +146,158 @@ export default function QuotationPage() {
       </div>
 
       {loading ? (
-        <div className="space-y-2 mt-2">
+        <div className="mt-2 space-y-2">
           {Array.from({ length: 7 }).map((_, i) => (
             <Skeleton key={i} className="h-14 w-full rounded-xl" />
           ))}
         </div>
       ) : filteredQuotations.length === 0 ? (
-        <EmptyTable label="Quotations" onAction={() => router.push("/quotation/new")} />
+        <EmptyState
+          icon={<FileText className="h-6 w-6" />}
+          title="No quotations found"
+          description="Create a quotation to share an itemized cost estimate."
+          action={
+            <Button onClick={() => router.push("/quotation/new")}>
+              <Plus className="h-4 w-4" />
+              Create Quotation
+            </Button>
+          }
+        />
       ) : (
         <ResponsiveView
           desktop={
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Project Archive</TableHead>
-                  <TableHead>Version</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right pr-6">Valuation (INR)</TableHead>
-                  <TableHead>Expiry</TableHead>
-                  <TableHead className="text-right pr-6">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredQuotations
-                  .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-                  .map((quote) => (
-                    <TableRow
-                      key={quote.id}
-                      className="group hover:bg-[#212436]/50 transition-colors cursor-pointer"
-                      onClick={() => router.push(`/quotation/${quote.id}`)}
-                    >
-                      <TableCell className="px-6 py-5">
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-lg bg-[#212436] flex items-center justify-center shrink-0 border border-[#2A2D3E] text-[#9498B8]">
-                            <FileText className="w-4 h-4" />
-                          </div>
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <div className="font-bold text-[#F0F2FA] leading-tight underline hover:text-zinc-600 transition-colors">
-                                {getClientName(quote)}
+            <TableCard>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="px-6">Project Archive</TableHead>
+                    <TableHead>Version</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead align="right" className="px-6">
+                      Valuation (INR)
+                    </TableHead>
+                    <TableHead className="px-6">Expiry</TableHead>
+                    <TableHead align="right" className="pr-6">
+                      Actions
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredQuotations
+                    .sort(
+                      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+                    )
+                    .map((quote) => (
+                      <TableRow
+                        key={quote.id}
+                        clickable
+                        className="group"
+                        onClick={() => router.push(`/quotation/${quote.id}`)}
+                      >
+                        <TableCell className="px-6 py-4">
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-black/8 bg-[#f2f2f2] text-[#616161]">
+                              <FileText className="h-4 w-4" />
+                            </div>
+                            <div>
+                              <div className="flex items-center gap-2">
+                                <div className="font-semibold leading-tight text-[#101010] group-hover:underline">
+                                  {getClientName(quote)}
+                                </div>
+                                <Badge tone={quote.projectId ? "purple" : "info"}>
+                                  {quote.projectId ? "Project" : "Lead"}
+                                </Badge>
                               </div>
-                              <span
-                                className={`text-[8px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded ${
-                                  quote.projectId
-                                    ? "bg-indigo-500/20 text-indigo-400"
-                                    : "bg-orange-500/20 text-orange-400"
-                                }`}
-                              >
-                                {quote.projectId ? "Project" : "Lead"}
-                              </span>
-                            </div>
-                            <div className="text-[10px] text-[#9498B8] font-mono mt-0.5">
-                              {quote.id.slice(0, 12).toUpperCase()}
+                              <div className="mt-0.5 font-mono text-[11px] text-[#616161]">
+                                {quote.id.slice(0, 12).toUpperCase()}
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      </TableCell>
-                      <TableCell className="font-mono text-xs text-zinc-600">
-                        v{quote.version}
-                      </TableCell>
-                      <TableCell>
-                        <StatusBadge
-                          dot={false}
-                          label={quote.status.replace("_", " ")}
-                          variant={
-                            quote.status === "approved"
-                              ? "green"
-                              : quote.status === "rejected"
-                                ? "red"
-                                : quote.status === "draft"
-                                  ? "blue"
-                                  : quote.status === "on_hold"
-                                    ? "yellow"
-                                    : "zinc"
-                          }
-                          className="h-6"
-                        />
-                      </TableCell>
-                      <TableCell className="font-bold text-[#F0F2FA] tabular-nums text-right px-6">
-                        ₹{(quote.finalPrice || quote.total || 0).toLocaleString()}
-                      </TableCell>
-                      <TableCell className="px-6 text-[10px] text-[#9498B8] font-bold uppercase tracking-widest">
-                        {quote.validUntil
-                          ? new Date(quote.validUntil).toLocaleDateString("en-US", {
-                              month: "short",
-                              day: "2-digit",
-                              year: "numeric",
-                            })
-                          : "--"}
-                      </TableCell>
-                      <TableCell className="text-right pr-6" onClick={(e) => e.stopPropagation()}>
-                        <div className="flex justify-end gap-2">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            title="Clone Projection"
-                            disabled={isCloning === quote.id}
-                            className="text-zinc-400 bg-zinc-50 hover:text-[#F0F2FA] hover:bg-zinc-100 transition-colors"
-                            onClick={(e) => handleClone(quote, e)}
-                          >
-                            {isCloning === quote.id ? (
-                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                            ) : (
-                              <Copy className="w-3.5 h-3.5" />
-                            )}
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            title="Edit Draft"
-                            className="text-indigo-600 bg-indigo-50 hover:bg-indigo-100 transition-colors"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              router.push(`/quotation/new?id=${quote.id}`);
-                            }}
-                          >
-                            <Edit2 className="w-3.5 h-3.5" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            title="Delete Permanently"
-                            disabled={isDeleting === quote.id}
-                            className="text-rose-600 bg-rose-50 hover:bg-rose-100 transition-colors"
-                            onClick={(e) => handleDelete(quote.id, e, quote)}
-                          >
-                            {isDeleting === quote.id ? (
-                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                            ) : (
-                              <Trash className="w-3.5 h-3.5" />
-                            )}
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-              </TableBody>
-            </Table>
+                        </TableCell>
+                        <TableCell muted className="font-mono text-xs">
+                          v{quote.version}
+                        </TableCell>
+                        <TableCell>
+                          <StatusBadge
+                            dot={false}
+                            label={quote.status.replace("_", " ")}
+                            variant={
+                              quote.status === "approved"
+                                ? "green"
+                                : quote.status === "rejected"
+                                  ? "red"
+                                  : quote.status === "draft"
+                                    ? "blue"
+                                    : quote.status === "on_hold"
+                                      ? "yellow"
+                                      : "zinc"
+                            }
+                          />
+                        </TableCell>
+                        <TableCell numeric align="right" className="px-6 font-semibold">
+                          ₹{(quote.finalPrice || quote.total || 0).toLocaleString()}
+                        </TableCell>
+                        <TableCell muted className="px-6 text-xs font-medium uppercase">
+                          {quote.validUntil
+                            ? new Date(quote.validUntil).toLocaleDateString("en-US", {
+                                month: "short",
+                                day: "2-digit",
+                                year: "numeric",
+                              })
+                            : "--"}
+                        </TableCell>
+                        <TableCell
+                          align="right"
+                          className="pr-6"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <div className="flex justify-end gap-1.5">
+                            <Button
+                              variant="subtle"
+                              size="sm"
+                              title="Clone Projection"
+                              onClick={(e) => handleClone(quote, e)}
+                            >
+                              <Copy className="h-3.5 w-3.5" />
+                            </Button>
+                            <Button
+                              variant="subtle"
+                              size="sm"
+                              title="Edit Draft"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                router.push(`/quotation/new?id=${quote.id}`);
+                              }}
+                            >
+                              <Edit2 className="h-3.5 w-3.5" />
+                            </Button>
+                            <Button
+                              variant="danger-soft"
+                              size="sm"
+                              title="Delete Permanently"
+                              disabled={isDeleting === quote.id}
+                              onClick={(e) => handleDelete(quote.id, e, quote)}
+                            >
+                              {isDeleting === quote.id ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              ) : (
+                                <Trash className="h-3.5 w-3.5" />
+                              )}
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                </TableBody>
+              </Table>
+            </TableCard>
           }
           mobile={filteredQuotations.map((quote) => (
             <MobileCard
               key={quote.id}
               title={getClientName(quote)}
               subtitle={`${quote.projectId ? "Project" : "Lead"} · v${quote.version}`}
-              headerIcon={<FileText className="h-5 w-5 text-[#9498B8]" />}
+              headerIcon={<FileText className="h-5 w-5 text-[#616161]" />}
               status={
                 <StatusBadge
                   label={quote.status}
@@ -358,40 +323,35 @@ export default function QuotationPage() {
               actions={
                 <div className="flex gap-2">
                   <Button
-                    variant="ghost"
+                    variant="subtle"
                     size="sm"
-                    disabled={isCloning === quote.id}
-                    className="text-zinc-400 bg-zinc-50"
+                    aria-label="Clone quotation"
                     onClick={(e) => handleClone(quote, e)}
                   >
-                    {isCloning === quote.id ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <Copy className="w-3.5 h-3.5" />
-                    )}
+                    <Copy className="h-3.5 w-3.5" />
                   </Button>
                   <Button
-                    variant="ghost"
+                    variant="subtle"
                     size="sm"
-                    className="text-indigo-600 bg-indigo-50"
+                    aria-label="Edit quotation"
                     onClick={(e) => {
                       e.stopPropagation();
                       router.push(`/quotation/new?id=${quote.id}`);
                     }}
                   >
-                    <Edit2 className="w-3.5 h-3.5" />
+                    <Edit2 className="h-3.5 w-3.5" />
                   </Button>
                   <Button
-                    variant="ghost"
+                    variant="danger-soft"
                     size="sm"
                     disabled={isDeleting === quote.id}
-                    className="text-rose-600 bg-rose-50"
+                    aria-label="Delete quotation"
                     onClick={(e) => handleDelete(quote.id, e, quote)}
                   >
                     {isDeleting === quote.id ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     ) : (
-                      <Trash className="w-3.5 h-3.5" />
+                      <Trash className="h-3.5 w-3.5" />
                     )}
                   </Button>
                 </div>
@@ -402,39 +362,31 @@ export default function QuotationPage() {
         />
       )}
 
-      <Dialog open={!!activeAction} onOpenChange={() => setActiveAction(null)}>
+      <Dialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>
-              {activeAction?.type === "delete" ? "Confirm Deletion" : "Clone Quotation"}
-            </DialogTitle>
+            <DialogTitle>Confirm Deletion</DialogTitle>
             <DialogDescription>
-              {activeAction?.type === "delete"
-                ? "This action is irreversible. The financial projection will be permanently removed from the archives."
-                : "A new draft instance of this projection will be generated with a version increment."}
+              This action is irreversible. The financial projection will be permanently removed from
+              the archives.
             </DialogDescription>
           </DialogHeader>
-          <div className="py-6">
-            <div className="p-4 rounded-2xl bg-[#212436] border border-[#2A2D3E]">
-              <div className="text-[10px] font-black uppercase tracking-widest text-[#9498B8] mb-1">
+          <div className="py-2">
+            <div className="rounded-xl border border-black/8 bg-[#f7f7f7] p-4">
+              <div className="mb-1 text-xs font-medium uppercase tracking-wider text-[#616161]">
                 Target Project
               </div>
-              <div className="font-bold text-[#F0F2FA]">
-                {activeAction ? getClientName(activeAction.quote) : "Unknown Client"}
+              <div className="font-semibold text-[#101010]">
+                {deleteTarget ? getClientName(deleteTarget) : "Unknown Client"}
               </div>
             </div>
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setActiveAction(null)}>
+            <Button variant="secondary" onClick={() => setDeleteTarget(null)}>
               Cancel
             </Button>
-            <Button
-              className={cn(
-                activeAction?.type === "delete" ? "bg-rose-600 hover:bg-rose-700" : "bg-zinc-900"
-              )}
-              onClick={handleExecuteAction}
-            >
-              {activeAction?.type === "delete" ? "Confirm Erase" : "Generate Clone"}
+            <Button variant="danger" onClick={handleConfirmDelete}>
+              Confirm Erase
             </Button>
           </DialogFooter>
         </DialogContent>
