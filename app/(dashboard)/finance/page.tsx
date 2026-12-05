@@ -1,8 +1,25 @@
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
-import { Button, PageLayout } from "@polaris-frame/ui";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@polaris-frame/ui";
+import {
+  Button,
+  EmptyState,
+  KpiCard,
+  KpiGrid,
+  MobileCard,
+  PageLayout,
+  ResponsiveView,
+  Skeleton,
+  StatusBadge,
+  Table,
+  TableBody,
+  TableCard,
+  TableCell,
+  TableEmpty,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@polaris-frame/ui";
 import { Transaction, Project } from "@/types";
 import {
   Plus,
@@ -14,12 +31,7 @@ import {
   Trash,
 } from "lucide-react";
 
-import { StatusBadge } from "@/components/dashboard/status-badge";
 import { TransactionDialog } from "@/components/finance/transaction-dialog";
-import { MobileCard } from "@/components/dashboard/mobile-card";
-import { ResponsiveView } from "@/components/dashboard/responsive-view";
-import { Card, CardContent, CardHeader } from "@/components/ui/core";
-import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -135,82 +147,57 @@ export default function FinancePage() {
       }
     >
       {/* Summary Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6 mt-4">
-        <Card>
-          <CardHeader className="p-4 pb-0 border-none">
-            <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
-              Opening Balance
-            </span>
-          </CardHeader>
-          <CardContent className="p-4 pt-1">
-            <span className="text-xl font-bold">₹{stats.startBalance.toLocaleString()}</span>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="p-4 pb-0 border-none">
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
-                Income
-              </span>
-              <TrendingUp className="w-3.5 h-3.5 text-green-500" />
-            </div>
-          </CardHeader>
-          <CardContent className="p-4 pt-1">
-            <span className="text-xl font-bold text-green-600">
-              ₹{stats.income.toLocaleString()}
-            </span>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="p-4 pb-0 border-none">
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
-                Expenses
-              </span>
-              <TrendingDown className="w-3.5 h-3.5 text-red-500" />
-            </div>
-          </CardHeader>
-          <CardContent className="p-4 pt-1">
-            <span className="text-xl font-bold text-red-500">
-              ₹{stats.expense.toLocaleString()}
-            </span>
-          </CardContent>
-        </Card>
-        <Card className="bg-zinc-900 text-white">
-          <CardHeader className="p-4 pb-0 border-none">
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-semibold uppercase tracking-widest text-zinc-400">
-                Net Balance
-              </span>
-              <Wallet className="w-3.5 h-3.5 text-white/50" />
-            </div>
-          </CardHeader>
-          <CardContent className="p-4 pt-1">
-            <span className="text-xl font-bold">₹{stats.balance.toLocaleString()}</span>
-          </CardContent>
-        </Card>
-      </div>
+      <KpiGrid columns={4} className="mb-6">
+        <KpiCard label="Opening Balance" value={`₹${stats.startBalance.toLocaleString()}`} />
+        <KpiCard
+          label="Income"
+          value={<span className="text-[#136835]">₹{stats.income.toLocaleString()}</span>}
+          icon={<TrendingUp className="h-4 w-4 text-[#136835]" />}
+        />
+        <KpiCard
+          label="Expenses"
+          value={<span className="text-[#b91c1c]">₹{stats.expense.toLocaleString()}</span>}
+          icon={<TrendingDown className="h-4 w-4 text-[#b91c1c]" />}
+        />
+        <KpiCard
+          label="Net Balance"
+          value={`₹${stats.balance.toLocaleString()}`}
+          icon={<Wallet className="h-4 w-4 text-[#101010]" />}
+          delta={stats.income - stats.expense >= 0 ? "Net positive" : "Net negative"}
+          deltaTone={stats.income - stats.expense >= 0 ? "positive" : "negative"}
+        />
+      </KpiGrid>
 
       {/* Month Selector */}
-      <div className="flex items-center justify-between mb-4 px-1">
+      <div className="mb-4 flex items-center justify-between px-1">
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="md" onClick={() => handleMonthChange(-1)}>
-            <ChevronLeft className="w-4 h-4" />
+          <Button
+            variant="subtle"
+            size="sm"
+            onClick={() => handleMonthChange(-1)}
+            aria-label="Previous month"
+          >
+            <ChevronLeft className="h-4 w-4" />
           </Button>
-          <span className="text-sm font-semibold text-zinc-700 min-w-[140px] text-center">
+          <span className="min-w-[140px] text-center text-sm font-semibold text-[#101010]">
             {selectedMonth.toLocaleString("default", { month: "long", year: "numeric" })}
           </span>
-          <Button variant="ghost" size="md" onClick={() => handleMonthChange(1)}>
-            <ChevronRight className="w-4 h-4" />
+          <Button
+            variant="subtle"
+            size="sm"
+            onClick={() => handleMonthChange(1)}
+            aria-label="Next month"
+          >
+            <ChevronRight className="h-4 w-4" />
           </Button>
         </div>
-        <div className="flex gap-3 text-[11px] font-medium text-slate-500">
+        <div className="flex gap-3 text-xs font-medium text-[#616161]">
           <div className="flex items-center gap-1.5">
-            <div className="w-2 h-2 rounded-full bg-green-500" />
+            <div className="h-2 w-2 rounded-full bg-[#136835]" />
             Income
           </div>
           <div className="flex items-center gap-1.5">
-            <div className="w-2 h-2 rounded-full bg-red-500" />
+            <div className="h-2 w-2 rounded-full bg-[#b91c1c]" />
             Expense
           </div>
         </div>
@@ -225,90 +212,104 @@ export default function FinancePage() {
       ) : (
         <ResponsiveView
           desktop={
-            <Table>
-              <TableHeader>
-                <tr>
-                  <TableHead className="px-6">Description</TableHead>
-                  <TableHead>Project</TableHead>
-                  <TableHead className="text-right px-6">Amount</TableHead>
-                  <TableHead className="text-center">Date</TableHead>
-                  <TableHead className="text-right pr-6">Actions</TableHead>
-                </tr>
-              </TableHeader>
-              <TableBody>
-                {sortedTransactions.length === 0 ? (
+            <TableCard>
+              <Table>
+                <TableHeader>
                   <TableRow>
-                    <TableCell colSpan={5} className="py-20 text-center text-slate-400">
-                      No transactions for this month.
-                    </TableCell>
+                    <TableHead className="px-6">Description</TableHead>
+                    <TableHead>Project</TableHead>
+                    <TableHead align="right" className="px-6">
+                      Amount
+                    </TableHead>
+                    <TableHead align="center">Date</TableHead>
+                    <TableHead align="right" className="pr-6">
+                      Actions
+                    </TableHead>
                   </TableRow>
-                ) : (
-                  sortedTransactions.map((t) => (
-                    <TableRow
-                      key={t.id}
-                      className="group cursor-pointer"
-                      onClick={(e) => handleEdit(t, e)}
-                    >
-                      <TableCell className="px-6 py-4">
-                        <div className="flex flex-col gap-0.5">
-                          <span className="font-semibold text-[#F0F2FA] hover:text-[#F05722] transition-colors">
-                            {t.subCategory}
-                          </span>
-                          <span className="text-xs text-[#5C6080] font-mono mt-0.5">
-                            {t.category}
-                            {t.description && (
-                              <span className="normal-case italic border-l pl-2 border-slate-200 truncate max-w-[180px]">
-                                {t.description}
-                              </span>
-                            )}
-                          </span>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        {t.projectId ? (
-                          <StatusBadge
-                            label={projects[t.projectId] || "Project"}
-                            variant="blue"
-                            dot={false}
-                          />
-                        ) : (
-                          <span className="text-sm font-medium text-[#F0F2FA]">Studio</span>
-                        )}
-                      </TableCell>
-                      <TableCell
-                        className={cn(
-                          "font-semibold tabular-nums text-right px-6",
-                          t.type === "income" ? "text-green-600" : ""
-                        )}
+                </TableHeader>
+                <TableBody>
+                  {sortedTransactions.length === 0 ? (
+                    <TableEmpty
+                      colSpan={5}
+                      title="No transactions for this month."
+                      description="Add an income or expense entry to track monthly cashflow."
+                    />
+                  ) : (
+                    sortedTransactions.map((t) => (
+                      <TableRow
+                        key={t.id}
+                        clickable
+                        className="group"
+                        onClick={(e) => handleEdit(t, e)}
                       >
-                        {t.type === "income" ? "+" : "−"}₹{t.amount.toLocaleString()}
-                      </TableCell>
-                      <TableCell className="text-center text-xs text-slate-500">
-                        {new Date(t.date).toLocaleDateString("en-IN", {
-                          day: "2-digit",
-                          month: "short",
-                        })}
-                      </TableCell>
-                      <TableCell className="text-right pr-6">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-slate-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all"
-                          onClick={(e) => handleDelete(t.id, e)}
+                        <TableCell className="px-6 py-4">
+                          <div className="flex flex-col gap-0.5">
+                            <span className="font-semibold text-[#101010] transition-colors group-hover:text-[#0f7b4b]">
+                              {t.subCategory}
+                            </span>
+                            <span className="mt-0.5 flex items-center gap-2 font-mono text-xs text-[#616161]">
+                              {t.category}
+                              {t.description && (
+                                <span className="max-w-[180px] truncate border-l border-black/10 pl-2 font-sans not-italic text-[#616161]">
+                                  {t.description}
+                                </span>
+                              )}
+                            </span>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          {t.projectId ? (
+                            <StatusBadge
+                              label={projects[t.projectId] || "Project"}
+                              variant="blue"
+                              dot={false}
+                            />
+                          ) : (
+                            <span className="text-sm font-medium text-[#616161]">Studio</span>
+                          )}
+                        </TableCell>
+                        <TableCell
+                          numeric
+                          align="right"
+                          className={cn(
+                            "px-6 font-semibold",
+                            t.type === "income" ? "text-[#136835]" : "text-[#101010]"
+                          )}
                         >
-                          <Trash className="w-4 h-4" />
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
+                          {t.type === "income" ? "+" : "−"}₹{t.amount.toLocaleString()}
+                        </TableCell>
+                        <TableCell align="center" muted className="text-xs">
+                          {new Date(t.date).toLocaleDateString("en-IN", {
+                            day: "2-digit",
+                            month: "short",
+                          })}
+                        </TableCell>
+                        <TableCell align="right" className="pr-6">
+                          <Button
+                            variant="danger-soft"
+                            size="sm"
+                            aria-label="Delete transaction"
+                            className="opacity-0 transition-opacity group-hover:opacity-100"
+                            onClick={(e) => handleDelete(t.id, e)}
+                          >
+                            <Trash className="h-3.5 w-3.5" />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </TableCard>
           }
           mobile={
             <div className="space-y-3">
               {sortedTransactions.length === 0 ? (
-                <p className="text-center text-slate-400 py-16">No transactions for this month.</p>
+                <EmptyState
+                  icon={<Wallet className="h-6 w-6" />}
+                  title="No transactions for this month."
+                  description="Add an income or expense entry to track monthly cashflow."
+                />
               ) : (
                 sortedTransactions.map((t) => (
                   <MobileCard
@@ -328,7 +329,7 @@ export default function FinancePage() {
                           <span
                             className={cn(
                               "font-semibold",
-                              t.type === "income" ? "text-green-600" : "text-zinc-800"
+                              t.type === "income" ? "text-[#136835]" : "text-[#101010]"
                             )}
                           >
                             {t.type === "income" ? "+" : "−"}₹{t.amount.toLocaleString()}

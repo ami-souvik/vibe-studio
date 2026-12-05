@@ -6,23 +6,18 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { taskSchema } from "@/lib/validations";
 import {
+  Button,
   Dialog,
   DialogContent,
+  DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
-import { Button } from "@polaris-frame/ui";
-import {
+  Field,
   Input,
   Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   Textarea,
-  Label,
-} from "@/components/ui/core";
+} from "@polaris-frame/ui";
 import { Plus, Trash, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -96,74 +91,48 @@ export function TaskDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl bg-background border border-[#2A2D3E] rounded-none p-0 overflow-hidden">
-        <DialogHeader className="px-6 py-5 bg-[#1A1D2B] border-b border-[#2A2D3E] border-l-[3px] border-l-[#F05722]">
-          <DialogTitle className="text-xl font-black tracking-[-0.02em] text-[#F0F2FA]">
-            New Task
-          </DialogTitle>
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#5C6080] mt-1">
-            Define an execution objective for this project.
-          </p>
+      <DialogContent className="max-w-xl">
+        <DialogHeader>
+          <DialogTitle>New Task</DialogTitle>
+          <DialogDescription>Define an execution objective for this project.</DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="px-6 py-5 space-y-5">
-          <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-              Task Title *
-            </Label>
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <Field label="Task Title" required error={errors.title?.message as string | undefined}>
             <Input
               {...register("title")}
               placeholder="e.g. Electrical Layout Implementation"
-              className="h-12 border-[#363A52] focus:border-[#F05722] transition-colors bg-[#212436]/30"
+              hasError={Boolean(errors.title)}
               required
             />
-            {errors.title && (
-              <p className="text-[10px] text-red-500 font-bold">{errors.title.message as string}</p>
-            )}
-          </div>
+          </Field>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-                Due Date
-              </Label>
-              <Input
-                type="date"
-                {...register("dueDate")}
-                className="h-11 border-[#363A52] focus:border-[#F05722] transition-colors bg-[#212436]/30"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-                Assigned To
-              </Label>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field label="Due Date">
+              <Input type="date" {...register("dueDate")} />
+            </Field>
+            <Field label="Assigned To">
               <Select {...register("assigned_to")}>
-                <SelectTrigger className="h-11 border-[#363A52] bg-[#212436]/30 text-xs font-bold uppercase tracking-wide">
-                  <SelectValue placeholder="Select assignee" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="current-user">Self (Current User)</SelectItem>
-                </SelectContent>
+                <option value="current-user">Self (Current User)</option>
               </Select>
-            </div>
+            </Field>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-                Subtasks
-              </Label>
-              <button
+              <span className="text-[13px] font-medium text-[#101010]">Subtasks</span>
+              <Button
                 type="button"
+                variant="subtle"
+                size="sm"
                 onClick={() => append({ title: "", status: "open" })}
-                className="flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-[#F05722] hover:opacity-70 transition-opacity"
               >
-                <Plus className="w-3 h-3" /> Add Step
-              </button>
+                <Plus className="h-3 w-3" /> Add Step
+              </Button>
             </div>
-            <div className="space-y-2 max-h-[160px] overflow-y-auto">
+            <div className="max-h-[160px] space-y-2 overflow-y-auto">
               {fields.length === 0 && (
-                <div className="text-center py-4 border border-dashed border-[#363A52] text-[10px] text-[#5C6080] font-bold uppercase tracking-widest bg-[#212436]/30">
+                <div className="rounded-lg border border-dashed border-black/15 bg-[#f7f7f7] py-4 text-center text-xs text-[#616161]">
                   No subtasks — click &quot;Add Step&quot; to break this down
                 </div>
               )}
@@ -172,52 +141,38 @@ export function TaskDialog({
                   <Input
                     {...register(`subtasks.${index}.title` as const)}
                     placeholder={`Step ${index + 1}…`}
-                    className="h-10 border-[#363A52] focus:border-[#F05722] bg-[#212436]/30 text-sm"
                   />
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => remove(index)}
-                    className="h-10 w-10 flex items-center justify-center text-[#5C6080] hover:text-red-400 transition-colors shrink-0"
+                    aria-label="Remove step"
                   >
-                    <Trash className="w-4 h-4" />
-                  </button>
+                    <Trash className="h-4 w-4 text-[#b91c1c]" />
+                  </Button>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-              Notes{" "}
-              <span className="text-[#5C6080] italic normal-case font-normal tracking-normal">
-                (optional)
-              </span>
-            </Label>
+          <Field label="Notes (optional)">
             <Textarea
               {...register("notes")}
               placeholder="Methodology, blockers, or context…"
-              className="min-h-[80px] border-[#363A52] focus:border-[#F05722] bg-[#212436]/30 resize-none text-sm"
+              rows={3}
             />
-          </div>
+          </Field>
 
-          <DialogFooter className="pt-5 border-t border-[#2A2D3E] flex items-center justify-end gap-3">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => onOpenChange(false)}
-              className="text-[#9498B8]"
-            >
+          <DialogFooter className="border-t border-black/8 pt-4">
+            <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button
-              type="submit"
-              disabled={loading}
-              className="bg-[#F05722] text-white font-black uppercase tracking-[0.12em] min-w-[140px]"
-            >
+            <Button type="submit" variant="primary" disabled={loading}>
               {loading ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                <Plus className="w-4 h-4" />
+                <Plus className="h-4 w-4" />
               )}
               Save Task
             </Button>

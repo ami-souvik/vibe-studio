@@ -13,8 +13,7 @@ import {
   Landmark,
   MapPin,
 } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Button, Card, PageHeader } from "@polaris-frame/ui";
+import { Button, Card, PageHeader, Skeleton } from "@polaris-frame/ui";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 
@@ -118,11 +117,7 @@ export default function DashboardPage() {
                   {stat.label}
                 </p>
                 <h3 className="text-2xl font-semibold leading-none text-[#101010] tabular-nums">
-                  {stat.value === null ? (
-                    <Skeleton className="mt-1 h-7 w-20 bg-[#f2f2f2]" />
-                  ) : (
-                    stat.value
-                  )}
+                  {stat.value === null ? <Skeleton className="mt-1 h-7 w-20" /> : stat.value}
                 </h3>
                 <p className="pt-1 text-xs text-[#8a8a8a]">{stat.trend}</p>
               </div>
@@ -151,7 +146,7 @@ export default function DashboardPage() {
           {statsLoading ? (
             <div className="space-y-2.5 p-4">
               {Array.from({ length: 4 }).map((_, i) => (
-                <Skeleton key={i} className="h-10 w-full rounded-lg bg-[#f2f2f2]" />
+                <Skeleton key={i} className="h-10 w-full rounded-lg" />
               ))}
             </div>
           ) : (

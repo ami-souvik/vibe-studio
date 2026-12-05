@@ -2,7 +2,16 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
-import { SidekickBadgeIcon } from "@polaris-frame/ui";
+import {
+  Badge,
+  Button,
+  buttonClasses,
+  Card,
+  KpiCard,
+  KpiGrid,
+  SidekickBadgeIcon,
+  StatusPill,
+} from "@polaris-frame/ui";
 import { PRODUCTS } from "@/data/zeyraglow/products";
 
 const QUICK_PROMPTS = [
@@ -43,56 +52,42 @@ export default function AdminHomePage() {
   }
 
   return (
-    <div>
-      {/* Top status bar matching Shopify screenshot */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          marginBottom: "16px",
-          flexWrap: "wrap",
-          gap: "10px",
-        }}
-      >
-        <div style={{ display: "inline-flex", alignItems: "center", gap: "10px" }}>
-          <span className="zg-status-pill">
-            <span className="zg-dot zg-dot--green" />
-            Storefront live
-          </span>
-          <Link href="/" className="zg-btn zg-btn--primary" style={{ height: "28px" }}>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="inline-flex items-center gap-2.5">
+          <StatusPill dot="green">Storefront live</StatusPill>
+          <Link href="/" className={buttonClasses({ variant: "primary", size: "sm" })}>
             Open Atelier
           </Link>
         </div>
-        <span style={{ fontSize: "12px", color: "#616161" }}>
-          Primary market: United Arab Emirates (AED)
-        </span>
+        <span className="text-xs text-[#616161]">Primary market: United Arab Emirates (AED)</span>
       </div>
 
-      {/* Centered Welcome & Inline Sidekick */}
-      <section className="zg-home-hero">
-        <h1 className="zg-home-greeting">
+      <section className="mx-auto max-w-[680px] py-4 text-center">
+        <h1 className="m-0 mb-4 text-2xl font-semibold tracking-[-0.02em] text-[#101010] sm:text-[28px]">
           Welcome to Shopify
           <br />
-          Let&apos;s manage <span className="zg-home-greeting-store">Atelier</span>
+          Let&apos;s manage <span className="text-[#616161]">Atelier</span>
         </h1>
 
-        <form className="zg-sidekick-box" onSubmit={handleSubmit}>
+        <form
+          onSubmit={handleSubmit}
+          className="rounded-2xl bg-white p-3.5 text-left shadow-[0_9px_10px_-8px_rgba(0,0,0,0.13),0_-2px_4px_rgba(255,255,255,0.5),0_2px_1px_-1px_rgba(0,0,0,0.05),0_0_0_1px_rgba(0,0,0,0.07)]"
+        >
           <input
             type="text"
-            className="zg-sidekick-input"
+            className="w-full border-0 bg-transparent px-1 py-1.5 text-sm text-[#101010] placeholder:text-[#8a8a8a] outline-none"
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             placeholder="Work with Sidekick"
             aria-label="Work with Sidekick"
           />
-          <div className="zg-sidekick-toolbar">
+          <div className="mt-2 flex items-center justify-between pt-2">
             <SidekickBadgeIcon size={20} />
-            <div style={{ display: "inline-flex", alignItems: "center", gap: "10px" }}>
-              <button
-                type="button"
-                className="zg-btn zg-btn--subtle"
-                style={{ height: "26px", fontSize: "12px" }}
+            <div className="inline-flex items-center gap-2">
+              <Button
+                variant="subtle"
+                size="sm"
                 onClick={() => {
                   const sample = "Summarize today's UAE orders";
                   setPrompt(sample);
@@ -100,28 +95,24 @@ export default function AdminHomePage() {
                 }}
               >
                 Recents
-              </button>
-              <button
-                type="submit"
-                className="zg-btn zg-btn--primary"
-                style={{ height: "26px", fontSize: "12px" }}
-              >
+              </Button>
+              <Button type="submit" variant="primary" size="sm">
                 Ask
-              </button>
+              </Button>
             </div>
           </div>
         </form>
 
-        <div className="zg-sidekick-chip-row">
+        <div className="mt-3 flex flex-wrap justify-center gap-2">
           {QUICK_PROMPTS.map((chip) => (
             <button
               key={chip}
               type="button"
-              className="zg-sidekick-chip"
               onClick={() => {
                 setPrompt(chip);
                 answerPrompt(chip);
               }}
+              className="cursor-pointer rounded-full border border-black/10 bg-[#f7f7f7] px-3 py-1 text-xs font-medium text-[#303030] transition-colors hover:bg-[#ececec]"
             >
               {chip}
             </button>
@@ -129,208 +120,165 @@ export default function AdminHomePage() {
         </div>
 
         {reply ? (
-          <div
-            style={{
-              marginTop: "14px",
-              padding: "12px 16px",
-              borderRadius: "14px",
-              background: "#f7f7f7",
-              border: "1px solid rgba(0,0,0,0.07)",
-              textAlign: "left",
-              fontSize: "13px",
-              color: "#101010",
-            }}
-          >
+          <div className="mt-3.5 rounded-[14px] border border-black/8 bg-[#f7f7f7] px-4 py-3 text-left text-[13px] text-[#101010]">
             {reply}
           </div>
         ) : null}
       </section>
 
-      {/* Store KPI Summary */}
-      <div className="zg-kpi-grid">
-        <div className="zg-kpi-card">
-          <span className="zg-kpi-label">Gross sales (30d)</span>
-          <span className="zg-kpi-value">AED 12,658</span>
-          <span className="zg-kpi-delta">+18.4% vs prior 30 days</span>
-        </div>
-        <div className="zg-kpi-card">
-          <span className="zg-kpi-label">Orders</span>
-          <span className="zg-kpi-value">126</span>
-          <span className="zg-kpi-delta">2 awaiting fulfillment</span>
-        </div>
-        <div className="zg-kpi-card">
-          <span className="zg-kpi-label">Returning customers</span>
-          <span className="zg-kpi-value">34.2%</span>
-          <span className="zg-kpi-delta">Dubai &amp; Abu Dhabi top regions</span>
-        </div>
-        <div className="zg-kpi-card">
-          <span className="zg-kpi-label">Active SKUs</span>
-          <span className="zg-kpi-value">{PRODUCTS.length}</span>
-          <span className="zg-kpi-delta">173 total units in stock</span>
-        </div>
-      </div>
+      <KpiGrid columns={4}>
+        <KpiCard
+          label="Gross sales (30d)"
+          value="AED 12,658"
+          delta="+18.4% vs prior 30 days"
+          deltaTone="positive"
+        />
+        <KpiCard label="Orders" value="126" delta="2 awaiting fulfillment" />
+        <KpiCard label="Returning customers" value="34.2%" delta="Dubai & Abu Dhabi top regions" />
+        <KpiCard label="Active SKUs" value={PRODUCTS.length} delta="173 total units in stock" />
+      </KpiGrid>
 
-      {/* Store Cards Grid (Polaris 20px-radius cards) */}
-      <h2 className="zg-section-heading">Manage your store</h2>
-      <div className="zg-onboarding-grid">
-        <article className="zg-onboarding-card">
-          <div>
-            <div className="zg-onboarding-media" style={{ gap: "8px" }}>
-              {PRODUCTS.slice(0, 3).map((item) => (
-                <img
-                  key={item.slug}
-                  src={item.primaryImage}
-                  alt={item.name}
-                  style={{
-                    width: "74px",
-                    height: "92px",
-                    objectFit: "cover",
-                    borderRadius: "10px",
-                    boxShadow: "0 4px 10px rgba(0,0,0,0.08)",
-                  }}
-                />
-              ))}
+      <div className="space-y-3">
+        <h2 className="m-0 text-[15px] font-semibold text-[#101010]">Manage your store</h2>
+        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
+          <Card className="flex flex-col justify-between gap-4 rounded-[20px]">
+            <div>
+              <div className="flex h-[136px] items-center justify-center gap-2 rounded-xl bg-[#f7f7f7] p-3">
+                {PRODUCTS.slice(0, 3).map((item) => (
+                  <img
+                    key={item.slug}
+                    src={item.primaryImage}
+                    alt={item.name}
+                    className="h-[92px] w-[74px] rounded-[10px] object-cover shadow-[0_4px_10px_rgba(0,0,0,0.08)]"
+                  />
+                ))}
+              </div>
+              <div className="mt-3.5 space-y-1">
+                <h3 className="m-0 text-sm font-semibold text-[#101010]">
+                  Manage catalog &amp; stock
+                </h3>
+                <p className="m-0 text-[12.5px] leading-[18px] text-[#616161]">
+                  Update pricing, UAE inventory levels, and product descriptions for all{" "}
+                  {PRODUCTS.length} Atelier essentials.
+                </p>
+              </div>
             </div>
-            <div className="zg-onboarding-body" style={{ marginTop: "14px" }}>
-              <h3 className="zg-onboarding-title">Manage catalog &amp; stock</h3>
-              <p className="zg-onboarding-desc">
-                Update pricing, UAE inventory levels, and product descriptions for all{" "}
-                {PRODUCTS.length} Atelier essentials.
-              </p>
+            <div>
+              <Link href="/admin/products" className={buttonClasses({ variant: "secondary" })}>
+                View products
+              </Link>
             </div>
-          </div>
-          <div className="zg-onboarding-footer">
-            <Link href="/admin/products" className="zg-btn zg-btn--secondary">
-              View products
-            </Link>
-          </div>
-        </article>
+          </Card>
 
-        <article className="zg-onboarding-card">
-          <div>
-            <div className="zg-onboarding-media">
-              <div
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  borderRadius: "10px",
-                  background: "#122147",
-                  color: "#ffffff",
-                  padding: "14px",
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "space-between",
-                }}
-              >
-                <span style={{ fontSize: "11px", opacity: 0.75 }}>Atelier Theme</span>
-                <span style={{ fontSize: "15px", fontWeight: 500, lineHeight: "20px" }}>
+          <Card className="flex flex-col justify-between gap-4 rounded-[20px]">
+            <div>
+              <div className="flex h-[136px] flex-col justify-between rounded-[10px] bg-[#122147] p-3.5 text-white">
+                <span className="text-[11px] opacity-75">Atelier Theme</span>
+                <span className="text-[15px] font-medium leading-5">
                   Moroccan Nila body care, designed for daily rituals.
                 </span>
-                <span style={{ fontSize: "11px", opacity: 0.8 }}>
-                  /, /our-story, /shop, /product/*
-                </span>
+                <span className="text-[11px] opacity-80">/, /our-story, /shop, /product/*</span>
+              </div>
+              <div className="mt-3.5 space-y-1">
+                <h3 className="m-0 text-sm font-semibold text-[#101010]">Customize storefront</h3>
+                <p className="m-0 text-[12.5px] leading-[18px] text-[#616161]">
+                  Preview live storefront pages, editorial story choreography, and collections
+                  navigation.
+                </p>
               </div>
             </div>
-            <div className="zg-onboarding-body" style={{ marginTop: "14px" }}>
-              <h3 className="zg-onboarding-title">Customize storefront</h3>
-              <p className="zg-onboarding-desc">
-                Preview live storefront pages, editorial story choreography, and collections
-                navigation.
-              </p>
+            <div>
+              <Link href="/admin/online-store" className={buttonClasses({ variant: "secondary" })}>
+                Online Store
+              </Link>
             </div>
-          </div>
-          <div className="zg-onboarding-footer">
-            <Link href="/admin/online-store" className="zg-btn zg-btn--secondary">
-              Online Store
-            </Link>
-          </div>
-        </article>
+          </Card>
 
-        <article className="zg-onboarding-card">
-          <div>
-            <div className="zg-onboarding-media" style={{ flexDirection: "column", gap: "8px" }}>
-              <div style={{ display: "flex", gap: "8px" }}>
-                <span
-                  className="zg-badge zg-badge--neutral"
-                  style={{
-                    padding: "6px 12px",
-                    fontSize: "12px",
-                    background: "#fff",
-                    boxShadow: "0 2px 6px rgba(0,0,0,0.08)",
-                  }}
-                >
-                  AED Currency
-                </span>
-                <span
-                  className="zg-badge zg-badge--info"
-                  style={{ padding: "6px 12px", fontSize: "12px" }}
-                >
-                  Apple Pay / Visa
-                </span>
+          <Card className="flex flex-col justify-between gap-4 rounded-[20px]">
+            <div>
+              <div className="flex h-[136px] flex-col items-center justify-center gap-2 rounded-xl bg-[#f7f7f7] p-3">
+                <div className="flex gap-2">
+                  <Badge
+                    tone="neutral"
+                    className="bg-white px-3 py-1.5 text-xs shadow-[0_2px_6px_rgba(0,0,0,0.08)]"
+                  >
+                    AED Currency
+                  </Badge>
+                  <Badge tone="info" className="px-3 py-1.5 text-xs">
+                    Apple Pay / Visa
+                  </Badge>
+                </div>
+                <Badge tone="success" className="px-2.5 py-1">
+                  Free UAE delivery over AED 199
+                </Badge>
               </div>
-              <span className="zg-badge zg-badge--success" style={{ padding: "5px 10px" }}>
-                Free UAE delivery over AED 199
-              </span>
+              <div className="mt-3.5 space-y-1">
+                <h3 className="m-0 text-sm font-semibold text-[#101010]">
+                  Payments &amp; UAE shipping
+                </h3>
+                <p className="m-0 text-[12.5px] leading-[18px] text-[#616161]">
+                  AED 17 standard UAE courier fee with complimentary delivery on orders over AED
+                  199.
+                </p>
+              </div>
             </div>
-            <div className="zg-onboarding-body" style={{ marginTop: "14px" }}>
-              <h3 className="zg-onboarding-title">Payments &amp; UAE shipping</h3>
-              <p className="zg-onboarding-desc">
-                AED 17 standard UAE courier fee with complimentary delivery on orders over AED 199.
-              </p>
+            <div>
+              <Link href="/admin/settings" className={buttonClasses({ variant: "secondary" })}>
+                Manage settings
+              </Link>
             </div>
-          </div>
-          <div className="zg-onboarding-footer">
-            <Link href="/admin/settings" className="zg-btn zg-btn--secondary">
-              Manage settings
-            </Link>
-          </div>
-        </article>
+          </Card>
+        </div>
       </div>
 
-      <h2 className="zg-section-heading">Operations &amp; growth</h2>
-      <div className="zg-onboarding-grid">
-        <article className="zg-onboarding-card" style={{ minHeight: "190px" }}>
-          <div className="zg-onboarding-body">
-            <h3 className="zg-onboarding-title">Fulfill UAE orders</h3>
-            <p className="zg-onboarding-desc">
-              Review customer orders across Dubai, Abu Dhabi, and Sharjah, and mark packages as
-              fulfilled.
-            </p>
-          </div>
-          <div className="zg-onboarding-footer">
-            <Link href="/admin/orders" className="zg-btn zg-btn--secondary">
-              Open orders
-            </Link>
-          </div>
-        </article>
+      <div className="space-y-3">
+        <h2 className="m-0 text-[15px] font-semibold text-[#101010]">Operations &amp; growth</h2>
+        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
+          <Card className="flex min-h-[168px] flex-col justify-between gap-4 rounded-[20px]">
+            <div className="space-y-1">
+              <h3 className="m-0 text-sm font-semibold text-[#101010]">Fulfill UAE orders</h3>
+              <p className="m-0 text-[12.5px] leading-[18px] text-[#616161]">
+                Review customer orders across Dubai, Abu Dhabi, and Sharjah, and mark packages as
+                fulfilled.
+              </p>
+            </div>
+            <div>
+              <Link href="/admin/orders" className={buttonClasses({ variant: "secondary" })}>
+                Open orders
+              </Link>
+            </div>
+          </Card>
 
-        <article className="zg-onboarding-card" style={{ minHeight: "190px" }}>
-          <div className="zg-onboarding-body">
-            <h3 className="zg-onboarding-title">Discounts &amp; rituals</h3>
-            <p className="zg-onboarding-desc">
-              Manage GLOW15, FREESHIP199, and bundle promo codes for Atelier customers.
-            </p>
-          </div>
-          <div className="zg-onboarding-footer">
-            <Link href="/admin/discounts" className="zg-btn zg-btn--secondary">
-              Manage discounts
-            </Link>
-          </div>
-        </article>
+          <Card className="flex min-h-[168px] flex-col justify-between gap-4 rounded-[20px]">
+            <div className="space-y-1">
+              <h3 className="m-0 text-sm font-semibold text-[#101010]">Discounts &amp; rituals</h3>
+              <p className="m-0 text-[12.5px] leading-[18px] text-[#616161]">
+                Manage GLOW15, FREESHIP199, and bundle promo codes for Atelier customers.
+              </p>
+            </div>
+            <div>
+              <Link href="/admin/discounts" className={buttonClasses({ variant: "secondary" })}>
+                Manage discounts
+              </Link>
+            </div>
+          </Card>
 
-        <article className="zg-onboarding-card" style={{ minHeight: "190px" }}>
-          <div className="zg-onboarding-body">
-            <h3 className="zg-onboarding-title">Analytics &amp; conversion</h3>
-            <p className="zg-onboarding-desc">
-              Track gross sales, top SKUs, and sessions across direct and social channels.
-            </p>
-          </div>
-          <div className="zg-onboarding-footer">
-            <Link href="/admin/analytics" className="zg-btn zg-btn--secondary">
-              View analytics
-            </Link>
-          </div>
-        </article>
+          <Card className="flex min-h-[168px] flex-col justify-between gap-4 rounded-[20px]">
+            <div className="space-y-1">
+              <h3 className="m-0 text-sm font-semibold text-[#101010]">
+                Analytics &amp; conversion
+              </h3>
+              <p className="m-0 text-[12.5px] leading-[18px] text-[#616161]">
+                Track gross sales, top SKUs, and sessions across direct and social channels.
+              </p>
+            </div>
+            <div>
+              <Link href="/admin/analytics" className={buttonClasses({ variant: "secondary" })}>
+                View analytics
+              </Link>
+            </div>
+          </Card>
+        </div>
       </div>
     </div>
   );

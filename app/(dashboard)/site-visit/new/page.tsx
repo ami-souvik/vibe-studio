@@ -3,9 +3,9 @@
 import { useEffect, useState, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { SiteVisitForm, SiteVisitFormHandle } from "@/components/site-visit/form";
-import { Button, PageLayout } from "@polaris-frame/ui";
+import { Button, EmptyState, PageLayout } from "@polaris-frame/ui";
 import { SiteVisitDraft } from "@/types";
-import { Loader2, Save, ArrowLeft } from "lucide-react";
+import { Loader2, Save, ArrowLeft, MapPin } from "lucide-react";
 
 export default function NewSiteVisitPage() {
   const searchParams = useSearchParams();
@@ -31,19 +31,23 @@ export default function NewSiteVisitPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center p-20">
-        <Loader2 className="h-8 w-8 animate-spin text-[#9498B8]" />
+        <Loader2 className="h-8 w-8 animate-spin text-[#616161]" />
       </div>
     );
   }
 
   if (!leadId && !editId) {
     return (
-      <div className="flex flex-col items-center justify-center p-20 border-2 border-dashed border-[#363A52] rounded-2xl bg-[#212436]/50 m-6">
-        <h2 className="text-xl font-bold text-[#F0F2FA] mb-2">No Lead Selected</h2>
-        <p className="text-sm text-[#9498B8]">
-          Please access this form through a Lead or Site Visit.
-        </p>
-      </div>
+      <EmptyState
+        icon={<MapPin className="h-6 w-6" />}
+        title="No Lead Selected"
+        description="Please access this form through a Lead or Site Visit."
+        action={
+          <Button variant="secondary" onClick={() => router.back()}>
+            <ArrowLeft className="h-4 w-4" /> Go Back
+          </Button>
+        }
+      />
     );
   }
 
@@ -60,7 +64,7 @@ export default function NewSiteVisitPage() {
           <Button variant="secondary" size="sm" onClick={() => router.back()}>
             <ArrowLeft className="size-4" /> Back
           </Button>
-          <Button size="sm" onClick={() => formRef.current?.submit()}>
+          <Button variant="primary" size="sm" onClick={() => formRef.current?.submit()}>
             <Save className="size-4" />
             {initialData ? "Update" : "Save"}
           </Button>

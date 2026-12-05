@@ -2,24 +2,19 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { useForm, Controller } from "react-hook-form";
-import { Button } from "@polaris-frame/ui";
 import {
-  Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Label,
-} from "@/components/ui/core";
-import {
+  Button,
   Dialog,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
   DialogDescription,
   DialogFooter,
-} from "@/components/ui/dialog";
+  DialogHeader,
+  DialogTitle,
+  Field,
+  Input,
+  Select,
+  Textarea,
+} from "@polaris-frame/ui";
 import { Loader2, Calendar, IndianRupee } from "lucide-react";
 import { toast } from "sonner";
 import { FINANCE_CATEGORIES, Transaction, TransactionType, Project } from "@/types";
@@ -71,7 +66,6 @@ export function TransactionDialog({
 
   useEffect(() => {
     if (open) {
-      // Fetch projects for linking
       fetch("/api/projects")
         .then((res) => res.json())
         .then((data) => setProjects(Array.isArray(data) ? data : []))
@@ -101,7 +95,6 @@ export function TransactionDialog({
     }
   }, [open, transaction, reset]);
 
-  // Set default subcategory when category changes
   useEffect(() => {
     if (subCategories.length > 0 && !isEdit) {
       setValue("subCategory", subCategories[0]);
@@ -138,178 +131,127 @@ export function TransactionDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl bg-background border border-[#2A2D3E] rounded-none p-0 overflow-hidden">
-        <DialogHeader className="px-6 py-5 bg-[#1A1D2B] border-b border-[#2A2D3E] border-l-[3px] border-l-[#F05722]">
-          <DialogTitle className="text-xl font-black tracking-[-0.02em] text-[#F0F2FA]">
-            {isEdit ? "Adjust Transaction" : "Record Fiscal Entry"}
-          </DialogTitle>
-          <DialogDescription className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#5C6080] mt-1">
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{isEdit ? "Adjust Transaction" : "Record Fiscal Entry"}</DialogTitle>
+          <DialogDescription>
             Audit and categorize capital flow across your studio operations.
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="px-8 py-6 space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-                Transaction Type
-              </Label>
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <Field label="Transaction Type">
               <Controller
                 name="type"
                 control={control}
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="h-12 border-[#363A52] uppercase text-[11px] font-bold tracking-widest bg-[#212436]/30">
-                      <SelectValue placeholder="Select type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="expense">Expense (-)</SelectItem>
-                      <SelectItem value="income">Income (+)</SelectItem>
-                    </SelectContent>
+                  <Select
+                    value={field.value}
+                    onChange={(e) => field.onChange(e.target.value as TransactionType)}
+                  >
+                    <option value="expense">Expense (-)</option>
+                    <option value="income">Income (+)</option>
                   </Select>
                 )}
               />
-            </div>
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-                Date Recorded
-              </Label>
-              <div className="relative">
-                <Calendar className="absolute left-3 top-4 h-4 w-4 text-[#9498B8]" />
-                <Input
-                  {...register("date")}
-                  type="date"
-                  className="pl-10 h-12 border-[#363A52] bg-[#212436]/30"
-                  required
-                />
-              </div>
-            </div>
+            </Field>
+            <Field label="Date Recorded">
+              <Input
+                {...register("date")}
+                type="date"
+                prefix={<Calendar className="h-3.5 w-3.5" />}
+                required
+              />
+            </Field>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-[#2A2D3E]">
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-                Fiscal Category
-              </Label>
+          <div className="grid grid-cols-1 gap-4 border-t border-black/8 pt-4 md:grid-cols-2">
+            <Field label="Fiscal Category">
               <Controller
                 name="category"
                 control={control}
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="h-12 border-[#363A52] uppercase text-[11px] font-bold tracking-widest bg-[#212436]/30">
-                      <SelectValue placeholder="Select category" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="OPERATIONAL">Operational Cost</SelectItem>
-                      <SelectItem value="MARKETING">Sales & Marketing</SelectItem>
-                      <SelectItem value="PROJECT">Project Purpose</SelectItem>
-                    </SelectContent>
+                  <Select
+                    value={field.value}
+                    onChange={(e) =>
+                      field.onChange(e.target.value as keyof typeof FINANCE_CATEGORIES)
+                    }
+                  >
+                    <option value="OPERATIONAL">Operational Cost</option>
+                    <option value="MARKETING">Sales &amp; Marketing</option>
+                    <option value="PROJECT">Project Purpose</option>
                   </Select>
                 )}
               />
-            </div>
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-                Sub-Category
-              </Label>
+            </Field>
+            <Field label="Sub-Category">
               <Controller
                 name="subCategory"
                 control={control}
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="h-12 border-[#363A52] uppercase text-[11px] font-bold tracking-widest bg-[#212436]/30">
-                      <SelectValue placeholder="Select sub-category" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {subCategories.map((sub: string) => (
-                        <SelectItem key={sub} value={sub}>
-                          {sub}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
+                  <Select value={field.value} onChange={(e) => field.onChange(e.target.value)}>
+                    {subCategories.map((sub: string) => (
+                      <option key={sub} value={sub}>
+                        {sub}
+                      </option>
+                    ))}
                   </Select>
                 )}
               />
-            </div>
+            </Field>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-[#2A2D3E]">
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-                Amount (INR)
-              </Label>
-              <div className="relative">
-                <IndianRupee className="absolute left-3 top-4 h-4 w-4 text-[#9498B8]" />
-                <Input
-                  {...register("amount", { valueAsNumber: true })}
-                  type="number"
-                  placeholder="0.00"
-                  className="pl-10 h-12 border-[#363A52] bg-[#212436]/30 font-bold"
-                  required
-                />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-                Project Link (Optional)
-              </Label>
+          <div className="grid grid-cols-1 gap-4 border-t border-black/8 pt-4 md:grid-cols-2">
+            <Field label="Amount (INR)">
+              <Input
+                {...register("amount", { valueAsNumber: true })}
+                type="number"
+                prefix={<IndianRupee className="h-3.5 w-3.5" />}
+                placeholder="0.00"
+                required
+              />
+            </Field>
+            <Field label="Project Link (Optional)">
               <Controller
                 name="projectId"
                 control={control}
                 render={({ field }) => (
                   <Select
-                    value={field.value || "none"}
-                    onValueChange={(val) => field.onChange(val === "none" ? "" : val)}
+                    value={field.value || ""}
+                    onChange={(e) => field.onChange(e.target.value)}
                   >
-                    <SelectTrigger className="h-12 border-[#363A52] text-xs bg-[#212436]/30">
-                      <SelectValue placeholder="No project" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="none">N/A - Studio Level</SelectItem>
-                      {projects.map((p) => (
-                        <SelectItem key={p.id} value={p.id}>
-                          {p.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
+                    <option value="">N/A - Studio Level</option>
+                    {projects.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
                   </Select>
                 )}
               />
-            </div>
+            </Field>
           </div>
 
-          <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-              Audit Note
-            </Label>
-            <textarea
+          <Field label="Audit Note">
+            <Textarea
               {...register("description")}
               placeholder="Internal memo for fiscal auditing..."
-              className="w-full min-h-[80px] p-4 text-sm border border-[#363A52] focus:border-[#F05722] outline-none transition-colors bg-[#212436]/30"
+              rows={3}
             />
-          </div>
+          </Field>
 
-          <DialogFooter className="pt-6 flex flex-col md:flex-row items-center justify-end gap-3 border-t border-[#2A2D3E]">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => onOpenChange(false)}
-              className="text-[#9498B8] uppercase tracking-widest text-[10px] font-black"
-            >
+          <DialogFooter className="border-t border-black/8 pt-4">
+            <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button
-              type="submit"
-              disabled={loading}
-              size="md"
-              className="bg-[#F05722] text-white font-black uppercase tracking-[0.12em] min-w-[160px]"
-            >
+            <Button type="submit" variant="primary" disabled={loading}>
               {loading ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : isEdit ? (
+                "Sync Archive"
               ) : (
-                <span className="uppercase tracking-widest text-[11px] font-bold">
-                  {isEdit ? "Sync Archive" : "Log Record"}
-                </span>
+                "Log Record"
               )}
             </Button>
           </DialogFooter>

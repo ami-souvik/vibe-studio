@@ -2,20 +2,20 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Lead, CallLog, Task, SiteVisitDraft, Quotation } from "@/types";
-import { Button, PageLayout } from "@polaris-frame/ui";
 import {
-  Section,
-  SectionHeader,
-  SectionContent,
+  Badge,
+  Button,
+  DetailPageSkeleton,
+  EmptyState,
+  Field,
   Input,
-  Label,
+  PageLayout,
+  Section,
+  SectionContent,
+  SectionHeader,
   Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-} from "@/components/ui/core";
-import { DetailPageSkeleton } from "@/components/ui/skeleton";
+  StatusBadge,
+} from "@polaris-frame/ui";
 import {
   Phone,
   Mail,
@@ -36,8 +36,6 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import Link from "next/link";
-import { StatusBadge } from "@/components/dashboard/status-badge";
 import { DocumentSection } from "@/components/documents/document-section";
 import { TaskDocumentsDialog } from "@/components/tasks/task-documents-dialog";
 import { LeadDialog } from "@/components/leads/lead-dialog";
@@ -219,11 +217,20 @@ export default function LeadDetailPage() {
 
   if (!lead)
     return (
-      <div className="flex-1 flex items-center justify-center bg-black">
-        <p className="text-[#9498B8] font-bold uppercase tracking-widest text-sm">
-          Lead not found.
-        </p>
-      </div>
+      <PageLayout
+        title="Lead Not Found"
+        actions={
+          <Button variant="secondary" size="sm" onClick={() => router.back()}>
+            <ArrowLeft className="h-4 w-4" /> Back
+          </Button>
+        }
+      >
+        <EmptyState
+          icon={<Phone className="h-6 w-6" />}
+          title="Lead not found"
+          description="This lead record may have been removed."
+        />
+      </PageLayout>
     );
 
   return (
@@ -277,25 +284,30 @@ export default function LeadDetailPage() {
               <Button
                 variant="secondary"
                 size="sm"
-                className="rounded-full px-4"
+                pill
                 onClick={() => setIsRevertDialogOpen(true)}
                 disabled={isUpdating}
               >
-                <ArrowRightCircle className="size-4 rotate-180" /> Revert
+                <ArrowRightCircle className="h-4 w-4 rotate-180" /> Revert
               </Button>
             )}
             {lead.status === "converted" && lead.projectId && (
               <Button
                 size="sm"
                 variant="secondary"
-                className="rounded-full px-6 text-emerald-400 border-emerald-800 hover:bg-emerald-950"
+                pill
                 onClick={() => router.push(`/projects/${lead.projectId}`)}
               >
                 View Project →
               </Button>
             )}
             {lead.status !== "converted" && lead.status !== "rejected" && (
-              <Button size="sm" onClick={() => setIsProjectDialogOpen(true)} disabled={isUpdating}>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => setIsProjectDialogOpen(true)}
+                disabled={isUpdating}
+              >
                 Initiate Project
               </Button>
             )}
@@ -303,7 +315,6 @@ export default function LeadDetailPage() {
               <Button
                 variant="danger"
                 size="sm"
-                // className="text-red-400 border-red-800 hover:text-red-300 hover:bg-red-950"
                 onClick={() => setIsRejectDialogOpen(true)}
                 disabled={isUpdating}
               >
@@ -314,20 +325,20 @@ export default function LeadDetailPage() {
         }
       >
         {/* Meta row — phone, email, badges */}
-        <div className="flex flex-wrap items-center gap-6 pb-6">
-          <div className="flex items-center gap-2 text-[#F0F2FA]">
-            <Phone className="size-4 text-[#5C6080]" />
-            <span className="text-sm font-bold">{lead.phone}</span>
+        <div className="flex flex-wrap items-center gap-5 pb-6">
+          <div className="flex items-center gap-2 text-[#101010]">
+            <Phone className="h-4 w-4 text-[#616161]" />
+            <span className="text-sm font-semibold">{lead.phone}</span>
           </div>
           {lead.email && (
-            <div className="flex items-center gap-2 text-[#F0F2FA]">
-              <Mail className="size-4 text-[#5C6080]" />
+            <div className="flex items-center gap-2 text-[#101010]">
+              <Mail className="h-4 w-4 text-[#616161]" />
               <span className="text-sm">{lead.email}</span>
             </div>
           )}
           {lead.location && (
-            <div className="flex items-center gap-2 text-[#9498B8]">
-              <MapPin className="size-4 text-[#5C6080]" />
+            <div className="flex items-center gap-2 text-[#616161]">
+              <MapPin className="h-4 w-4 text-[#616161]" />
               <span className="text-sm">{lead.location}</span>
             </div>
           )}
@@ -349,54 +360,59 @@ export default function LeadDetailPage() {
         </div>
 
         {/* Main content grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           {/* Left column — interactions, site visits, quotations */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="space-y-6 lg:col-span-2">
             {/* Interaction Archive */}
             <Section>
               <SectionHeader
-                icon={<MessageCircle className="size-4" />}
+                icon={<MessageCircle className="h-4 w-4" />}
                 title="Interaction Archive"
                 description="Chronology of client touchpoints"
                 actions={
-                  <Button variant="ghost" onClick={() => setShowLogForm(!showLogForm)}>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setShowLogForm(!showLogForm)}
+                  >
                     {showLogForm ? "Cancel" : "Record Follow-up"}
                   </Button>
                 }
               />
-              <SectionContent className="p-0">
+              <SectionContent className="!p-0">
                 {showLogForm && (
-                  <div className="space-y-4 mb-0 p-6 bg-[#1A1D2B] border-b border-[#2A2D3E]">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label>Summary</Label>
+                  <div className="space-y-4 border-b border-black/8 bg-[#f7f7f7] p-5">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <Field label="Summary">
                         <Input
                           placeholder="Discussion essence..."
                           value={newLog.summary}
                           onChange={(e) => setNewLog({ ...newLog, summary: e.target.value })}
                         />
-                      </div>
-                      <div className="space-y-2">
-                        <Label>Next Agenda</Label>
+                      </Field>
+                      <Field label="Next Agenda">
                         <Input
                           placeholder="Agreed next action..."
                           value={newLog.next_step}
                           onChange={(e) => setNewLog({ ...newLog, next_step: e.target.value })}
                         />
-                      </div>
+                      </Field>
                     </div>
-                    <div className="flex gap-4 items-end">
-                      <div className="flex-1 space-y-2">
-                        <Label>Follow-up Date</Label>
-                        <Input
-                          type="date"
-                          value={newLog.follow_up_date}
-                          onChange={(e) => setNewLog({ ...newLog, follow_up_date: e.target.value })}
-                        />
+                    <div className="flex flex-wrap items-end gap-4">
+                      <div className="min-w-[180px] flex-1">
+                        <Field label="Follow-up Date">
+                          <Input
+                            type="date"
+                            value={newLog.follow_up_date}
+                            onChange={(e) =>
+                              setNewLog({ ...newLog, follow_up_date: e.target.value })
+                            }
+                          />
+                        </Field>
                       </div>
-                      <Button onClick={addCallLog} disabled={isUpdating}>
+                      <Button variant="primary" onClick={addCallLog} loading={isUpdating}>
                         {isUpdating ? (
-                          <Loader2 className="size-4 animate-spin" />
+                          <Loader2 className="h-4 w-4 animate-spin" />
                         ) : (
                           "Create interaction"
                         )}
@@ -404,51 +420,47 @@ export default function LeadDetailPage() {
                     </div>
                   </div>
                 )}
-                <div className="divide-y divide-[#2A2D3E]">
+                <div className="divide-y divide-black/8">
                   {callLogs.length === 0 && !showLogForm && (
-                    <div className="py-16 text-center">
-                      <MessageCircle className="size-10 text-[#2A2D3E] mx-auto mb-3" />
-                      <p className="text-[10px] font-bold text-[#5C6080] uppercase tracking-widest">
+                    <div className="py-14 text-center">
+                      <MessageCircle className="mx-auto mb-3 h-9 w-9 text-[#8a8a8a]" />
+                      <p className="text-xs font-medium uppercase tracking-wider text-[#616161]">
                         No communications recorded
                       </p>
                     </div>
                   )}
                   {callLogs.map((log) => (
-                    <div key={log.id} className="p-6 hover:bg-[#212436]/30 transition-colors">
-                      <div className="flex justify-between items-start mb-4">
-                        <div className="text-[10px] font-bold text-[#9498B8] uppercase tracking-widest bg-[#212436] px-3 py-1 rounded-full">
+                    <div key={log.id} className="p-5 transition-colors hover:bg-[#fafafa]">
+                      <div className="mb-3 flex items-start justify-between gap-2">
+                        <Badge tone="neutral">
                           {new Date(log.date).toLocaleDateString()} &bull;{" "}
                           {new Date(log.date).toLocaleTimeString([], {
                             hour: "2-digit",
                             minute: "2-digit",
                           })}
-                        </div>
-                        <StatusBadge
-                          label="Verified Artifact"
-                          variant="zinc"
-                          className="bg-transparent border-[#2A2D3E] text-[10px] font-black"
-                        />
+                        </Badge>
+                        <StatusBadge label="Verified Artifact" variant="zinc" />
                       </div>
-                      <p className="text-base font-medium tracking-tight text-[#F0F2FA] leading-relaxed mb-4">
+                      <p className="mb-4 text-sm font-medium leading-relaxed text-[#101010]">
                         {log.summary}
                       </p>
                       <div className="flex flex-wrap items-center gap-8">
                         <div className="space-y-1">
-                          <p className="text-[10px] font-black uppercase tracking-widest text-[#5C6080]">
+                          <p className="text-[11px] font-medium uppercase tracking-wider text-[#616161]">
                             Agreed Trajectory
                           </p>
-                          <div className="flex items-center gap-2 text-sm font-bold text-[#F0F2FA]">
-                            <ArrowRightCircle className="size-4 text-[#9498B8]" />
+                          <div className="flex items-center gap-2 text-sm font-semibold text-[#101010]">
+                            <ArrowRightCircle className="h-4 w-4 text-[#616161]" />
                             {log.next_step}
                           </div>
                         </div>
                         {log.follow_up_date && (
-                          <div className="space-y-1 border-l border-[#2A2D3E] pl-8">
-                            <p className="text-[10px] font-black uppercase tracking-widest text-[#5C6080]">
+                          <div className="space-y-1 border-l border-black/10 pl-8">
+                            <p className="text-[11px] font-medium uppercase tracking-wider text-[#616161]">
                               Scheduled Date
                             </p>
-                            <div className="flex items-center gap-2 text-sm font-bold text-[#9498B8]">
-                              <Calendar className="size-4 text-[#5C6080]" />
+                            <div className="flex items-center gap-2 text-sm font-semibold text-[#101010]">
+                              <Calendar className="h-4 w-4 text-[#616161]" />
                               {new Date(log.follow_up_date).toLocaleDateString()}
                             </div>
                           </div>
@@ -463,56 +475,53 @@ export default function LeadDetailPage() {
             {/* Property Surveys */}
             <Section>
               <SectionHeader
-                icon={<MapPin className="size-4" />}
+                icon={<MapPin className="h-4 w-4" />}
                 title="Property Surveys"
                 description="Physical inspections & measurements"
                 actions={
                   <Button
-                    variant="ghost"
+                    variant="secondary"
                     size="sm"
                     onClick={() => router.push(`/site-visit/new?leadId=${lead.id}`)}
                   >
-                    <Plus className="size-4" />
+                    <Plus className="h-4 w-4" />
                     Create
                   </Button>
                 }
               />
-              <SectionContent className="p-0">
-                <div className="divide-y divide-[#2A2D3E]">
+              <SectionContent className="!p-0">
+                <div className="divide-y divide-black/8">
                   {siteVisits.length === 0 && (
-                    <div className="py-16 text-center">
-                      <MapPin className="size-10 text-[#2A2D3E] mx-auto mb-3" />
-                      <p className="text-[10px] font-bold text-[#5C6080] uppercase tracking-widest">
+                    <div className="py-14 text-center">
+                      <MapPin className="mx-auto mb-3 h-9 w-9 text-[#8a8a8a]" />
+                      <p className="text-xs font-medium uppercase tracking-wider text-[#616161]">
                         No spatial logs available
                       </p>
                     </div>
                   )}
                   {siteVisits.map((visit) => (
-                    <div
-                      key={visit.id}
-                      className="p-6 hover:bg-[#212436]/30 transition-colors group"
-                    >
-                      <div className="flex justify-between items-start">
+                    <div key={visit.id} className="group p-5 transition-colors hover:bg-[#fafafa]">
+                      <div className="flex items-start justify-between gap-2">
                         <div>
-                          <div className="text-[10px] font-bold text-[#9498B8] uppercase tracking-widest mb-2">
+                          <div className="mb-1.5 text-xs font-medium uppercase tracking-wider text-[#616161]">
                             {new Date(visit.createdAt).toLocaleDateString()}
                           </div>
-                          <h4 className="text-base font-bold text-[#F0F2FA] tracking-tight capitalize">
+                          <h4 className="text-base font-semibold capitalize tracking-tight text-[#101010]">
                             {visit.propertyInfo.type} &bull; {visit.propertyInfo.bhk} BHK
                           </h4>
-                          <p className="text-xs font-bold text-[#9498B8] uppercase tracking-widest mt-1 flex items-center gap-2">
-                            <MapPin className="size-4" /> {visit.propertyInfo.location}
+                          <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-[#616161]">
+                            <MapPin className="h-3.5 w-3.5" /> {visit.propertyInfo.location}
                           </p>
                         </div>
-                        <div className="flex gap-2">
+                        <div className="flex items-center gap-2">
                           <StatusBadge label="Snapshot" variant="zinc" />
                           <Button
-                            variant="ghost"
+                            variant="subtle"
                             size="sm"
-                            className="rounded-full text-[#5C6080] hover:text-[#F0F2FA] bg-[#1A1D2B]"
+                            aria-label="View site visit"
                             onClick={() => router.push(`/site-visit/${visit.id}`)}
                           >
-                            <Eye className="size-4" />
+                            <Eye className="h-4 w-4" />
                           </Button>
                         </div>
                       </div>
@@ -525,48 +534,45 @@ export default function LeadDetailPage() {
             {/* Quotations */}
             <Section>
               <SectionHeader
-                icon={<FileText className="size-4" />}
+                icon={<FileText className="h-4 w-4" />}
                 title="Estimations & Quotes"
                 description="Financial blueprints for the space"
                 actions={
                   <Button
-                    variant="ghost"
+                    variant="secondary"
                     size="sm"
                     onClick={() => router.push(`/quotation/new?leadId=${lead.id}`)}
                   >
-                    <Plus className="size-4" />
+                    <Plus className="h-4 w-4" />
                     Generate
                   </Button>
                 }
               />
-              <SectionContent className="p-0">
-                <div className="divide-y divide-[#2A2D3E]">
+              <SectionContent className="!p-0">
+                <div className="divide-y divide-black/8">
                   {quotations.length === 0 && (
-                    <div className="py-16 text-center">
-                      <FileText className="size-10 text-[#2A2D3E] mx-auto mb-3" />
-                      <p className="text-[10px] font-bold text-[#5C6080] uppercase tracking-widest">
+                    <div className="py-14 text-center">
+                      <FileText className="mx-auto mb-3 h-9 w-9 text-[#8a8a8a]" />
+                      <p className="text-xs font-medium uppercase tracking-wider text-[#616161]">
                         No estimations released
                       </p>
                     </div>
                   )}
                   {quotations.map((quote) => (
-                    <div
-                      key={quote.id}
-                      className="p-6 hover:bg-[#212436]/30 transition-colors group"
-                    >
-                      <div className="flex justify-between items-start">
+                    <div key={quote.id} className="group p-5 transition-colors hover:bg-[#fafafa]">
+                      <div className="flex items-start justify-between gap-2">
                         <div>
-                          <div className="text-[10px] font-bold text-[#9498B8] uppercase tracking-widest mb-2">
+                          <div className="mb-1.5 text-xs font-medium uppercase tracking-wider text-[#616161]">
                             {new Date(quote.createdAt).toLocaleDateString()} &bull; v{quote.version}
                           </div>
-                          <h4 className="text-base font-bold text-[#F0F2FA] tracking-tight">
+                          <h4 className="text-base font-semibold tracking-tight text-[#101010] tabular-nums">
                             ₹{quote.finalPrice?.toLocaleString()}
                           </h4>
-                          <p className="text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] mt-1">
+                          <p className="mt-1 font-mono text-[11px] font-medium uppercase tracking-wider text-[#616161]">
                             ID: E-{quote.id.slice(-6).toUpperCase()}
                           </p>
                         </div>
-                        <div className="flex gap-2">
+                        <div className="flex items-center gap-1.5">
                           <StatusBadge
                             label={quote.status}
                             variant={
@@ -578,23 +584,23 @@ export default function LeadDetailPage() {
                             }
                           />
                           <Button
-                            variant="ghost"
+                            variant="subtle"
                             size="sm"
-                            className="rounded-full text-[#5C6080] hover:text-[#F0F2FA] bg-[#1A1D2B]"
+                            aria-label="Edit quotation"
                             onClick={(e: React.MouseEvent) => {
                               e.stopPropagation();
                               router.push(`/quotation/new?id=${quote.id}`);
                             }}
                           >
-                            <Pencil className="size-4" />
+                            <Pencil className="h-3.5 w-3.5" />
                           </Button>
                           <Button
-                            variant="ghost"
+                            variant="subtle"
                             size="sm"
-                            className="rounded-full text-[#5C6080] hover:text-[#F0F2FA] bg-[#1A1D2B]"
+                            aria-label="View quotation"
                             onClick={() => router.push(`/quotation/${quote.id}`)}
                           >
-                            <Eye className="size-4" />
+                            <Eye className="h-3.5 w-3.5" />
                           </Button>
                         </div>
                       </div>
@@ -611,131 +617,148 @@ export default function LeadDetailPage() {
             <Section>
               <SectionHeader
                 title={
-                  <div className="flex items-center gap-2.5">
-                    <h3 className="text-sm font-black tracking-[-0.01em] text-[#F0F2FA]">
-                      Next Actions
-                    </h3>
-                    <span className="px-2 py-0.5 bg-[#1A1D2B] border border-[#2A2D3E] text-[#9498B8] text-[9px] font-black uppercase tracking-wider">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[13.5px] font-semibold text-[#101010]">Next Actions</span>
+                    <Badge tone="neutral">
                       {tasks.filter((t) => t.status !== "done").length} Pending
-                    </span>
+                    </Badge>
                   </div>
                 }
                 actions={
-                  <Button variant="ghost" size="sm" onClick={() => setShowTaskForm(!showTaskForm)}>
+                  <Button
+                    variant="subtle"
+                    size="sm"
+                    aria-label={showTaskForm ? "Close task form" : "Add task"}
+                    onClick={() => setShowTaskForm(!showTaskForm)}
+                  >
                     <Plus
-                      className={cn("size-4 transition-transform", showTaskForm && "rotate-45")}
+                      className={cn("h-4 w-4 transition-transform", showTaskForm && "rotate-45")}
                     />
                   </Button>
                 }
               />
-              <SectionContent className="p-0">
+              <SectionContent className="!p-0">
                 {showTaskForm && (
-                  <div className="p-4 border-b border-[#2A2D3E] space-y-4 bg-[#212436]/20 animate-in fade-in duration-300">
+                  <div className="space-y-3 border-b border-black/8 bg-[#f7f7f7] p-4 animate-in fade-in duration-300">
                     <div className="grid grid-cols-2 gap-3">
-                      <div className="space-y-2">
-                        <Label>Type</Label>
+                      <Field label="Type">
                         <Select
                           value={newTask.taskType}
-                          onValueChange={(val) =>
-                            setNewTask({ ...newTask, taskType: val as typeof newTask.taskType })
+                          onChange={(e) =>
+                            setNewTask({
+                              ...newTask,
+                              taskType: e.target.value as typeof newTask.taskType,
+                            })
                           }
+                          className="h-8 text-xs"
                         >
-                          <SelectTrigger className="h-9 text-xs">
-                            <SelectValue placeholder="Select type" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="Follow-up">Follow-up</SelectItem>
-                            <SelectItem value="Negotiation">Negotiation</SelectItem>
-                            <SelectItem value="Quotation">Quotation</SelectItem>
-                            <SelectItem value="Site Visit">Site Visit</SelectItem>
-                            <SelectItem value="Design">Design</SelectItem>
-                          </SelectContent>
+                          <option value="Follow-up">Follow-up</option>
+                          <option value="Negotiation">Negotiation</option>
+                          <option value="Quotation">Quotation</option>
+                          <option value="Site Visit">Site Visit</option>
+                          <option value="Design">Design</option>
                         </Select>
-                      </div>
-                      <div className="space-y-2">
-                        <Label>Deadline</Label>
+                      </Field>
+                      <Field label="Deadline">
                         <Input
                           type="date"
-                          className="h-9 text-xs"
+                          className="text-xs"
                           value={newTask.dueDate}
                           onChange={(e) => setNewTask({ ...newTask, dueDate: e.target.value })}
                         />
-                      </div>
+                      </Field>
                     </div>
                     <Input
                       placeholder="Objective..."
                       value={newTask.title}
                       onChange={(e) => setNewTask({ ...newTask, title: e.target.value })}
                     />
-                    <Button className="w-full" size="sm" onClick={addTask} disabled={isUpdating}>
-                      {isUpdating ? <Loader2 className="size-4 animate-spin" /> : "Add Action"}
+                    <Button
+                      variant="primary"
+                      className="w-full"
+                      size="sm"
+                      onClick={addTask}
+                      loading={isUpdating}
+                    >
+                      {isUpdating ? <Loader2 className="h-4 w-4 animate-spin" /> : "Add Action"}
                     </Button>
                   </div>
                 )}
-                <div className="divide-y divide-[#2A2D3E]">
+                <div className="divide-y divide-black/8">
                   {tasks.map((task) => (
                     <div
                       key={task.id}
                       className={cn(
-                        "group flex items-center justify-between p-4 transition-all border-l-2",
+                        "group flex items-center justify-between border-l-2 p-4 transition-all",
                         task.status === "done"
-                          ? "border-emerald-500/30"
-                          : "border-transparent hover:border-[#2A2D3E]"
+                          ? "border-[#136835]/40"
+                          : "border-transparent hover:bg-[#fafafa]"
                       )}
                     >
-                      <div className="flex items-start gap-3 min-w-0 pr-3">
+                      <div className="flex min-w-0 items-start gap-3 pr-3">
                         <button
+                          type="button"
                           onClick={() => toggleTaskStatus(task)}
                           className={cn(
-                            "w-5 h-5 mt-0.5 rounded-lg border-2 flex items-center justify-center shrink-0 transition-all",
+                            "mt-0.5 flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-lg border-2 transition-all",
                             task.status === "done"
-                              ? "bg-emerald-500 border-emerald-500 text-white"
-                              : "border-[#2A2D3E] hover:border-[#5C6080]"
+                              ? "border-[#136835] bg-[#136835] text-white"
+                              : "border-black/20 hover:border-[#101010]"
                           )}
                         >
-                          {task.status === "done" && <Check className="size-3" />}
+                          {task.status === "done" && <Check className="h-3 w-3" />}
                         </button>
-                        <div className="flex flex-col min-w-0">
+                        <div className="flex min-w-0 flex-col">
                           <span
                             className={cn(
-                              "text-sm font-bold truncate tracking-tight transition-all",
+                              "truncate text-sm font-semibold tracking-tight transition-all",
                               task.status === "done"
-                                ? "text-[#5C6080] line-through"
-                                : "text-[#F0F2FA]"
+                                ? "text-[#8a8a8a] line-through"
+                                : "text-[#101010]"
                             )}
                           >
                             {task.title}
                           </span>
-                          <div className="flex items-center gap-2 mt-1 font-bold text-[9px] uppercase tracking-widest">
-                            <span className="text-[#9498B8]">{task.taskType}</span>
+                          <div className="mt-1 flex items-center gap-2 text-[11px] font-medium uppercase tracking-wider">
+                            <span className="text-[#616161]">{task.taskType}</span>
                             <span
                               className={cn(
                                 "flex items-center gap-1",
                                 new Date(task.dueDate) < new Date() && task.status !== "done"
-                                  ? "text-red-400"
-                                  : "text-[#5C6080]"
+                                  ? "text-[#b91c1c]"
+                                  : "text-[#616161]"
                               )}
                             >
-                              <Clock className="size-3" />
+                              <Clock className="h-3 w-3" />
                               {new Date(task.dueDate).toLocaleDateString()}
                             </span>
                           </div>
                         </div>
                       </div>
-                      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-                        <Button variant="ghost" size="sm" onClick={() => setActiveTaskDoc(task)}>
-                          <FileText className="size-4" />
+                      <div className="flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+                        <Button
+                          variant="subtle"
+                          size="sm"
+                          aria-label="Task documents"
+                          onClick={() => setActiveTaskDoc(task)}
+                        >
+                          <FileText className="h-3.5 w-3.5" />
                         </Button>
-                        <Button variant="ghost" size="sm" onClick={() => deleteTask(task.id)}>
-                          <Trash className="size-4" />
+                        <Button
+                          variant="danger-soft"
+                          size="sm"
+                          aria-label="Delete task"
+                          onClick={() => deleteTask(task.id)}
+                        >
+                          <Trash className="h-3.5 w-3.5" />
                         </Button>
                       </div>
                     </div>
                   ))}
                   {tasks.length === 0 && !showTaskForm && (
                     <div className="py-12 text-center">
-                      <ClipboardList className="size-8 text-[#2A2D3E] mx-auto mb-3" />
-                      <p className="text-[9px] font-black uppercase tracking-widest text-[#5C6080]">
+                      <ClipboardList className="mx-auto mb-3 h-8 w-8 text-[#8a8a8a]" />
+                      <p className="text-xs font-medium uppercase tracking-wider text-[#616161]">
                         No pending actions
                       </p>
                     </div>

@@ -5,19 +5,17 @@ import { useParams, useRouter } from "next/navigation";
 import { useSession } from "@/lib/auth/auth-client";
 import { Quotation, Project, Lead, SiteVisitDraft } from "@/types";
 import { ArrowLeft, Loader2, FileText } from "lucide-react";
-import { QuotationDetailSkeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { PDFDownloadLink, PDFViewer } from "@react-pdf/renderer";
 
-import { Button, PageLayout } from "@polaris-frame/ui";
 import {
+  Badge,
+  Button,
+  EmptyState,
+  PageLayout,
+  QuotationDetailSkeleton,
   Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { StatusBadge } from "@/components/dashboard/status-badge";
+} from "@polaris-frame/ui";
 import { QuotationDocument } from "@/components/quotation/quotation-document";
 
 export default function QuotationDetailPage() {
@@ -133,13 +131,15 @@ export default function QuotationDetailPage() {
         description="Quotation"
         actions={
           <Button variant="secondary" size="sm" onClick={() => router.push("/quotation")}>
-            <ArrowLeft className="size-4" /> Back
+            <ArrowLeft className="h-4 w-4" /> Back
           </Button>
         }
       >
-        <div className="flex items-center justify-center h-[40vh] text-[#9498B8] font-bold uppercase tracking-widest text-sm">
-          Estimation document not found.
-        </div>
+        <EmptyState
+          icon={<FileText className="h-6 w-6" />}
+          title="Estimation document not found"
+          description="This quotation may have been deleted or moved."
+        />
       </PageLayout>
     );
 
@@ -149,52 +149,50 @@ export default function QuotationDetailPage() {
   return (
     <PageLayout
       title={
-        <div className="flex items-center gap-3 flex-wrap">
-          <h1 className="text-3xl md:text-4xl font-black tracking-[-0.03em] leading-none text-[#F0F2FA]">
-            {clientName}
-          </h1>
-          <span className="text-[#3A3D52] font-black">·</span>
-          <span className="text-[#9498B8] text-2xl md:text-3xl">v{quotation.version}</span>
-          <StatusBadge
-            label={quotation.status.replace("_", " ")}
-            variant={
-              quotation.status === "approved"
-                ? "green"
-                : quotation.status === "rejected"
-                  ? "red"
-                  : quotation.status === "draft"
-                    ? "blue"
-                    : quotation.status === "on_hold"
-                      ? "yellow"
-                      : "zinc"
-            }
-          />
-        </div>
+        <span className="inline-flex flex-wrap items-center gap-2.5">
+          <span>{clientName}</span>
+          <Badge tone="neutral">v{quotation.version}</Badge>
+        </span>
       }
+      badge={{
+        label: quotation.status.replace("_", " "),
+        tone:
+          quotation.status === "approved"
+            ? "success"
+            : quotation.status === "rejected"
+              ? "critical"
+              : quotation.status === "draft"
+                ? "info"
+                : quotation.status === "on_hold"
+                  ? "warning"
+                  : "neutral",
+      }}
       description={`Recorded on ${new Date(quotation.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}`}
       actions={
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="secondary" size="sm" onClick={() => router.push("/quotation")}>
-            <ArrowLeft className="size-4" /> Back
+            <ArrowLeft className="h-4 w-4" /> Back
           </Button>
 
-          <div className="flex bg-[#1A1D2B] rounded-xl p-1 border border-[#2A2D3E]">
+          <div className="flex rounded-xl border border-black/10 bg-[#f7f7f7] p-1">
             <button
+              type="button"
               onClick={() => setViewType("CLIENT")}
-              className={`text-[10px] font-black uppercase tracking-widest h-7 px-4 rounded-lg transition-colors ${
+              className={`h-7 cursor-pointer rounded-lg px-3.5 text-xs font-medium transition-colors ${
                 viewType === "CLIENT"
-                  ? "bg-[#212436] text-[#F0F2FA]"
-                  : "text-[#9498B8] hover:text-[#F0F2FA]"
+                  ? "bg-white text-[#101010] shadow-xs"
+                  : "text-[#616161] hover:text-[#101010]"
               }`}
             >
               Client
             </button>
             <button
+              type="button"
               onClick={() => setViewType("VENDOR")}
-              className={`text-[10px] font-black uppercase tracking-widest h-7 px-4 rounded-lg transition-colors ${
+              className={`h-7 cursor-pointer rounded-lg px-3.5 text-xs font-medium transition-colors ${
                 viewType === "VENDOR"
-                  ? "bg-[#212436] text-[#F0F2FA]"
-                  : "text-[#9498B8] hover:text-[#F0F2FA]"
+                  ? "bg-white text-[#101010] shadow-xs"
+                  : "text-[#616161] hover:text-[#101010]"
               }`}
             >
               Vendor
@@ -218,10 +216,10 @@ export default function QuotationDetailPage() {
             {({ loading: pdfLoading }) => (
               <Button variant="secondary" size="sm" disabled={pdfLoading}>
                 {pdfLoading ? (
-                  <Loader2 className="size-4 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   <>
-                    <FileText className="size-4" />
+                    <FileText className="h-4 w-4" />
                     Download PDF
                   </>
                 )}
@@ -229,39 +227,25 @@ export default function QuotationDetailPage() {
             )}
           </PDFDownloadLink>
 
-          <Select disabled={isUpdating} value={quotation.status} onValueChange={handleStatusUpdate}>
-            <SelectTrigger className="w-[140px] bg-[#212436] border-[#363A52] text-[#F0F2FA] font-bold text-xs h-9 px-3 focus:ring-0 rounded-xl">
-              {isUpdating ? (
-                <Loader2 className="size-3.5 animate-spin" />
-              ) : (
-                <SelectValue placeholder="Update Status" />
-              )}
-            </SelectTrigger>
-            <SelectContent className="rounded-2xl border-[#2A2D3E] shadow-xl p-2">
-              <SelectItem value="draft" className="text-blue-400 font-bold">
-                Draft
-              </SelectItem>
-              <SelectItem value="sent" className="text-[#F0F2FA] font-bold">
-                Sent
-              </SelectItem>
-              <SelectItem value="approved" className="text-emerald-400 font-bold">
-                Approved
-              </SelectItem>
-              <SelectItem value="rejected" className="text-red-400 font-bold">
-                Rejected
-              </SelectItem>
-              <SelectItem value="on_hold" className="text-amber-400 font-bold">
-                On Hold
-              </SelectItem>
-              <SelectItem value="discarded" className="text-[#9498B8] font-bold">
-                Discard
-              </SelectItem>
-            </SelectContent>
-          </Select>
+          <div className="w-[140px]">
+            <Select
+              aria-label="Quotation status"
+              disabled={isUpdating}
+              value={quotation.status}
+              onChange={(e) => handleStatusUpdate(e.target.value)}
+            >
+              <option value="draft">Draft</option>
+              <option value="sent">Sent</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+              <option value="on_hold">On Hold</option>
+              <option value="discarded">Discard</option>
+            </Select>
+          </div>
         </div>
       }
     >
-      <div className="w-full h-[80vh] bg-[#0D0F1A] overflow-hidden border border-[#2A2D3E] rounded-2xl shadow-inner">
+      <div className="h-[80vh] w-full overflow-hidden rounded-2xl border border-black/8 bg-[#f7f7f7] shadow-inner">
         {isMounted && (
           <PDFViewer width="100%" height="100%" showToolbar={true} className="border-none">
             <QuotationDocument

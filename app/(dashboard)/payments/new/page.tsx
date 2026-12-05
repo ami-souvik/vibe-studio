@@ -2,22 +2,19 @@
 
 import { useSearchParams, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
-import { Button, PageLayout } from "@polaris-frame/ui";
 import {
+  Button,
   Card,
   CardContent,
   CardHeader,
   CardTitle,
+  Field,
   Input,
+  PageLayout,
   Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-  Label,
-} from "@/components/ui/core";
+} from "@polaris-frame/ui";
 import { Project } from "@/types";
-import { DollarSign, Loader2, ArrowLeft } from "lucide-react";
+import { DollarSign } from "lucide-react";
 import { toast } from "sonner";
 
 interface PaymentMilestone {
@@ -109,70 +106,57 @@ export default function NewPaymentPage() {
     <PageLayout
       title={paymentId ? "Edit Payment" : "Record Payment"}
       description="Log a payment milestone against a project."
+      backLabel="Payments"
+      onBack={() => router.back()}
       actions={
         <div className="flex gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            className="rounded-full px-4"
-            onClick={() => router.back()}
-          >
-            <ArrowLeft className="w-4 h-4 mr-1.5" /> Cancel
+          <Button variant="secondary" size="sm" onClick={() => router.back()}>
+            Cancel
           </Button>
-          <Button size="sm" onClick={savePayment} disabled={loading} className="rounded-full px-6">
-            {loading ? (
-              <Loader2 className="w-4 h-4 animate-spin mr-2" />
-            ) : (
-              <DollarSign className="size-4" />
-            )}
+          <Button type="submit" form="new-payment-form" size="sm" loading={loading}>
+            <DollarSign className="h-4 w-4" />
             {paymentId ? "Update" : "Record Payment"}
           </Button>
         </div>
       }
     >
-      <form onSubmit={savePayment} className="max-w-2xl space-y-6">
-        <Card>
+      <form id="new-payment-form" onSubmit={savePayment} className="max-w-2xl space-y-6">
+        <Card padded={false}>
           <CardHeader>
             <CardTitle>Payment Details</CardTitle>
           </CardHeader>
           <CardContent className="space-y-5">
             {/* Project */}
-            <div className="space-y-2">
-              <Label>Project *</Label>
+            <Field label="Project" htmlFor="payment-project" required>
               <Select
-                value={selectedProjectId || "_none"}
-                onValueChange={(v) => setSelectedProjectId(v === "_none" ? "" : v)}
+                id="payment-project"
+                value={selectedProjectId}
+                onChange={(e) => setSelectedProjectId(e.target.value)}
               >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select project..." />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="_none">— Select project —</SelectItem>
-                  {projects.map((p) => (
-                    <SelectItem key={p.id} value={p.id}>
-                      {p.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
+                <option value="">— Select project —</option>
+                {projects.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
               </Select>
-            </div>
+            </Field>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {/* Milestone */}
-              <div className="space-y-2">
-                <Label>Milestone *</Label>
-                <Select value={milestone} onValueChange={setMilestone}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select milestone..." />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {milestones.map((m) => (
-                      <SelectItem key={m.label} value={m.label}>
-                        {m.label} ({m.percentage}%)
-                      </SelectItem>
-                    ))}
-                    <SelectItem value="__custom__">Custom…</SelectItem>
-                  </SelectContent>
+              <Field label="Milestone" htmlFor="payment-milestone" required>
+                <Select
+                  id="payment-milestone"
+                  value={milestone}
+                  onChange={(e) => setMilestone(e.target.value)}
+                >
+                  <option value="">Select milestone...</option>
+                  {milestones.map((m) => (
+                    <option key={m.label} value={m.label}>
+                      {m.label} ({m.percentage}%)
+                    </option>
+                  ))}
+                  <option value="__custom__">Custom…</option>
                 </Select>
                 {milestone === "__custom__" && (
                   <Input
@@ -182,50 +166,44 @@ export default function NewPaymentPage() {
                     className="mt-2"
                   />
                 )}
-              </div>
+              </Field>
 
               {/* Status */}
-              <div className="space-y-2">
-                <Label>Status *</Label>
-                <Select value={status} onValueChange={setStatus}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="pending">Pending</SelectItem>
-                    <SelectItem value="paid">Paid</SelectItem>
-                  </SelectContent>
+              <Field label="Status" htmlFor="payment-status" required>
+                <Select
+                  id="payment-status"
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value)}
+                >
+                  <option value="pending">Pending</option>
+                  <option value="paid">Paid</option>
                 </Select>
-              </div>
+              </Field>
             </div>
 
             {/* Amount */}
-            <div className="space-y-2">
-              <Label>Amount (₹) *</Label>
-              <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#5C6080] font-bold text-sm">
-                  ₹
-                </span>
-                <Input
-                  type="number"
-                  min={0}
-                  value={amount || ""}
-                  onChange={(e) => setAmount(Number(e.target.value))}
-                  className="pl-7 font-bold text-base"
-                  placeholder="0"
-                />
-              </div>
-            </div>
+            <Field label="Amount (₹)" htmlFor="payment-amount" required>
+              <Input
+                id="payment-amount"
+                prefix="₹"
+                type="number"
+                min={0}
+                value={amount || ""}
+                onChange={(e) => setAmount(Number(e.target.value))}
+                className="font-semibold"
+                placeholder="0"
+              />
+            </Field>
 
             {/* Notes */}
-            <div className="space-y-2">
-              <Label>Notes</Label>
+            <Field label="Notes" htmlFor="payment-notes">
               <Input
+                id="payment-notes"
                 placeholder="e.g. Cheque no. 123456 / NEFT ref..."
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
               />
-            </div>
+            </Field>
           </CardContent>
         </Card>
       </form>

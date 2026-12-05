@@ -1,24 +1,18 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Button } from "@polaris-frame/ui";
 import {
-  Input,
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-  Label,
-} from "@/components/ui/core";
-import {
+  Button,
   Dialog,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
   DialogDescription,
   DialogFooter,
-} from "@/components/ui/dialog";
+  DialogHeader,
+  DialogTitle,
+  Field,
+  Input,
+  Select,
+} from "@polaris-frame/ui";
 import { Loader2, DollarSign } from "lucide-react";
 import { toast } from "sonner";
 import { Payment, Project } from "@/types";
@@ -56,7 +50,6 @@ export function PaymentDialog({
   const [status, setStatus] = useState<"paid" | "pending">("paid");
   const [notes, setNotes] = useState("");
 
-  // Load projects + org milestones once
   useEffect(() => {
     Promise.all([
       fetch("/api/projects").then((r) => r.json()),
@@ -68,7 +61,6 @@ export function PaymentDialog({
     });
   }, []);
 
-  // Reset form whenever dialog opens/payment changes
   useEffect(() => {
     if (!open) return;
     if (payment) {
@@ -131,144 +123,91 @@ export function PaymentDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg bg-background border border-[#2A2D3E] shadow-2xl rounded-none p-0 overflow-hidden">
-        {/* Header */}
-        <DialogHeader className="px-6 py-5 bg-[#1A1D2B] border-b border-[#2A2D3E] border-l-[3px] border-l-[#F05722]">
-          <DialogTitle className="text-xl font-black tracking-[-0.02em] text-[#F0F2FA]">
-            {isEdit ? "Edit Payment" : "Record Payment"}
-          </DialogTitle>
-          <DialogDescription className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#5C6080] mt-1">
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{isEdit ? "Edit Payment" : "Record Payment"}</DialogTitle>
+          <DialogDescription>
             {isEdit
               ? "Update the milestone payment record."
               : "Log a payment milestone against a project."}
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="px-6 py-5 space-y-5">
-          {/* Project */}
-          <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-              Project *
-            </Label>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <Field label="Project" required>
             <Select
-              value={selectedProjectId || "_none"}
-              onValueChange={(v) => setSelectedProjectId(v === "_none" ? "" : v)}
+              value={selectedProjectId}
+              onChange={(e) => setSelectedProjectId(e.target.value)}
             >
-              <SelectTrigger className="h-11 border-[#363A52] bg-[#212436]/30 text-sm font-bold">
-                <SelectValue placeholder="Select project…" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="_none">— Select project —</SelectItem>
-                {projects.map((p) => (
-                  <SelectItem key={p.id} value={p.id}>
-                    {p.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
+              <option value="">— Select project —</option>
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
             </Select>
-          </div>
+          </Field>
 
-          <div className="grid grid-cols-2 gap-4">
-            {/* Milestone */}
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-                Milestone *
-              </Label>
-              <Select value={milestone} onValueChange={setMilestone}>
-                <SelectTrigger className="h-11 border-[#363A52] bg-[#212436]/30 text-xs font-bold uppercase tracking-wide">
-                  <SelectValue placeholder="Select milestone…" />
-                </SelectTrigger>
-                <SelectContent>
-                  {milestones.map((m) => (
-                    <SelectItem key={m.label} value={m.label}>
-                      {m.label} ({m.percentage}%)
-                    </SelectItem>
-                  ))}
-                  <SelectItem value="__custom__">Custom…</SelectItem>
-                </SelectContent>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field label="Milestone" required>
+              <Select value={milestone} onChange={(e) => setMilestone(e.target.value)}>
+                {milestones.map((m) => (
+                  <option key={m.label} value={m.label}>
+                    {m.label} ({m.percentage}%)
+                  </option>
+                ))}
+                <option value="__custom__">Custom…</option>
               </Select>
               {milestone === "__custom__" && (
                 <Input
                   placeholder="e.g. Mid-execution top-up"
                   value={customMilestone}
                   onChange={(e) => setCustomMilestone(e.target.value)}
-                  className="mt-2 h-10 border-[#363A52] bg-[#212436]/30"
+                  className="mt-2"
                 />
               )}
-            </div>
+            </Field>
 
-            {/* Status */}
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-                Status *
-              </Label>
-              <Select value={status} onValueChange={(v) => setStatus(v as "paid" | "pending")}>
-                <SelectTrigger className="h-11 border-[#363A52] bg-[#212436]/30 text-xs font-bold uppercase tracking-wide">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="paid">Paid</SelectItem>
-                  <SelectItem value="pending">Pending</SelectItem>
-                </SelectContent>
+            <Field label="Status" required>
+              <Select
+                value={status}
+                onChange={(e) => setStatus(e.target.value as "paid" | "pending")}
+              >
+                <option value="paid">Paid</option>
+                <option value="pending">Pending</option>
               </Select>
-            </div>
+            </Field>
           </div>
 
-          {/* Amount */}
-          <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-              Amount (₹) *
-            </Label>
-            <div className="relative">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#5C6080] font-black text-sm select-none">
-                ₹
-              </span>
-              <Input
-                type="number"
-                min={0}
-                value={amount}
-                onChange={(e) => setAmount(e.target.value === "" ? "" : Number(e.target.value))}
-                className="pl-8 h-12 font-black text-lg tracking-tight border-[#363A52] bg-[#212436]/30"
-                placeholder="0"
-              />
-            </div>
-          </div>
+          <Field label="Amount (₹)" required>
+            <Input
+              prefix="₹"
+              type="number"
+              min={0}
+              value={amount}
+              onChange={(e) => setAmount(e.target.value === "" ? "" : Number(e.target.value))}
+              placeholder="0"
+            />
+          </Field>
 
-          {/* Notes */}
-          <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-              Notes{" "}
-              <span className="text-[#5C6080] italic normal-case font-normal tracking-normal">
-                (optional)
-              </span>
-            </Label>
+          <Field label="Notes (optional)">
             <Input
               placeholder="e.g. Cheque no. 123456 / NEFT ref…"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="h-10 border-[#363A52] bg-[#212436]/30"
             />
-          </div>
+          </Field>
 
-          <DialogFooter className="pt-5 border-t border-[#2A2D3E] flex items-center justify-end gap-3">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => onOpenChange(false)}
-              className="text-[#9498B8]"
-            >
+          <DialogFooter className="border-t border-black/8 pt-4">
+            <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button
-              type="submit"
-              disabled={loading}
-              className="bg-[#F05722] text-white font-black uppercase tracking-[0.12em] min-w-[160px]"
-            >
+            <Button type="submit" variant="primary" disabled={loading}>
               {loading ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
                 <>
-                  <DollarSign className="w-4 h-4" />
+                  <DollarSign className="h-4 w-4" />
                   {isEdit ? "Update Payment" : "Record Payment"}
                 </>
               )}

@@ -1,7 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Badge, Button, Card, Field, Input, PageHeader, Textarea } from "@polaris-frame/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  Field,
+  Input,
+  PageHeader,
+  PageSkeleton,
+  Textarea,
+} from "@polaris-frame/ui";
 import {
   Building2,
   FileText,
@@ -15,7 +24,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAccent } from "@/components/accent-provider";
-import { PageSkeleton } from "@/components/ui/skeleton";
 
 interface PaymentMilestone {
   label: string;

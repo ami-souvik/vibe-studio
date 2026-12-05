@@ -1,26 +1,27 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button, PageLayout } from "@polaris-frame/ui";
 import {
+  Button,
+  EmptyState,
+  Input,
+  MobileCard,
+  PageLayout,
+  ResponsiveView,
+  Skeleton,
+  StatusBadge,
   Table,
   TableBody,
+  TableCard,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@polaris-frame/ui";
 import { Payment, Project } from "@/types";
 import { Plus, Search, Landmark, Trash, Edit2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { Input } from "@/components/ui/core";
 import { toast } from "sonner";
-
-import { StatusBadge } from "@/components/dashboard/status-badge";
-import { MobileCard } from "@/components/dashboard/mobile-card";
-import { ResponsiveView } from "@/components/dashboard/responsive-view";
-import { EmptyTable } from "@/components/layout/empty-table";
-import { Skeleton } from "@/components/ui/skeleton";
 import { PaymentDialog } from "@/components/payments/payment-dialog";
 
 export default function PaymentsPage() {
@@ -124,12 +125,11 @@ export default function PaymentsPage() {
           </Button>
         }
       >
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-5">
-          <div className="relative col-span-1 md:col-span-2">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#5C6080]" />
+        <div className="mb-5 grid grid-cols-1 gap-3 md:grid-cols-4">
+          <div className="col-span-1 md:col-span-2">
             <Input
+              prefix={<Search className="h-4 w-4" />}
               placeholder="Search by project or ID..."
-              className="pl-10"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -137,103 +137,124 @@ export default function PaymentsPage() {
         </div>
 
         {loading ? (
-          <div className="space-y-2 mt-2">
+          <div className="mt-2 space-y-2">
             {Array.from({ length: 7 }).map((_, i) => (
               <Skeleton key={i} className="h-14 w-full rounded-xl" />
             ))}
           </div>
         ) : filteredPayments.length === 0 ? (
-          <EmptyTable label="Payments" onAction={openNew} />
+          <EmptyState
+            icon={<Landmark className="h-6 w-6" />}
+            title="No payments recorded"
+            description="Record a milestone payment to track your project ledger."
+            action={
+              <Button onClick={openNew}>
+                <Plus className="h-4 w-4" />
+                Record Payment
+              </Button>
+            }
+          />
         ) : (
           <ResponsiveView
             desktop={
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="py-4 px-6">Project Archive</TableHead>
-                    <TableHead className="text-center">Milestone</TableHead>
-                    <TableHead className="text-right px-6">Amount (INR)</TableHead>
-                    <TableHead className="text-center">Status</TableHead>
-                    <TableHead className="px-6">Recorded</TableHead>
-                    <TableHead className="text-right pr-6">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredPayments
-                    .sort(
-                      (a, b) =>
-                        new Date(b.recordedAt || 0).getTime() -
-                        new Date(a.recordedAt || 0).getTime()
-                    )
-                    .map((p) => (
-                      <TableRow
-                        key={p.id}
-                        className="group hover:bg-[#212436]/50 transition-colors cursor-pointer"
-                        onClick={() => router.push(`/projects/${p.projectId}`)}
-                      >
-                        <TableCell className="px-6 py-5">
-                          <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 bg-[#212436] flex items-center justify-center shrink-0 border border-[#2A2D3E] text-[#9498B8]">
-                              <Landmark className="w-4 h-4" />
-                            </div>
-                            <div>
-                              <div className="font-bold text-[#F0F2FA] leading-tight">
-                                {projects[p.projectId] || "Unknown Client"}
+              <TableCard>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="px-6 py-3.5">Project Archive</TableHead>
+                      <TableHead align="center">Milestone</TableHead>
+                      <TableHead align="right" className="px-6">
+                        Amount (INR)
+                      </TableHead>
+                      <TableHead align="center">Status</TableHead>
+                      <TableHead className="px-6">Recorded</TableHead>
+                      <TableHead align="right" className="pr-6">
+                        Actions
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredPayments
+                      .sort(
+                        (a, b) =>
+                          new Date(b.recordedAt || 0).getTime() -
+                          new Date(a.recordedAt || 0).getTime()
+                      )
+                      .map((p) => (
+                        <TableRow
+                          key={p.id}
+                          clickable
+                          className="group"
+                          onClick={() => router.push(`/projects/${p.projectId}`)}
+                        >
+                          <TableCell className="px-6 py-4">
+                            <div className="flex items-center gap-3">
+                              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-black/8 bg-[#f2f2f2] text-[#616161]">
+                                <Landmark className="h-4 w-4" />
                               </div>
-                              <div className="text-[10px] text-[#9498B8] font-mono mt-0.5">
-                                {p.id.slice(0, 12).toUpperCase()}
+                              <div>
+                                <div className="font-semibold leading-tight text-[#101010]">
+                                  {projects[p.projectId] || "Unknown Client"}
+                                </div>
+                                <div className="mt-0.5 font-mono text-[11px] text-[#616161]">
+                                  {p.id.slice(0, 12).toUpperCase()}
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        </TableCell>
-                        <TableCell className="text-center">
-                          <StatusBadge
-                            label={p.milestone}
-                            variant="zinc"
-                            className="bg-[#212436] border-none"
-                          />
-                        </TableCell>
-                        <TableCell className="font-bold text-[#F0F2FA] tabular-nums text-right px-6">
-                          ₹{p.amount.toLocaleString()}
-                        </TableCell>
-                        <TableCell className="text-center">
-                          <StatusBadge label={p.status} variant="green" />
-                        </TableCell>
-                        <TableCell className="px-6 text-[10px] text-[#9498B8] font-bold uppercase tracking-widest">
-                          {p.recordedAt ? new Date(p.recordedAt).toLocaleDateString() : "--"}
-                        </TableCell>
-                        <TableCell className="text-right pr-6">
-                          <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-all">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="text-[#5C6080] hover:text-[#F0F2FA]"
-                              onClick={(e) => openEdit(p, e)}
-                            >
-                              <Edit2 className="w-4 h-4" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="text-[#5C6080] hover:text-red-600 hover:bg-red-50"
-                              onClick={(e) => handleDelete(p.id, e)}
-                            >
-                              <Trash className="w-4 h-4" />
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                </TableBody>
-              </Table>
+                          </TableCell>
+                          <TableCell align="center">
+                            <StatusBadge label={p.milestone} variant="zinc" dot={false} />
+                          </TableCell>
+                          <TableCell numeric align="right" className="px-6 font-semibold">
+                            ₹{p.amount.toLocaleString()}
+                          </TableCell>
+                          <TableCell align="center">
+                            <StatusBadge
+                              label={p.status}
+                              variant={p.status === "paid" ? "green" : "yellow"}
+                            />
+                          </TableCell>
+                          <TableCell muted className="px-6 text-xs">
+                            {p.recordedAt ? new Date(p.recordedAt).toLocaleDateString() : "--"}
+                          </TableCell>
+                          <TableCell align="right" className="pr-6">
+                            <div className="flex justify-end gap-1.5 opacity-0 transition-opacity group-hover:opacity-100">
+                              <Button
+                                variant="subtle"
+                                size="sm"
+                                aria-label="Edit payment"
+                                onClick={(e) => openEdit(p, e)}
+                              >
+                                <Edit2 className="h-3.5 w-3.5" />
+                              </Button>
+                              <Button
+                                variant="danger-soft"
+                                size="sm"
+                                aria-label="Delete payment"
+                                onClick={(e) => handleDelete(p.id, e)}
+                              >
+                                <Trash className="h-3.5 w-3.5" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                  </TableBody>
+                </Table>
+              </TableCard>
             }
             mobile={filteredPayments.map((p) => (
               <MobileCard
                 key={p.id}
                 title={projects[p.projectId] || "Unknown Client"}
                 subtitle={p.milestone}
-                headerIcon={<Landmark className="h-5 w-5 text-[#9498B8]" />}
-                status={<StatusBadge label={p.status} variant="green" />}
+                headerIcon={<Landmark className="h-5 w-5 text-[#616161]" />}
+                status={
+                  <StatusBadge
+                    label={p.status}
+                    variant={p.status === "paid" ? "green" : "yellow"}
+                  />
+                }
                 details={[
                   { label: "Amount", value: `₹${p.amount.toLocaleString()}` },
                   {
@@ -244,20 +265,20 @@ export default function PaymentsPage() {
                 actions={
                   <div className="flex gap-2">
                     <Button
-                      variant="ghost"
+                      variant="subtle"
                       size="sm"
-                      className="text-[#5C6080]"
+                      aria-label="Edit payment"
                       onClick={(e) => openEdit(p, e)}
                     >
-                      <Edit2 className="w-4 h-4" />
+                      <Edit2 className="h-3.5 w-3.5" />
                     </Button>
                     <Button
-                      variant="ghost"
+                      variant="danger-soft"
                       size="sm"
-                      className="text-[#5C6080]"
+                      aria-label="Delete payment"
                       onClick={(e) => handleDelete(p.id, e)}
                     >
-                      <Trash className="w-4 h-4" />
+                      <Trash className="h-3.5 w-3.5" />
                     </Button>
                   </div>
                 }

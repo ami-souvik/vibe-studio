@@ -2,15 +2,17 @@
 
 import { useState, useRef } from "react";
 import {
+  Button,
   Dialog,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
   DialogDescription,
   DialogFooter,
-} from "@/components/ui/dialog";
-import { Button } from "@polaris-frame/ui";
-import { Input } from "@/components/ui/core";
+  DialogHeader,
+  DialogTitle,
+  Field,
+  Input,
+  TableTab,
+} from "@polaris-frame/ui";
 import { cn } from "@/lib/utils";
 import {
   parseFile,
@@ -148,79 +150,61 @@ export function ImportDialog({
         onOpenChange(v);
       }}
     >
-      <DialogContent className="max-w-xl bg-background border border-[#2A2D3E] rounded-none p-0 overflow-hidden">
-        {/* Header */}
-        <DialogHeader className="px-6 py-5 bg-[#1A1D2B] border-b border-[#2A2D3E] border-l-[3px] border-l-[#F05722]">
-          <DialogTitle className="text-xl font-black tracking-[-0.02em] text-[#F0F2FA]">
-            {dialogTitle}
-          </DialogTitle>
-          <DialogDescription className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#5C6080] mt-1">
+      <DialogContent className="max-w-xl">
+        <DialogHeader>
+          <DialogTitle>{dialogTitle}</DialogTitle>
+          <DialogDescription>
             Upload a CSV / XLSX file or sync from Google Sheets.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="px-6 py-5 space-y-5">
-          {/* Tabs */}
-          <div className="flex border-b border-[#2A2D3E]">
+        <div className="space-y-4">
+          <div className="flex gap-1.5 border-b border-black/8 pb-2.5">
             {(["file", "sheets"] as Tab[]).map((t) => (
-              <button
+              <TableTab
                 key={t}
+                active={tab === t}
                 onClick={() => {
                   setTab(t);
                   reset();
                 }}
-                className={cn(
-                  "flex items-center gap-2 px-5 py-2.5 text-[11px] font-black uppercase tracking-[0.15em] border-b-2 transition-colors",
-                  tab === t
-                    ? "border-[#F05722] text-[#F0F2FA]"
-                    : "border-transparent text-[#5C6080] hover:text-[#9498B8]"
-                )}
+                className="inline-flex items-center gap-1.5"
               >
                 {t === "file" ? (
-                  <FileSpreadsheet className="w-3.5 h-3.5" />
+                  <FileSpreadsheet className="h-3.5 w-3.5" />
                 ) : (
-                  <Link2 className="w-3.5 h-3.5" />
+                  <Link2 className="h-3.5 w-3.5" />
                 )}
                 {t === "file" ? "Upload File" : "Google Sheets"}
-              </button>
+              </TableTab>
             ))}
           </div>
 
-          {/* File upload tab */}
           {tab === "file" && (
             <div className="space-y-4">
-              {/* Download sample */}
-              <div className="flex items-center justify-between p-3 bg-[#1A1D2B] border border-[#2A2D3E] rounded-xl">
+              <div className="flex items-center justify-between rounded-xl border border-black/8 bg-[#f7f7f7] p-3">
                 <div>
-                  <p className="text-sm font-black text-[#F0F2FA]">Download Sample Template</p>
-                  <p className="text-sm text-[#5C6080] mt-0.5">
+                  <p className="m-0 text-[13px] font-semibold text-[#101010]">
+                    Download Sample Template
+                  </p>
+                  <p className="m-0 mt-0.5 text-xs text-[#616161]">
                     Pre-filled with examples + Field Guide sheet
                   </p>
                 </div>
-                <div className="flex gap-2">
-                  <button
-                    onClick={handleDownloadCSV}
-                    className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-[#9498B8] hover:text-[#F0F2FA] transition-colors"
-                  >
-                    <Download className="w-3 h-3" /> CSV
-                  </button>
-                  <span className="text-[#363A52]">·</span>
-                  <button
-                    onClick={handleDownloadXLSX}
-                    className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-[#F05722] hover:opacity-70 transition-opacity"
-                  >
-                    <Download className="w-3 h-3" /> XLSX
-                  </button>
+                <div className="flex items-center gap-2">
+                  <Button variant="secondary" size="sm" onClick={handleDownloadCSV}>
+                    <Download className="h-3 w-3" /> CSV
+                  </Button>
+                  <Button variant="secondary" size="sm" onClick={handleDownloadXLSX}>
+                    <Download className="h-3 w-3" /> XLSX
+                  </Button>
                 </div>
               </div>
 
-              {/* Drop zone */}
               <label
                 className={cn(
-                  "flex flex-col items-center justify-center gap-3 p-8 border-2 border-dashed rounded-xl cursor-pointer transition-all",
-                  loading
-                    ? "border-[#363A52] opacity-60 pointer-events-none"
-                    : "border-[#363A52] hover:border-[#F05722]/50 hover:bg-[#F05722]/5"
+                  "flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-black/15 bg-[#fafafa] p-8 transition-colors hover:bg-[#f2f2f2]",
+                  loading && "pointer-events-none opacity-60"
                 )}
               >
                 <input
@@ -232,112 +216,101 @@ export function ImportDialog({
                   disabled={loading}
                 />
                 {loading ? (
-                  <Loader2 className="w-8 h-8 text-[#F05722] animate-spin" />
+                  <Loader2 className="h-7 w-7 animate-spin text-[#101010]" />
                 ) : (
-                  <Upload className="w-8 h-8 text-[#5C6080]" />
+                  <Upload className="h-7 w-7 text-[#616161]" />
                 )}
                 <div className="text-center">
-                  <p className="text-sm font-black text-[#F0F2FA]">
+                  <p className="m-0 text-[13px] font-semibold text-[#101010]">
                     {loading ? "Parsing file…" : "Click to upload or drag & drop"}
                   </p>
-                  <p className="text-[10px] text-[#5C6080] mt-1">CSV or XLSX · Max 5 MB</p>
+                  <p className="m-0 mt-1 text-xs text-[#616161]">CSV or XLSX · Max 5 MB</p>
                 </div>
               </label>
             </div>
           )}
 
-          {/* Google Sheets tab */}
           {tab === "sheets" && (
             <div className="space-y-4">
-              <div className="p-4 bg-[#1A1D2B] border border-[#2A2D3E] rounded-xl space-y-2">
-                <p className="text-sm font-black uppercase tracking-widest text-[#9498B8]">
+              <div className="space-y-2 rounded-xl border border-black/8 bg-[#f7f7f7] p-4">
+                <p className="m-0 text-xs font-semibold uppercase tracking-wider text-[#616161]">
                   Before syncing
                 </p>
-                <ol className="text-sm text-[#9498B8] space-y-1 list-decimal list-inside leading-relaxed">
+                <ol className="m-0 list-inside list-decimal space-y-1 text-xs leading-relaxed text-[#616161]">
                   <li>
-                    Open your Google Sheet → <strong className="text-[#F0F2FA]">Share</strong> → set
+                    Open your Google Sheet → <strong className="text-[#101010]">Share</strong> → set
                     to{" "}
-                    <strong className="text-[#F0F2FA]">
+                    <strong className="text-[#101010]">
                       &quot;Anyone with the link can view&quot;
                     </strong>
                   </li>
                   <li>
                     Make sure your sheet uses the same column headers as the{" "}
                     <button
+                      type="button"
                       onClick={handleDownloadCSV}
-                      className="text-[#F05722] font-bold hover:opacity-70 underline"
+                      className="cursor-pointer border-0 bg-transparent p-0 font-semibold text-[#005bd3] underline"
                     >
                       sample template
                     </button>
                   </li>
                   <li>
                     To import a specific tab, click on that tab in your browser first so the URL
-                    updates with <strong className="text-[#F0F2FA]">#gid=...</strong> at the end.
+                    updates with <strong className="text-[#101010]">#gid=...</strong> at the end.
                   </li>
                   <li>Paste the sheet URL below and click Sync</li>
                 </ol>
               </div>
 
-              <div className="space-y-2">
-                <p className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-                  Google Sheets URL
-                </p>
+              <Field label="Google Sheets URL">
                 <div className="flex gap-2">
                   <Input
                     value={sheetUrl}
                     onChange={(e) => setSheetUrl(e.target.value)}
                     placeholder="https://docs.google.com/spreadsheets/d/…"
-                    className="flex-1 h-11 border-[#363A52] bg-[#212436]/30 focus:border-[#F05722] font-mono text-xs"
+                    className="flex-1 font-mono text-xs"
                     disabled={loading}
                   />
-                  <button
+                  <Button
+                    variant="primary"
                     onClick={handleSheetSync}
                     disabled={!sheetUrl.trim() || loading}
-                    className={cn(
-                      "flex items-center gap-2 px-4 h-11 text-[11px] font-black uppercase tracking-widest transition-all rounded",
-                      sheetUrl.trim() && !loading
-                        ? "bg-[#F05722] text-white hover:bg-[#d94e1e]"
-                        : "bg-[#1A1D2B] text-[#5C6080] border border-[#2A2D3E] cursor-not-allowed"
-                    )}
                   >
                     {loading ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     ) : (
-                      <RefreshCw className="w-3.5 h-3.5" />
+                      <RefreshCw className="h-3.5 w-3.5" />
                     )}
                     {loading ? "Syncing…" : "Sync"}
-                  </button>
+                  </Button>
                 </div>
-              </div>
+              </Field>
             </div>
           )}
 
-          {/* Parse result */}
           {result && (
             <div className="space-y-3">
-              {/* Summary */}
               {result.items.length > 0 && (
-                <div className="p-4 bg-green-500/5 border border-green-500/20 rounded-xl space-y-3">
+                <div className="space-y-2.5 rounded-xl border border-[#166534]/20 bg-[#dcfce7]/40 p-4">
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-green-400 shrink-0" />
-                    <p className="text-sm font-black text-[#F0F2FA]">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#166534]" />
+                    <p className="m-0 text-[13px] font-semibold text-[#101010]">
                       {result.items.length} items ready to import
                       {result.skipped > 0 && (
-                        <span className="text-[#5C6080] font-normal text-xs ml-2">
+                        <span className="ml-2 text-xs font-normal text-[#616161]">
                           ({result.skipped} rows skipped)
                         </span>
                       )}
                     </p>
                   </div>
-                  {/* Category breakdown (Prices only) */}
                   {importType === "prices" && (
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-1.5">
                       {categoryCount.map(([cat, count]) => {
                         const label = WORK_CATEGORIES.find((c) => c.value === cat)?.label || cat;
                         return (
                           <span
                             key={cat}
-                            className="text-[9px] font-black uppercase tracking-widest px-2 py-1 bg-[#1A1D2B] border border-[#2A2D3E] text-[#9498B8] rounded"
+                            className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#303030] shadow-xs"
                           >
                             {label} · {count}
                           </span>
@@ -348,31 +321,31 @@ export function ImportDialog({
                 </div>
               )}
 
-              {/* Errors */}
               {result.errors.length > 0 && (
-                <div className="border border-yellow-500/20 rounded-xl overflow-hidden">
+                <div className="overflow-hidden rounded-xl border border-[#92400e]/25 bg-[#fef3c7]/50">
                   <button
+                    type="button"
                     onClick={() => setShowErrors((v) => !v)}
-                    className="w-full flex items-center justify-between px-4 py-3 bg-yellow-500/5 hover:bg-yellow-500/10 transition-colors"
+                    className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent px-4 py-3 text-left"
                   >
                     <div className="flex items-center gap-2">
-                      <AlertTriangle className="w-4 h-4 text-yellow-400 shrink-0" />
-                      <p className="text-xs font-black text-yellow-300">
+                      <AlertTriangle className="h-4 w-4 shrink-0 text-[#92400e]" />
+                      <p className="m-0 text-xs font-semibold text-[#92400e]">
                         {result.errors.length} row{result.errors.length > 1 ? "s" : ""} had issues —
                         skipped
                       </p>
                     </div>
                     {showErrors ? (
-                      <ChevronUp className="w-3.5 h-3.5 text-[#5C6080]" />
+                      <ChevronUp className="h-3.5 w-3.5 text-[#92400e]" />
                     ) : (
-                      <ChevronDown className="w-3.5 h-3.5 text-[#5C6080]" />
+                      <ChevronDown className="h-3.5 w-3.5 text-[#92400e]" />
                     )}
                   </button>
                   {showErrors && (
-                    <div className="px-4 pb-3 space-y-1 max-h-40 overflow-y-auto">
+                    <div className="max-h-40 space-y-1 overflow-y-auto px-4 pb-3">
                       {result.errors.map((e, i) => (
-                        <p key={i} className="text-[11px] text-[#9498B8]">
-                          <span className="text-yellow-400 font-bold">Row {e.row}:</span>{" "}
+                        <p key={i} className="m-0 text-xs text-[#616161]">
+                          <span className="font-semibold text-[#92400e]">Row {e.row}:</span>{" "}
                           {e.message}
                         </p>
                       ))}
@@ -382,38 +355,31 @@ export function ImportDialog({
               )}
 
               {result.items.length === 0 && result.errors.length > 0 && (
-                <p className="text-xs text-[#5C6080] text-center pt-2">
+                <p className="pt-2 text-center text-xs text-[#616161]">
                   No valid items were found. Fix the errors above and try again.
                 </p>
               )}
 
-              {/* Merge mode */}
               {result.items.length > 0 && (
                 <div className="space-y-2">
-                  <p className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-                    Import Mode
-                  </p>
+                  <p className="m-0 text-xs font-medium text-[#101010]">Import Mode</p>
                   <div className="grid grid-cols-2 gap-2">
                     {(["replace", "merge"] as MergeMode[]).map((mode) => (
                       <button
                         key={mode}
+                        type="button"
                         onClick={() => setMergeMode(mode)}
                         className={cn(
-                          "p-3 text-left border rounded-xl transition-all",
+                          "cursor-pointer rounded-xl border p-3 text-left transition-all",
                           mergeMode === mode
-                            ? "border-[#F05722] bg-[#F05722]/5"
-                            : "border-[#2A2D3E] bg-[#1A1D2B] hover:border-[#363A52]"
+                            ? "border-[#1a1a1a] bg-[#f7f7f7]"
+                            : "border-black/10 bg-white hover:bg-[#fafafa]"
                         )}
                       >
-                        <p
-                          className={cn(
-                            "text-xs font-black",
-                            mergeMode === mode ? "text-[#F05722]" : "text-[#F0F2FA]"
-                          )}
-                        >
+                        <p className="m-0 text-xs font-semibold text-[#101010]">
                           {mode === "replace" ? "Replace All" : "Merge"}
                         </p>
-                        <p className="text-[10px] text-[#5C6080] mt-0.5">
+                        <p className="m-0 mt-0.5 text-[11px] text-[#616161]">
                           {mode === "replace"
                             ? "Replaces your entire current list with the imported data"
                             : "Appends imported items to your existing list (may create duplicates)"}
@@ -427,23 +393,23 @@ export function ImportDialog({
           )}
         </div>
 
-        <DialogFooter className="px-6 py-4 border-t border-[#2A2D3E] flex items-center justify-end gap-3">
+        <DialogFooter className="border-t border-black/8 pt-4">
           <Button
-            variant="ghost"
+            type="button"
+            variant="secondary"
             onClick={() => {
               onOpenChange(false);
               reset();
             }}
-            className="text-[#9498B8]"
           >
             Cancel
           </Button>
           <Button
+            variant="primary"
             onClick={handleImport}
             disabled={!result || result.items.length === 0}
-            className="bg-[#F05722] text-white font-black uppercase tracking-[0.12em] min-w-[160px]"
           >
-            <Upload className="w-4 h-4" />
+            <Upload className="h-4 w-4" />
             {mergeMode === "replace" ? "Replace List" : "Merge Into List"} (
             {result?.items.length ?? 0})
           </Button>

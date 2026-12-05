@@ -4,9 +4,13 @@ import { useState } from "react";
 import {
   Button,
   Card,
+  EmptyState,
   Input,
+  MobileCard,
   PageHeader,
+  ResponsiveView,
   Select,
+  StatusBadge,
   Table,
   TableBody,
   TableCell,
@@ -15,14 +19,10 @@ import {
   TableRow,
 } from "@polaris-frame/ui";
 import { Lead } from "@/types";
-import { Plus, Phone, MessageCircle, Search, Edit2, User } from "lucide-react";
+import { Plus, Phone, MessageCircle, Search, Edit2, User, Ghost } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { LeadDialog } from "@/components/leads/lead-dialog";
-import { StatusBadge } from "@/components/dashboard/status-badge";
-import { MobileCard } from "@/components/dashboard/mobile-card";
-import { ResponsiveView } from "@/components/dashboard/responsive-view";
-import { EmptyTable } from "@/components/layout/empty-table";
 import { cn } from "@/lib/utils";
 
 interface LeadsClientProps {
@@ -130,7 +130,17 @@ export function LeadsClient({ initialLeads }: LeadsClientProps) {
       {fetching ? (
         <div className="py-16 text-center text-sm text-[#616161] animate-pulse">Filtering...</div>
       ) : leads.length === 0 ? (
-        <EmptyTable label="Leads" onAction={() => setIsCreateDialogOpen(true)} />
+        <EmptyState
+          icon={<Ghost className="h-6 w-6" />}
+          title="No leads yet"
+          description="Get started by creating your first entry."
+          action={
+            <Button variant="primary" onClick={() => setIsCreateDialogOpen(true)}>
+              <Plus className="h-3.5 w-3.5" />
+              New leads
+            </Button>
+          }
+        />
       ) : (
         <ResponsiveView
           desktop={

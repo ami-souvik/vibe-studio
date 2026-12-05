@@ -5,9 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { Loader2, Lock, User } from "lucide-react";
-import { Button } from "@polaris-frame/ui";
-import { Input } from "@/components/ui/core";
-import { Label } from "@/components/ui/label";
+import { Button, Field, Input } from "@polaris-frame/ui";
 import { signIn } from "@/lib/auth/auth-client";
 
 export default function LoginForm() {
@@ -45,53 +43,48 @@ export default function LoginForm() {
   };
 
   return (
-    <form className="space-y-4" onSubmit={handleSubmit}>
-      <div className="space-y-2">
-        <Label htmlFor="username">Username</Label>
-        <div className="relative">
-          <User className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input
-            id="username"
-            type="text"
-            placeholder="e.g. admin or ops_user"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            className="pl-9"
-            required
-            autoComplete="username"
-            disabled={isLoading}
-          />
-        </div>
-      </div>
+    <form className="flex flex-col gap-3.5" onSubmit={handleSubmit}>
+      <Field label="Username" htmlFor="username">
+        <Input
+          id="username"
+          type="text"
+          prefix={<User className="h-3.5 w-3.5" />}
+          placeholder="e.g. admin or ops_user"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          required
+          autoComplete="username"
+          disabled={isLoading}
+        />
+      </Field>
 
-      <div className="space-y-2">
+      <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between">
-          <Label htmlFor="password">Password</Label>
+          <label htmlFor="password" className="text-[13px] font-medium text-[#101010]">
+            Password
+          </label>
           <Link
             href="/forgot-password"
-            className="text-sm font-medium text-primary hover:underline"
+            className="text-xs font-medium text-[#005bd3] hover:underline"
           >
             Forgot password?
           </Link>
         </div>
-        <div className="relative">
-          <Lock className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input
-            id="password"
-            type="password"
-            placeholder="••••••••"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="pl-9"
-            required
-            autoComplete="current-password"
-            disabled={isLoading}
-          />
-        </div>
+        <Input
+          id="password"
+          type="password"
+          prefix={<Lock className="h-3.5 w-3.5" />}
+          placeholder="••••••••"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          autoComplete="current-password"
+          disabled={isLoading}
+        />
       </div>
 
-      <Button type="submit" className="w-full" disabled={isLoading}>
-        {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+      <Button type="submit" variant="primary" disabled={isLoading} className="mt-1 h-9 w-full">
+        {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
         {isLoading ? "Signing in..." : "Sign in"}
       </Button>
     </form>

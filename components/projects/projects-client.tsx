@@ -1,24 +1,27 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Card, Input, PageHeader } from "@polaris-frame/ui";
 import {
+  Button,
+  Card,
+  EmptyState,
+  Input,
+  MobileCard,
+  PageHeader,
+  ResponsiveView,
+  StatusBadge,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@polaris-frame/ui";
 import { Project } from "@/types";
-import { Search, Trash, Layout, Eye, UserPlus } from "lucide-react";
+import { Search, Trash, Layout, Eye, UserPlus, Ghost, Plus } from "lucide-react";
 import { ProjectDialog } from "@/components/projects/project-dialog";
 import { DeleteProjectDialog } from "@/components/projects/delete-project-dialog";
 import { useRouter } from "next/navigation";
-import { StatusBadge } from "@/components/dashboard/status-badge";
-import { MobileCard } from "@/components/dashboard/mobile-card";
-import { ResponsiveView } from "@/components/dashboard/responsive-view";
-import { EmptyTable } from "@/components/layout/empty-table";
 
 interface ProjectsClientProps {
   initialProjects: Project[];
@@ -72,7 +75,17 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
       </Card>
 
       {filteredProjects.length === 0 ? (
-        <EmptyTable label="Projects" onAction={() => setIsDialogOpen(true)} />
+        <EmptyState
+          icon={<Ghost className="h-6 w-6" />}
+          title="No projects yet"
+          description="Get started by creating your first entry."
+          action={
+            <Button variant="primary" onClick={() => setIsDialogOpen(true)}>
+              <Plus className="h-3.5 w-3.5" />
+              New projects
+            </Button>
+          }
+        />
       ) : (
         <ResponsiveView
           desktop={

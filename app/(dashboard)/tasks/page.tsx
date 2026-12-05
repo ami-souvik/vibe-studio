@@ -2,29 +2,34 @@
 
 import { useEffect, useState, useMemo } from "react";
 import { Task, Lead, Project } from "@/types";
-import { Button } from "@polaris-frame/ui";
 import {
-  Clock,
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Input,
+  MobileCard,
+  PageLayout,
+  Select,
+  Skeleton,
+  StatusBadge,
+} from "@polaris-frame/ui";
+import {
   ChevronLeft,
   ChevronRight,
   User,
   Briefcase,
   Trash,
   Search,
-  ChevronDown,
   X,
   AlertCircle,
   ArrowUp,
   ArrowDown,
   Minus,
 } from "lucide-react";
-import { StatusBadge } from "@/components/dashboard/status-badge";
-import { MobileCard } from "@/components/dashboard/mobile-card";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { EmptyTable } from "@/components/layout/empty-table";
-import { Skeleton } from "@/components/ui/skeleton";
 
 type FilterState = {
   search: string;
@@ -41,13 +46,15 @@ const TASK_TYPES: Task["taskType"][] = [
   "Other",
 ];
 
-const TASK_TYPE_COLORS: Record<string, string> = {
-  "Follow-up": "bg-blue-500/15 text-blue-400 border-blue-500/20",
-  Negotiation: "bg-yellow-500/15 text-yellow-400 border-yellow-500/20",
-  Quotation: "bg-purple-500/15 text-purple-400 border-purple-500/20",
-  "Site Visit": "bg-green-500/15 text-green-400 border-green-500/20",
-  Design: "bg-orange-500/15 text-orange-400 border-orange-500/20",
-  Other: "bg-zinc-500/15 text-zinc-400 border-zinc-500/20",
+type BadgeTone = "neutral" | "success" | "warning" | "critical" | "info" | "purple" | "pink";
+
+const TASK_TYPE_TONE: Record<string, BadgeTone> = {
+  "Follow-up": "info",
+  Negotiation: "warning",
+  Quotation: "purple",
+  "Site Visit": "success",
+  Design: "pink",
+  Other: "neutral",
 };
 
 function getPriorityFromDueDate(dueDate: string, status: Task["status"]) {
@@ -61,67 +68,10 @@ function getPriorityFromDueDate(dueDate: string, status: Task["status"]) {
 }
 
 function PriorityIcon({ priority }: { priority: string }) {
-  if (priority === "overdue") return <AlertCircle className="w-3.5 h-3.5 text-red-400" />;
-  if (priority === "high") return <ArrowUp className="w-3.5 h-3.5 text-orange-400" />;
-  if (priority === "medium") return <Minus className="w-3.5 h-3.5 text-yellow-400" />;
-  return <ArrowDown className="w-3.5 h-3.5 text-blue-400" />;
-}
-
-function FilterDropdown({
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  label: string;
-  options: { label: string; value: string }[];
-  value: string;
-  onChange: (v: string) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const selected = options.find((o) => o.value === value);
-  const isActive = value !== "all";
-
-  return (
-    <div className="relative">
-      <button
-        onClick={() => setOpen(!open)}
-        className={cn(
-          "flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.1em] border transition-colors",
-          isActive
-            ? "bg-[var(--accent-default)]/15 text-[var(--accent-default)] border-[var(--accent-default)]/30"
-            : "bg-[#1A1D2B] text-[#9498B8] border-[#2A2D3E] hover:border-[#363A52] hover:text-[#F0F2FA]"
-        )}
-      >
-        {selected?.label || label}
-        <ChevronDown className="w-3 h-3" />
-      </button>
-      {open && (
-        <>
-          <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-          <div className="absolute top-full mt-1 left-0 z-20 bg-[#1A1D2B] border border-[#2A2D3E] shadow-xl overflow-hidden min-w-[140px]">
-            {options.map((opt) => (
-              <button
-                key={opt.value}
-                onClick={() => {
-                  onChange(opt.value);
-                  setOpen(false);
-                }}
-                className={cn(
-                  "w-full text-left px-3 py-2 text-xs transition-colors",
-                  opt.value === value
-                    ? "text-[var(--accent-default)] bg-[var(--accent-default)]/10"
-                    : "text-[#9498B8] hover:text-[#F0F2FA] hover:bg-[#212436]"
-                )}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
-    </div>
-  );
+  if (priority === "overdue") return <AlertCircle className="h-3.5 w-3.5 text-[#b91c1c]" />;
+  if (priority === "high") return <ArrowUp className="h-3.5 w-3.5 text-[#c2410c]" />;
+  if (priority === "medium") return <Minus className="h-3.5 w-3.5 text-[#a16207]" />;
+  return <ArrowDown className="h-3.5 w-3.5 text-[#005bd3]" />;
 }
 
 export default function TasksPage() {
@@ -232,113 +182,106 @@ export default function TasksPage() {
   const pendingCount = tasks.filter((t) => t.status !== "done").length;
 
   return (
-    <div className="flex flex-col h-full overflow-hidden mx-auto w-6xl">
-      {/* ── Page header ── */}
-      <div className="shrink-0 px-4 md:px-6 py-4 md:py-5 border-b border-[#2A2D3E]">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-black tracking-[-0.02em] text-[#F0F2FA]">
-              Operation Board
-            </h1>
-            <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#5C6080] mt-1">
-              {pendingCount} pending · {tasks.length} total
-            </p>
-          </div>
-
-          {/* Stats pills */}
-          <div className="flex gap-3">
-            {(
-              [
-                { label: "To Do", status: "open", color: "text-[#9498B8]" },
-                {
-                  label: "In Progress",
-                  status: "in_progress",
-                  color: "text-[var(--accent-default)]",
-                },
-                { label: "Done", status: "done", color: "text-green-400" },
-              ] as { label: string; status: Task["status"]; color: string }[]
-            ).map(({ label, status, color }) => (
-              <div
-                key={status}
-                className="flex flex-col items-center bg-[#1A1D2B] border border-[#2A2D3E] px-4 py-2"
-              >
-                <span className={cn("text-lg font-bold", color)}>
-                  {tasks.filter((t) => t.status === status).length}
-                </span>
-                <span className="text-[10px] text-[#5C6080] font-medium uppercase tracking-wider">
-                  {label}
-                </span>
-              </div>
-            ))}
-          </div>
+    <PageLayout
+      title="Operation Board"
+      description={`${pendingCount} pending · ${tasks.length} total`}
+      actions={
+        <div className="flex gap-2">
+          {(
+            [
+              { label: "To Do", status: "open", color: "text-[#616161]" },
+              { label: "In Progress", status: "in_progress", color: "text-[#005bd3]" },
+              { label: "Done", status: "done", color: "text-[#136835]" },
+            ] as { label: string; status: Task["status"]; color: string }[]
+          ).map(({ label, status, color }) => (
+            <div
+              key={status}
+              className="flex flex-col items-center rounded-xl border border-black/8 bg-[#fafafa] px-3.5 py-1.5"
+            >
+              <span className={cn("text-base font-semibold tabular-nums", color)}>
+                {tasks.filter((t) => t.status === status).length}
+              </span>
+              <span className="text-[10px] font-medium uppercase tracking-wider text-[#616161]">
+                {label}
+              </span>
+            </div>
+          ))}
+        </div>
+      }
+    >
+      {/* ── Filter bar ── */}
+      <div className="mb-5 flex flex-wrap items-center gap-2.5">
+        <div className="min-w-[200px] flex-1 sm:max-w-xs">
+          <Input
+            prefix={<Search className="h-3.5 w-3.5" />}
+            type="text"
+            placeholder="Search tasks…"
+            value={filters.search}
+            onChange={(e) => setFilters((f) => ({ ...f, search: e.target.value }))}
+          />
         </div>
 
-        {/* ── Filter bar ── */}
-        <div className="flex flex-wrap items-center gap-2 mt-3">
-          {/* Search */}
-          <div className="relative flex-1 min-w-[180px] max-w-xs">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#5C6080]" />
-            <input
-              type="text"
-              placeholder="Search tasks…"
-              value={filters.search}
-              onChange={(e) => setFilters((f) => ({ ...f, search: e.target.value }))}
-              className="w-full bg-[#1A1D2B] border border-[#2A2D3E] pl-8 pr-3 py-1.5 text-xs text-[#F0F2FA] placeholder-[#5C6080] focus:outline-none focus:border-[#F05722]"
-            />
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="w-36">
+            <Select
+              aria-label="Filter by epic"
+              value={filters.entityType}
+              onChange={(e) =>
+                setFilters((f) => ({
+                  ...f,
+                  entityType: e.target.value as FilterState["entityType"],
+                }))
+              }
+            >
+              <option value="all">All Epics</option>
+              <option value="lead">Leads</option>
+              <option value="project">Projects</option>
+            </Select>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
-            <FilterDropdown
-              label="Epic"
-              value={filters.entityType}
-              onChange={(v) =>
-                setFilters((f) => ({ ...f, entityType: v as FilterState["entityType"] }))
-              }
-              options={[
-                { label: "All Epics", value: "all" },
-                { label: "Leads", value: "lead" },
-                { label: "Projects", value: "project" },
-              ]}
-            />
-            <FilterDropdown
-              label="Type"
+          <div className="w-40">
+            <Select
+              aria-label="Filter by task type"
               value={filters.taskType as string}
-              onChange={(v) =>
-                setFilters((f) => ({ ...f, taskType: v as FilterState["taskType"] }))
+              onChange={(e) =>
+                setFilters((f) => ({
+                  ...f,
+                  taskType: e.target.value as FilterState["taskType"],
+                }))
               }
-              options={[
-                { label: "All Types", value: "all" },
-                ...TASK_TYPES.map((t) => ({ label: t!, value: t! })),
-              ]}
-            />
-
-            {hasActiveFilters && (
-              <button
-                onClick={clearFilters}
-                className="flex items-center gap-1 px-2.5 py-1.5 text-xs text-[#9498B8] hover:text-[#F87171] transition-colors"
-              >
-                <X className="w-3 h-3" />
-                Clear
-              </button>
-            )}
+            >
+              <option value="all">All Types</option>
+              {TASK_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </Select>
           </div>
 
           {hasActiveFilters && (
-            <span className="text-xs text-[#5C6080] ml-auto">
-              {filteredTasks.length} of {tasks.length} tasks
-            </span>
+            <Button variant="subtle" size="sm" onClick={clearFilters}>
+              <X className="h-3.5 w-3.5" />
+              Clear
+            </Button>
           )}
         </div>
+
+        {hasActiveFilters && (
+          <span className="ml-auto text-xs text-[#616161]">
+            {filteredTasks.length} of {tasks.length} tasks
+          </span>
+        )}
       </div>
 
       {/* ── Kanban area ── */}
-      <div className="flex-1 overflow-hidden px-4 md:px-6 py-4 md:py-5">
+      <div>
         {loading ? (
-          <div className="hidden md:grid grid-cols-3 gap-5 h-full">
+          <div className="hidden grid-cols-3 gap-4 md:grid">
             {["To Do", "In Progress", "Done"].map((col) => (
               <div
                 key={col}
-                className="flex flex-col gap-3 bg-[#1A1D2B] border border-[#2A2D3E] rounded-2xl p-4"
+                className="flex flex-col gap-3 rounded-xl border border-black/8 bg-[#f7f7f7] p-4"
               >
                 <Skeleton className="h-5 w-24" />
                 {Array.from({ length: 4 }).map((_, i) => (
@@ -348,18 +291,21 @@ export default function TasksPage() {
             ))}
           </div>
         ) : tasks.length === 0 ? (
-          <div className="flex items-center justify-center h-full">
-            <EmptyTable label="Tasks" onAction={() => router.push("/leads")} />
-          </div>
+          <EmptyState
+            icon={<Briefcase className="h-6 w-6" />}
+            title="No tasks yet"
+            description="Create follow-ups or execution tasks from any lead or project page."
+            action={<Button onClick={() => router.push("/leads")}>Browse Leads</Button>}
+          />
         ) : (
           <>
             {/* Desktop kanban */}
-            <div className="hidden md:grid grid-cols-3 gap-2 h-full">
+            <div className="hidden grid-cols-3 gap-4 md:grid md:h-[calc(100vh-270px)] md:min-h-[420px]">
               {(
                 [
-                  { title: "TO DO", status: "open" as Task["status"] },
-                  { title: "IN PROGRESS", status: "in_progress" as Task["status"] },
-                  { title: "DONE", status: "done" as Task["status"] },
+                  { title: "To Do", status: "open" as Task["status"] },
+                  { title: "In Progress", status: "in_progress" as Task["status"] },
+                  { title: "Done", status: "done" as Task["status"] },
                 ] as { title: string; status: Task["status"] }[]
               ).map(({ title, status }) => (
                 <KanbanColumn
@@ -376,7 +322,7 @@ export default function TasksPage() {
             </div>
 
             {/* Mobile list */}
-            <div className="md:hidden space-y-3 overflow-y-auto h-full pb-4 custom-scrollbar">
+            <div className="space-y-3 pb-4 md:hidden">
               {filteredTasks
                 .sort((a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime())
                 .map((task) => (
@@ -414,12 +360,12 @@ export default function TasksPage() {
                           Next Stage
                         </Button>
                         <Button
-                          variant="ghost"
+                          variant="danger-soft"
                           size="sm"
-                          className="text-[#F87171]"
+                          aria-label="Delete task"
                           onClick={() => handleDelete(task)}
                         >
-                          <Trash className="w-4 h-4" />
+                          <Trash className="h-3.5 w-3.5" />
                         </Button>
                       </div>
                     }
@@ -430,7 +376,7 @@ export default function TasksPage() {
           </>
         )}
       </div>
-    </div>
+    </PageLayout>
   );
 }
 
@@ -454,22 +400,18 @@ function KanbanColumn({
   entityDetails,
 }: KanbanColumnProps) {
   const columnAccent =
-    status === "open" ? "#9498B8" : status === "in_progress" ? "var(--accent-default)" : "#4ADE80";
+    status === "open" ? "#616161" : status === "in_progress" ? "#005bd3" : "#136835";
 
   return (
-    <div className="flex flex-col min-h-0 border border-[#2A2D3E] overflow-hidden bg-[#0D0F1A]">
+    <div className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-black/8 bg-[#f7f7f7]">
       {/* Column header */}
-      <div className="shrink-0 px-4 py-3 flex items-center gap-2">
-        <div className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: columnAccent }} />
-        <h3 className="text-xs font-bold uppercase tracking-wider text-[#F0F2FA]">
-          {title}{" "}
-          <span className="text-[#5C6080] font-medium normal-case tracking-normal">
-            {tasks.length}
-          </span>
-        </h3>
+      <div className="flex shrink-0 items-center gap-2 border-b border-black/8 bg-[#fafafa] px-4 py-3">
+        <div className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: columnAccent }} />
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-[#101010]">{title}</h3>
+        <Badge tone="neutral">{tasks.length}</Badge>
         {status === "open" &&
           tasks.some((t) => getPriorityFromDueDate(t.dueDate, t.status) === "overdue") && (
-            <span className="ml-auto text-[10px] text-red-400 font-medium">
+            <span className="ml-auto text-xs font-medium text-[#b91c1c]">
               {
                 tasks.filter((t) => getPriorityFromDueDate(t.dueDate, t.status) === "overdue")
                   .length
@@ -480,71 +422,67 @@ function KanbanColumn({
       </div>
 
       {/* Scrollable card list */}
-      <div className="flex-1 overflow-y-auto p-3 space-y-2.5 custom-scrollbar min-h-0">
+      <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto p-3">
         {tasks.map((task) => {
           const priority = getPriorityFromDueDate(task.dueDate, task.status);
-          const typeColor = TASK_TYPE_COLORS[task.taskType || "Other"] || TASK_TYPE_COLORS["Other"];
+          const tone = TASK_TYPE_TONE[task.taskType || "Other"] || "neutral";
 
           return (
-            <div
+            <Card
               key={task.id}
-              className="group bg-[#1A1D2B] border border-[#2A2D3E] p-3.5 cursor-pointer transition-all hover:border-[#363A52] hover:bg-[#212436]"
+              className="group cursor-pointer p-3.5 transition-shadow hover:shadow-md"
               onClick={() => onNavigate(task)}
             >
               {/* Top row: type badge + delete */}
-              <div className="flex items-start justify-between gap-2 mb-2.5">
-                <span
-                  className={cn(
-                    "inline-flex items-center px-2 py-0.5 text-[9px] font-black border uppercase tracking-[0.15em]",
-                    typeColor
-                  )}
-                >
-                  {task.taskType || "TASK"}
-                </span>
-                <button
-                  className="opacity-0 group-hover:opacity-100 transition-all p-1 rounded-lg hover:bg-[#2E1A1A] text-[#5C6080] hover:text-[#F87171]"
+              <div className="mb-2.5 flex items-start justify-between gap-2">
+                <Badge tone={tone}>{task.taskType || "Task"}</Badge>
+                <Button
+                  variant="danger-soft"
+                  size="sm"
+                  aria-label="Delete task"
+                  className="opacity-0 transition-opacity group-hover:opacity-100"
                   onClick={(e) => {
                     e.stopPropagation();
                     onDelete(task);
                   }}
                 >
                   <Trash className="h-3.5 w-3.5" />
-                </button>
+                </Button>
               </div>
 
               {/* Title */}
               <h4
                 className={cn(
-                  "text-sm font-medium text-[#F0F2FA] leading-snug mb-3",
-                  task.status === "done" && "line-through text-[#5C6080]"
+                  "mb-3 text-sm font-medium leading-snug text-[#101010]",
+                  task.status === "done" && "text-[#8a8a8a] line-through"
                 )}
               >
                 {task.title}
               </h4>
 
               {/* Entity label */}
-              <div className="flex items-center gap-1.5 text-[10px] text-[#5C6080] bg-[#0D0F1A] px-2.5 py-1.5 border border-[#2A2D3E] mb-2.5">
+              <div className="mb-2.5 flex items-center gap-1.5 rounded-lg border border-black/8 bg-[#f7f7f7] px-2.5 py-1.5 text-xs text-[#616161]">
                 {task.entityType === "lead" ? (
-                  <User className="w-3 h-3 text-[#5C6080] shrink-0" />
+                  <User className="h-3.5 w-3.5 shrink-0 text-[#616161]" />
                 ) : (
-                  <Briefcase className="w-3 h-3 text-[#5C6080] shrink-0" />
+                  <Briefcase className="h-3.5 w-3.5 shrink-0 text-[#616161]" />
                 )}
                 <span className="truncate">{entityDetails(task)}</span>
               </div>
 
               {/* Footer: priority + due date + subtasks + nav buttons */}
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
                   <div className="flex items-center gap-1">
                     <PriorityIcon priority={priority} />
                     <span
                       className={cn(
                         "text-xs",
                         priority === "overdue"
-                          ? "text-red-400"
+                          ? "font-medium text-[#b91c1c]"
                           : priority === "high"
-                            ? "text-orange-400"
-                            : "text-[#5C6080]"
+                            ? "font-medium text-[#c2410c]"
+                            : "text-[#616161]"
                       )}
                     >
                       {new Date(task.dueDate).toLocaleDateString("en-US", {
@@ -554,44 +492,48 @@ function KanbanColumn({
                     </span>
                   </div>
                   {task.subtasks && task.subtasks.length > 0 && (
-                    <span className="text-[10px] text-[#5C6080] bg-[#1A1D2B] border border-[#2A2D3E] px-1.5 py-0.5 rounded">
+                    <Badge tone="neutral">
                       {task.subtasks.filter((s) => s.status === "done").length}/
                       {task.subtasks.length}
-                    </span>
+                    </Badge>
                   )}
                 </div>
 
                 <div className="flex gap-1">
                   {status !== "open" && (
-                    <button
-                      className="p-1 rounded-lg bg-[#1A1D2B] border border-[#2A2D3E] text-[#5C6080] hover:text-[#F0F2FA] transition-colors"
+                    <Button
+                      variant="subtle"
+                      size="sm"
+                      aria-label="Move to previous stage"
                       onClick={(e) => {
                         e.stopPropagation();
                         onStatusUpdate(task, status === "done" ? "in_progress" : "open");
                       }}
                     >
-                      <ChevronLeft className="h-3 w-3" />
-                    </button>
+                      <ChevronLeft className="h-3.5 w-3.5" />
+                    </Button>
                   )}
                   {status !== "done" && (
-                    <button
-                      className="p-1 rounded-lg bg-[#1A1D2B] border border-[#2A2D3E] text-[#5C6080] hover:text-[#F0F2FA] transition-colors"
+                    <Button
+                      variant="subtle"
+                      size="sm"
+                      aria-label="Move to next stage"
                       onClick={(e) => {
                         e.stopPropagation();
                         onStatusUpdate(task, status === "open" ? "in_progress" : "done");
                       }}
                     >
-                      <ChevronRight className="h-3 w-3" />
-                    </button>
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </Button>
                   )}
                 </div>
               </div>
-            </div>
+            </Card>
           );
         })}
 
         {tasks.length === 0 && (
-          <div className="flex items-center justify-center h-20 text-[#5C6080] text-xs">
+          <div className="flex h-20 items-center justify-center text-xs text-[#8a8a8a]">
             No tasks
           </div>
         )}
