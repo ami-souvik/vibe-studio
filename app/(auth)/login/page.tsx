@@ -39,7 +39,7 @@ const LoginPage: React.FC = () => {
           Workspace ↗
         </Link>
       }
-      title="Welcome back"
+      title="Log in"
       subtitle="Sign in to your studio"
       footer={
         <>
@@ -50,20 +50,7 @@ const LoginPage: React.FC = () => {
         </>
       }
     >
-      <div className="space-y-4">
-        <LoginForm />
-        <p className="m-0 text-center text-[11px] text-[#616161]">
-          By signing in, you agree to our{" "}
-          <a href="#" className="text-[#101010] underline">
-            Terms of Service
-          </a>{" "}
-          and{" "}
-          <a href="#" className="text-[#101010] underline">
-            Privacy Policy
-          </a>
-          .
-        </p>
-      </div>
+      <LoginForm />
     </AuthShell>
   );
 };

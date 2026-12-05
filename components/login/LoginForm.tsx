@@ -48,7 +48,6 @@ export default function LoginForm() {
         <Input
           id="username"
           type="text"
-          prefix={<User className="h-3.5 w-3.5" />}
           placeholder="e.g. admin or ops_user"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
@@ -59,21 +58,12 @@ export default function LoginForm() {
       </Field>
 
       <div className="flex flex-col gap-1.5">
-        <div className="flex items-center justify-between">
-          <label htmlFor="password" className="text-[13px] font-medium text-[#101010]">
-            Password
-          </label>
-          <Link
-            href="/forgot-password"
-            className="text-xs font-medium text-[#005bd3] hover:underline"
-          >
-            Forgot password?
-          </Link>
-        </div>
+        <label htmlFor="password" className="text-[13px] font-medium text-[#101010]">
+          Password
+        </label>
         <Input
           id="password"
           type="password"
-          prefix={<Lock className="h-3.5 w-3.5" />}
           placeholder="••••••••"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
