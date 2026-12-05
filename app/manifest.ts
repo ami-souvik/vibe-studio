@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Atelier - Interior Design Management Studio",
     start_url: "/",
     display: "standalone",
-    background_color: "#F8F9FB",
-    theme_color: "#1A1D2B",
+    background_color: "#ffffff",
+    theme_color: "#0a0a0a",
     icons: [
       {
         src: "/icon-192x192.png",

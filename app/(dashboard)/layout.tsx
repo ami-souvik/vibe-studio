@@ -3,8 +3,7 @@
 import { useEffect } from "react";
 import { signOut, useSession } from "@/lib/auth/auth-client";
 import { useRouter } from "next/navigation";
-import { Skeleton } from "@/components/ui/skeleton";
-import { AgenticChatPanel } from "@/components/agentic-chat";
+import { Skeleton } from "@polaris-frame/ui";
 import { PolarisAdminShell } from "@/components/dashboard/polaris-admin-shell";
 import { AccentProvider } from "@/components/accent-provider";
 
@@ -20,28 +19,26 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
   if (isPending) {
     return (
-      <div className="flex h-screen w-full bg-black overflow-hidden">
-        {/* Sidebar skeleton */}
-        <div className="hidden md:flex w-[220px] shrink-0 bg-[#13161F] border-r border-[#2A2D3E] h-full flex-col p-4 gap-3">
-          <Skeleton className="h-8 w-28 mb-4" />
+      <div className="flex h-screen w-full overflow-hidden bg-[#0a0a0a] p-2.5">
+        <div className="hidden h-full w-[220px] shrink-0 flex-col gap-3 p-3 md:flex">
+          <Skeleton className="mb-4 h-7 w-28 bg-white/15" />
           {Array.from({ length: 8 }).map((_, i) => (
-            <Skeleton key={i} className="h-9 w-full rounded-xl" />
+            <Skeleton key={i} className="h-8 w-full rounded-lg bg-white/10" />
           ))}
         </div>
-        {/* Main content skeleton */}
-        <div className="flex-1 p-6 space-y-6">
+        <div className="flex-1 space-y-6 rounded-2xl bg-white p-6">
           <div className="flex items-center justify-between">
-            <Skeleton className="h-8 w-48" />
-            <Skeleton className="h-9 w-28 rounded-full" />
+            <Skeleton className="h-7 w-48" />
+            <Skeleton className="h-8 w-28 rounded-lg" />
           </div>
-          <div className="grid grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-28 rounded-2xl" />
+              <Skeleton key={i} className="h-24 rounded-xl" />
             ))}
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            <Skeleton className="h-64 rounded-2xl" />
-            <Skeleton className="h-64 rounded-2xl" />
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <Skeleton className="h-64 rounded-xl" />
+            <Skeleton className="h-64 rounded-xl" />
           </div>
         </div>
       </div>
@@ -61,7 +58,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         }}
       >
         {children}
-        <AgenticChatPanel />
       </PolarisAdminShell>
     </AccentProvider>
   );

@@ -32,7 +32,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1A1D2B",
+  themeColor: "#0a0a0a",
 };
 
 export default function RootLayout({
@@ -41,13 +41,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${outfit.variable} dark`} suppressHydrationWarning>
+    <html lang="en" className={outfit.variable} suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased bg-black text-[#F0F2FA]`}
+        className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased bg-[#0a0a0a] text-[#101010]`}
       >
-        <ThemeProvider attribute="class" forcedTheme="dark" enableSystem={false}>
+        <ThemeProvider attribute="class" forcedTheme="light" enableSystem={false}>
           <AuthContext>
-            <Toaster position="top-center" richColors theme="dark" />
+            <Toaster position="top-center" richColors theme="light" />
             {children}
           </AuthContext>
         </ThemeProvider>
