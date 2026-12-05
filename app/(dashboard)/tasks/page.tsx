@@ -26,6 +26,7 @@ import {
   ArrowUp,
   ArrowDown,
   Minus,
+  ClipboardList,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -183,37 +184,22 @@ export default function TasksPage() {
 
   return (
     <PageLayout
-      title="Operation Board"
-      description={`${pendingCount} pending · ${tasks.length} total`}
+      title={
+        <span className="inline-flex items-center gap-2">
+          <ClipboardList size={18} />
+          Tasks
+        </span>
+      }
       actions={
-        <div className="flex gap-2">
-          {(
-            [
-              { label: "To Do", status: "open", color: "text-[#616161]" },
-              { label: "In Progress", status: "in_progress", color: "text-[#005bd3]" },
-              { label: "Done", status: "done", color: "text-[#136835]" },
-            ] as { label: string; status: Task["status"]; color: string }[]
-          ).map(({ label, status, color }) => (
-            <div
-              key={status}
-              className="flex flex-col items-center rounded-xl border border-black/8 bg-[#fafafa] px-3.5 py-1.5"
-            >
-              <span className={cn("text-base font-semibold tabular-nums", color)}>
-                {tasks.filter((t) => t.status === status).length}
-              </span>
-              <span className="text-[10px] font-medium uppercase tracking-wider text-[#616161]">
-                {label}
-              </span>
-            </div>
-          ))}
-        </div>
+        <p className="m-0 mt-0.5 text-xs text-[#616161]">
+          {pendingCount} pending · {tasks.length} total
+        </p>
       }
     >
       {/* ── Filter bar ── */}
       <div className="mb-5 flex flex-wrap items-center gap-2.5">
         <div className="min-w-[200px] flex-1 sm:max-w-xs">
           <Input
-            prefix={<Search className="h-3.5 w-3.5" />}
             type="text"
             placeholder="Search tasks…"
             value={filters.search}

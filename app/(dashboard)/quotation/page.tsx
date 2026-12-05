@@ -26,7 +26,7 @@ import {
   TableRow,
 } from "@polaris-frame/ui";
 import { Quotation, Project, Lead } from "@/types";
-import { Plus, Search, FileText, Trash, Edit2, Copy, Loader2 } from "lucide-react";
+import { Plus, FileText, Trash, Edit2, Copy, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -125,8 +125,8 @@ export default function QuotationPage() {
 
   return (
     <PageLayout
+      icon={<FileText size={18} />}
       title="Quotations"
-      description="Manage project quotations and financial drafts."
       actions={
         <Button onClick={() => router.push("/quotation/new")}>
           <Plus className="size-4" />
@@ -137,7 +137,6 @@ export default function QuotationPage() {
       <div className="mb-5 grid grid-cols-1 gap-3 md:grid-cols-4">
         <div className="col-span-1 md:col-span-2">
           <Input
-            prefix={<Search className="h-4 w-4" />}
             placeholder="Search by project or ID..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}

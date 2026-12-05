@@ -99,33 +99,38 @@ export function LeadsClient({ initialLeads }: LeadsClientProps) {
         }
       />
 
-      <Card>
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
-          <div className="md:col-span-2">
-            <Input
-              prefix={<Search className="h-3.5 w-3.5 text-[#8a8a8a]" />}
-              placeholder="Search by name or phone..."
-              value={search}
-              onChange={(e) => handleSearch(e.target.value)}
-            />
-          </div>
-          <Select value={statusFilter} onChange={(e) => handleStatus(e.target.value)}>
-            <option value="all">All Statuses</option>
-            <option value="new">New</option>
-            <option value="contacted">Contacted</option>
-            <option value="qualified">Qualified</option>
-            <option value="converted">Converted</option>
-            <option value="rejected">Rejected</option>
-          </Select>
-          <Select value={sourceFilter} onChange={(e) => handleSource(e.target.value)}>
-            <option value="all">All Sources</option>
-            <option value="facebook_ads">Facebook Ads</option>
-            <option value="whatsapp">WhatsApp</option>
-            <option value="referral">Referral</option>
-            <option value="other">Other</option>
-          </Select>
+      {/* ── Filter bar ── */}
+      <div className="mb-5 flex flex-wrap items-center gap-2.5">
+        <div className="min-w-[200px] flex-1 sm:max-w-xs">
+          <Input
+            placeholder="Search by name or phone..."
+            value={search}
+            onChange={(e) => handleSearch(e.target.value)}
+          />
         </div>
-      </Card>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="w-36">
+            <Select value={statusFilter} onChange={(e) => handleStatus(e.target.value)}>
+              <option value="all">All Statuses</option>
+              <option value="new">New</option>
+              <option value="contacted">Contacted</option>
+              <option value="qualified">Qualified</option>
+              <option value="converted">Converted</option>
+              <option value="rejected">Rejected</option>
+            </Select>
+          </div>
+
+          <div className="w-40">
+            <Select value={sourceFilter} onChange={(e) => handleSource(e.target.value)}>
+              <option value="all">All Sources</option>
+              <option value="facebook_ads">Facebook Ads</option>
+              <option value="whatsapp">WhatsApp</option>
+              <option value="referral">Referral</option>
+              <option value="other">Other</option>
+            </Select>
+          </div>
+        </div>
+      </div>
 
       {fetching ? (
         <div className="py-16 text-center text-sm text-[#616161] animate-pulse">Filtering...</div>

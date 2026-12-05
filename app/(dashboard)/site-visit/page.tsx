@@ -50,8 +50,12 @@ export default function SiteVisitsPage() {
 
   return (
     <PageLayout
-      title="Property Surveys"
-      description="Log and track on-field property measurements and requirements."
+      title={
+        <span className="inline-flex items-center gap-2">
+          <MapPin size={18} />
+          Site Visits
+        </span>
+      }
     >
       {loading ? (
         <div className="py-20 text-center text-sm text-[#616161] animate-pulse">

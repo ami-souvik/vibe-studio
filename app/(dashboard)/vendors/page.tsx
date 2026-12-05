@@ -105,7 +105,6 @@ export default function VendorsPage() {
       <div className="mb-5 grid grid-cols-1 gap-3 md:grid-cols-4">
         <div className="col-span-1 md:col-span-2">
           <Input
-            prefix={<Search className="h-4 w-4" />}
             placeholder="Search vendors..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}

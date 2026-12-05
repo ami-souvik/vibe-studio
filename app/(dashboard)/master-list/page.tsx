@@ -310,7 +310,6 @@ export default function MasterListPage() {
         <div className="flex flex-col gap-3">
           <div className="max-w-sm">
             <Input
-              prefix={<Search className="h-4 w-4" />}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search items…"

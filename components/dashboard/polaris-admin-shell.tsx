@@ -100,7 +100,7 @@ export function PolarisAdminShell({
       homePath="/"
       onNavigate={(href) => router.push(href)}
       renderLink={({ href, children: linkChildren, ...rest }) => (
-        <Link href={href} {...rest}>
+        <Link key={href} href={href} {...rest}>
           {linkChildren}
         </Link>
       )}

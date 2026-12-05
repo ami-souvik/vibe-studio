@@ -18,7 +18,7 @@ import {
   TableRow,
 } from "@polaris-frame/ui";
 import { Project } from "@/types";
-import { Search, Trash, Layout, Eye, UserPlus, Ghost, Plus } from "lucide-react";
+import { Search, Trash, Layout, Eye, UserPlus, Ghost, Plus, FolderOpen } from "lucide-react";
 import { ProjectDialog } from "@/components/projects/project-dialog";
 import { DeleteProjectDialog } from "@/components/projects/delete-project-dialog";
 import { useRouter } from "next/navigation";
@@ -59,21 +59,23 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
   return (
     <>
       <PageHeader
-        title="Project Master"
-        subtitle="Active atelier operations and client deliverable tracking."
+        title={
+          <span className="inline-flex items-center gap-2">
+            <FolderOpen size={18} />
+            Projects
+          </span>
+        }
       />
-
-      <Card>
-        <div className="max-w-md">
+      {/* ── Filter bar ── */}
+      <div className="mb-5 flex flex-wrap items-center gap-2.5">
+        <div className="min-w-[200px] flex-1 sm:max-w-xs">
           <Input
-            prefix={<Search className="h-3.5 w-3.5 text-[#8a8a8a]" />}
             placeholder="Search by project name..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-      </Card>
-
+      </div>
       {filteredProjects.length === 0 ? (
         <EmptyState
           icon={<Ghost className="h-6 w-6" />}

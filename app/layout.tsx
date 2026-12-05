@@ -3,7 +3,6 @@ import "./fonts.css";
 import "./globals.css";
 import { Toaster } from "sonner";
 import AuthContext from "@/context/AuthContext";
-import { ThemeProvider } from "@/components/theme-provider";
 
 export const metadata: Metadata = {
   title: "Atelier",
@@ -30,12 +29,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <ThemeProvider attribute="class" forcedTheme="light" enableSystem={false}>
-          <AuthContext>
-            <Toaster position="top-center" richColors theme="light" />
-            {children}
-          </AuthContext>
-        </ThemeProvider>
+        <AuthContext>
+          <Toaster position="top-center" richColors theme="light" />
+          {children}
+        </AuthContext>
       </body>
     </html>
   );
