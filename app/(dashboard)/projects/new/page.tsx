@@ -2,9 +2,9 @@
 
 import { useEffect, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import { Skeleton } from "@polaris-frame/ui";
 import { ProjectDialog } from "@/components/projects/project-dialog";
 import { Lead } from "@/types";
-import { Skeleton } from "@/components/ui/skeleton";
 
 function CreateProjectContent() {
   const searchParams = useSearchParams();
@@ -35,12 +35,12 @@ function CreateProjectContent() {
 
   if (loading)
     return (
-      <div className="p-8 space-y-4 max-w-lg mx-auto mt-16">
+      <div className="mx-auto mt-16 max-w-lg space-y-4 p-8">
         <Skeleton className="h-7 w-48" />
         <Skeleton className="h-10 w-full" />
         <Skeleton className="h-10 w-full" />
         <Skeleton className="h-10 w-full" />
-        <Skeleton className="h-10 w-32 rounded-full" />
+        <Skeleton className="h-10 w-32 rounded-lg" />
       </div>
     );
 
@@ -56,7 +56,9 @@ function CreateProjectContent() {
 
 export default function NewProjectPage() {
   return (
-    <Suspense fallback={<div>Loading project initialization...</div>}>
+    <Suspense
+      fallback={<div className="p-8 text-sm text-[#616161]">Loading project initialization...</div>}
+    >
       <CreateProjectContent />
     </Suspense>
   );

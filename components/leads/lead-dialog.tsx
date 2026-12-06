@@ -5,24 +5,7 @@ import { useForm, Resolver, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { leadSchema } from "@/lib/validations";
-import { Button } from "shared";
-import {
-  Input,
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-} from "@/components/ui/core";
-import { Label } from "@/components/ui/core";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog";
+import { Button, Field, Input, Modal, Select } from "@polaris-frame/ui";
 import { User, Phone, Mail, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Lead } from "@/types";
@@ -121,164 +104,112 @@ export function LeadDialog({ open, onOpenChange, lead, onSuccess }: LeadDialogPr
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl bg-background border border-[#2A2D3E] rounded-none p-0 overflow-hidden">
-        <DialogHeader className="px-6 py-5 bg-[#1A1D2B] border-b border-[#2A2D3E] border-l-[3px] border-l-[#F05722]">
-          <DialogTitle className="text-xl font-black tracking-[-0.02em] text-[#F0F2FA]">
-            {isEdit ? "Update Lead Credentials" : "Initialize New Lead"}
-          </DialogTitle>
-          <DialogDescription className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#5C6080] mt-1">
-            {isEdit
-              ? "Modify the contact information for this conversion record."
-              : "Capture primary details to start a new sales journey."}
-          </DialogDescription>
-        </DialogHeader>
+    <Modal
+      open={open}
+      onClose={() => onOpenChange(false)}
+      maxWidth={560}
+      title={isEdit ? "Update Lead Credentials" : "Initialize New Lead"}
+    >
+      <p className="mb-4 text-xs text-[#616161]">
+        {isEdit
+          ? "Modify the contact information for this conversion record."
+          : "Capture primary details to start a new sales journey."}
+      </p>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="px-8 py-4 space-y-6">
-          <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-              Full name
-            </Label>
-            <div className="relative">
-              <User className="absolute left-3 top-3.5 h-4 w-4 text-[#9498B8]" />
-              <Input
-                {...register("name")}
-                placeholder="Enter full name"
-                className="pl-10 h-12 border-[#363A52] focus:border-[#F05722] transition-colors bg-[#212436]/30"
-                required
-              />
-            </div>
-            {errors.name && (
-              <p className="text-xs text-red-500 font-bold">{errors.name.message as string}</p>
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <Field label="Full name" required error={errors.name?.message as string | undefined}>
+          <Input
+            {...register("name")}
+            prefix={<User className="h-3.5 w-3.5 text-[#8a8a8a]" />}
+            placeholder="Enter full name"
+            hasError={!!errors.name}
+            required
+          />
+        </Field>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <Field
+            label="Phone number"
+            hint="Without +91"
+            required
+            error={errors.phone?.message as string | undefined}
+          >
+            <Input
+              {...register("phone")}
+              prefix={<Phone className="h-3.5 w-3.5 text-[#8a8a8a]" />}
+              placeholder="9876543210"
+              hasError={!!errors.phone}
+              required
+            />
+          </Field>
+
+          <Field
+            label="Email Address (Optional)"
+            error={errors.email?.message as string | undefined}
+          >
+            <Input
+              {...register("email")}
+              prefix={<Mail className="h-3.5 w-3.5 text-[#8a8a8a]" />}
+              placeholder="client@example.com"
+              hasError={!!errors.email}
+            />
+          </Field>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 border-t border-black/8 pt-4 md:grid-cols-2">
+          <Field label="Acquisition Source">
+            <Controller
+              name="source"
+              control={control}
+              render={({ field }) => (
+                <Select value={field.value} onChange={(e) => field.onChange(e.target.value)}>
+                  <option value="facebook_ads">Facebook Ads</option>
+                  <option value="whatsapp">WhatsApp</option>
+                  <option value="referral">Referral</option>
+                  <option value="other">Other</option>
+                </Select>
+              )}
+            />
+          </Field>
+
+          <Field label="Current Pipeline Status">
+            <Controller
+              name="status"
+              control={control}
+              render={({ field }) => (
+                <Select value={field.value} onChange={(e) => field.onChange(e.target.value)}>
+                  <option value="new">New</option>
+                  <option value="contacted">Contacted</option>
+                  <option value="qualified">Qualified</option>
+                  <option value="converted">Converted</option>
+                  <option value="rejected">Rejected</option>
+                </Select>
+              )}
+            />
+          </Field>
+        </div>
+
+        {watch("status") === "rejected" && (
+          <Field label="Reason for Rejection" required>
+            <Input {...register("rejected_reason")} placeholder="Specify the reason context..." />
+          </Field>
+        )}
+
+        <div className="flex items-center justify-end gap-2 border-t border-black/8 pt-4">
+          <Button variant="secondary" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button type="submit" variant="primary" loading={loading}>
+            {loading ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : isEdit ? (
+              "Update Contact"
+            ) : (
+              "Initialize Lead"
             )}
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-                Phone number <span className="text-[#5C6080] italic">(Without +91)</span>
-              </Label>
-              <div className="relative">
-                <Phone className="absolute left-3 top-3.5 h-4 w-4 text-[#9498B8]" />
-                <Input
-                  {...register("phone")}
-                  placeholder="9876543210"
-                  className="pl-10 h-12 border-[#363A52] focus:border-[#F05722] transition-colors bg-[#212436]/30"
-                  required
-                />
-              </div>
-              {errors.phone && (
-                <p className="text-xs text-red-500 font-bold">{errors.phone.message as string}</p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-                Email Address (Optional)
-              </Label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-3.5 h-4 w-4 text-[#9498B8]" />
-                <Input
-                  {...register("email")}
-                  placeholder="client@example.com"
-                  className="pl-10 h-12 border-[#363A52] focus:border-[#F05722] transition-colors bg-[#212436]/30"
-                />
-              </div>
-              {errors.email && (
-                <p className="text-xs text-red-500 font-bold">{errors.email.message as string}</p>
-              )}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4 pt-4 border-t border-[#2A2D3E]">
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-                Acquisition Source
-              </Label>
-              <Controller
-                name="source"
-                control={control}
-                render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="h-12 border-[#363A52] uppercase text-[11px] font-bold tracking-widest bg-[#212436]/30">
-                      <SelectValue placeholder="Social Ads" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="facebook_ads">Facebook Ads</SelectItem>
-                      <SelectItem value="whatsapp">WhatsApp</SelectItem>
-                      <SelectItem value="referral">Referral</SelectItem>
-                      <SelectItem value="other">Other</SelectItem>
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-                Current Pipeline Status
-              </Label>
-              <Controller
-                name="status"
-                control={control}
-                render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="h-12 border-[#363A52] uppercase text-[11px] font-bold tracking-widest bg-[#212436]/30">
-                      <SelectValue placeholder="Pipeline Phase" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="new">New</SelectItem>
-                      <SelectItem value="contacted">Contacted</SelectItem>
-                      <SelectItem value="qualified">Qualified</SelectItem>
-                      <SelectItem value="converted">Converted</SelectItem>
-                      <SelectItem value="rejected">Rejected</SelectItem>
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </div>
-          </div>
-
-          {watch("status") === "rejected" && (
-            <div className="space-y-2 pt-4 border-t border-[#2A2D3E]">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-                Reason for Rejection *
-              </Label>
-              <Input
-                {...register("rejected_reason")}
-                placeholder="Specify the reason context..."
-                className="h-12 border-[#363A52] focus:border-[#F05722] transition-colors bg-[#212436]/30"
-              />
-            </div>
-          )}
-
-          <DialogFooter className="pt-6 flex flex-col md:flex-row items-center justify-between gap-4 border-t border-[#2A2D3E] mt-6 pt-6">
-            <div className="flex w-full md:w-auto" />
-            <div className="flex items-center gap-3 w-full md:w-auto justify-end">
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => onOpenChange(false)}
-                className="text-[#9498B8]"
-              >
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                disabled={loading}
-                className="bg-[#F05722] text-white font-black uppercase tracking-[0.12em] min-w-[140px]"
-              >
-                {loading ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : isEdit ? (
-                  "Update Contact"
-                ) : (
-                  "Initialize Lead"
-                )}
-              </Button>
-            </div>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+          </Button>
+        </div>
+      </form>
+    </Modal>
   );
 }

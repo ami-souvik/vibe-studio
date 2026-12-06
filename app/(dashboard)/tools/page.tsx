@@ -1,10 +1,17 @@
 "use client";
 
 import { toolDefinitions, type ToolSchema } from "@/lib/agent/tool-schemas";
-import { Button, PageLayout } from "shared";
-import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Zap, ChevronRight, Copy, Eye, Check, X } from "lucide-react";
+import {
+  Badge,
+  Button,
+  Card,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  PageLayout,
+} from "@polaris-frame/ui";
+import { Zap, ChevronRight, Copy, Eye, Check } from "lucide-react";
 import { useState } from "react";
 
 function formatToolName(name: string) {
@@ -45,20 +52,15 @@ function CopyButton({ schema, label = "Copy" }: { schema: string; label?: string
   };
 
   return (
-    <Button
-      variant="ghost"
-      size="sm"
-      onClick={handleCopy}
-      className="h-7 px-2 text-[10px] font-bold uppercase tracking-widest text-[#9498B8] hover:text-[#F0F2FA] hover:bg-[#212436] gap-1.5"
-    >
+    <Button variant="ghost" size="sm" onClick={handleCopy}>
       {copied ? (
         <>
-          <Check className="h-3 w-3 text-green-400" />
-          <span className="text-green-400">Copied</span>
+          <Check className="h-3.5 w-3.5 text-[#166534]" />
+          <span className="text-[#166534]">Copied</span>
         </>
       ) : (
         <>
-          <Copy className="h-3 w-3" />
+          <Copy className="h-3.5 w-3.5" />
           {label}
         </>
       )}
@@ -79,37 +81,22 @@ function SchemaDialog({
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="max-w-3xl w-full bg-[#12141E] border border-[#2A2D3E] shadow-2xl p-0 gap-0 rounded-2xl overflow-hidden">
-        {/* Header */}
-        <DialogHeader className="px-6 py-4 border-b border-[#2A2D3E] flex-row items-center justify-between space-y-0">
+      <DialogContent className="max-w-3xl">
+        <DialogHeader className="flex-row items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="bg-[#212436] border border-[#363A52] p-1.5 rounded-lg">
-              <Zap className="h-4 w-4 text-[#9498B8]" />
+            <div className="rounded-lg border border-black/8 bg-[#f7f7f7] p-2 text-[#616161]">
+              <Zap className="h-4 w-4" />
             </div>
             <div>
-              <DialogTitle className="text-sm font-bold text-[#F0F2FA] leading-none">
-                {formatToolName(tool.name)}
-              </DialogTitle>
-              <p className="text-[10px] font-mono text-[#5C6080] mt-1">OpenAI function schema</p>
+              <DialogTitle>{formatToolName(tool.name)}</DialogTitle>
+              <p className="m-0 font-mono text-xs text-[#616161]">OpenAI function schema</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <CopyButton schema={schema} label="Copy Schema" />
-            <button
-              onClick={onClose}
-              className="p-1.5 rounded-lg hover:bg-[#212436] text-[#5C6080] hover:text-[#F0F2FA] transition-colors"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
+          <CopyButton schema={schema} label="Copy Schema" />
         </DialogHeader>
-
-        {/* Code block */}
-        <div className="p-5 overflow-hidden">
-          <pre className="bg-[#0D0F17] text-green-400 text-[12px] font-mono leading-relaxed p-5 rounded-xl overflow-auto max-h-[65vh] whitespace-pre">
-            {schema}
-          </pre>
-        </div>
+        <pre className="max-h-[65vh] overflow-auto whitespace-pre rounded-xl border border-black/8 bg-[#f7f7f7] p-4 font-mono text-xs leading-relaxed text-[#101010]">
+          {schema}
+        </pre>
       </DialogContent>
     </Dialog>
   );
@@ -123,33 +110,28 @@ function ToolCard({ tool, required }: { tool: ToolSchema; required: string[] }) 
 
   return (
     <>
-      <div className="border border-[#2A2D3E] bg-[#1A1D2B] rounded-2xl flex flex-col overflow-hidden hover:border-[#363A52] transition-colors">
-        {/* Card header */}
-        <div className="border-b border-[#2A2D3E] p-4 flex items-start justify-between gap-3">
+      <Card padded={false} className="flex flex-col overflow-hidden">
+        <div className="flex items-start justify-between gap-3 border-b border-black/8 p-4">
           <div className="flex items-center gap-3">
-            <div className="bg-[#212436] border border-[#363A52] p-1.5 rounded-lg shrink-0">
-              <Zap className="h-3.5 w-3.5 text-[#9498B8]" />
+            <div className="shrink-0 rounded-lg border border-black/8 bg-[#f7f7f7] p-2 text-[#616161]">
+              <Zap className="h-3.5 w-3.5" />
             </div>
             <div>
-              <h3 className="font-bold text-sm text-[#F0F2FA] leading-none">{tool.name}</h3>
-              <p className="text-[10px] text-[#5C6080] mt-1 font-mono">
+              <h3 className="m-0 text-sm font-semibold text-[#101010]">{tool.name}</h3>
+              <p className="m-0 mt-0.5 font-mono text-[11px] text-[#616161]">
                 {formatToolName(tool.name)}
               </p>
             </div>
           </div>
-          <Badge className="bg-green-500/10 text-green-400 border border-green-500/20 text-[9px] font-bold uppercase tracking-widest shrink-0 px-2 py-1 rounded-full">
-            Active
-          </Badge>
+          <Badge tone="success">Active</Badge>
         </div>
 
-        {/* Description */}
-        <div className="px-4 py-3 border-b border-[#2A2D3E]">
-          <p className="text-[12px] text-[#9498B8] leading-relaxed">{tool.description}</p>
+        <div className="border-b border-black/8 px-4 py-3">
+          <p className="m-0 text-xs leading-relaxed text-[#616161]">{tool.description}</p>
         </div>
 
-        {/* Parameters */}
-        <div className="p-4 flex-1">
-          <p className="text-[9px] font-bold uppercase tracking-widest text-[#5C6080] mb-3 flex items-center gap-1.5">
+        <div className="flex-1 p-4">
+          <p className="m-0 mb-3 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
             <ChevronRight className="h-3 w-3" />
             Parameters
           </p>
@@ -158,28 +140,21 @@ function ToolCard({ tool, required }: { tool: ToolSchema; required: string[] }) 
               const isRequired = required.includes(name);
               return (
                 <div key={name} className="flex items-start gap-2">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <code className="font-mono font-bold text-[11px] text-[#F0F2FA]">{name}</code>
-                      <span className="text-[#363A52]">·</span>
-                      <span className="text-[#5CA8FF] font-mono text-[10px]">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <code className="font-mono text-xs font-semibold text-[#101010]">{name}</code>
+                      <span className="text-[#8a8a8a]">·</span>
+                      <span className="font-mono text-[11px] text-[#0d5c82]">
                         {getParamType(prop)}
                       </span>
                     </div>
                     {typeof prop.description === "string" && (
-                      <p className="text-[10px] text-[#9498B8] mt-0.5 leading-snug">
+                      <p className="m-0 mt-0.5 text-[11px] leading-snug text-[#616161]">
                         {prop.description}
                       </p>
                     )}
                   </div>
-                  <Badge
-                    variant="outline"
-                    className={`text-[8px] shrink-0 px-1.5 py-0.5 rounded-md font-bold uppercase tracking-widest ${
-                      isRequired
-                        ? "border-[#363A52] text-[#F0F2FA] bg-[#212436]"
-                        : "border-[#2A2D3E] text-[#5C6080]"
-                    }`}
-                  >
+                  <Badge tone={isRequired ? "info" : "neutral"}>
                     {isRequired ? "required" : "optional"}
                   </Badge>
                 </div>
@@ -188,21 +163,14 @@ function ToolCard({ tool, required }: { tool: ToolSchema; required: string[] }) 
           </div>
         </div>
 
-        {/* Footer actions */}
-        <div className="border-t border-[#2A2D3E] px-3 py-2 flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setSchemaOpen(true)}
-            className="h-7 px-2 text-[10px] font-bold uppercase tracking-widest text-[#9498B8] hover:text-[#F0F2FA] hover:bg-[#212436] gap-1.5"
-          >
-            <Eye className="h-3 w-3" />
+        <div className="flex items-center gap-1 border-t border-black/8 bg-[#fafafa] px-3 py-2">
+          <Button variant="ghost" size="sm" onClick={() => setSchemaOpen(true)}>
+            <Eye className="h-3.5 w-3.5" />
             View
           </Button>
-          <div className="w-px h-4 bg-[#2A2D3E]" />
           <CopyButton schema={schema} />
         </div>
-      </div>
+      </Card>
 
       <SchemaDialog tool={tool} open={schemaOpen} onClose={() => setSchemaOpen(false)} />
     </>
@@ -215,7 +183,7 @@ export default function ToolsPage() {
       title="Agent Tools"
       description="LLM tool calls configured for the Atelier Assistant. Use the chat panel to trigger these actions."
     >
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         {toolDefinitions.map((tool) => (
           <ToolCard key={tool.name} tool={tool} required={tool.parameters.required ?? []} />
         ))}

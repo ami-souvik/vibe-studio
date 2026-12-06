@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { Badge, Button } from "@polaris-frame/ui";
 import { Send, Sparkles, Wrench, ArrowRight, ChevronRight, Plus, Command } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
@@ -154,58 +155,56 @@ function AssistantPageInner() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#0D0F1A]">
+    <div className="flex h-full flex-col bg-white">
       {/* Header */}
-      <div className="shrink-0 flex items-center justify-between px-6 py-4 border-b border-[#2A2D3E] bg-[#13161F]">
+      <div className="flex shrink-0 items-center justify-between border-b border-black/8 bg-[#fafafa] px-6 py-3.5">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-[#F05722]/10 border border-[#F05722]/30 flex items-center justify-center">
-            <Command className="h-3.5 w-3.5 text-[#F05722]" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-full border border-black/8 bg-white text-[#101010] shadow-xs">
+            <Command className="h-3.5 w-3.5" />
           </div>
           <div>
-            <h1 className="text-sm font-black tracking-[-0.02em] text-[#F0F2FA] leading-none">
+            <h1 className="text-sm font-semibold leading-none tracking-[-0.01em] text-[#101010]">
               Atelier Assistant
             </h1>
-            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#5C6080] mt-0.5 flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse inline-block" />
+            <p className="mt-1 flex items-center gap-1.5 text-[11px] font-medium text-[#616161]">
+              <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-[#136835]" />
               Agent Intelligence Active
             </p>
           </div>
         </div>
-        <button
-          onClick={startNewSession}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#1A1D2B] border border-[#2A2D3E] hover:border-[#363A52] hover:bg-[#212436] transition-all text-[#9498B8] hover:text-[#F0F2FA]"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          <span className="text-[10px] font-bold uppercase tracking-[0.12em]">New Chat</span>
-        </button>
+        <Button variant="secondary" size="sm" onClick={startNewSession}>
+          <Plus className="h-3.5 w-3.5" />
+          New Chat
+        </Button>
       </div>
 
       {/* Messages */}
       <div
         ref={scrollRef}
-        className="flex-1 overflow-y-auto px-6 py-6 space-y-5 max-w-3xl mx-auto w-full"
+        className="mx-auto w-full max-w-3xl flex-1 space-y-5 overflow-y-auto px-6 py-6"
       >
         {messages.length === 0 && !isLoading && (
-          <div className="flex flex-col items-start pt-6 space-y-8">
+          <div className="flex flex-col items-start space-y-8 pt-6">
             <div>
-              <p className="text-3xl font-black tracking-[-0.03em] text-[#F0F2FA] leading-tight">
+              <p className="text-3xl font-bold leading-tight tracking-[-0.03em] text-[#101010]">
                 Hello, {userName}
               </p>
-              <p className="text-3xl font-black tracking-[-0.03em] text-[#5C6080] leading-tight">
+              <p className="text-3xl font-bold leading-tight tracking-[-0.03em] text-[#616161]">
                 How can I help you today?
               </p>
             </div>
-            <div className="flex flex-col gap-2 w-full">
+            <div className="flex w-full flex-col gap-2">
               {SUGGESTED_PROMPTS.map((prompt) => (
                 <button
                   key={prompt}
+                  type="button"
                   onClick={() => handleSend(prompt)}
-                  className="w-full text-left px-4 py-3 rounded-xl bg-[#1A1D2B] border border-[#2A2D3E] hover:border-[#363A52] hover:bg-[#212436] transition-all group flex items-center justify-between"
+                  className="group flex w-full cursor-pointer items-center justify-between rounded-xl border border-black/8 bg-[#f7f7f7] px-4 py-3 text-left transition-colors hover:border-black/15 hover:bg-[#f2f2f2]"
                 >
-                  <span className="text-sm font-medium text-[#9498B8] group-hover:text-[#F0F2FA] transition-colors">
+                  <span className="text-sm font-medium text-[#303030] transition-colors group-hover:text-[#101010]">
                     {prompt}
                   </span>
-                  <ChevronRight className="w-3.5 h-3.5 text-[#5C6080] group-hover:text-[#F05722] transition-colors shrink-0" />
+                  <ChevronRight className="h-4 w-4 shrink-0 text-[#8a8a8a] transition-colors group-hover:text-[#101010]" />
                 </button>
               ))}
             </div>
@@ -218,32 +217,30 @@ function AssistantPageInner() {
             className={cn("flex flex-col", msg.role === "user" ? "items-end" : "items-start")}
           >
             {msg.toolCall && (
-              <div className="flex items-center gap-2 mb-2 px-3 py-1.5 bg-[#1A1D2B] border border-[#2A2D3E] rounded-lg self-start">
-                <Wrench className="w-3 h-3 text-[#5C6080]" />
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#9498B8]">
+              <div className="mb-2 flex items-center gap-2 self-start rounded-lg border border-black/8 bg-[#f7f7f7] px-3 py-1.5">
+                <Wrench className="h-3.5 w-3.5 text-[#616161]" />
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#303030]">
                   Tool: {msg.toolCall.name.replace(/_/g, " ")}
                 </span>
-                <span className="text-[8px] font-black uppercase tracking-widest px-1.5 py-0.5 bg-green-500/10 text-green-400 border border-green-500/20 rounded">
-                  Executed
-                </span>
+                <Badge tone="success">Executed</Badge>
               </div>
             )}
             <div
               className={cn(
-                "max-w-[80%] px-4 py-3 rounded-2xl text-sm leading-relaxed",
+                "max-w-[80%] rounded-2xl px-4 py-3 text-sm leading-relaxed",
                 msg.role === "user"
-                  ? "bg-[#F05722] text-white font-medium rounded-br-sm"
-                  : "bg-[#1A1D2B] border border-[#2A2D3E] text-[#C8CBDF] rounded-bl-sm"
+                  ? "rounded-br-sm bg-[#101010] font-medium text-white"
+                  : "rounded-bl-sm border border-black/8 bg-[#f7f7f7] text-[#101010]"
               )}
             >
               {msg.content}
               {msg.toolResult && (
-                <div className="mt-3 pt-3 border-t border-[#2A2D3E]">
+                <div className="mt-3 border-t border-black/8 pt-3">
                   {renderToolResult(msg.toolResult)}
                 </div>
               )}
             </div>
-            <span className="text-[9px] font-bold text-[#5C6080] uppercase tracking-widest mt-1.5 px-1">
+            <span className="mt-1.5 px-1 text-[11px] font-medium text-[#616161]">
               {msg.role === "user" ? "You" : "Atelier"} ·{" "}
               {msg.timestamp.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
             </span>
@@ -252,11 +249,11 @@ function AssistantPageInner() {
 
         {isLoading && (
           <div className="flex flex-col items-start">
-            <div className="px-4 py-3 bg-[#1A1D2B] border border-[#2A2D3E] rounded-2xl rounded-bl-sm">
-              <div className="flex gap-1.5 items-center">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#F05722] animate-bounce [animation-delay:0ms]" />
-                <span className="w-1.5 h-1.5 rounded-full bg-[#F05722] animate-bounce [animation-delay:150ms]" />
-                <span className="w-1.5 h-1.5 rounded-full bg-[#F05722] animate-bounce [animation-delay:300ms]" />
+            <div className="rounded-2xl rounded-bl-sm border border-black/8 bg-[#f7f7f7] px-4 py-3">
+              <div className="flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#101010] [animation-delay:0ms]" />
+                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#101010] [animation-delay:150ms]" />
+                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#101010] [animation-delay:300ms]" />
               </div>
             </div>
           </div>
@@ -264,9 +261,9 @@ function AssistantPageInner() {
       </div>
 
       {/* Input */}
-      <div className="shrink-0 border-t border-[#2A2D3E] bg-[#0D0F1A] px-6 py-4">
-        <div className="max-w-3xl mx-auto">
-          <div className="flex items-end gap-2 bg-[#1A1D2B] border border-[#2A2D3E] rounded-2xl px-4 py-3 focus-within:border-[#363A52] transition-colors">
+      <div className="shrink-0 border-t border-black/8 bg-white px-6 py-4">
+        <div className="mx-auto max-w-3xl">
+          <div className="flex items-end gap-2 rounded-2xl border border-black/15 bg-[#fafafa] px-4 py-2.5 transition-all focus-within:border-[#005bd3] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#005bd3]/15">
             <textarea
               ref={textareaRef}
               value={input}
@@ -279,30 +276,26 @@ function AssistantPageInner() {
               }}
               placeholder="Ask anything about your projects, leads, or quotations…"
               rows={1}
-              className="flex-1 bg-transparent border-none text-sm text-[#F0F2FA] placeholder:text-[#5C6080] focus:outline-none resize-none leading-relaxed max-h-[120px] overflow-y-auto"
+              className="max-h-[120px] flex-1 resize-none overflow-y-auto border-none bg-transparent text-sm leading-relaxed text-[#101010] placeholder:text-[#8a8a8a] focus:outline-none"
             />
-            <button
+            <Button
+              type="button"
+              size="sm"
+              pill
+              aria-label="Send message"
               onClick={() => handleSend()}
               disabled={!input.trim() || isLoading}
-              className={cn(
-                "w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-all",
-                input.trim() && !isLoading
-                  ? "bg-[#F05722] text-white hover:bg-[#d94e1e]"
-                  : "bg-[#212436] text-[#5C6080] cursor-not-allowed"
-              )}
             >
               <Send className="h-3.5 w-3.5" />
-            </button>
+            </Button>
           </div>
-          <div className="flex items-center gap-4 mt-2.5 px-1">
+          <div className="mt-2.5 flex items-center gap-3 px-1">
             <div className="flex items-center gap-1.5">
-              <Sparkles className="w-3 h-3 text-[#5C6080]" />
-              <span className="text-[9px] font-bold uppercase tracking-widest text-[#5C6080]">
-                Powered by Gemma 3
-              </span>
+              <Sparkles className="h-3.5 w-3.5 text-[#616161]" />
+              <span className="text-[11px] font-medium text-[#616161]">Powered by Gemma 3</span>
             </div>
-            <span className="text-[#363A52]">·</span>
-            <span className="text-[9px] font-bold uppercase tracking-widest text-[#5C6080]">
+            <span className="text-[#8a8a8a]">·</span>
+            <span className="text-[11px] font-medium text-[#616161]">
               Enter to send · Shift+Enter for new line
             </span>
           </div>
@@ -330,27 +323,25 @@ function renderToolResult(result: unknown) {
   else if (entityType === "site-visit") path = `/site-visit/${entityId}`;
 
   return (
-    <div className="bg-[#212436] border border-[#363A52] rounded-xl p-3 flex flex-col gap-2 mt-1">
-      <div className="flex justify-between items-start">
+    <div className="mt-1 flex flex-col gap-2 rounded-xl border border-black/8 bg-white p-3">
+      <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="text-[9px] font-black uppercase tracking-widest text-[#5C6080] mb-1">
+          <p className="mb-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#616161]">
             {entityType}
           </p>
-          <p className="text-xs font-bold text-[#F0F2FA]">
+          <p className="text-xs font-semibold text-[#101010]">
             {data?.name || data?.title || data?.location || "New Entry"}
           </p>
         </div>
-        <span className="text-[8px] font-black uppercase tracking-widest px-2 py-1 bg-[#0D0F1A] border border-[#2A2D3E] text-[#9498B8] rounded">
-          Active
-        </span>
+        <Badge tone="neutral">Active</Badge>
       </div>
       {path && (
         <Link
           href={path}
-          className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-[#F05722] hover:opacity-70 transition-opacity mt-1 group"
+          className="group mt-0.5 flex items-center gap-1.5 text-xs font-medium text-[#005bd3] transition-opacity hover:underline"
         >
           View Record
-          <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
         </Link>
       )}
     </div>

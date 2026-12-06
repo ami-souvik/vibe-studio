@@ -4,26 +4,21 @@ import { useState, useEffect, ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { vendorSchema } from "@/lib/validations";
-import { Button } from "shared";
 import {
-  Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/core";
-import { Label } from "@/components/ui/label";
-import {
+  Button,
   Dialog,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
   DialogDescription,
   DialogFooter,
+  DialogHeader,
+  DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
-import { User, Phone, Mail, Loader2, MapPin, Tag, Landmark, FileText } from "lucide-react";
+  Field,
+  Input,
+  Select,
+  Textarea,
+} from "@polaris-frame/ui";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Vendor } from "@/types";
 
@@ -140,181 +135,99 @@ export function VendorDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-      <DialogContent className="max-w-2xl bg-background border border-[#2A2D3E] rounded-none p-0 overflow-hidden">
-        <DialogHeader className="px-6 py-5 bg-[#1A1D2B] border-b border-[#2A2D3E] border-l-[3px] border-l-[#F05722]">
-          <DialogTitle className="text-xl font-black tracking-[-0.02em] text-[#F0F2FA]">
-            {isEdit ? "Update Vendor Profile" : "Onboard New Vendor"}
-          </DialogTitle>
-          <DialogDescription className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#5C6080] mt-1">
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{isEdit ? "Update Vendor Profile" : "Onboard New Vendor"}</DialogTitle>
+          <DialogDescription>
             {isEdit
               ? "Modify the operational details for this supplier."
               : "Configure primary contact and category for procurement."}
           </DialogDescription>
         </DialogHeader>
 
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          className="px-8 py-6 space-y-6 max-h-[70vh] overflow-y-auto"
-        >
-          <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-              Company Name
-            </Label>
-            <div className="relative">
-              <Landmark className="absolute left-3 top-3.5 h-4 w-4 text-[#9498B8]" />
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <Field label="Company Name" required error={errors.name?.message as string | undefined}>
+            <Input
+              {...register("name")}
+              placeholder="e.g. Paramount Plywoods"
+              hasError={Boolean(errors.name)}
+              required
+            />
+          </Field>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <Field
+              label="Contact Person"
+              required
+              error={errors.contactPerson?.message as string | undefined}
+            >
               <Input
-                {...register("name")}
-                placeholder="e.g. Paramount Plywoods"
-                className="pl-10 h-12 border-[#363A52] focus:border-[#F05722] transition-colors bg-[#212436]/30"
+                {...register("contactPerson")}
+                placeholder="Enter name"
+                hasError={Boolean(errors.contactPerson)}
                 required
               />
-            </div>
-            {errors.name && (
-              <p className="text-xs text-red-500 font-bold">{errors.name.message as string}</p>
-            )}
+            </Field>
+
+            <Field label="Category">
+              <Select {...register("category")}>
+                <option value="Plywood">Plywood</option>
+                <option value="Hardware">Hardware</option>
+                <option value="Laminates">Laminates</option>
+                <option value="Electrical">Electrical</option>
+                <option value="Plumbing">Plumbing</option>
+                <option value="Paint">Paint</option>
+                <option value="Glass">Glass</option>
+                <option value="Other">Other</option>
+              </Select>
+            </Field>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-                Contact Person
-              </Label>
-              <div className="relative">
-                <User className="absolute left-3 top-3.5 h-4 w-4 text-[#9498B8]" />
-                <Input
-                  {...register("contactPerson")}
-                  placeholder="Enter name"
-                  className="pl-10 h-12 border-[#363A52] focus:border-[#F05722] transition-colors bg-[#212436]/30"
-                  required
-                />
-              </div>
-              {errors.contactPerson && (
-                <p className="text-xs text-red-500 font-bold">
-                  {errors.contactPerson.message as string}
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-                Category
-              </Label>
-              <div className="relative">
-                <Tag className="absolute left-3 top-3.5 h-4 w-4 text-[#9498B8] z-10" />
-                <Select {...register("category")}>
-                  <SelectTrigger className="pl-10 h-12 border-[#363A52] focus:border-[#F05722] transition-colors bg-[#212436]/30">
-                    <SelectValue placeholder="Select category" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Plywood">Plywood</SelectItem>
-                    <SelectItem value="Hardware">Hardware</SelectItem>
-                    <SelectItem value="Laminates">Laminates</SelectItem>
-                    <SelectItem value="Electrical">Electrical</SelectItem>
-                    <SelectItem value="Plumbing">Plumbing</SelectItem>
-                    <SelectItem value="Paint">Paint</SelectItem>
-                    <SelectItem value="Glass">Glass</SelectItem>
-                    <SelectItem value="Other">Other</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-                Phone number
-              </Label>
-              <div className="relative">
-                <Phone className="absolute left-3 top-3.5 h-4 w-4 text-[#9498B8]" />
-                <Input
-                  {...register("phone")}
-                  placeholder="9876543210"
-                  className="pl-10 h-12 border-[#363A52] focus:border-[#F05722] transition-colors bg-[#212436]/30"
-                  required
-                />
-              </div>
-              {errors.phone && (
-                <p className="text-xs text-red-500 font-bold">{errors.phone.message as string}</p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-                Email Address (Optional)
-              </Label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-3.5 h-4 w-4 text-[#9498B8]" />
-                <Input
-                  {...register("email")}
-                  placeholder="vendor@example.com"
-                  className="pl-10 h-12 border-[#363A52] focus:border-[#F05722] transition-colors bg-[#212436]/30"
-                />
-              </div>
-              {errors.email && (
-                <p className="text-xs text-red-500 font-bold">{errors.email.message as string}</p>
-              )}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-                GST Number (Optional)
-              </Label>
-              <div className="relative">
-                <FileText className="absolute left-3 top-3.5 h-4 w-4 text-[#9498B8]" />
-                <Input
-                  {...register("gstNumber")}
-                  placeholder="22AAAAA0000A1Z5"
-                  className="pl-10 h-12 border-[#363A52] focus:border-[#F05722] transition-colors bg-[#212436]/30 uppercase"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-              Office Address (Optional)
-            </Label>
-            <div className="relative">
-              <MapPin className="absolute left-3 top-3.5 h-4 w-4 text-[#9498B8]" />
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <Field
+              label="Phone number"
+              required
+              error={errors.phone?.message as string | undefined}
+            >
               <Input
-                {...register("address")}
-                placeholder="Enter full address"
-                className="pl-10 h-12 border-[#363A52] focus:border-[#F05722] transition-colors bg-[#212436]/30"
+                {...register("phone")}
+                placeholder="9876543210"
+                hasError={Boolean(errors.phone)}
+                required
               />
-            </div>
+            </Field>
+
+            <Field
+              label="Email Address (Optional)"
+              error={errors.email?.message as string | undefined}
+            >
+              <Input {...register("email")} placeholder="vendor@example.com" />
+            </Field>
           </div>
 
-          <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-              Internal Notes
-            </Label>
-            <textarea
+          <Field label="GST Number (Optional)">
+            <Input {...register("gstNumber")} placeholder="22AAAAA0000A1Z5" className="uppercase" />
+          </Field>
+
+          <Field label="Office Address (Optional)">
+            <Input {...register("address")} placeholder="Enter full address" />
+          </Field>
+
+          <Field label="Internal Notes">
+            <Textarea
               {...register("notes")}
               placeholder="Additional details about credit terms, delivery speed, etc."
-              className="w-full min-h-[100px] p-4 text-sm border border-[#363A52] focus:border-[#F05722] outline-none transition-colors bg-[#212436]/30"
+              rows={3}
             />
-          </div>
+          </Field>
 
-          <DialogFooter className="pt-6 flex flex-col md:flex-row items-center justify-end gap-3 border-t border-[#2A2D3E] mt-6 pt-6">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => onOpenChange(false)}
-              className="text-[#9498B8] rounded-none font-bold uppercase tracking-widest text-[10px]"
-            >
+          <DialogFooter className="border-t border-black/8 pt-4">
+            <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button
-              type="submit"
-              disabled={loading}
-              size="lg"
-              className="bg-[#F05722] text-white font-black uppercase tracking-[0.12em] min-w-[160px]"
-            >
+            <Button type="submit" variant="primary" disabled={loading}>
               {loading ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
               ) : isEdit ? (
                 "Update Vendor"
               ) : (

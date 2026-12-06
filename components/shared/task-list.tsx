@@ -2,11 +2,17 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { Task } from "@/types";
-import { Button } from "shared";
-import { Card, CardContent, CardHeader, CardTitle, Input } from "@/components/ui/core";
-import { Badge } from "@/components/ui/badge";
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Input,
+  Skeleton,
+} from "@polaris-frame/ui";
 import { CheckCircle2, Circle, Clock, Plus, Loader2 } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
 
 export function TaskList({
   entityId,
@@ -47,8 +53,8 @@ export function TaskList({
           title: newTaskTitle,
           entityId,
           entityType,
-          assigned_to: "current-user", // Placeholder
-          dueDate: new Date(Date.now() + 86400000).toISOString(), // Tomorrow
+          assigned_to: "current-user",
+          dueDate: new Date(Date.now() + 86400000).toISOString(),
           status: "open",
           subtasks: [],
         }),
@@ -74,12 +80,12 @@ export function TaskList({
     );
 
   return (
-    <Card className="border-none shadow-none bg-transparent">
-      <CardHeader className="px-0 flex flex-row items-center justify-between">
-        <CardTitle className="text-xl">Tasks & Follow-ups</CardTitle>
-        <Badge variant="secondary">{tasks.length} Total</Badge>
+    <Card padded={false}>
+      <CardHeader>
+        <CardTitle>Tasks &amp; Follow-ups</CardTitle>
+        <Badge tone="neutral">{tasks.length} Total</Badge>
       </CardHeader>
-      <CardContent className="px-0 space-y-4">
+      <CardContent className="space-y-4">
         <div className="flex gap-2">
           <Input
             placeholder="Add a new task..."
@@ -87,48 +93,45 @@ export function TaskList({
             onChange={(e) => setNewTaskTitle(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && addTask()}
           />
-          <Button onClick={addTask} disabled={isAdding || !newTaskTitle}>
-            {isAdding ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+          <Button variant="primary" onClick={addTask} disabled={isAdding || !newTaskTitle}>
+            {isAdding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
           </Button>
         </div>
 
         <div className="space-y-2">
           {tasks.length === 0 && (
-            <p className="text-sm text-[#9498B8] py-4 text-center">No tasks assigned yet.</p>
+            <p className="py-4 text-center text-xs text-[#616161]">No tasks assigned yet.</p>
           )}
           {tasks.map((task) => (
             <div
               key={task.id}
-              className="flex items-center justify-between p-3 rounded-lg border bg-[#1A1D2B] group hover:border-primary/50 transition-all"
+              className="group flex items-center justify-between rounded-lg border border-black/8 bg-[#fafafa] p-3 transition-colors hover:bg-[#f2f2f2]"
             >
               <div className="flex items-center gap-3">
-                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
+                <Button variant="ghost" size="sm" className="h-7 w-7 rounded-full px-0">
                   {task.status === "done" ? (
-                    <CheckCircle2 className="w-5 h-5 text-green-500" />
+                    <CheckCircle2 className="h-4 w-4 text-[#166534]" />
                   ) : (
-                    <Circle className="w-5 h-5 text-[#5C6080] group-hover:text-primary" />
+                    <Circle className="h-4 w-4 text-[#616161]" />
                   )}
                 </Button>
                 <div>
                   <p
-                    className={`text-sm font-medium ${task.status === "done" ? "line-through text-[#9498B8]" : "text-[#F0F2FA]"}`}
+                    className={`m-0 text-[13px] font-medium ${
+                      task.status === "done" ? "text-[#8a8a8a] line-through" : "text-[#101010]"
+                    }`}
                   >
                     {task.title}
                   </p>
-                  <div className="flex items-center gap-2 mt-1">
-                    <Clock className="w-3 h-3 text-[#9498B8]" />
-                    <span className="text-[10px] text-[#9498B8]">
+                  <div className="mt-0.5 flex items-center gap-1.5">
+                    <Clock className="h-3 w-3 text-[#8a8a8a]" />
+                    <span className="text-[11px] text-[#616161]">
                       Due {new Date(task.dueDate).toLocaleDateString()}
                     </span>
                   </div>
                 </div>
               </div>
-              <Badge
-                variant={task.status === "done" ? "outline" : "secondary"}
-                className="text-[10px]"
-              >
-                {task.status}
-              </Badge>
+              <Badge tone={task.status === "done" ? "success" : "neutral"}>{task.status}</Badge>
             </div>
           ))}
         </div>

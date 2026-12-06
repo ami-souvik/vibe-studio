@@ -13,10 +13,7 @@ import {
   Landmark,
   MapPin,
 } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Button } from "shared";
-import { PageHeader } from "@/components/dashboard/page-header";
-import { PageContainer } from "@/components/dashboard/page-container";
+import { Button, Card, PageHeader, Skeleton } from "@polaris-frame/ui";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 
@@ -54,8 +51,8 @@ export default function DashboardPage() {
       label: "Active Projects",
       value: statsLoading ? null : (stats?.projects.active ?? 0),
       icon: Layout,
-      iconBg: "bg-[#1B2F52]",
-      iconColor: "text-[#5CA8FF]",
+      iconBg: "bg-[#d6f2ff]",
+      iconColor: "text-[#0d5c82]",
       trend: statsLoading ? "—" : `${stats?.projects.total ?? 0} total`,
       route: "/projects",
     },
@@ -63,8 +60,8 @@ export default function DashboardPage() {
       label: "New Leads",
       value: statsLoading ? null : (stats?.leads.new ?? 0),
       icon: Target,
-      iconBg: "bg-[#2A1A12]",
-      iconColor: "text-[#F05722]",
+      iconBg: "bg-[#fef3c7]",
+      iconColor: "text-[#92400e]",
       trend: statsLoading ? "—" : `${stats?.leads.total ?? 0} total`,
       route: "/leads",
     },
@@ -72,8 +69,8 @@ export default function DashboardPage() {
       label: "Pending Quotes",
       value: statsLoading ? null : (stats?.quotations.pending ?? 0),
       icon: FileText,
-      iconBg: "bg-[#212436]",
-      iconColor: "text-[#9498B8]",
+      iconBg: "bg-[#f2f2f2]",
+      iconColor: "text-[#616161]",
       trend: statsLoading ? "—" : `${stats?.quotations.total ?? 0} total`,
       route: "/quotation",
     },
@@ -81,84 +78,83 @@ export default function DashboardPage() {
       label: "Paid This Month",
       value: statsLoading ? null : formatCurrency(stats?.payments.paidThisMonth ?? 0),
       icon: DollarSign,
-      iconBg: "bg-[#172E22]",
-      iconColor: "text-[#4ADE80]",
+      iconBg: "bg-[#dcfce7]",
+      iconColor: "text-[#166534]",
       trend: "Collected revenue",
       route: "/payments",
     },
   ];
 
   return (
-    <PageContainer className="flex-1 overflow-y-auto p-6 md:p-8">
+    <div className="mx-auto max-w-6xl space-y-5">
       <PageHeader
         title={`Bonjour, ${firstName}!`}
-        description="Your atelier's master command for the day."
+        subtitle="Your atelier's master command for the day."
         actions={
-          <Button onClick={() => router.push("/leads")}>
-            <Plus className="size-4 mr-1.5" />
+          <Button variant="primary" onClick={() => router.push("/leads")}>
+            <Plus className="h-3.5 w-3.5" />
             Add Lead
           </Button>
         }
       />
 
       {/* Live Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-2">
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         {statCards.map((stat, i) => (
-          <div
+          <Card
             key={i}
-            className="group cursor-pointer bg-[#1A1D2B] border border-[#2A2D3E] rounded-2xl p-5 hover:border-[#363A52] transition-all"
-            onClick={() => router.push(stat.route)}
+            className="group cursor-pointer transition-shadow hover:shadow-[0_12px_20px_-10px_rgba(0,0,0,0.16),0_0_0_1px_rgba(0,0,0,0.09)]"
           >
-            <div className="flex items-center justify-between mb-4">
-              <div className={cn("p-2.5 rounded-xl", stat.iconBg)}>
-                <stat.icon className={cn("w-5 h-5", stat.iconColor)} />
+            <div onClick={() => router.push(stat.route)}>
+              <div className="mb-3 flex items-center justify-between">
+                <div className={cn("rounded-lg p-2", stat.iconBg)}>
+                  <stat.icon className={cn("h-4 w-4", stat.iconColor)} />
+                </div>
+                <ArrowUpRight className="h-4 w-4 text-[#8a8a8a] opacity-0 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
               </div>
-              <ArrowUpRight className="w-4 h-4 text-[#5C6080] opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+              <div className="space-y-1">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#616161]">
+                  {stat.label}
+                </p>
+                <h3 className="text-2xl font-semibold leading-none text-[#101010] tabular-nums">
+                  {stat.value === null ? <Skeleton className="mt-1 h-7 w-20" /> : stat.value}
+                </h3>
+                <p className="pt-1 text-xs text-[#8a8a8a]">{stat.trend}</p>
+              </div>
             </div>
-            <div className="space-y-1">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#9498B8]">
-                {stat.label}
-              </p>
-              <h3 className="text-2xl font-bold text-[#F0F2FA] leading-none">
-                {stat.value === null ? <Skeleton className="h-7 w-20 mt-1" /> : stat.value}
-              </h3>
-              <p className="text-xs text-[#5C6080] pt-1">{stat.trend}</p>
-            </div>
-          </div>
+          </Card>
         ))}
       </div>
 
       {/* Content Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         {/* Lead Pipeline Summary */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#9498B8] flex items-center gap-2">
-              <Activity className="w-4 h-4" />
+        <Card
+          title={
+            <span className="inline-flex items-center gap-2">
+              <Activity className="h-4 w-4 text-[#616161]" />
               Lead Pipeline
-            </h3>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-xs text-[#5C6080]"
-              onClick={() => router.push("/leads")}
-            >
+            </span>
+          }
+          actions={
+            <Button variant="ghost" size="sm" onClick={() => router.push("/leads")}>
               View All
             </Button>
-          </div>
-
-          <div className="bg-[#1A1D2B] border border-[#2A2D3E] rounded-2xl overflow-hidden">
-            {statsLoading ? (
-              <div className="p-4 space-y-3">
-                {Array.from({ length: 4 }).map((_, i) => (
-                  <Skeleton key={i} className="h-10 w-full rounded-lg" />
-                ))}
-              </div>
-            ) : (
-              [
-                { label: "New", key: "new", color: "bg-yellow-500" },
-                { label: "Contacted", key: "contacted", color: "bg-blue-500" },
-                { label: "Qualified", key: "qualified", color: "bg-purple-500" },
+          }
+          padded={false}
+        >
+          {statsLoading ? (
+            <div className="space-y-2.5 p-4">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <Skeleton key={i} className="h-10 w-full rounded-lg" />
+              ))}
+            </div>
+          ) : (
+            <div className="divide-y divide-black/8">
+              {[
+                { label: "New", key: "new", color: "bg-amber-500" },
+                { label: "Contacted", key: "contacted", color: "bg-sky-500" },
+                { label: "Qualified", key: "qualified", color: "bg-violet-500" },
                 { label: "Converted", key: "converted", color: "bg-emerald-500" },
               ].map((row) => {
                 const count = stats?.leads[row.key as keyof typeof stats.leads] ?? 0;
@@ -167,110 +163,100 @@ export default function DashboardPage() {
                 return (
                   <div
                     key={row.key}
-                    className="flex items-center justify-between px-5 py-3.5 border-b border-[#2A2D3E] last:border-0 hover:bg-[#212436] transition-colors cursor-pointer"
+                    className="flex cursor-pointer items-center justify-between px-4 py-3 transition-colors hover:bg-[#f7f7f7]"
                     onClick={() => router.push(`/leads?status=${row.key}`)}
                   >
-                    <div className="flex items-center gap-3">
-                      <div className={cn("w-2 h-2 rounded-full", row.color)} />
-                      <span className="text-sm text-[#F0F2FA] font-medium">{row.label}</span>
+                    <div className="flex items-center gap-2.5">
+                      <div className={cn("h-2 w-2 rounded-full", row.color)} />
+                      <span className="text-[13px] font-medium text-[#101010]">{row.label}</span>
                     </div>
-                    <div className="flex items-center gap-4">
-                      <div className="w-24 h-1.5 bg-[#2A2D3E] rounded-full overflow-hidden">
+                    <div className="flex items-center gap-3.5">
+                      <div className="h-1.5 w-24 overflow-hidden rounded-full bg-[#f2f2f2]">
                         <div
                           className={cn("h-full rounded-full", row.color)}
                           style={{ width: `${pct}%` }}
                         />
                       </div>
-                      <span className="text-sm font-bold text-[#F0F2FA] w-6 text-right">
+                      <span className="w-6 text-right text-[13px] font-semibold text-[#101010] tabular-nums">
                         {count}
                       </span>
                     </div>
                   </div>
                 );
-              })
-            )}
-          </div>
-        </div>
+              })}
+            </div>
+          )}
+        </Card>
 
         {/* Quick Actions */}
         <div className="space-y-4">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-[#9498B8]">
-            Quick Actions
-          </h3>
-          <div className="grid grid-cols-2 gap-3">
-            {[
-              {
-                label: "New Quotation",
-                route: "/quotation/new",
-                icon: FileText,
-                iconBg: "bg-[#1B2F52]",
-                iconColor: "text-[#5CA8FF]",
-              },
-              {
-                label: "Open Tasks",
-                route: "/tasks",
-                icon: Activity,
-                iconBg: "bg-[#2A1A12]",
-                iconColor: "text-[#F05722]",
-              },
-              {
-                label: "Inventory",
-                route: "/inventory",
-                icon: Landmark,
-                iconBg: "bg-[#212436]",
-                iconColor: "text-[#9498B8]",
-              },
-              {
-                label: "Site Surveys",
-                route: "/site-visit",
-                icon: MapPin,
-                iconBg: "bg-[#2A2218]",
-                iconColor: "text-[#FBBF24]",
-              },
-            ].map((action, i) => (
-              <div
-                key={i}
-                className="bg-[#1A1D2B] border border-[#2A2D3E] rounded-2xl p-5 hover:border-[#363A52] transition-all text-center cursor-pointer group"
-                onClick={() => router.push(action.route)}
-              >
-                <div
-                  className={cn(
-                    "w-11 h-11 rounded-2xl mx-auto mb-3 flex items-center justify-center group-hover:scale-110 transition-transform",
-                    action.iconBg
-                  )}
+          <Card title="Quick Actions">
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                {
+                  label: "New Quotation",
+                  route: "/quotation/new",
+                  icon: FileText,
+                  iconBg: "bg-[#d6f2ff]",
+                  iconColor: "text-[#0d5c82]",
+                },
+                {
+                  label: "Open Tasks",
+                  route: "/tasks",
+                  icon: Activity,
+                  iconBg: "bg-[#fef3c7]",
+                  iconColor: "text-[#92400e]",
+                },
+                {
+                  label: "Inventory",
+                  route: "/inventory",
+                  icon: Landmark,
+                  iconBg: "bg-[#f2f2f2]",
+                  iconColor: "text-[#616161]",
+                },
+                {
+                  label: "Site Surveys",
+                  route: "/site-visit",
+                  icon: MapPin,
+                  iconBg: "bg-[#dcfce7]",
+                  iconColor: "text-[#166534]",
+                },
+              ].map((action, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  className="group flex cursor-pointer flex-col items-center rounded-xl border border-black/8 bg-[#f7f7f7] p-4 text-center transition-colors hover:bg-[#f2f2f2]"
+                  onClick={() => router.push(action.route)}
                 >
-                  <action.icon className={cn("w-5 h-5", action.iconColor)} />
-                </div>
-                <p className="text-xs font-semibold text-[#F0F2FA] uppercase tracking-wide">
-                  {action.label}
+                  <div
+                    className={cn(
+                      "mb-2.5 flex h-10 w-10 items-center justify-center rounded-xl transition-transform group-hover:scale-105",
+                      action.iconBg
+                    )}
+                  >
+                    <action.icon className={cn("h-4 w-4", action.iconColor)} />
+                  </div>
+                  <span className="text-xs font-semibold text-[#101010]">{action.label}</span>
+                </button>
+              ))}
+            </div>
+          </Card>
+
+          <Card muted>
+            <div className="flex items-center justify-between gap-4">
+              <div className="space-y-1">
+                <h4 className="text-sm font-semibold text-[#101010]">Manage Pricing Catalog</h4>
+                <p className="text-xs leading-relaxed text-[#616161]">
+                  Keep your pricing current. Update the master rate list for all new estimations.
                 </p>
               </div>
-            ))}
-          </div>
-
-          <div
-            className="bg-[#1E2E6B] border border-[#2A3D7A] rounded-2xl p-6 relative overflow-hidden cursor-pointer"
-            onClick={() => router.push("/master-list")}
-          >
-            <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--accent-default)]/10 blur-3xl -mr-8 -mt-8" />
-            <div className="relative z-10 space-y-3">
-              <h4 className="text-base font-bold tracking-tight text-[#F0F2FA]">
-                Manage Pricing Catalog
-              </h4>
-              <p className="text-sm text-[#9498B8] leading-relaxed max-w-[220px]">
-                Keep your pricing current. Update the master rate list for all new estimations.
-              </p>
-              <Button
-                variant="outline"
-                size="sm"
-                className="border-[var(--accent-default)]/40 text-[#7FA3FF] hover:bg-[var(--accent-default)]/10"
-              >
+              <Button variant="primary" size="sm" onClick={() => router.push("/master-list")}>
                 Open Price List
               </Button>
             </div>
-          </div>
+          </Card>
         </div>
       </div>
-    </PageContainer>
+    </div>
   );
 }

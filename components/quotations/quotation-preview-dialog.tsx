@@ -1,7 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  TableTab,
+} from "@polaris-frame/ui";
 import {
   QuotationLineItem,
   Project,
@@ -11,9 +18,7 @@ import {
   QuotationMaterialDetail,
   QuotationWarrantyDetail,
 } from "@/types";
-
-import { FileText, X, Loader2 } from "lucide-react";
-import { Button } from "shared";
+import { FileText, Loader2 } from "lucide-react";
 import { PDFViewer, PDFDownloadLink } from "@react-pdf/renderer";
 import { QuotationDocument } from "@/components/quotation/quotation-document";
 
@@ -78,42 +83,27 @@ export function QuotationPreviewDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-5xl h-[92vh] flex flex-col bg-[#0D0F1A] border border-[#2A2D3E] shadow-2xl rounded-2xl p-0 gap-0">
+      <DialogContent className="flex h-[92vh] max-w-5xl flex-col gap-0 overflow-hidden p-0">
         <DialogHeader className="sr-only">
           <DialogTitle>Quotation Document Preview</DialogTitle>
         </DialogHeader>
 
-        {/* Toolbar */}
-        <div className="shrink-0 bg-[#1A1D2B] border-b border-[#2A2D3E] px-5 py-3 flex justify-between items-center rounded-t-2xl">
+        <div className="flex shrink-0 items-center justify-between border-b border-black/8 bg-[#fafafa] px-5 py-3 pr-14">
           <div className="flex items-center gap-2">
-            <FileText className="w-4 h-4 text-[#9498B8]" />
-            <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[#9498B8]">
+            <FileText className="h-4 w-4 text-[#616161]" />
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#616161]">
               Preview
             </span>
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="flex bg-[#212436] rounded-xl p-1 border border-[#2A2D3E]">
-              <button
-                onClick={() => setViewType("CLIENT")}
-                className={`text-[10px] font-black uppercase tracking-widest h-7 px-4 rounded-lg transition-colors ${
-                  viewType === "CLIENT"
-                    ? "bg-[#2A2D3E] text-[#F0F2FA]"
-                    : "text-[#9498B8] hover:text-[#F0F2FA]"
-                }`}
-              >
+            <div className="flex rounded-lg bg-[#f2f2f2] p-0.5">
+              <TableTab active={viewType === "CLIENT"} onClick={() => setViewType("CLIENT")}>
                 Client
-              </button>
-              <button
-                onClick={() => setViewType("VENDOR")}
-                className={`text-[10px] font-black uppercase tracking-widest h-7 px-4 rounded-lg transition-colors ${
-                  viewType === "VENDOR"
-                    ? "bg-[#2A2D3E] text-[#F0F2FA]"
-                    : "text-[#9498B8] hover:text-[#F0F2FA]"
-                }`}
-              >
+              </TableTab>
+              <TableTab active={viewType === "VENDOR"} onClick={() => setViewType("VENDOR")}>
                 Vendor
-              </button>
+              </TableTab>
             </div>
 
             <PDFDownloadLink
@@ -131,7 +121,7 @@ export function QuotationPreviewDialog({
               fileName={fileName}
             >
               {({ loading: pdfLoading }) => (
-                <Button variant="outline" size="sm" disabled={pdfLoading}>
+                <Button variant="secondary" size="sm" disabled={pdfLoading}>
                   {pdfLoading ? (
                     <Loader2 className="size-4 animate-spin" />
                   ) : (
@@ -143,20 +133,10 @@ export function QuotationPreviewDialog({
                 </Button>
               )}
             </PDFDownloadLink>
-
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => onOpenChange(false)}
-              className="rounded-xl text-[#9498B8] hover:bg-[#2A2D3E] hover:text-[#F0F2FA] h-8 w-8"
-            >
-              <X className="w-4 h-4" />
-            </Button>
           </div>
         </div>
 
-        {/* PDF Viewer */}
-        <div className="flex-1 bg-[#0D0F1A] rounded-b-2xl overflow-hidden">
+        <div className="flex-1 overflow-hidden bg-[#f7f7f7]">
           <PDFViewer
             style={{
               width: "100%",

@@ -350,7 +350,7 @@ The `packages/shared` package exports UI components (`PageLayout`, `Button`, `Ca
 backend core utilities. Import as:
 
 ```ts
-import { PageLayout, Button } from "shared";
+import { PageLayout, Button } from "@polaris-frame/ui";
 import { db } from "shared/core"; // or use @/lib/db/client directly
 ```
 

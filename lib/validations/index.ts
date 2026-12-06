@@ -130,11 +130,20 @@ export const quotationLineItemSchema = z.object({
   roomName: z.string(),
   item: z.string().min(1, "Item description is required"),
   size: z.string(),
-  material: z.string().optional(),
-  details: z.string().optional(),
+  material: z
+    .string()
+    .nullish()
+    .transform((v) => v ?? undefined),
+  details: z
+    .string()
+    .nullish()
+    .transform((v) => v ?? undefined),
   quantity: z.union([z.number(), z.literal("")]).default(""),
   amount: z.number().min(0, "Amount must be positive"),
-  profitAmount: z.number().optional(),
+  profitAmount: z
+    .number()
+    .nullish()
+    .transform((v) => v ?? undefined),
 });
 
 export const quotationMaterialDetailSchema = z.object({
@@ -152,8 +161,14 @@ export const quotationWarrantyDetailSchema = z.object({
 });
 
 export const quotationSchema = z.object({
-  projectId: z.string().optional(),
-  leadId: z.string().optional(),
+  projectId: z
+    .string()
+    .nullish()
+    .transform((v) => v ?? undefined),
+  leadId: z
+    .string()
+    .nullish()
+    .transform((v) => v ?? undefined),
   version: z.number().min(1).default(1),
   lineItems: z.array(quotationLineItemSchema),
   total: z.number().min(0),
@@ -162,9 +177,18 @@ export const quotationSchema = z.object({
   status: z
     .enum(["draft", "sent", "approved", "rejected", "on_hold", "discarded"])
     .default("draft"),
-  validUntil: z.string(),
-  materialDetails: z.array(quotationMaterialDetailSchema).optional(),
-  warrantyDetails: z.array(quotationWarrantyDetailSchema).optional(),
+  validUntil: z
+    .string()
+    .nullish()
+    .transform((v) => v ?? ""),
+  materialDetails: z
+    .array(quotationMaterialDetailSchema)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  warrantyDetails: z
+    .array(quotationWarrantyDetailSchema)
+    .nullish()
+    .transform((v) => v ?? undefined),
 });
 
 export const paymentSchema = z.object({

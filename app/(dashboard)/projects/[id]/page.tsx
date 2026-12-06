@@ -3,8 +3,19 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Project, Task, TaskStatus, DocumentItem, Quotation, Payment, Transaction } from "@/types";
-import { Button, PageLayout } from "shared";
-import { Section, SectionHeader, SectionContent, Input } from "@/components/ui/core";
+import {
+  Button,
+  DetailPageSkeleton,
+  EmptyState,
+  Input,
+  KpiCard,
+  KpiGrid,
+  PageLayout,
+  Section,
+  SectionContent,
+  SectionHeader,
+  StatusBadge,
+} from "@polaris-frame/ui";
 import {
   User,
   Calendar,
@@ -24,9 +35,6 @@ import {
   Pencil,
   ArrowLeft,
 } from "lucide-react";
-import { DetailPageSkeleton } from "@/components/ui/skeleton";
-import Link from "next/link";
-import { StatusBadge } from "@/components/dashboard/status-badge";
 import { TaskDialog } from "@/components/tasks/task-dialog";
 import { DocumentSection } from "@/components/documents/document-section";
 import { TaskDocumentsDialog } from "@/components/tasks/task-documents-dialog";
@@ -174,45 +182,29 @@ export default function ProjectDetailPage() {
     }
   };
 
-  const handleClone = async (original: Quotation, e: React.MouseEvent) => {
+  const handleClone = (original: Quotation, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!confirm("Clone this quotation?")) return;
-    try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const cloneData = { ...original } as any;
-      delete cloneData.id;
-      delete cloneData.PK;
-      delete cloneData.SK;
-      delete cloneData.createdAt;
-      delete cloneData.updatedAt;
-      delete cloneData.GSI1PK;
-      delete cloneData.GSI1SK;
-      const res = await fetch("/api/quotation", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...cloneData, status: "draft" }),
-      });
-      if (res.ok) {
-        setQuotations([await res.json(), ...quotations]);
-        toast.success("Quotation cloned");
-      } else {
-        toast.error("Clone failed");
-      }
-    } catch (e) {
-      console.error(e);
-      toast.error("Error cloning quotation");
-    }
+    router.push(`/quotation/new?cloneId=${original.id}`);
   };
 
   if (loading) return <DetailPageSkeleton />;
 
   if (!project)
     return (
-      <div className="flex-1 flex items-center justify-center bg-black">
-        <p className="text-[#9498B8] font-bold uppercase tracking-widest text-sm">
-          Project not found.
-        </p>
-      </div>
+      <PageLayout
+        title="Project Not Found"
+        actions={
+          <Button variant="secondary" size="sm" onClick={() => router.push("/projects")}>
+            <ArrowLeft className="h-4 w-4" /> Back
+          </Button>
+        }
+      >
+        <EmptyState
+          icon={<Package className="h-6 w-6" />}
+          title="Project not found"
+          description="This project record may have been deleted."
+        />
+      </PageLayout>
     );
 
   const approvedQuotes = quotations.filter((q) => q.status === "approved");
@@ -240,18 +232,16 @@ export default function ProjectDetailPage() {
           <Input
             value={editName}
             onChange={(e) => setEditName(e.target.value)}
-            className="text-3xl font-black tracking-[-0.03em] h-auto py-0 bg-transparent border-0 border-b border-[#F05722] focus:border-[#F05722] px-0 min-w-[260px]"
+            className="min-w-[260px] text-xl font-semibold"
             autoFocus
           />
         ) : (
           <span
-            className="flex items-center gap-3 group cursor-pointer"
+            className="group inline-flex cursor-pointer items-center gap-2.5"
             onClick={() => setIsEditingName(true)}
           >
-            <h1 className="text-3xl md:text-4xl font-black tracking-[-0.03em] leading-none text-[#F0F2FA]">
-              {project.name}
-            </h1>
-            <Pencil className="size-4 text-[#5C6080] opacity-0 group-hover:opacity-100 transition-opacity" />
+            <span>{project.name}</span>
+            <Pencil className="h-4 w-4 text-[#616161] opacity-0 transition-opacity group-hover:opacity-100" />
           </span>
         )
       }
@@ -261,7 +251,7 @@ export default function ProjectDetailPage() {
           {isEditingName ? (
             <>
               <Button
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 onClick={() => {
                   setIsEditingName(false);
@@ -276,18 +266,21 @@ export default function ProjectDetailPage() {
             </>
           ) : (
             <>
-              <Button variant="outline" size="sm" onClick={() => router.push("/projects")}>
+              <Button variant="secondary" size="sm" onClick={() => router.push("/projects")}>
                 <ArrowLeft className="size-4" /> Back
               </Button>
-              <Button variant="outline" size="sm" asChild>
-                <Link href={`/payments/new?projectId=${project.id}`}>
-                  <CreditCard className="size-4" /> Payment
-                </Link>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => router.push(`/payments/new?projectId=${project.id}`)}
+              >
+                <CreditCard className="size-4" /> Payment
               </Button>
-              <Button size="sm" asChild>
-                <Link href={`/quotation/new?projectId=${project.id}`}>
-                  <Plus className="size-4" /> Quotation
-                </Link>
+              <Button
+                size="sm"
+                onClick={() => router.push(`/quotation/new?projectId=${project.id}`)}
+              >
+                <Plus className="size-4" /> Quotation
               </Button>
             </>
           )}
@@ -297,13 +290,13 @@ export default function ProjectDetailPage() {
       {/* Meta row */}
       <div className="flex flex-wrap items-center gap-3 pb-6">
         {project.supervisorId && (
-          <div className="flex items-center gap-1.5 text-sm text-[#9498B8]">
-            <User className="size-4 text-[#5C6080]" />
+          <div className="flex items-center gap-1.5 text-sm text-[#616161]">
+            <User className="h-4 w-4 text-[#616161]" />
             <span>{project.supervisorId}</span>
           </div>
         )}
-        <div className="flex items-center gap-1.5 text-sm text-[#9498B8]">
-          <Calendar className="size-4 text-[#5C6080]" />
+        <div className="flex items-center gap-1.5 text-sm text-[#616161]">
+          <Calendar className="h-4 w-4 text-[#616161]" />
           <span>
             {new Date(project.createdAt).toLocaleDateString("en-IN", {
               day: "2-digit",
@@ -325,70 +318,58 @@ export default function ProjectDetailPage() {
       </div>
 
       {/* Stats row */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-        {[
-          {
-            label: "Progress",
-            icon: Activity,
-            value: <>{progressPercent}%</>,
-            extra: (
-              <div className="mt-2 h-1 bg-[#2A2D3E] overflow-hidden">
-                <div
-                  className="h-full bg-[#F05722] transition-all duration-500"
-                  style={{ width: `${progressPercent}%` }}
-                />
-              </div>
-            ),
-          },
-          {
-            label: "Project Value",
-            icon: Package,
-            value: <>₹{totalVendorCost.toLocaleString()}</>,
-          },
-          {
-            label: "Profit",
-            icon: DollarSign,
-            value: (
-              <span className={totalProfit >= 0 ? "text-[#4ADE80]" : "text-[#F87171]"}>
-                ₹{totalProfit.toLocaleString()}
-              </span>
-            ),
-          },
-          { label: "Days Active", icon: Clock, value: <>{daySequence}</> },
-        ].map((stat) => (
-          <Section key={stat.label}>
-            <SectionContent className="p-4">
-              <p className="text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080] flex items-center gap-1.5 mb-2">
-                <stat.icon className="size-3.5" /> {stat.label}
-              </p>
-              <p className="text-2xl font-black tracking-[-0.02em] text-[#F0F2FA]">{stat.value}</p>
-              {stat.extra}
-            </SectionContent>
-          </Section>
-        ))}
-      </div>
+      <KpiGrid columns={4} className="mb-6">
+        <KpiCard
+          label="Progress"
+          icon={<Activity className="h-4 w-4" />}
+          value={`${progressPercent}%`}
+          delta={
+            <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#e5e5e5]">
+              <div
+                className="h-full rounded-full bg-[#101010] transition-all duration-500"
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
+          }
+        />
+        <KpiCard
+          label="Project Value"
+          icon={<Package className="h-4 w-4" />}
+          value={`₹${totalVendorCost.toLocaleString()}`}
+        />
+        <KpiCard
+          label="Profit"
+          icon={<DollarSign className="h-4 w-4" />}
+          value={
+            <span className={totalProfit >= 0 ? "text-[#136835]" : "text-[#b91c1c]"}>
+              ₹{totalProfit.toLocaleString()}
+            </span>
+          }
+        />
+        <KpiCard label="Days Active" icon={<Clock className="h-4 w-4" />} value={daySequence} />
+      </KpiGrid>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Tasks — left 2/3 */}
-        <div className="lg:col-span-2 space-y-4">
+        <div className="space-y-4 lg:col-span-2">
           <Section>
             <SectionHeader
-              icon={<Activity className="size-4" />}
+              icon={<Activity className="h-4 w-4" />}
               title="Project Tasks"
               actions={
-                <Button size="icon-sm" onClick={() => setTaskDialogOpen(true)}>
-                  <Plus className="size-4" />
+                <Button variant="primary" size="sm" onClick={() => setTaskDialogOpen(true)}>
+                  <Plus className="h-4 w-4" />
                 </Button>
               }
             />
             {tasks.length === 0 ? (
               <SectionContent className="py-16 text-center">
-                <p className="text-sm font-bold text-[#5C6080]">No tasks added yet</p>
-                <p className="text-xs text-[#5C6080] mt-1">
+                <p className="text-sm font-semibold text-[#101010]">No tasks added yet</p>
+                <p className="mt-1 text-xs text-[#616161]">
                   Break down your project into stages and action items.
                 </p>
                 <Button
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   className="mt-4"
                   onClick={() => setTaskDialogOpen(true)}
@@ -397,16 +378,16 @@ export default function ProjectDetailPage() {
                 </Button>
               </SectionContent>
             ) : (
-              <div className="divide-y divide-[#2A2D3E]">
+              <div className="divide-y divide-black/8">
                 {tasks.map((task) => (
                   <div key={task.id}>
                     {/* Task header */}
-                    <div className="flex items-center justify-between px-6 py-4 bg-[#1A1D2B] border-b border-[#2A2D3E]">
+                    <div className="flex items-center justify-between border-b border-black/8 bg-[#fafafa] px-5 py-3.5">
                       <div>
-                        <p className="text-sm font-black tracking-[-0.01em] text-[#F0F2FA]">
+                        <p className="text-sm font-semibold tracking-tight text-[#101010]">
                           {task.title}
                         </p>
-                        <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#5C6080] mt-0.5">
+                        <p className="mt-0.5 text-xs text-[#616161]">
                           Due{" "}
                           {new Date(task.dueDate).toLocaleDateString("en-IN", {
                             day: "2-digit",
@@ -419,22 +400,24 @@ export default function ProjectDetailPage() {
                         </p>
                       </div>
                       <Button
-                        variant="outline"
-                        size="icon-sm"
+                        variant="secondary"
+                        size="sm"
+                        aria-label="Task documents"
                         onClick={() => setActiveTaskDoc(task)}
                       >
-                        <FileText className="size-4" />
+                        <FileText className="h-4 w-4" />
                       </Button>
                     </div>
                     {/* Subtasks */}
-                    <ul className="divide-y divide-[#2A2D3E]">
+                    <ul className="divide-y divide-black/8">
                       {task.subtasks?.map((sub) => (
                         <li
                           key={sub.id}
-                          className="flex items-center justify-between px-6 py-3 hover:bg-[#212436]/40 transition-colors"
+                          className="flex items-center justify-between px-5 py-3 transition-colors hover:bg-[#fafafa]"
                         >
                           <div className="flex items-center gap-3">
                             <button
+                              type="button"
                               onClick={() =>
                                 updateSubtaskStatus(
                                   task.id,
@@ -443,31 +426,35 @@ export default function ProjectDetailPage() {
                                 )
                               }
                               className={cn(
-                                "w-5 h-5 border-2 flex items-center justify-center transition-all shrink-0",
+                                "flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-md border-2 transition-all",
                                 sub.status === "done"
-                                  ? "bg-[#4ADE80] border-[#4ADE80] text-black"
-                                  : "border-[#2A2D3E] hover:border-[#F05722]"
+                                  ? "border-[#136835] bg-[#136835] text-white"
+                                  : "border-black/20 hover:border-[#101010]"
                               )}
                             >
-                              {sub.status === "done" && <CheckCircle className="size-3.5" />}
+                              {sub.status === "done" && <CheckCircle className="h-3.5 w-3.5" />}
                             </button>
                             <span
                               className={cn(
                                 "text-sm font-medium",
                                 sub.status === "done"
-                                  ? "line-through text-[#5C6080]"
-                                  : "text-[#F0F2FA]"
+                                  ? "text-[#8a8a8a] line-through"
+                                  : "text-[#101010]"
                               )}
                             >
                               {sub.title}
                             </span>
                           </div>
-                          <ChevronRight className="size-4 text-[#2A2D3E]" />
+                          <ChevronRight className="h-4 w-4 text-[#8a8a8a]" />
                         </li>
                       ))}
-                      <li className="px-6 py-3">
-                        <button className="text-xs font-bold text-[#5C6080] flex items-center gap-1.5 hover:text-[#F05722] transition-colors uppercase tracking-[0.1em]">
-                          <Plus className="size-3.5" /> Add subtask
+                      <li className="px-5 py-2.5">
+                        <button
+                          type="button"
+                          onClick={() => setTaskDialogOpen(true)}
+                          className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-[#616161] transition-colors hover:text-[#101010]"
+                        >
+                          <Plus className="h-3.5 w-3.5" /> Add subtask
                         </button>
                       </li>
                     </ul>
@@ -483,32 +470,32 @@ export default function ProjectDetailPage() {
           {/* Payments */}
           <Section>
             <SectionHeader
-              icon={<DollarSign className="size-4" />}
+              icon={<DollarSign className="h-4 w-4" />}
               title="Payments"
               description="Payment history"
             />
-            <SectionContent className="p-0">
+            <SectionContent className="!p-0">
               {payments.length === 0 ? (
-                <p className="text-xs text-[#5C6080] text-center py-8">No payments recorded</p>
+                <p className="py-8 text-center text-xs text-[#616161]">No payments recorded</p>
               ) : (
-                <div className="divide-y divide-[#2A2D3E]">
+                <div className="divide-y divide-black/8">
                   {payments.map((p) => (
                     <div
                       key={p.id}
-                      className="px-6 py-3 flex items-center justify-between hover:bg-[#212436]/40 transition-colors"
+                      className="flex items-center justify-between px-5 py-3 transition-colors hover:bg-[#fafafa]"
                     >
                       <div className="flex items-center gap-3">
-                        <div className="w-7 h-7 bg-[#172E22] border border-[#2A2D3E] flex items-center justify-center shrink-0">
-                          <ShieldCheck className="size-3.5 text-[#4ADE80]" />
+                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-black/8 bg-emerald-50">
+                          <ShieldCheck className="h-3.5 w-3.5 text-[#136835]" />
                         </div>
                         <div>
-                          <p className="text-sm font-bold text-[#F0F2FA]">{p.milestone}</p>
-                          <p className="text-[9px] font-bold uppercase tracking-[0.1em] text-[#5C6080]">
+                          <p className="text-sm font-semibold text-[#101010]">{p.milestone}</p>
+                          <p className="text-xs text-[#616161]">
                             ₹{p.amount?.toLocaleString()} · {p.status}
                           </p>
                         </div>
                       </div>
-                      <ChevronRight className="size-4 text-[#2A2D3E]" />
+                      <ChevronRight className="h-4 w-4 text-[#8a8a8a]" />
                     </div>
                   ))}
                 </div>
@@ -519,30 +506,30 @@ export default function ProjectDetailPage() {
           {/* Quotations */}
           <Section>
             <SectionHeader
-              icon={<FileText className="size-4" />}
+              icon={<FileText className="h-4 w-4" />}
               title="Quotations"
               description={`${quotations.length} version${quotations.length !== 1 ? "s" : ""}`}
             />
-            <SectionContent className="p-0">
+            <SectionContent className="!p-0">
               {quotations.length === 0 ? (
-                <p className="text-xs text-[#5C6080] text-center py-8">No quotations yet</p>
+                <p className="py-8 text-center text-xs text-[#616161]">No quotations yet</p>
               ) : (
-                <div className="divide-y divide-[#2A2D3E]">
+                <div className="divide-y divide-black/8">
                   {quotations.map((q) => (
                     <div
                       key={q.id}
-                      className="px-6 py-3 flex items-center justify-between group hover:bg-[#212436]/40 transition-colors"
+                      className="group flex items-center justify-between px-5 py-3 transition-colors hover:bg-[#fafafa]"
                     >
                       <div className="flex items-center gap-3">
-                        <Package className="w-4 h-4 text-[#5C6080]" />
+                        <Package className="h-4 w-4 text-[#616161]" />
                         <div>
-                          <p className="text-sm font-bold text-[#F0F2FA]">v{q.version}.0</p>
-                          <p className="text-[9px] font-bold uppercase tracking-[0.1em] text-[#5C6080]">
+                          <p className="text-sm font-semibold text-[#101010]">v{q.version}.0</p>
+                          <p className="text-xs text-[#616161] tabular-nums">
                             ₹{q.finalPrice?.toLocaleString()}
                           </p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1.5">
                         <StatusBadge
                           dot={false}
                           label={q.status.replace("_", " ")}
@@ -558,24 +545,33 @@ export default function ProjectDetailPage() {
                                     : "zinc"
                           }
                         />
-                        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all">
-                          <Button variant="ghost" size="icon-sm" onClick={(e) => handleClone(q, e)}>
-                            <Copy className="w-3.5 h-3.5" />
+                        <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+                          <Button
+                            variant="subtle"
+                            size="sm"
+                            aria-label="Clone quotation"
+                            onClick={(e) => handleClone(q, e)}
+                          >
+                            <Copy className="h-3.5 w-3.5" />
                           </Button>
                           <Button
-                            variant="ghost"
-                            size="icon-sm"
-                            asChild
-                            onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                            variant="subtle"
+                            size="sm"
+                            aria-label="Edit quotation"
+                            onClick={(e: React.MouseEvent) => {
+                              e.stopPropagation();
+                              router.push(`/quotation/new?id=${q.id}`);
+                            }}
                           >
-                            <Link href={`/quotation/new?id=${q.id}`}>
-                              <Pencil className="w-3.5 h-3.5" />
-                            </Link>
+                            <Pencil className="h-3.5 w-3.5" />
                           </Button>
-                          <Button variant="ghost" size="icon-sm" asChild>
-                            <Link href={`/quotation/${q.id}`}>
-                              <Eye className="w-3.5 h-3.5" />
-                            </Link>
+                          <Button
+                            variant="subtle"
+                            size="sm"
+                            aria-label="View quotation"
+                            onClick={() => router.push(`/quotation/${q.id}`)}
+                          >
+                            <Eye className="h-3.5 w-3.5" />
                           </Button>
                         </div>
                       </div>
@@ -589,33 +585,32 @@ export default function ProjectDetailPage() {
           {/* Expenses */}
           <Section>
             <SectionHeader
-              icon={<CreditCard className="size-4" />}
+              icon={<CreditCard className="h-4 w-4" />}
               title="Expenses"
               description="Linked transactions"
               actions={
                 <Button
-                  variant="ghost"
+                  variant="subtle"
                   size="sm"
-                  className="text-xs text-[#5C6080]"
                   onClick={() => router.push(`/finance?projectId=${project.id}`)}
                 >
                   View All
                 </Button>
               }
             />
-            <SectionContent className="p-0">
+            <SectionContent className="!p-0">
               {transactions.length === 0 ? (
-                <p className="text-xs text-[#5C6080] text-center py-8">No linked transactions</p>
+                <p className="py-8 text-center text-xs text-[#616161]">No linked transactions</p>
               ) : (
-                <div className="divide-y divide-[#2A2D3E]">
+                <div className="divide-y divide-black/8">
                   {transactions.slice(0, 5).map((tx) => (
                     <div
                       key={tx.id}
-                      className="px-6 py-3 flex items-center justify-between hover:bg-[#212436]/40 transition-colors"
+                      className="flex items-center justify-between px-5 py-3 transition-colors hover:bg-[#fafafa]"
                     >
                       <div>
-                        <p className="text-sm font-bold text-[#F0F2FA]">{tx.subCategory}</p>
-                        <p className="text-[9px] font-bold uppercase tracking-[0.1em] text-[#5C6080]">
+                        <p className="text-sm font-semibold text-[#101010]">{tx.subCategory}</p>
+                        <p className="text-xs text-[#616161]">
                           {tx.category} ·{" "}
                           {new Date(tx.date).toLocaleDateString("en-IN", {
                             day: "2-digit",
@@ -625,8 +620,8 @@ export default function ProjectDetailPage() {
                       </div>
                       <span
                         className={cn(
-                          "text-sm font-black",
-                          tx.type === "income" ? "text-[#4ADE80]" : "text-[#F0F2FA]"
+                          "text-sm font-semibold tabular-nums",
+                          tx.type === "income" ? "text-[#136835]" : "text-[#101010]"
                         )}
                       >
                         {tx.type === "income" ? "+" : "−"}₹{tx.amount?.toLocaleString()}

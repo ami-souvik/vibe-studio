@@ -1,32 +1,28 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button, PageLayout } from "shared";
 import {
+  Button,
+  EmptyState,
+  Input,
+  MobileCard,
+  PageLayout,
+  ResponsiveView,
+  Select,
+  Skeleton,
+  StatusBadge,
   Table,
   TableBody,
+  TableCard,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import {
-  Input,
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-} from "@/components/ui/core";
+} from "@polaris-frame/ui";
 import { InventoryItem } from "@/types";
 import { Plus, Search, Trash, History, Box, ArrowRightLeft } from "lucide-react";
-import { StatusBadge } from "@/components/dashboard/status-badge";
-import { MobileCard } from "@/components/dashboard/mobile-card";
-import { ResponsiveView } from "@/components/dashboard/responsive-view";
 import { InventoryDialog } from "@/components/inventory/inventory-dialog";
 import { useSession } from "@/lib/auth/auth-client";
-import { EmptyTable } from "@/components/layout/empty-table";
-import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -114,142 +110,150 @@ export default function InventoryPage() {
         )
       }
     >
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5">
-        <div className="relative col-span-1 md:col-span-2">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#5C6080]" />
+      <div className="mb-5 grid grid-cols-1 gap-3 md:grid-cols-3">
+        <div className="col-span-1 md:col-span-2">
           <Input
             placeholder="Search by item name..."
-            className="pl-10"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <Select value={categoryFilter} onValueChange={(val) => setCategoryFilter(val)}>
-          <SelectTrigger>
-            <SelectValue placeholder="All Categories" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Categories</SelectItem>
-            {categories.map((cat) => (
-              <SelectItem key={cat} value={cat}>
-                {cat}
-              </SelectItem>
-            ))}
-          </SelectContent>
+        <Select
+          value={categoryFilter}
+          onChange={(e) => setCategoryFilter(e.target.value)}
+          aria-label="Filter by category"
+        >
+          <option value="all">All Categories</option>
+          {categories.map((cat) => (
+            <option key={cat} value={cat}>
+              {cat}
+            </option>
+          ))}
         </Select>
       </div>
 
       {loading ? (
-        <div className="space-y-2 mt-2">
+        <div className="mt-2 space-y-2">
           {Array.from({ length: 7 }).map((_, i) => (
             <Skeleton key={i} className="h-14 w-full rounded-xl" />
           ))}
         </div>
       ) : inventory.length === 0 ? (
-        <EmptyTable label="Inventory" onAction={() => setIsCreateDialogOpen(true)} />
+        <EmptyState
+          icon={<Box className="h-6 w-6" />}
+          title="No inventory items found"
+          description="Monitor material stock levels or add your first inventory item."
+          action={
+            isAdmin ? (
+              <Button onClick={() => setIsCreateDialogOpen(true)}>
+                <Plus className="h-4 w-4" />
+                Add Item
+              </Button>
+            ) : undefined
+          }
+        />
       ) : (
         <ResponsiveView
           desktop={
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="pl-6">Item Details</TableHead>
-                  <TableHead>Quantity</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Unit Price</TableHead>
-                  <TableHead>Last Restock</TableHead>
-                  {isAdmin && <TableHead className="text-right pr-6">Actions</TableHead>}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {inventory.map((item) => {
-                  const status = getStockStatus(item);
-                  return (
-                    <TableRow
-                      key={item.id}
-                      className="group hover:bg-[#212436]/10 transition-colors"
-                    >
-                      <TableCell className="pl-6">
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-lg bg-[#212436] flex items-center justify-center shrink-0 border border-[#2A2D3E] text-[#9498B8]">
-                            <Box className="h-4 w-4" />
-                          </div>
-                          <div>
-                            <div className="font-bold text-slate-900">{item.name}</div>
-                            <div className="text-[10px] text-[#9498B8] font-bold uppercase tracking-tight">
-                              {item.category}
+            <TableCard>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="pl-6">Item Details</TableHead>
+                    <TableHead>Quantity</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Unit Price</TableHead>
+                    <TableHead>Last Restock</TableHead>
+                    {isAdmin && (
+                      <TableHead align="right" className="pr-6">
+                        Actions
+                      </TableHead>
+                    )}
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {inventory.map((item) => {
+                    const status = getStockStatus(item);
+                    return (
+                      <TableRow key={item.id} className="group">
+                        <TableCell className="pl-6">
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-black/8 bg-[#f2f2f2] text-[#616161]">
+                              <Box className="h-4 w-4" />
+                            </div>
+                            <div>
+                              <div className="font-semibold text-[#101010]">{item.name}</div>
+                              <div className="text-[11px] font-medium uppercase tracking-tight text-[#616161]">
+                                {item.category}
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          <span
-                            className={cn(
-                              "text-sm font-bold",
-                              item.stockLevel <= item.minStockLevel
-                                ? "text-red-500"
-                                : "text-slate-900"
-                            )}
-                          >
-                            {item.stockLevel}
-                          </span>
-                          <span className="text-[10px] text-[#9498B8] font-medium uppercase">
-                            {item.unit}
-                          </span>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <StatusBadge label={status.label} variant={status.color} />
-                      </TableCell>
-                      <TableCell>
-                        <div className="font-mono text-xs font-bold text-[#F0F2FA]">
-                          ₹{item.unitPrice.toLocaleString()}
-                        </div>
-                        <div className="text-[9px] text-[#9498B8]">per {item.unit}</div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#9498B8]">
-                          <History className="h-3 w-3" />
-                          {new Date(item.updatedAt).toLocaleDateString()}
-                        </div>
-                      </TableCell>
-                      {isAdmin && (
-                        <TableCell className="text-right pr-6">
-                          <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                            <InventoryDialog
-                              item={item}
-                              onSuccess={(updated) =>
-                                setInventory(
-                                  inventory.map((i) => (i.id === updated.id ? updated : i))
-                                )
-                              }
-                              trigger={
-                                <Button
-                                  variant="ghost"
-                                  size="icon-sm"
-                                  className="text-indigo-600 bg-indigo-50"
-                                >
-                                  <ArrowRightLeft className="w-4 h-4" />
-                                </Button>
-                              }
-                            />
-                            <Button
-                              variant="ghost"
-                              size="icon-sm"
-                              className="text-[#5C6080] hover:text-red-600 hover:bg-red-50"
-                              onClick={() => handleDelete(item.id)}
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={cn(
+                                "text-sm font-semibold tabular-nums",
+                                item.stockLevel <= item.minStockLevel
+                                  ? "text-[#b91c1c]"
+                                  : "text-[#101010]"
+                              )}
                             >
-                              <Trash className="w-4 h-4" />
-                            </Button>
+                              {item.stockLevel}
+                            </span>
+                            <span className="text-[11px] font-medium uppercase text-[#616161]">
+                              {item.unit}
+                            </span>
                           </div>
                         </TableCell>
-                      )}
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
+                        <TableCell>
+                          <StatusBadge label={status.label} variant={status.color} />
+                        </TableCell>
+                        <TableCell>
+                          <div className="font-mono text-xs font-semibold text-[#101010]">
+                            ₹{item.unitPrice.toLocaleString()}
+                          </div>
+                          <div className="text-[11px] text-[#616161]">per {item.unit}</div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-1.5 text-xs font-medium text-[#616161]">
+                            <History className="h-3.5 w-3.5" />
+                            {new Date(item.updatedAt).toLocaleDateString()}
+                          </div>
+                        </TableCell>
+                        {isAdmin && (
+                          <TableCell align="right" className="pr-6">
+                            <div className="flex justify-end gap-1.5 opacity-0 transition-opacity group-hover:opacity-100">
+                              <InventoryDialog
+                                item={item}
+                                onSuccess={(updated) =>
+                                  setInventory(
+                                    inventory.map((i) => (i.id === updated.id ? updated : i))
+                                  )
+                                }
+                                trigger={
+                                  <Button variant="subtle" size="sm" aria-label="Adjust stock">
+                                    <ArrowRightLeft className="h-3.5 w-3.5" />
+                                  </Button>
+                                }
+                              />
+                              <Button
+                                variant="danger-soft"
+                                size="sm"
+                                aria-label="Delete item"
+                                onClick={() => handleDelete(item.id)}
+                              >
+                                <Trash className="h-3.5 w-3.5" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        )}
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </TableCard>
           }
           mobile={inventory.map((item) => {
             const status = getStockStatus(item);
@@ -258,7 +262,7 @@ export default function InventoryPage() {
                 key={item.id}
                 title={item.name}
                 subtitle={item.category}
-                headerIcon={<Box className="h-5 w-5 text-[#9498B8]" />}
+                headerIcon={<Box className="h-5 w-5 text-[#616161]" />}
                 status={<StatusBadge label={status.label} variant={status.color} />}
                 details={[
                   {
@@ -278,22 +282,18 @@ export default function InventoryPage() {
                           setInventory(inventory.map((i) => (i.id === updated.id ? updated : i)))
                         }
                         trigger={
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="text-xs border-indigo-100 text-indigo-600"
-                          >
+                          <Button variant="secondary" size="sm">
                             Adjust Stock
                           </Button>
                         }
                       />
                       <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        className="text-[#5C6080]"
+                        variant="danger-soft"
+                        size="sm"
+                        aria-label="Delete item"
                         onClick={() => handleDelete(item.id)}
                       >
-                        <Trash className="w-4 h-4" />
+                        <Trash className="h-3.5 w-3.5" />
                       </Button>
                     </div>
                   )

@@ -1,10 +1,10 @@
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
+} from "@polaris-frame/ui";
 import { DocumentSection } from "@/components/documents/document-section";
 import { Task, DocumentItem } from "@/types";
 
@@ -25,17 +25,15 @@ export function TaskDocumentsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[600px] p-0 overflow-hidden">
-        <DialogHeader className="px-6 py-5 border-b border-[#2A2D3E] bg-[#212436]">
+      <DialogContent className="sm:max-w-[600px]">
+        <DialogHeader>
           <DialogTitle>Task Attachments</DialogTitle>
           <DialogDescription>{task.title}</DialogDescription>
         </DialogHeader>
-        <div className="bg-[#1A1D2B]">
-          <DocumentSection
-            documents={task.documents || []}
-            onUpdate={async (docs) => await onUpdate(task.id, docs)}
-          />
-        </div>
+        <DocumentSection
+          documents={task.documents || []}
+          onUpdate={async (docs) => await onUpdate(task.id, docs)}
+        />
       </DialogContent>
     </Dialog>
   );

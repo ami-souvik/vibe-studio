@@ -1,9 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button, PageLayout } from "shared";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/core";
-import { Input, Label, Textarea } from "@/components/ui/core";
+import {
+  Badge,
+  Button,
+  Card,
+  Field,
+  Input,
+  PageHeader,
+  PageSkeleton,
+  Textarea,
+} from "@polaris-frame/ui";
 import {
   Building2,
   FileText,
@@ -17,7 +24,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAccent } from "@/components/accent-provider";
-import { PageSkeleton } from "@/components/ui/skeleton";
 
 interface PaymentMilestone {
   label: string;
@@ -111,52 +117,54 @@ export default function OrganizationPage() {
   if (loading) return <PageSkeleton cards={3} />;
 
   return (
-    <PageLayout
-      title="Organization Settings"
-      description="Company info, legal templates, and payment milestones — injected into every quotation."
-      actions={
-        <Button onClick={handleSave} disabled={saving}>
-          {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
-          {saving ? "Saving..." : "Save Changes"}
-        </Button>
-      }
-    >
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+    <div className="mx-auto max-w-5xl space-y-4">
+      <PageHeader
+        title="Organization Settings"
+        subtitle="Company info, legal templates, and payment milestones — injected into every quotation."
+        actions={
+          <Button variant="primary" onClick={handleSave} loading={saving}>
+            {saving ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Save className="h-3.5 w-3.5" />
+            )}
+            {saving ? "Saving..." : "Save Changes"}
+          </Button>
+        }
+      />
+
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-4">
         {/* Sidebar nav */}
-        <nav className="lg:col-span-1 flex flex-row lg:flex-col gap-1 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0">
+        <nav className="flex flex-row gap-1 overflow-x-auto pb-2 lg:col-span-1 lg:flex-col lg:overflow-visible lg:pb-0">
           {navItems.map((item) => (
             <button
               key={item.id}
+              type="button"
               onClick={() => setActiveSection(item.id)}
-              className={`flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider text-left whitespace-nowrap transition-colors ${
+              className={`flex cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-lg px-3 py-2 text-left text-[13px] font-medium transition-colors ${
                 activeSection === item.id
-                  ? "bg-[#212436] text-[#F0F2FA]"
-                  : "text-[#5C6080] hover:text-[#9498B8] hover:bg-[#1A1D2B]"
+                  ? "bg-[#f2f2f2] font-semibold text-[#101010]"
+                  : "text-[#616161] hover:bg-[#f7f7f7] hover:text-[#101010]"
               }`}
             >
-              <item.icon className="size-4 shrink-0" />
+              <item.icon className="h-4 w-4 shrink-0" />
               {item.label}
             </button>
           ))}
         </nav>
 
         {/* Content */}
-        <div className="lg:col-span-3 space-y-6">
+        <div className="space-y-4 lg:col-span-3">
           {activeSection === "branding" && (
-            <Card>
-              <CardHeader className="flex-col items-start">
-                <CardTitle>Brand Color</CardTitle>
-                <CardDescription>
-                  Your accent color appears on buttons, active nav indicators, and focus rings
-                  throughout the app. Changes apply instantly after saving.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="flex items-center gap-6">
-                  {/* Color swatch + native picker */}
+            <Card
+              title="Brand Color"
+              subtitle="Your accent color appears on buttons, active nav indicators, and focus rings throughout the app."
+            >
+              <div className="space-y-5">
+                <div className="flex items-center gap-4">
                   <div className="relative">
                     <div
-                      className="w-16 h-16 rounded-2xl border border-[#2A2D3E] shadow-inner cursor-pointer"
+                      className="h-14 w-14 cursor-pointer rounded-xl border border-black/15 shadow-inner"
                       style={{ background: config.accentColor }}
                     />
                     <input
@@ -166,27 +174,26 @@ export default function OrganizationPage() {
                         setConfig({ ...config, accentColor: e.target.value });
                         setAccentColor(e.target.value);
                       }}
-                      className="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
+                      className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                       title="Pick brand color"
                     />
                   </div>
 
-                  <div className="space-y-1">
-                    <p className="text-sm font-bold text-[#F0F2FA]">
+                  <div className="space-y-0.5">
+                    <p className="text-sm font-semibold text-[#101010]">
                       {config.accentColor.toUpperCase()}
                     </p>
-                    <p className="text-xs text-[#5C6080]">
+                    <p className="text-xs text-[#616161]">
                       Click the swatch to open the color picker
                     </p>
                   </div>
                 </div>
 
-                {/* Preset swatches */}
                 <div className="space-y-2">
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#5C6080]">
+                  <p className="text-xs font-semibold uppercase tracking-[0.04em] text-[#616161]">
                     Presets
                   </p>
-                  <div className="flex flex-wrap gap-3">
+                  <div className="flex flex-wrap gap-2.5">
                     {[
                       { label: "Atelier Purple", hex: "#7C6AF7" },
                       { label: "Ocean Blue", hex: "#3B82F6" },
@@ -197,165 +204,148 @@ export default function OrganizationPage() {
                     ].map(({ label, hex }) => (
                       <button
                         key={hex}
+                        type="button"
                         title={label}
                         onClick={() => {
                           setConfig({ ...config, accentColor: hex });
                           setAccentColor(hex);
                         }}
-                        className="w-8 h-8 rounded-xl border-2 transition-all hover:scale-110"
+                        className="h-8 w-8 cursor-pointer rounded-lg border-2 transition-transform hover:scale-110"
                         style={{
                           background: hex,
-                          borderColor: config.accentColor === hex ? "#fff" : "transparent",
+                          borderColor: config.accentColor === hex ? "#101010" : "transparent",
                         }}
                       />
                     ))}
                   </div>
                 </div>
 
-                {/* Live preview */}
                 <div className="space-y-2">
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#5C6080]">
+                  <p className="text-xs font-semibold uppercase tracking-[0.04em] text-[#616161]">
                     Preview
                   </p>
-                  <div className="flex flex-wrap items-center gap-3 p-4 rounded-xl bg-[#1A1D2B] border border-[#2A2D3E]">
+                  <div className="flex flex-wrap items-center gap-3 rounded-xl border border-black/8 bg-[#f7f7f7] p-4">
                     <button
-                      className="px-4 py-2 rounded-xl text-sm font-semibold text-white"
+                      type="button"
+                      className="rounded-lg px-3.5 py-2 text-xs font-semibold text-white"
                       style={{ background: config.accentColor }}
                     >
                       Primary Button
                     </button>
                     <div
-                      className="w-1 h-6 rounded-full"
+                      className="h-6 w-1 rounded-full"
                       style={{ background: config.accentColor }}
                     />
-                    <span className="text-sm" style={{ color: config.accentColor }}>
+                    <span className="text-xs font-medium" style={{ color: config.accentColor }}>
                       Active link
                     </span>
                     <div
-                      className="flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium text-[#F0F2FA]"
+                      className="flex items-center gap-2 rounded-lg border bg-white px-3 py-1.5 text-xs font-medium text-[#101010]"
                       style={{ borderColor: config.accentColor }}
                     >
                       Focused input
                     </div>
                   </div>
                 </div>
-              </CardContent>
+              </div>
             </Card>
           )}
 
           {activeSection === "company" && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Company Information</CardTitle>
-                <CardDescription>
-                  Appears in quotation headers, invoices, and client documents.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-5">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label>Company Name *</Label>
+            <Card
+              title="Company Information"
+              subtitle="Appears in quotation headers, invoices, and client documents."
+            >
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <Field label="Company Name" required>
                     <Input
                       placeholder="e.g. Atelier Studio"
                       value={config.companyName}
                       onChange={(e) => setConfig({ ...config, companyName: e.target.value })}
                     />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Tagline</Label>
+                  </Field>
+                  <Field label="Tagline">
                     <Input
                       placeholder="e.g. Spaces that Reflect Your Vibe"
                       value={config.companyTagline}
                       onChange={(e) => setConfig({ ...config, companyTagline: e.target.value })}
                     />
-                  </div>
+                  </Field>
                 </div>
-                <div className="space-y-2">
-                  <Label>Registered Address</Label>
+                <Field label="Registered Address">
                   <Input
                     placeholder="123 Design District, Mumbai, MH 400001"
                     value={config.companyAddress}
                     onChange={(e) => setConfig({ ...config, companyAddress: e.target.value })}
                   />
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label>Phone</Label>
+                </Field>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <Field label="Phone">
                     <Input
                       placeholder="+91 98xxx xxxxx"
                       value={config.companyPhone}
                       onChange={(e) => setConfig({ ...config, companyPhone: e.target.value })}
                     />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Email</Label>
+                  </Field>
+                  <Field label="Email">
                     <Input
                       type="email"
                       placeholder="hello@yourstudio.com"
                       value={config.companyEmail}
                       onChange={(e) => setConfig({ ...config, companyEmail: e.target.value })}
                     />
-                  </div>
+                  </Field>
                 </div>
-                <div className="space-y-2">
-                  <Label>Logo URL</Label>
+                <Field
+                  label="Logo URL"
+                  hint="Public URL to your logo image. Used in PDF quotation headers."
+                >
                   <Input
                     placeholder="https://cdn.yourstudio.com/logo.png"
                     value={config.companyLogoUrl}
                     onChange={(e) => setConfig({ ...config, companyLogoUrl: e.target.value })}
                   />
-                  <p className="text-xs text-[#5C6080]">
-                    Public URL to your logo image. Used in PDF quotation headers.
-                  </p>
-                </div>
-              </CardContent>
+                </Field>
+              </div>
             </Card>
           )}
 
           {activeSection === "legal" && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Legal & Terms</CardTitle>
-                <CardDescription>
-                  Auto-injected into the footer of every quotation and service agreement.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-5">
-                <div className="space-y-2">
-                  <Label>Standard Terms & Conditions</Label>
+            <Card
+              title="Legal & Terms"
+              subtitle="Auto-injected into the footer of every quotation and service agreement."
+            >
+              <div className="space-y-4">
+                <Field label="Standard Terms & Conditions">
                   <Textarea
-                    className="min-h-[160px] text-sm"
+                    className="min-h-[160px]"
                     placeholder="Payment terms, cancellation policy, scope of work..."
                     value={config.termsConditions}
                     onChange={(e) => setConfig({ ...config, termsConditions: e.target.value })}
                   />
-                </div>
-                <div className="space-y-2">
-                  <Label>Service Agreement Template</Label>
+                </Field>
+                <Field label="Service Agreement Template">
                   <Textarea
-                    className="min-h-[200px] text-sm"
+                    className="min-h-[200px]"
                     placeholder="This Agreement is made and entered into as of..."
                     value={config.agreementText}
                     onChange={(e) => setConfig({ ...config, agreementText: e.target.value })}
                   />
-                </div>
-              </CardContent>
+                </Field>
+              </div>
             </Card>
           )}
 
           {activeSection === "payments" && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Payment Milestones</CardTitle>
-                <CardDescription>
-                  Define your standard payment schedule. These become the selectable options when
-                  recording a payment against any project.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-3">
+            <Card
+              title="Payment Milestones"
+              subtitle="Define your standard payment schedule. These become the selectable options when recording a payment against any project."
+            >
+              <div className="space-y-4">
+                <div className="space-y-2.5">
                   {config.paymentMilestones.map((m, i) => (
-                    <div key={i} className="flex items-center gap-3">
+                    <div key={i} className="flex items-center gap-2.5">
                       <Input
                         placeholder="Label (e.g. Booking)"
                         className="flex-1"
@@ -366,12 +356,12 @@ export default function OrganizationPage() {
                           setConfig({ ...config, paymentMilestones: updated });
                         }}
                       />
-                      <div className="relative w-24 shrink-0">
+                      <div className="w-28 shrink-0">
                         <Input
                           type="number"
                           min={0}
                           max={100}
-                          className="pr-8"
+                          suffix="%"
                           value={m.percentage}
                           onChange={(e) => {
                             const updated = [...config.paymentMilestones];
@@ -379,30 +369,27 @@ export default function OrganizationPage() {
                             setConfig({ ...config, paymentMilestones: updated });
                           }}
                         />
-                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#5C6080] pointer-events-none">
-                          %
-                        </span>
                       </div>
                       <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        className="text-[#5C6080] hover:text-red-400 shrink-0"
+                        variant="danger-soft"
+                        size="sm"
+                        aria-label={`Remove milestone ${m.label || i + 1}`}
                         onClick={() => {
                           const updated = config.paymentMilestones.filter((_, j) => j !== i);
                           setConfig({ ...config, paymentMilestones: updated });
                         }}
                       >
-                        <Trash2 className="size-4" />
+                        <Trash2 className="h-3.5 w-3.5" />
                       </Button>
                     </div>
                   ))}
                 </div>
 
-                <div className="flex items-center justify-between pt-2 border-t border-[#2A2D3E]">
+                <div className="flex items-center justify-between border-t border-black/8 pt-3">
                   <Button
-                    variant="outline"
+                    variant="secondary"
                     size="sm"
-                    className="rounded-full"
+                    pill
                     onClick={() =>
                       setConfig({
                         ...config,
@@ -413,50 +400,43 @@ export default function OrganizationPage() {
                       })
                     }
                   >
-                    <Plus className="size-4 mr-1.5" /> Add Milestone
+                    <Plus className="h-3.5 w-3.5" /> Add Milestone
                   </Button>
 
-                  <span
-                    className={`text-sm font-bold ${totalMilestonePct === 100 ? "text-emerald-400" : "text-yellow-400"}`}
-                  >
-                    Total: {totalMilestonePct}%{totalMilestonePct !== 100 && " ⚠ should equal 100%"}
-                  </span>
+                  <Badge tone={totalMilestonePct === 100 ? "success" : "warning"}>
+                    Total: {totalMilestonePct}%{totalMilestonePct !== 100 && " — should equal 100%"}
+                  </Badge>
                 </div>
-              </CardContent>
+              </div>
             </Card>
           )}
 
           {activeSection === "documents" && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Document Configuration</CardTitle>
-                <CardDescription>
-                  Custom header and footer text printed on all generated PDFs.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-5">
-                <div className="space-y-2">
-                  <Label>PDF Header Text</Label>
+            <Card
+              title="Document Configuration"
+              subtitle="Custom header and footer text printed on all generated PDFs."
+            >
+              <div className="space-y-4">
+                <Field label="PDF Header Text">
                   <Input
                     placeholder="e.g. Confidential — prepared exclusively for the client"
                     value={config.headerText}
                     onChange={(e) => setConfig({ ...config, headerText: e.target.value })}
                   />
-                </div>
-                <div className="space-y-2">
-                  <Label>PDF Footer Text</Label>
+                </Field>
+                <Field label="PDF Footer Text">
                   <Textarea
-                    className="min-h-[100px] text-sm"
+                    className="min-h-[100px]"
                     placeholder="e.g. This quotation is valid for 30 days from the date of issue."
                     value={config.footerText}
                     onChange={(e) => setConfig({ ...config, footerText: e.target.value })}
                   />
-                </div>
-              </CardContent>
+                </Field>
+              </div>
             </Card>
           )}
         </div>
       </div>
-    </PageLayout>
+    </div>
   );
 }

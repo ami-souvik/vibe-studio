@@ -2,24 +2,18 @@
 
 import { useState, useEffect } from "react";
 import { useForm, Controller } from "react-hook-form";
-import { Button } from "shared";
 import {
-  Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Label,
-} from "@/components/ui/core";
-import {
+  Button,
   Dialog,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
   DialogDescription,
   DialogFooter,
-} from "@/components/ui/dialog";
+  DialogHeader,
+  DialogTitle,
+  Field,
+  Input,
+  Select,
+} from "@polaris-frame/ui";
 import { CheckCircle2, Loader2, Info, Target } from "lucide-react";
 import { toast } from "sonner";
 import { Lead, SiteVisitDraft, Project } from "@/types";
@@ -94,7 +88,6 @@ export function ProjectDialog({
     setLoading(true);
     try {
       if (project) {
-        // Edit mode
         const res = await fetch(`/api/projects/${project.id}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -104,8 +97,7 @@ export function ProjectDialog({
         if (res.ok) {
           toast.success("Project updated successfully");
           onOpenChange(false);
-          // Refresh page or update state
-          router.refresh(); // Or a custom reload
+          router.refresh();
         } else {
           toast.error("Failed to update project");
         }
@@ -149,87 +141,69 @@ export function ProjectDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl bg-background border border-[#2A2D3E] rounded-none p-0 overflow-hidden">
-        <DialogHeader className="px-6 py-5 bg-[#1A1D2B] border-b border-[#2A2D3E] border-l-[3px] border-l-[#F05722]">
-          <DialogTitle className="text-xl font-black tracking-[-0.02em] text-[#F0F2FA]">
-            {project ? "Update Project" : "Initiate Project"}
-          </DialogTitle>
-          <DialogDescription className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#5C6080] mt-1">
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{project ? "Update Project" : "Initiate Project"}</DialogTitle>
+          <DialogDescription>
             {project
               ? "Refine project parameters and operational oversight."
               : "Formal transformation of lead credentials into an operational project."}
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="px-8 py-6 space-y-6">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           {fetchingVisit ? (
-            <div className="py-10 text-center animate-pulse text-[#9498B8] font-serif">
+            <div className="py-10 text-center text-sm text-[#616161] animate-pulse">
               Mapping survey data...
             </div>
           ) : (
             <>
               <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-                    {project ? "Project name" : "Project internal name"}
-                  </Label>
+                <Field label={project ? "Project name" : "Project internal name"} required>
                   <Input
                     {...register("name")}
                     placeholder="e.g. Bandra Residency - BHK 3"
-                    className="h-12 border-[#363A52] focus:border-[#F05722] transition-colors bg-[#212436]/30"
                     required
                   />
-                </div>
+                </Field>
 
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-[#9498B8]">
-                    Operations Supervisor
-                  </Label>
+                <Field label="Operations Supervisor">
                   <Controller
                     name="supervisorId"
                     control={control}
                     render={({ field }) => (
-                      <Select value={field.value} onValueChange={field.onChange}>
-                        <SelectTrigger className="h-12 border-[#363A52] uppercase text-[11px] font-bold tracking-widest bg-[#212436]/30">
-                          <SelectValue placeholder="Select Supervisor" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="current-user">Self (Current User)</SelectItem>
-                        </SelectContent>
+                      <Select value={field.value} onChange={(e) => field.onChange(e.target.value)}>
+                        <option value="current-user">Self (Current User)</option>
                       </Select>
                     )}
                   />
-                </div>
+                </Field>
               </div>
 
               {siteVisit && (
-                <div className="bg-[#212436] border border-[#2A2D3E] p-4 space-y-3">
-                  <div className="flex items-center gap-2 text-[#9498B8]">
-                    <Info className="w-4 h-4" />
-                    <span className="text-[9px] font-black uppercase tracking-widest">
+                <div className="space-y-2.5 rounded-xl border border-black/8 bg-[#f7f7f7] p-4">
+                  <div className="flex items-center gap-2 text-[#616161]">
+                    <Info className="h-4 w-4" />
+                    <span className="text-xs font-semibold uppercase tracking-wider">
                       Baseline Metadata Found
                     </span>
                   </div>
                   <div className="grid grid-cols-2 gap-4">
-                    <div className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-green-500" />
-                      <span className="text-xs font-bold">
-                        {siteVisit.propertyInfo.bhk} BHK Layout
-                      </span>
+                    <div className="flex items-center gap-2 text-xs font-semibold text-[#101010]">
+                      <CheckCircle2 className="h-4 w-4 text-[#166534]" />
+                      <span>{siteVisit.propertyInfo.bhk} BHK Layout</span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Target className="w-4 h-4 text-primary" />
-                      <span className="text-xs font-bold font-mono">
-                        SITE_SURVEY_{siteVisit.id.slice(-4).toUpperCase()}
-                      </span>
+                    <div className="flex items-center gap-2 font-mono text-xs font-semibold text-[#101010]">
+                      <Target className="h-4 w-4 text-[#0d5c82]" />
+                      <span>SITE_SURVEY_{siteVisit.id.slice(-4).toUpperCase()}</span>
                     </div>
                   </div>
                 </div>
               )}
 
-              <div className="flex items-center gap-3 bg-[#1A1D2B] p-4 border border-[#2A2D3E] text-xs text-[#9498B8]">
-                <Info className="w-4 h-4 shrink-0" />
-                <p>
+              <div className="flex items-center gap-3 rounded-xl border border-black/8 bg-[#fafafa] p-3.5 text-xs text-[#616161]">
+                <Info className="h-4 w-4 shrink-0" />
+                <p className="m-0">
                   Converting this lead will mark it as &quot;Converted&quot; in the pipeline and
                   generate a unique PRJ_ID for execution tracking.
                 </p>
@@ -237,17 +211,13 @@ export function ProjectDialog({
             </>
           )}
 
-          <DialogFooter className="pt-6 flex items-center justify-end gap-3 border-t border-[#2A2D3E]">
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+          <DialogFooter className="border-t border-black/8 pt-4">
+            <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
               Discard
             </Button>
-            <Button
-              type="submit"
-              disabled={loading || fetchingVisit}
-              className="bg-[#F05722] text-white font-black uppercase tracking-[0.12em]"
-            >
+            <Button type="submit" variant="primary" disabled={loading || fetchingVisit}>
               {loading ? (
-                <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
                 <CheckCircle2 className="size-4" />
               )}

@@ -2,17 +2,22 @@ import { useForm, useFieldArray, Resolver, Controller, useWatch } from "react-ho
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { siteVisitSchema } from "@/lib/validations";
-import { Button } from "shared";
 import {
+  Badge,
+  Button,
+  Card,
+  Checkbox,
+  Field,
   Input,
   Select,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
   Textarea,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-} from "@/components/ui/core";
-import { Label } from "@/components/ui/label";
+} from "@polaris-frame/ui";
 import { Trash, PlusCircle, ChevronDown, ChevronUp } from "lucide-react";
 import { useState, useEffect, useRef, forwardRef, useImperativeHandle } from "react";
 import { useRouter } from "next/navigation";
@@ -207,50 +212,43 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
       <button
         type="button"
         onClick={() => toggleSection(section)}
-        className="w-full flex items-center justify-between px-6 py-4 border-l-[3px] border-l-[#F05722] hover:bg-[#212436]/40 transition-colors text-left"
+        className="flex w-full cursor-pointer items-center justify-between border-0 bg-[#fafafa] px-5 py-3.5 text-left transition-colors hover:bg-[#f2f2f2]"
       >
         <div className="flex items-center gap-3">
-          <div className="w-7 h-7 bg-[#F05722] text-white flex items-center justify-center text-[10px] font-black shrink-0">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#1a1a1a] text-[11px] font-semibold text-white">
             {number}
           </div>
           <div>
-            <h3 className="text-sm font-black tracking-[-0.01em] text-[#F0F2FA]">{title}</h3>
-            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#5C6080] mt-0.5">
-              {subtitle}
-            </p>
+            <h3 className="m-0 text-sm font-semibold text-[#101010]">{title}</h3>
+            <p className="m-0 mt-0.5 text-xs text-[#616161]">{subtitle}</p>
           </div>
         </div>
         {activeSections.includes(section) ? (
-          <ChevronUp className="w-4 h-4 text-[#5C6080] shrink-0" />
+          <ChevronUp className="h-4 w-4 shrink-0 text-[#616161]" />
         ) : (
-          <ChevronDown className="w-4 h-4 text-[#5C6080] shrink-0" />
+          <ChevronDown className="h-4 w-4 shrink-0 text-[#616161]" />
         )}
       </button>
     );
 
     return (
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 max-w-5xl mx-auto pb-20">
-        {/* Expand / Collapse */}
-        <div className="flex justify-end gap-3 mb-2">
-          <button
+      <form onSubmit={handleSubmit(onSubmit)} className="mx-auto max-w-5xl space-y-4 pb-16">
+        <div className="flex justify-end gap-2">
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={() => setActiveSections(["property", "measurements", "requirements", "meta"])}
-            className="text-xs font-medium text-[#9498B8] hover:text-[#F0F2FA] transition-colors"
           >
             Expand all
-          </button>
-          <span className="text-[#363A52]">·</span>
-          <button
-            type="button"
-            onClick={() => setActiveSections([])}
-            className="text-xs font-medium text-[#9498B8] hover:text-[#F0F2FA] transition-colors"
-          >
+          </Button>
+          <Button type="button" variant="ghost" size="sm" onClick={() => setActiveSections([])}>
             Collapse all
-          </button>
+          </Button>
         </div>
 
         {/* 01 — Property Info */}
-        <div className="border border-[#2A2D3E] overflow-hidden bg-[#0D0F1A]">
+        <Card padded={false} className="overflow-hidden">
           <FormSectionHeader
             number="01"
             title="Property Details"
@@ -258,74 +256,45 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
             section="property"
           />
           {activeSections.includes("property") && (
-            <div className="p-6 border-t border-[#2A2D3E] grid grid-cols-1 md:grid-cols-4 gap-5">
-              <div className="space-y-1.5">
-                <Label className="text-[10px] font-semibold uppercase tracking-widest text-[#9498B8]">
-                  Structure
-                </Label>
+            <div className="grid grid-cols-1 gap-4 border-t border-black/8 p-5 md:grid-cols-4">
+              <Field label="Structure">
                 <Controller
                   name="propertyInfo.type"
                   control={control}
                   render={({ field }) => (
-                    <Select value={field.value} onValueChange={field.onChange}>
-                      <SelectTrigger className="h-10 border-[#363A52]">
-                        <SelectValue placeholder="Type" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="flat">Flat</SelectItem>
-                        <SelectItem value="house">House</SelectItem>
-                      </SelectContent>
+                    <Select
+                      value={field.value}
+                      onChange={(e) => field.onChange(e.target.value as "flat" | "house")}
+                    >
+                      <option value="flat">Flat</option>
+                      <option value="house">House</option>
                     </Select>
                   )}
                 />
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-[10px] font-semibold uppercase tracking-widest text-[#9498B8]">
-                  BHK <span className="text-red-500">*</span>
-                </Label>
+              </Field>
+              <Field label="BHK" required error={errors.propertyInfo?.bhk?.message}>
                 <Input
                   type="number"
                   {...register("propertyInfo.bhk", { valueAsNumber: true, required: "Required" })}
-                  className={cn("h-10", errors.propertyInfo?.bhk && "border-red-500")}
+                  hasError={Boolean(errors.propertyInfo?.bhk)}
                 />
-                {errors.propertyInfo?.bhk && (
-                  <p className="text-xs text-red-400 mt-1">{errors.propertyInfo.bhk.message}</p>
-                )}
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-[10px] font-semibold uppercase tracking-widest text-[#9498B8]">
-                  Area (sqft)
-                </Label>
-                <Input
-                  type="number"
-                  {...register("propertyInfo.area", { valueAsNumber: true })}
-                  className="h-10"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-[10px] font-semibold uppercase tracking-widest text-[#9498B8]">
-                  Location <span className="text-red-500">*</span>
-                </Label>
+              </Field>
+              <Field label="Area (sqft)">
+                <Input type="number" {...register("propertyInfo.area", { valueAsNumber: true })} />
+              </Field>
+              <Field label="Location" required error={errors.propertyInfo?.location?.message}>
                 <Input
                   {...register("propertyInfo.location", { required: "Required" })}
-                  className={cn(
-                    "h-10 rounded-lg",
-                    errors.propertyInfo?.location && "border-red-500"
-                  )}
+                  hasError={Boolean(errors.propertyInfo?.location)}
                   placeholder="Bandra, Mumbai"
                 />
-                {errors.propertyInfo?.location && (
-                  <p className="text-xs text-red-400 mt-1">
-                    {errors.propertyInfo.location.message}
-                  </p>
-                )}
-              </div>
+              </Field>
             </div>
           )}
-        </div>
+        </Card>
 
         {/* 02 — Measurements */}
-        <div className="border border-[#2A2D3E] overflow-hidden bg-[#0D0F1A]">
+        <Card padded={false} className="overflow-hidden">
           <FormSectionHeader
             number="02"
             title="Measurements"
@@ -333,109 +302,100 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
             section="measurements"
           />
           {activeSections.includes("measurements") && (
-            <div className="border-t border-[#2A2D3E]">
-              <div className="overflow-x-auto">
-                <table className="w-full border-collapse">
-                  <thead>
-                    <tr className="border-b border-[#2A2D3E] bg-[#212436]/60">
-                      {["Room / Area", "Category", "Dimensions", "Unit", "ft. in.", "Sqft", ""].map(
-                        (h) => (
-                          <th
-                            key={h}
-                            className="px-4 py-3 text-left text-[9px] font-black uppercase tracking-[0.2em] text-[#5C6080]"
-                          >
-                            {h}
-                          </th>
-                        )
-                      )}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#2A2D3E]">
-                    {measurementFields.map((field, index) => (
-                      <tr key={field.id} className="group hover:bg-[#212436]/50 transition-colors">
-                        <td className="px-4 py-3">
-                          <Input
-                            {...register(`measurements.${index}.room` as const)}
-                            className="h-9 border-[#363A52] bg-transparent text-xs font-medium text-[#F0F2FA]"
-                          />
-                        </td>
-                        <td className="px-4 py-3">
-                          <Controller
-                            name={`measurements.${index}.category` as const}
-                            control={control}
-                            render={({ field }) => (
-                              <Select value={field.value} onValueChange={field.onChange}>
-                                <SelectTrigger className="h-9 border-[#363A52] text-xs">
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  {CATEGORIES.map((c) => (
-                                    <SelectItem key={c} value={c}>
-                                      {c}
-                                    </SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
-                            )}
-                          />
-                        </td>
-                        <td className="px-4 py-3">
-                          <Input
-                            {...register(`measurements.${index}.dimensions` as const)}
-                            placeholder="e.g. 10x12"
-                            className="h-9 border-[#363A52] bg-transparent font-mono text-xs"
-                          />
-                        </td>
-                        <td className="px-4 py-3">
-                          <Controller
-                            name={`measurements.${index}.unit` as const}
-                            control={control}
-                            render={({ field }) => (
-                              <Select value={field.value} onValueChange={field.onChange}>
-                                <SelectTrigger className="h-9 border-[#363A52] text-xs w-28">
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="ft-in">ft & in</SelectItem>
-                                  <SelectItem value="m">Meters</SelectItem>
-                                  <SelectItem value="mm">mm</SelectItem>
-                                </SelectContent>
-                              </Select>
-                            )}
-                          />
-                        </td>
-                        <td className="px-4 py-3">
-                          <div className="h-9 flex items-center px-3 bg-[#1A1D2B] border border-[#2A2D3E] text-xs font-mono text-[#9498B8] italic min-w-[80px]">
-                            {watchMeasurements?.[index]?.dimFtIn || "—"}
-                          </div>
-                        </td>
-                        <td className="px-4 py-3">
-                          <div className="inline-flex items-center bg-[#1A1D2B] border border-[#2A2D3E] px-3 py-1.5">
-                            <span className="text-xs font-mono font-semibold text-[#F0F2FA]">
-                              {watchMeasurements?.[index]?.sqft || 0}
-                            </span>
-                          </div>
-                        </td>
-                        <td className="px-4 py-3">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon-sm"
-                            onClick={() => removeMeasurement(index)}
-                            className="text-[#5C6080] hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all"
-                          >
-                            <Trash className="w-4 h-4" />
-                          </Button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <div className="px-4 py-3 border-t border-[#2A2D3E]">
+            <div className="border-t border-black/8">
+              <Table>
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead>Room / Area</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead>Dimensions</TableHead>
+                    <TableHead>Unit</TableHead>
+                    <TableHead>ft. in.</TableHead>
+                    <TableHead>Sqft</TableHead>
+                    <TableHead />
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {measurementFields.map((field, index) => (
+                    <TableRow key={field.id} className="group">
+                      <TableCell>
+                        <Input
+                          {...register(`measurements.${index}.room` as const)}
+                          className="min-w-[120px]"
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <Controller
+                          name={`measurements.${index}.category` as const}
+                          control={control}
+                          render={({ field }) => (
+                            <Select
+                              value={field.value}
+                              onChange={(e) => field.onChange(e.target.value)}
+                              className="min-w-[110px]"
+                            >
+                              {CATEGORIES.map((c) => (
+                                <option key={c} value={c}>
+                                  {c}
+                                </option>
+                              ))}
+                            </Select>
+                          )}
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <Input
+                          {...register(`measurements.${index}.dimensions` as const)}
+                          placeholder="e.g. 10x12"
+                          className="min-w-[100px] font-mono"
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <Controller
+                          name={`measurements.${index}.unit` as const}
+                          control={control}
+                          render={({ field }) => (
+                            <Select
+                              value={field.value}
+                              onChange={(e) => field.onChange(e.target.value as MeasurementUnit)}
+                              className="w-28"
+                            >
+                              <option value="ft-in">ft &amp; in</option>
+                              <option value="m">Meters</option>
+                              <option value="mm">mm</option>
+                            </Select>
+                          )}
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex h-[34px] min-w-[80px] items-center rounded-lg border border-black/10 bg-[#f7f7f7] px-2.5 font-mono text-xs text-[#616161]">
+                          {watchMeasurements?.[index]?.dimFtIn || "—"}
+                        </div>
+                      </TableCell>
+                      <TableCell numeric>
+                        <div className="inline-flex h-[34px] items-center rounded-lg border border-black/10 bg-[#f7f7f7] px-3 font-mono text-xs font-semibold text-[#101010]">
+                          {watchMeasurements?.[index]?.sqft || 0}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => removeMeasurement(index)}
+                          aria-label="Remove room"
+                        >
+                          <Trash className="h-4 w-4 text-[#b91c1c]" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+              <div className="border-t border-black/8 px-4 py-3">
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   onClick={() =>
                     appendMeasurement({
@@ -448,17 +408,16 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
                       requirements: { options: [], notes: "" },
                     })
                   }
-                  className="border-[#363A52] text-[#9498B8] hover:text-[#F0F2FA] hover:border-[#9498B8]"
                 >
                   <PlusCircle className="size-4" /> Add Room
                 </Button>
               </div>
             </div>
           )}
-        </div>
+        </Card>
 
         {/* 03 — Requirements */}
-        <div className="border border-[#2A2D3E] overflow-hidden bg-[#0D0F1A]">
+        <Card padded={false} className="overflow-hidden">
           <FormSectionHeader
             number="03"
             title="Requirements"
@@ -466,27 +425,25 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
             section="requirements"
           />
           {activeSections.includes("requirements") && (
-            <div className="divide-y divide-[#2A2D3E] border-t border-[#2A2D3E]">
+            <div className="divide-y divide-black/8 border-t border-black/8">
               {measurementFields.map((field, index) => {
                 const roomName = watch(`measurements.${index}.room`);
                 const category = watch(`measurements.${index}.category`);
                 const options = PRESET_OPTIONS[category] || [];
 
                 return (
-                  <div key={field.id} className="p-6 space-y-5">
+                  <div key={field.id} className="space-y-4 p-5">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-semibold text-[#F0F2FA]">
+                      <span className="text-sm font-semibold text-[#101010]">
                         {roomName || "Unnamed Area"}
                       </span>
-                      <span className="text-[9px] font-black text-[#9498B8] uppercase tracking-[0.15em] bg-[#1A1D2B] border border-[#2A2D3E] px-2.5 py-0.5">
-                        {category}
-                      </span>
+                      <Badge tone="neutral">{category}</Badge>
                     </div>
 
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-semibold uppercase tracking-widest text-[#9498B8]">
+                      <span className="block text-xs font-medium text-[#616161]">
                         Scope Options
-                      </Label>
+                      </span>
                       <div className="space-y-2">
                         {options.map((option) => {
                           const checkedOptions =
@@ -500,33 +457,26 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
                           return (
                             <div
                               key={option}
-                              className={`border transition-all ${
+                              className={cn(
+                                "rounded-lg border transition-colors",
                                 isChecked
-                                  ? "border-[#F05722]/40 bg-[#212436]"
-                                  : "border-[#2A2D3E] bg-[#212436]/40"
-                              }`}
+                                  ? "border-[#1a1a1a]/30 bg-[#f7f7f7]"
+                                  : "border-black/10 bg-white"
+                              )}
                             >
-                              {/* Checkbox row */}
-                              <label className="flex items-center gap-2.5 px-4 py-3 cursor-pointer">
-                                <input
-                                  type="checkbox"
+                              <div className="px-3.5 py-2.5">
+                                <Checkbox
                                   value={option}
+                                  label={option}
                                   {...register(
                                     `measurements.${index}.requirements.options` as const
                                   )}
-                                  className="w-4 h-4 rounded border-[#363A52] bg-[#1A1D2B] text-zinc-400 focus:ring-0 cursor-pointer"
                                 />
-                                <span
-                                  className={`text-xs font-medium ${isChecked ? "text-[#F0F2FA]" : "text-[#9498B8]"}`}
-                                >
-                                  {option}
-                                </span>
-                              </label>
+                              </div>
 
-                              {/* Dimension inputs — visible when checked */}
                               {isChecked && (
-                                <div className="px-4 pb-3 flex items-center gap-2 border-t border-[#2A2D3E] pt-3">
-                                  <span className="text-[10px] text-[#5C6080] font-semibold uppercase tracking-widest shrink-0 w-16">
+                                <div className="flex items-center gap-2 border-t border-black/8 px-3.5 pt-2.5 pb-3">
+                                  <span className="w-16 shrink-0 text-xs font-medium text-[#616161]">
                                     W × H × L
                                   </span>
                                   {(
@@ -536,22 +486,22 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
                                       { key: "length", placeholder: "L" },
                                     ] as const
                                   ).map(({ key, placeholder }, i) => (
-                                    <div key={key} className="flex items-center gap-1.5 flex-1">
-                                      <input
+                                    <div key={key} className="flex flex-1 items-center gap-1.5">
+                                      <Input
                                         type="number"
                                         placeholder={placeholder}
                                         defaultValue={dims[key] ?? ""}
                                         onChange={(e) =>
                                           setOptionDimension(index, option, key, e.target.value)
                                         }
-                                        className="w-full h-8 bg-[#0D0F1A] border border-[#2A2D3E] px-2.5 text-xs font-mono text-[#F0F2FA] placeholder:text-[#5C6080] focus:outline-none focus:border-[#F05722]"
+                                        className="font-mono text-xs"
                                       />
                                       {i < 2 && (
-                                        <span className="text-[#5C6080] text-xs shrink-0">×</span>
+                                        <span className="shrink-0 text-xs text-[#616161]">×</span>
                                       )}
                                     </div>
                                   ))}
-                                  <span className="text-[10px] text-[#5C6080] shrink-0">ft</span>
+                                  <span className="shrink-0 text-xs text-[#616161]">ft</span>
                                 </div>
                               )}
                             </div>
@@ -560,25 +510,22 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
                       </div>
                     </div>
 
-                    <div className="space-y-2">
-                      <Label className="text-[10px] font-semibold uppercase tracking-widest text-[#9498B8]">
-                        Notes
-                      </Label>
+                    <Field label="Notes">
                       <Textarea
                         {...register(`measurements.${index}.requirements.notes` as const)}
                         placeholder="Specific finishes, lighting, client requests..."
-                        className="min-h-[100px] border-[#2A2D3E] bg-[#0D0F1A] text-sm text-[#F0F2FA] placeholder:text-[#5C6080]"
+                        rows={3}
                       />
-                    </div>
+                    </Field>
                   </div>
                 );
               })}
             </div>
           )}
-        </div>
+        </Card>
 
         {/* 04 — Meta */}
-        <div className="border border-[#2A2D3E] overflow-hidden bg-[#0D0F1A]">
+        <Card padded={false} className="overflow-hidden">
           <FormSectionHeader
             number="04"
             title="Aesthetics & Timeline"
@@ -586,40 +533,25 @@ export const SiteVisitForm = forwardRef<SiteVisitFormHandle, SiteVisitFormProps>
             section="meta"
           />
           {activeSections.includes("meta") && (
-            <div className="p-6 border-t border-[#2A2D3E] grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div className="space-y-1.5">
-                <Label className="text-[10px] font-semibold uppercase tracking-widest text-[#9498B8]">
-                  Design Style
-                </Label>
-                <Input
-                  {...register("preferences.style")}
-                  placeholder="e.g. Modern Minimalist"
-                  className="h-10 border-[#363A52]"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-[10px] font-semibold uppercase tracking-widest text-[#9498B8]">
-                  Timeline
-                </Label>
-                <Input
-                  {...register("timeline")}
-                  placeholder="e.g. 3–4 Months"
-                  className="h-10 border-[#363A52]"
-                />
-              </div>
-              <div className="col-span-full space-y-1.5">
-                <Label className="text-[10px] font-semibold uppercase tracking-widest text-[#9498B8]">
-                  Notes
-                </Label>
-                <Textarea
-                  {...register("notes")}
-                  placeholder="Overall client vibe, site conditions, obstacles..."
-                  className="min-h-[120px] border-[#2A2D3E] bg-[#0D0F1A] text-sm text-[#F0F2FA] placeholder:text-[#5C6080]"
-                />
+            <div className="grid grid-cols-1 gap-4 border-t border-black/8 p-5 md:grid-cols-2">
+              <Field label="Design Style">
+                <Input {...register("preferences.style")} placeholder="e.g. Modern Minimalist" />
+              </Field>
+              <Field label="Timeline">
+                <Input {...register("timeline")} placeholder="e.g. 3–4 Months" />
+              </Field>
+              <div className="col-span-full">
+                <Field label="Notes">
+                  <Textarea
+                    {...register("notes")}
+                    placeholder="Overall client vibe, site conditions, obstacles..."
+                    rows={4}
+                  />
+                </Field>
               </div>
             </div>
           )}
-        </div>
+        </Card>
 
         <button type="submit" className="hidden" disabled={loading} />
       </form>

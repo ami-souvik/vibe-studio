@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { DocumentItem } from "@/types";
-import { Button } from "shared";
-import { Section, SectionHeader, SectionContent } from "@/components/ui/core";
+import { Button, buttonClasses, Section, SectionContent, SectionHeader } from "@polaris-frame/ui";
 import { FileText, Download, Plus, Loader2, Trash } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -31,14 +30,12 @@ export function DocumentSection({
 
     setUploading(true);
     try {
-      // 1. Prepare FormData for server-side upload
       const formData = new FormData();
       formData.append("file", file);
 
-      // 2. Direct upload to server endpoint
       const res = await fetch("/api/upload", {
         method: "POST",
-        body: formData, // Browser automatically sets correct boundary and content-type
+        body: formData,
       });
 
       if (!res.ok) {
@@ -48,7 +45,6 @@ export function DocumentSection({
 
       const { key } = await res.json();
 
-      // 3. Update documents list with the key returned from server
       const newDoc: DocumentItem = {
         id: crypto.randomUUID(),
         name: file.name,
@@ -64,7 +60,6 @@ export function DocumentSection({
       toast.error(message);
     } finally {
       setUploading(false);
-      // Reset input
       e.target.value = "";
     }
   };
@@ -74,8 +69,6 @@ export function DocumentSection({
       const res = await fetch(`/api/upload?key=${encodeURIComponent(doc.s3Key)}`);
       if (!res.ok) throw new Error("Failed to get download URL");
       const { url } = await res.json();
-
-      // Open URL in new window to download/preview
       window.open(url, "_blank");
     } catch (e) {
       console.error(e);
@@ -92,7 +85,7 @@ export function DocumentSection({
   return (
     <Section className={className}>
       <SectionHeader
-        icon={<FileText className="size-4 text-[#9498B8]" />}
+        icon={<FileText className="size-4 text-[#616161]" />}
         title={title}
         actions={
           <div className="w-full sm:w-auto">
@@ -104,51 +97,50 @@ export function DocumentSection({
               disabled={uploading || isUpdating}
             />
             <label htmlFor="doc-upload" className="block w-full sm:w-auto">
-              <div
+              <span
                 className={cn(
-                  "cursor-pointer border border-transparent font-black text-xs inline-flex items-center justify-center whitespace-nowrap transition-all duration-150 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none shrink-0 outline-none select-none uppercase tracking-[0.12em]",
-                  "px-3 py-1.5 gap-2 bg-[#F05722] text-white hover:opacity-90",
-                  (uploading || isUpdating) && "opacity-50 pointer-events-none"
+                  buttonClasses({ variant: "primary", size: "sm" }),
+                  (uploading || isUpdating) && "pointer-events-none opacity-55"
                 )}
               >
                 {uploading ? (
-                  <Loader2 className="size-4 animate-spin" />
+                  <Loader2 className="size-3.5 animate-spin" />
                 ) : (
-                  <Plus className="size-4" />
+                  <Plus className="size-3.5" />
                 )}
                 {uploading ? "Uploading..." : "Upload"}
-              </div>
+              </span>
             </label>
           </div>
         }
       />
       <SectionContent className="p-0">
-        <div className="divide-y divide-[#2A2D3E]">
+        <div className="divide-y divide-black/8">
           {documents.length === 0 && (
-            <div className="p-12 text-center">
-              <div className="size-16 rounded-lg bg-[#212436] border border-[#2A2D3E] flex items-center justify-center mx-auto mb-4">
-                <FileText className="size-6 text-[#5C6080]" />
+            <div className="p-10 text-center">
+              <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-xl border border-black/8 bg-[#f7f7f7]">
+                <FileText className="size-5 text-[#8a8a8a]" />
               </div>
-              <p className="text-sm font-medium text-[#9498B8] font-serif italic">
-                No documents uploaded yet.
-              </p>
+              <p className="m-0 text-xs font-medium text-[#616161]">No documents uploaded yet.</p>
             </div>
           )}
           {documents.map((d: DocumentItem) => (
             <div
               key={d.id}
-              className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group hover:bg-[#212436]/50 transition-colors"
+              className="group flex flex-col justify-between gap-3 p-4 transition-colors hover:bg-[#fafafa] sm:flex-row sm:items-center"
             >
-              <div className="flex items-center gap-4 min-w-0">
-                <div className="flex-shrink-0 size-12 rounded-2xl bg-[#1A1D2B] border border-[#2A2D3E] flex items-center justify-center text-[#9498B8] shadow-sm group-hover:border-[#363A52] transition-colors">
-                  <FileText className="size-6" />
+              <div className="flex min-w-0 items-center gap-3.5">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-black/8 bg-[#f7f7f7] text-[#616161]">
+                  <FileText className="size-5" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-bold text-[#F0F2FA] truncate pr-2" title={d.name}>
+                  <p
+                    className="m-0 truncate pr-2 text-[13px] font-semibold text-[#101010]"
+                    title={d.name}
+                  >
                     {d.name}
                   </p>
-                  <p className="text-[10px] text-[#9498B8] uppercase font-bold tracking-wider mt-1 flex items-center gap-2">
-                    <span className="size-1 bg-[#5C6080]"></span>
+                  <p className="m-0 mt-0.5 flex items-center gap-1.5 text-xs text-[#616161]">
                     {new Date(d.uploadedAt).toLocaleDateString(undefined, {
                       year: "numeric",
                       month: "short",
@@ -157,22 +149,17 @@ export function DocumentSection({
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2 sm:opacity-0 sm:group-hover:opacity-100 transition-all sm:translate-x-2 sm:group-hover:translate-x-0">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="flex-1 sm:flex-none h-9 border-[#363A52] text-[#9498B8] hover:text-[#F0F2FA] hover:bg-[#1A1D2B] text-[10px] uppercase font-bold tracking-widest px-5 bg-[#1A1D2B]"
-                  onClick={() => handleDownload(d)}
-                >
-                  <Download className="size-4 mr-2" /> View
+              <div className="flex items-center gap-1.5">
+                <Button variant="secondary" size="sm" onClick={() => handleDownload(d)}>
+                  <Download className="size-3.5" /> View
                 </Button>
                 <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  className="size-9 rounded-full text-[#9498B8] hover:text-red-600 hover:bg-red-50 hover:border-red-100 transition-colors"
+                  variant="danger-soft"
+                  size="sm"
                   onClick={() => handleDelete(d.id)}
+                  aria-label={`Delete ${d.name}`}
                 >
-                  <Trash className="size-4" />
+                  <Trash className="size-3.5" />
                 </Button>
               </div>
             </div>
